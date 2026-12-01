@@ -1,5 +1,5 @@
 // Drag-and-drop physics: hold LMB on a loose thing to grab it with a spring (src/core/physics.js grab joint at the
-// point you clicked, so it swings and collides on its own), carry it, turn it with the mouse wheel (or R / F), let go
+// point you clicked, so it swings and collides on its own), carry it, turn it with the mouse wheel (or hold R to tumble it, Shift+R the other way), let go
 // to drop it, flick the view as you let go to throw it. Heavy things lag and sag (the spring's force is capped).
 // Your free hand reaches for the grab point (FPBody 'grab' pose). Only the usual hint line shows what to do.
 //   game.drag.start(body, worldPoint, cand?) / update(dt) / end() / active / body / joint
@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { audio } from '../core/audio.js';
 
 const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
-const MIN_D = 0.42, MAX_D = 0.85; // how far in front of your eyes you carry things (arm's length)
+const MIN_D = 0.38, MAX_D = 0.62; // how far in front of your eyes you carry things (arm's length)
 
 export class Drag {
   constructor(game) {
@@ -65,11 +65,11 @@ export class Drag {
     const r = b.isBox ? Math.min(b.half.x, b.half.y, b.half.z) + 0.02 : b.radius;
     if (hit) d = Math.max(0.2, Math.min(d, hit.t - r));
     j.target.copy(_v).addScaledVector(_d, d);
-    // the anchor sits below the centre when you lift something by its top: aim so the thing itself is in view
-    // turn it: the wheel spins it about the vertical, R / F tumble it forwards / back
+    // turn it: the wheel spins it about the vertical, R tumbles it forwards (Shift+R back)
     const wh = inp.mouse.wheel || 0;
     if (wh) { this.spinY += -Math.sign(wh) * 5.5; inp.mouse.wheel = 0; audio.play('rotate', { vol: 0.5 }); }
-    if (inp.key('KeyR')) this.spinX = 3.2; else if (inp.key('KeyF')) this.spinX = -3.2; else this.spinX *= Math.max(0, 1 - dt * 10);
+    if (inp.key('KeyR')) this.spinX = inp.key('ShiftLeft') || inp.key('ShiftRight') ? -3.2 : 3.2; else this.spinX *= Math.max(0, 1 - dt * 10);
+    inp.pressed.delete('KeyR'); // (the builder / museum don't also act on it)
     this.spinY *= Math.max(0, 1 - dt * 5);
     _r.set(1, 0, 0).applyQuaternion(cam.quaternion);
     j.spin.set(0, this.spinY, 0).addScaledVector(_r, this.spinX);

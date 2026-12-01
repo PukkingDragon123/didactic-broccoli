@@ -598,7 +598,7 @@ export class GachaMachine {
     const d = box.data;
     const free = this.capacity - this.data.stock.length;
     if (!this.lidOpen) { this.openLid(); return false; }
-    if ((d.stage ?? 0) < 2) { openBoxStep(box, this.local(0, this.L.top, 0.3)); return false; }
+    if ((d.stage ?? 0) < 2) { const st = openBoxStep(box, this.local(0, this.L.top, 0.3)); this.game.fp?.openBox(box.obj, st); return false; }
     if (d.count <= 0 || free <= 0) { this.closeLid(); return false; }
     this.insertFromBox(box);
     if (this.placed >= HAND_PLACED_BEFORE_POUR) { this.holdMode = 'pour'; return true; }

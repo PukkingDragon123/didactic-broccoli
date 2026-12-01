@@ -1,3 +1,5 @@
+// (anatomyTubes, the smooth Phase-10 body, is no longer built: the people use src/people/blocky.js; the section / tube
+// helpers, garment lines, hands, shoes and skirts here are shared with it)
 // The body as smooth lofted tubes (src/people/mesh.js): torso, neck, a modelled head (jaw, cheekbones, brow, crown)
 // with a nose and ears, arms with deltoids / elbows / forearms, hands with a palm, four fingers and a thumb, legs with
 // knees and calves, shoes with real soles and heels, skirts. Clothes are part of the same surface: a sleeve, a shirt

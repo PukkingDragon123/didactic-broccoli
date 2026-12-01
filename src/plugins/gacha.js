@@ -32,7 +32,7 @@ function cartonHooks(g) {
   };
   H.primary = () => {
     const it = H.item;
-    if (isCarton(it) && !H.busy && (it.data.stage ?? 0) < 2) { openBoxStep(it, g.camera.getWorldPosition(new THREE.Vector3())); return; }
+    if (isCarton(it) && !H.busy && (it.data.stage ?? 0) < 2) { const st = openBoxStep(it, g.camera.getWorldPosition(new THREE.Vector3())); g.fp?.openBox(it.obj, st); return; }
     primary();
   };
 }

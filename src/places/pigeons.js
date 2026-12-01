@@ -95,6 +95,7 @@ export class Droppings {
       reach: 2.2,
       hint: () => (g.held.holding('broom') ? { key: 'Hold LMB', text: 'Scrub off the pigeon mess', sub: 'Ew.' } : { key: '', text: 'Pigeon droppings', sub: 'A broom would get it off' }),
       use: () => g.held.holding('broom'),
+      anim: 'mop', // (src/game/Held.js: a scrubbing figure-eight with the broom, both fists on the handle)
       hold: {
         canStart: () => g.held.holding('broom'),
         start: () => { sp.t = 0; },

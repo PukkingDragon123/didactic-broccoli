@@ -334,9 +334,24 @@ export class Held {
       if (!this.busy) obj.scale.setScalar(tr.fromS + (tr.toS - tr.fromS) * k);
       if (tr.t >= tr.dur) this.trans = null;
     }
+    // mopping / scrubbing with the broom (a hold with anim 'mop'): a heavy figure-eight, the bristles pressed down on
+    // the push, both fists riding the handle (FPBody follows the stick)
+    const mop = it.kind === 'tool' && it.data.id === 'broom' && g.interaction.holding?.handler?.anim === 'mop';
+    if (mop && !this.trans) {
+      this.mopT = (this.mopT || 0) + dt;
+      this.mopK = Math.min(1, (this.mopK || 0) + dt / 0.35);
+      const P = POSES[this.pose], t = this.mopT * 3.4, e = this.mopK * this.mopK * (3 - 2 * this.mopK);
+      const q = _q.setFromAxisAngle(_ax.set(0.15, 1, 0.3).normalize(), Math.sin(t) * 0.42 * e);
+      q.multiply(new THREE.Quaternion().setFromAxisAngle(_ax.set(1, 0, 0), Math.sin(t * 2) * 0.1 * e));
+      obj.quaternion.setFromEuler(P.rot).premultiply(q);
+      const piv = _p.set(0, 0.3, 0).applyEuler(P.rot).add(P.pos);
+      obj.position.copy(P.pos).sub(piv).applyQuaternion(q).add(piv);
+      obj.position.y -= (0.012 + Math.max(0, Math.sin(t * 2)) * 0.014) * e;
+      obj.position.z -= Math.sin(t * 2) * 0.02 * e;
+    } else if (this.mopK > 0) { this.mopK = 0; this.mopT = 0; if (it.kind === 'tool' && it.data.id === 'broom') this.startTrans(this.pose, 0.3, 0, { settle: true }); }
     // broom sweeps, pivoting near the upper hand: a quick push of the bristles across (pressed into the floor), then an
     // easier swing back that drifts a touch past rest and settles
-    if (it.kind === 'tool' && it.data.id === 'broom' && this.swing > 0 && !this.trans) {
+    if (!mop && it.kind === 'tool' && it.data.id === 'broom' && this.swing > 0 && !this.trans) {
       const P = POSES[this.pose], u = 1 - this.swing;
       const v = (u - 0.35) / 0.65, io = v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
       const k = u < 0.35 ? ease.outCubic(u / 0.35) : 1 - io - 0.16 * Math.sin(Math.PI * v);

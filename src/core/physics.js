@@ -291,6 +291,17 @@ export class Physics {
     return best;
   }
 
+  /** Would a box (centre, rotation, half sizes) sit sunk into a static box (its corners pulled in by `shrink`)? */
+  embedded(pos, quat, half, shrink = 0.02, skip = null) {
+    const r = half.length();
+    const near = this.query(pos.x - r, pos.y - r, pos.z - r, pos.x + r, pos.y + r, pos.z + r, []);
+    for (const s of SIGNS.slice(0, 8)) {
+      _a.set(s[0] * Math.max(0, half.x - shrink), s[1] * Math.max(0, half.y - shrink), s[2] * Math.max(0, half.z - shrink)).applyQuaternion(quat).add(pos);
+      for (const k of near) if (k !== skip && (!skip || k.tag !== skip) && k.contains(_a, -0.004)) return true;
+    }
+    return false;
+  }
+
   // ------------------------------------------------------------------ bodies
   addBody(o) { const b = new Body(o); this.bodies.push(b); if (b.object) b.object.position.copy(b.pos); return b; }
   removeBody(b) {

@@ -181,7 +181,11 @@ export class Plants {
     audio.play('water', { pos: at, vol: 0.7 });
     const q0 = obj.quaternion.clone();
     H.busy = true;
-    g.tweens.add({ dur: 1.2, update: (k) => { const a = Math.sin(Math.PI * k) * 0.7; obj.quaternion.copy(q0).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -a)); }, done: () => { obj.quaternion.copy(q0); H.busy = false; } });
+    if (g.fp?.live && obj.parent === H.anchor) {
+      // the hands do it (src/game/FPBody.js 'water'): the can lifted out over the plant and tipped, the other hand under it
+      const p0 = obj.position.clone();
+      g.fp.play('water', 1.35, { obj, p0, q0, at: g.fp.toAnchor(at.clone().add(V(0, 0.32, 0)), new THREE.Vector3()), done: () => { obj.position.copy(p0); obj.quaternion.copy(q0); H.busy = false; } });
+    } else g.tweens.add({ dur: 1.2, update: (k) => { const a = Math.sin(Math.PI * k) * 0.7; obj.quaternion.copy(q0).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -a)); }, done: () => { obj.quaternion.copy(q0); H.busy = false; } });
     for (let i = 0; i < 10; i++) g.tweens.wait(0.2 + i * 0.07, () => g.effects.emit({ sprite: 'drop', x: at.x + (Math.random() - 0.5) * 0.12, y: at.y + 0.55, z: at.z + (Math.random() - 0.5) * 0.12, vy: -0.4, gravity: 9.8, color: 0xa8d8ff, life: 0.5, size: 0.03, floor: true, fade: 0.2 }));
   }
 

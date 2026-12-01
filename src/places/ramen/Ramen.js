@@ -735,10 +735,10 @@ export class Ramen {
       use: () => !!(this.washing && this.wb && this.wb.grime > 0),
       hold: {
         canStart: () => !!(this.washing && this.wb && this.wb.grime > 0),
-        start: () => { g.player.lookLocked = true; this.scrub = { x: 0, y: 0, t: 0 }; },
+        start: () => { g.player.lookLocked = true; this.scrub = { x: 0, y: 0, t: 0 }; g.work = { kind: 'wash', obj: this.sponge, bowl: this.wb?.mesh }; },
         update: (dt) => this.scrubStep(dt),
         done: () => !this.wb || this.wb.grime <= 0,
-        end: () => { g.player.lookLocked = false; this.scrub = null; this.sponge.position.copy(L(-2.42, 0.86, -1.95)); },
+        end: () => { g.player.lookLocked = false; this.scrub = null; g.work = null; this.sponge.position.copy(L(-2.42, 0.86, -1.95)); },
       },
     });
     add(hitBox(0.14, 0.3, 0.14, W.tap.x, W.tap.y + 0.1, W.tap.z), { reach: 1.8, hint: () => (this.washing && this.wb && this.wb.grime <= 0 && !this.wb.rinsed ? { key: 'LMB', text: 'Rinse it', sub: 'Turn the tap' } : null), use: () => { this.washRinse(); return false; } });
@@ -776,6 +776,7 @@ export class Ramen {
     S.x = Math.max(-1, Math.min(1, S.x + inp.mouse.dx * 0.01)); S.y = Math.max(-1, Math.min(1, S.y + inp.mouse.dy * 0.01));
     S.t += dt;
     const W = this.W;
+    if (g.work?.kind === 'wash') g.work.bowl = wb.mesh;
     this.sponge.position.set(W.bowlAt.x + S.y * 0.05, W.bowlAt.y + 0.06, W.bowlAt.z - S.x * 0.06);
     wb.grime -= Math.min(0.06, mv * 0.0011) + dt * 0.02;
     this.bubT = (this.bubT || 0) - dt;

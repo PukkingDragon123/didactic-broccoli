@@ -35,7 +35,8 @@ export class Placement {
     const g = this.game;
     const d = it.data;
     if (d.type === 'single') {
-      // tear open the mailer -> collectible in hand
+      // tear open the mailer -> collectible in hand (both hands rip the flap)
+      g.fp?.openBox(it.obj.getWorldPosition(new THREE.Vector3()), 2);
       const obj = g.held.release().obj;
       const wp = obj.getWorldPosition(new THREE.Vector3());
       obj.parent?.remove(obj);

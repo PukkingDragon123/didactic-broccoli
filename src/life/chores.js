@@ -266,6 +266,7 @@ export class Chores {
           return { key: '', text: 'Dusty counter', sub: "Grandpa's rag is by the sink" };
         },
         use: () => (g.held.holding('rag') && g.held.item.data.wet ? undefined : false),
+        anim: 'wipe', // (src/game/FPBody.js: circles under the palm, the other hand braced)
         hold: {
           canStart: () => g.held.holding('rag') && g.held.item.data.wet,
           start: () => { pt.next = 0; },
@@ -398,7 +399,8 @@ export class Chores {
 
   openJunk(st) {
     const g = this.game, f = this.f, J = st.J;
-    this.hand(st.m.position.clone().add(V(0, 0.38, 0)));
+    const fp = this.game.fp;
+    if (fp?.live) fp.openBox(st.m.position.clone().add(V(0, 0.38, 0)), 2); else this.hand(st.m.position.clone().add(V(0, 0.38, 0)));
     audio.play('boxOpen', { pos: st.m.position, vol: 0.9 });
     g.interaction.remove(st.m);
     st.m.parent?.remove(st.m);
@@ -463,6 +465,7 @@ export class Chores {
       use: () => {
         if (!g.held.holding('coin_float')) return false;
         g.held.consume();
+        g.fp?.countCoins(hit.position.clone().add(V(0, 0.02, 0)), 0.55); // tip them in, then count them out
         audio.play('coinPour', { pos: hit.position, vol: 1 });
         this.coins.visible = true;
         g.effects.sparks({ pos: hit.position.clone().add(V(0, 0.06, 0)), count: 10, colors: [0xffffff, 0xd8dbe2], speed: 0.4, size: 0.01, star: 1 });

@@ -100,7 +100,9 @@ export function avatarSpec(a) {
   const hc = hex(col(LOOK.hairCol, a.hairCol));
   spec.hair = { style: a.hair, col: hc, part: 1, volume: 1 };
   spec.hair.hi = hc[0] < 80 ? mixc(hc, [176, 180, 214], 0.75) : mixc(hc, [255, 244, 222], 0.55);
-  spec.face = { ...spec.face, stubble: 0, wrinkles: 0, spots: 0, mustache: false, makeup: f ? { liner: 0.25, lash: 0.6, blush: [236, 140, 140] } : null, lipstick: null, blush: f ? 0.4 : 0.28, browW: f ? 1 : 1.1, lid: 'double', tilt: 0.5 };
+  // (the player's face: a clean, even face type, not a seeded passer-by's moles and bags; the LOOK options shape it)
+  spec.face = { ...spec.face, eyeShape: 'almond', browShape: f ? 'arched' : 'straight', nose: f ? 'small' : 'straight', mouthShape: 'even', jaw: f ? 'round' : 'square', chinW: 1, chinZ: 0, earK: 1, noseK: 1, bags: 0, moles: [], freckles: 0, cheekLine: 0, ink: 1,
+    stubble: 0, wrinkles: 0, spots: 0, mustache: false, makeup: f ? { liner: 0.25, lash: 0.6, blush: [236, 140, 140] } : null, lipstick: null, blush: f ? 0.4 : 0.28, browW: f ? 1 : 1.1, lid: 'double', tilt: 0.5 };
   // face features (eye shape, brows, cheeks multiply / replace the defaults above), eye colour
   const br = opt(LOOK.brows, a.brows).f;
   Object.assign(spec.face, opt(LOOK.eyes, a.eyes).f, opt(LOOK.cheeks, a.cheeks).f, br.browW ? { ...br, browW: br.browW * spec.face.browW } : br);

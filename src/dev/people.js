@@ -259,16 +259,21 @@ else if (show === 'crowd') {
   camera.position.set(0, 1.6, 2.5); camera.lookAt(0, 1.0, -8); camTarget.set(0, 1.0, -8);
   const gl = R.renderer.getContext();
   const step = (f) => hs.forEach((hm, i) => hm.update(1 / 60, { speed: i % 3 ? 1.2 : 0, talking: i % 4 === 0, lookAt: i % 2 ? camera.position : null }));
-  for (let f = 0; f < 10; f++) { step(f); R.render(1 / 60, f / 60); }
+  // (&post=1: through the game's post stack; default: the scene pass alone, shadows included, so the people's cost shows)
+  const draw = (f) => (Q.has('post') ? R.render(1 / 60, f / 60) : R.renderer.render(scene, camera));
+  for (let f = 0; f < 10; f++) { step(f); draw(f); }
   gl.finish();
   let tu = 0, tr = 0;
+  const ft = [], px = new Uint8Array(4);
   for (let f = 0; f < F; f++) {
     const a = performance.now(); step(f); const b = performance.now();
-    R.render(1 / 60, (10 + f) / 60); gl.finish(); const c = performance.now();
-    tu += b - a; tr += c - b;
+    draw(10 + f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const c = performance.now(); // (readPixels: a hard sync)
+    tu += b - a; tr += c - b; ft.push(c - a);
   }
+  ft.sort((x, y) => x - y);
+  const best = ft[Math.floor(F / 2)];
   const tris = hs.reduce((a, h) => a + h.tris, 0), drawn = R.renderer.info.render.triangles;
-  const out = `${N} people: update ${(tu / F).toFixed(2)} ms + render ${(tr / F).toFixed(2)} ms per frame (${((tu + tr) / F).toFixed(2)} ms), ${(tris / N).toFixed(0)} tris each near, ${drawn} tris drawn last frame`;
+  const out = `${N} people: update ${(tu / F).toFixed(2)} ms + render ${(tr / F).toFixed(2)} ms per frame (${((tu + tr) / F).toFixed(2)} ms avg, median ${best.toFixed(2)}), ${(tris / N).toFixed(0)} tris each near, ${drawn} tris drawn last frame`;
   tile(W, Hh, out, '', () => { only(hs); camera.position.set(0, 1.6, 2.5); camera.lookAt(0, 1.0, -8); camTarget.set(0, 1.0, -8); });
   console.log(out); window.__perf = out;
 }

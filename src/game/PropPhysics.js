@@ -29,10 +29,12 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _box = new THREE.Box3
 const DOWN = new THREE.Vector3(0, -1, 0);
 
 // what counts as a loose thing (matched on the prop id and its model id)
-const INCLUDE = /(cup|mug|bottle|ramune|_can|can_|^can|tin|jar|box|carton|crate|toy|capsule|book|ledger|news|paper|magazine|manga|tool|wrench|hammer|cushion|pillow|zabuton|puff|bucket|pail|piggy|plush|teddy|bear|doll|ball|basket|bag|sack|kettle|thermos|teapot|radio|cassette|boombox|tape|phone|helmet|daruma|maneki|batter|spray|paint|jerry|milk|watering|robot|train|soroban|camera|cactus|planter|plant_small|pot\b|_pot|dustpan|stool|fan\b|_fan|noodle|bowl|glass|vase|rag|cone|figure|kokeshi|clock|lunch|bento|snack|candy|drink|soda|juice|beer|sake|tea|coffee|tray|tub|cooler|pan\b|_pan|ladle|sponge|brush|shoe|sandal|geta|umbrella|hat|cap\b|_cap|glove|towel|cloth|scarf|plushie|keg|apple|melon|fruit|veg|lantern_s|frame_s)/;
-const EXCLUDE = /(shelf|rack|desk|table|bench|cabinet|machine|fridge|vend|door|window|sign|poster|calendar|mirror|dartboard|jacket|curtain|bicycle|bike|bulb|chochin|lantern(?!_s)|chest|ladder|hand_truck|truck|register|cointray|coin_tray|\btv|_tv|wastebin|_bin|bin_|broombin|cart\b|counter|stand|post|pole|board|tree|bush|hedge|wall|fence|^gk_|fire_alarm|heater|aircon|meter|mailbox|kamidana|shrine|altar|bed\b|sofa|tatami|futon|rug|_mat|mat_|car\b|_car|van\b|scooter|moto|light|wire|cable|pipe|vent|stair|step|crane|tyre|tire|workbench|gate|roof|awning|noren|banner|flag|kotatsu|chabudai|tansu|wardrobe|piano|cooker|microwave|stove|sink|toilet|bath|washer|dryer|safe\b|atm|phone_booth|booth|shutter|garage|house|building|tank|drum|pallet)/;
+const INCLUDE = /(cup|mug|bottle|ramune|_can|can_|^can|tin|jar|box|carton|crate|toy|capsule|book|ledger|news|paper|magazine|manga|tool|wrench|hammer|cushion|pillow|zabuton|puff|bucket|pail|piggy|plush|teddy|bear|doll|ball|basket|bag|sack|kettle|thermos|teapot|radio|cassette|boombox|tape|phone|helmet|daruma|maneki|batter|spray|paint|jerry|milk|watering|robot|train|soroban|camera|cactus|planter|plant_small|pot\b|_pot|dustpan|stool|fan\b|_fan|noodle|bowl|glass|vase|rag|cone|figure|kokeshi|clock|lunch|bento|snack|candy|drink|soda|juice|beer|sake|tea|coffee|tray|tub|cooler|pan\b|_pan\b|ladle|sponge|brush|shoe|sandal|geta|umbrella|hat|cap\b|_cap|glove|towel|cloth|scarf|plushie|keg|apple|melon|fruit|veg|lantern_s|frame_s)/;
+const EXCLUDE = /(shelf|rack|desk|table|bench|cabinet|machine|fridge|vend|door|window|sign|poster|calendar|mirror|dartboard|jacket|curtain|bicycle|bike|bulb|chochin|lantern(?!_s)|chest|ladder|hand_truck|truck|register|cointray|coin_tray|\btv|_tv|wastebin|_bin|bin_|broombin|cart\b|counter|stand|post|pole|board|tree|bush|hedge|wall|fence|^gk_|fire_alarm|heater|aircon|meter|mailbox|kamidana|shrine|altar|bed\b|sofa|tatami|futon|rug|_mat|mat_|car\b|_car|van\b|scooter|moto|light|wire|cable|pipe|vent|stair|step|crane|tyre|tire|workbench|gate|roof|awning|noren|banner|flag|kotatsu|chabudai|tansu|wardrobe|piano|cooker|microwave|stove|sink|toilet|bath|washer|dryer|safe\b|atm|phone_booth|booth|shutter|garage|house|building|tank|drum|pallet|cat\b|cat_|stray|dog|pigeon|bird|crow|fountain|fire_|spring|panda|rider|statue|jizo|bollard)/;
 // material guesses: density of the bounds (kg/m^3), friction, bounce, impact sound
 const MATS = [
+  [/stool/, { d: 55, f: 0.55, e: 0.1, s: 'wood' }],
+  [/fan|jerry|crate|planter|bucket|pail/, { d: 90, f: 0.5, e: 0.12, s: 'metal' }],
   [/plush|teddy|bear|doll|cushion|pillow|zabuton|puff|towel|cloth|scarf|glove|hat|cap|rag|sponge|bag|sack/, { d: 70, f: 0.85, e: 0.04, s: 'soft' }],
   [/bottle|ramune|glass|jar|vase|bowl|cup|mug|teapot|piggy|maneki|kokeshi|ceramic/, { d: 420, f: 0.42, e: 0.22, s: 'glass' }],
   [/can|tin|kettle|thermos|tool|wrench|hammer|helmet|radio|fan|camera|jerry|spray|paint|batter|pan|ladle|boombox|cassette|clock|robot|train|tray|bucket|pail|watering|dustpan/, { d: 380, f: 0.45, e: 0.18, s: 'metal' }],
@@ -149,7 +151,7 @@ export class PropPhysics {
         const c = {
           key, id, name, im, e, idx: i, lc: lc.clone().multiply(_s), scale: _s.clone(), half: size.clone().multiplyScalar(0.5).max(_v.set(0.008, 0.008, 0.008)),
           pos: _p.clone().add(lc.clone().multiply(_s).applyQuaternion(_q)), quat: _q.clone(), mat, state: 'idle', body: null, mesh: null,
-          mass: THREE.MathUtils.clamp(vol * mat.d, 0.04, 14),
+          mass: THREE.MathUtils.clamp(vol * mat.d * 0.55, 0.04, 9), // (the bounds are mostly air round a real shape)
         };
         // a moved prop from the save goes where it was left
         const mv = this.s.moved[key];
@@ -282,16 +284,7 @@ export class PropPhysics {
   }
 
   /** Does c sit inside a static box (then it's built in: leave it)? */
-  embedded(c) {
-    const h = c.half, r = Math.max(h.x, h.y, h.z);
-    const near = this.ph.query(c.pos.x - r, c.pos.y - r, c.pos.z - r, c.pos.x + r, c.pos.y + r, c.pos.z + r, []);
-    if (!near.length) return false;
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
-      _v.set(sx * Math.max(0, h.x - 0.02), sy * Math.max(0, h.y - 0.02), sz * Math.max(0, h.z - 0.02)).applyQuaternion(c.quat).add(c.pos);
-      for (const k of near) if (k.tag !== 'patch' && k.contains(_v, -0.004)) return true;
-    }
-    return false;
-  }
+  embedded(c) { return this.ph.embedded(c.pos, c.quat, c.half, 0.02, 'patch'); }
 
   // ------------------------------------------------------------------ extract / stow
   extract(c, depth = 0) {
@@ -430,7 +423,7 @@ export class PropPhysics {
   }
   decorPiece(p) {
     const def = p.def, d = p.data;
-    if (this.decor.has(p) || d.wall || d.on || def.top || def.block || def.mount !== 'surface' || p.feature?.storage) return;
+    if (this.decor.has(p) || d.wall || d.on || def.top || def.block || def.mount !== 'surface' || /^(register|vacuum|storage|catbed|tv|neon|poster|calendar|rug|seat|table)$/.test(def.feature || '')) return;
     const root = p.root;
     root.updateMatrixWorld(true);
     _m2.copy(root.matrixWorld).invert();
@@ -445,9 +438,12 @@ export class PropPhysics {
       key: 'decor:' + d.uid, id, name: def.name, decor: p, lc, scale: new THREE.Vector3(1, 1, 1), half: size.multiplyScalar(0.5).max(_v.set(0.01, 0.01, 0.01)),
       pos: lc.clone().applyQuaternion(q).add(root.position), quat: q, mat, state: 'live', mass: THREE.MathUtils.clamp(size.x * size.y * size.z * 8 * mat.d, 0.1, 10),
     };
-    if (this.embedded(c)) return;
+    if (p.collider) p.collider.enabled = false; // (its own static box doesn't count)
+    const emb = this.embedded(c);
+    if (p.collider) p.collider.enabled = true;
+    if (emb) return;
     // its static box goes; the piece now rests on whatever it stands on
-    if (p.collider) { g_removeCollider(this.ph, p); }
+    if (p.collider) g_removeCollider(this.ph, p);
     const sup = this.support(c);
     if (sup?.patch) this.addPatch(sup.patch.point, this.footprint(c), sup.patch.box);
     c.body = this.ph.addBoxBody({
@@ -456,12 +452,13 @@ export class PropPhysics {
       userData: { cand: c, onSleep: () => this.slept(c), onLost: () => this.lost(c) },
     });
     this.decor.set(p, c);
-    // the piece keeps its own handler (LMB uses it, RMB packs it); hold G to grab it
-    p.grab = c;
+    // the piece keeps its own handler (a click uses it, RMB packs it); holding the click grabs it (Interaction)
+    root.userData.grabBody = () => c.body;
   }
   decorDrop(p, c) {
-    if (c.body) this.ph.removeBoxBody(c.body);
+    if (c.body) { if (this.game.drag?.body === c.body) this.game.drag.end(true); this.ph.removeBoxBody(c.body); }
     c.body = null;
+    delete p.root.userData.grabBody;
     this.decor.delete(p);
   }
   decorMoved(c) {
@@ -489,6 +486,12 @@ export class PropPhysics {
         if (this.live.size >= MAX_LIVE) break;
         this.extract(c);
         if (++n >= 12) break;
+      }
+      // a decor piece moved by the builder (or rebuilt): its body starts again from where it is now
+      for (const [p, c] of this.decor) {
+        const b = c.body;
+        if (!b?.sleeping || b.userData.grabbed) continue;
+        if (!p.root.parent || p.collider || b.toWorld(c.lc.clone().negate(), _v).distanceTo(p.root.position) > 0.01) { this.decorDrop(p, c); if (p.root.parent && g.decor?.pieces.get(p.data.uid) === p) { if (p.collider) g_removeCollider(this.ph, p); this.decorPiece(p); } }
       }
       for (const c of this.live) {
         const b = c.body;

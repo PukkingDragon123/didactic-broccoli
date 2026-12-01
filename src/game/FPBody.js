@@ -10,7 +10,13 @@
 //    capsule, figure on the palm, broom in both fists...) and act out contextual actions: coin, crank, twist, notebook
 //    pages, broom, wrench, lifting, pouring (the carton tips in your grip), flyers, the shutter key, taps on switches,
 //    stroking the cat (in your arms or where she sits: you crouch and run a palm from her head down her back), a flinch
-//    when she swats, and an open-palm slap when you click with an empty hand (FPBody.slap). Empty hands rest low in
+//    when she swats, and an open-palm slap when you click with an empty hand (FPBody.slap). Chores have their own
+//    weighty, eased motions (WORK below): wiping and scrubbing (the cloth under the palm, the other hand braced on the
+//    surface), sweeping and mopping (both fists on the handle), tipping a carton into a machine, washing a bowl,
+//    watering a plant (the can lifted and tipped, the other hand under it), opening a box (both hands hook the flaps
+//    and pull them apart), stocking a shelf (the hand rides the item in, presses it home, lets go), counting coins
+//    (index finger sliding them out one by one) and turning a key; and the free hand holds whatever you drag (Drag.js,
+//    the grab point). Empty hands rest low in
 //    the corners, breathe and swing with your stride. Every change of what a hand does is an eased move along a slight
 //    arc, fingers opening on the way to a grip; the whole viewmodel lags a touch behind the head's accelerations, so it
 //    has weight. After cutscenes / the PC the hands rise back into view.
@@ -627,6 +633,24 @@ export class FPBody {
 
   freeHand() { const it = this.game.held.item; return it && it.obj.visible && !this.game.held.reading ? 0 : 1; }
 
+  /** A box being opened (obj: in your hands or in the world): stage 1 slits the tape (a quick stroke along the seam),
+   *  stage 2 (or a lid / mailer) has both hands hook the flaps and pull them apart. */
+  openBox(obj, stage = 2) {
+    if (!this.live || !obj) return;
+    const at = V();
+    if (obj.isVector3) this.toAnchor(obj, at);
+    else { this.frame(obj); this.ip(0.5, 1, 0.5, at); }
+    if (stage <= 1) this.play('tap', 0.5, { at, hand: 1 });
+    else this.play('boxOpen', 1.05, { at, hw: obj.isVector3 ? 0.15 : Math.min(0.2, Math.max(this.size(0), this.size(2)) * 0.5) });
+  }
+
+  /** Count coins out at the world point p (the cash tray). */
+  countCoins(p, delay = 0) {
+    if (!this.live || !finite(p)) return;
+    const go = () => { if (this.live) this.play('count', 1.7, { at: this.toAnchor(p, V()), hand: 1 }); };
+    if (delay) this.game.tweens.wait(delay, go); else go();
+  }
+
   toAnchor(world, out) { return out.copy(world).applyMatrix4(this.anchorInv); }
   dirToAnchor(world, out) { return out.copy(world).transformDirection(this.anchorInv); }
 
@@ -660,9 +684,11 @@ export class FPBody {
     if (!this.rig.visible) { this.unstash(); if (this.act) this.endAct(); return; }
     this.props.wrench.visible = this.props.flyer.visible = false;
     this.flyerK = 0;
+    this.tipBox(dt);
     for (const H of this.hands) this.pose(H);
     this.applyStash(dt);
     for (const H of this.hands) this.blend(H, dt);
+    this.carryCloth(dt);
     for (const H of this.hands) this.solve(H);
     this.placeFlyer();
     // looking down with empty hands, the arms are drawn with the world (depth-tested against your body) rather than
@@ -763,6 +789,12 @@ export class FPBody {
     if (finite(g.interaction.hover?.hit?.point)) this.lastHover = (this.lastHover || V()).copy(g.interaction.hover.hit.point);
     // capsule tossed away with Q
     if (held.tossed && held.tossed !== this.tossSeen) { this.tossSeen = held.tossed; if (this.rig.visible && !this.act) this.play('toss', 0.55); }
+    // something put away (on a shelf, a surface, into a box): the hand rides it in, presses it home and lets go
+    if (held.flight && held.flight !== this.flightSeen) {
+      this.flightSeen = held.flight;
+      const fl = held.flight;
+      if (this.rig.visible && !this.act && fl.kind !== 'capsule' && fl.kind !== 'cat') this.play('stock', fl.dur + 0.42, { fl, land: fl.dur });
+    }
     // clicks on things with a free hand: reach out and press (decided a frame later, once the click has done its thing)
     if (this.tap) {
       const T = this.tap; this.tap = null;
@@ -859,11 +891,19 @@ export class FPBody {
   /** Fill W for hand H; returns a key naming what the hand is doing (a change starts a cross-fade). */
   choose(H, W) {
     const g = this.game, held = g.held, it = held.item, nb = g.notebook, a = this.act, R = H.h === 1;
+    // dragging a loose thing (src/game/Drag.js): the free hand holds on to the grab point
+    if (g.drag?.active) {
+      if (this.dragHand == null) this.dragHand = this.freeHand();
+      if (H.h === this.dragHand) return this.grabPose(H, W);
+    } else this.dragHand = null;
     // timed actions first
     if (a) {
       const r = this.actPose(a, H, W);
       if (r) return r;
     }
+    // chores done by holding the button (wiping, scrubbing, pouring capsules in, washing up...)
+    const wk = this.workKind();
+    if (wk) { const r = this.workPose(wk, H, W); if (r) return r; }
     // stroking the cat where she sits: the free hand, palm down, from her head along her back
     const pet = g.street?.petting;
     if (pet && H.h === this.freeHand()) return this.strokePose(pet, H, W);
@@ -1074,6 +1114,14 @@ export class FPBody {
       const palm = this.idir(...N(-0.45, 0.6, 0.45, _v4).applyQuaternion(_q).toArray(), a).clone(), dir = this.idir(...N(-0.6, 0.35, -0.8, _v4).applyQuaternion(_q).toArray(), _v2).clone();
       this.setGrip(H, W, c, palm, dir, F_PINCH, { at: this.PINCH });
       return 'pinch';
+    }
+    if (tool === 'watering_can') {
+      // fist round the top handle, the rose pointing ahead
+      this.idir(0, 1, 0, up);
+      const sx = this.size(0), sz = this.size(2);
+      this.ip(sx > sz ? 0.42 : 0.5, 0.97, sx > sz ? 0.5 : 0.42, c).addScaledVector(up, -0.006);
+      this.barGrip(H, W, c, this.idir(sx > sz ? 1 : 0, 0, sx > sz ? 0 : 1, _v2), [0.86, 0, 0.7, 0.5, 0, 0]);
+      return 'can';
     }
     if (tool === 'milk') {
       // wrapped round the carton's lower half from the right, fingers round the back, thumb on the front corner
@@ -1377,8 +1425,223 @@ export class FPBody {
         this.mixPose(W, B, T, w, w, w);
         return 'flinch';
       }
+      case 'boxOpen': {
+        // both hands hook under the flaps' edges, a tug, then pull them apart and up (the wrists roll outwards with
+        // the flaps), a beat, and back
+        const B = this.basePose(H), T = this.tgt, Q = this.tgt2, P = this._pv;
+        const sd = R ? 1 : -1, hw = a.hw || 0.15;
+        const at = P[2].copy(a.at), d = at.length(), max = 0.52 * this.bs;
+        if (d > max) at.multiplyScalar(max / d);
+        const c0 = P[0].copy(at).add(_v.set(sd * hw * 0.55, 0.012, 0.03));
+        this.setGrip(H, T, c0, N(-sd * 0.25, -1, 0.15, _v4).clone(), N(-sd * 0.25, -0.1, -1, _v2).clone(), [0.58, 0.15, 0.45, 0.3, 0, 0.2]);
+        const c1 = P[1].copy(at).add(_v.set(sd * (hw * 0.55 + 0.13), 0.11, 0.05));
+        this.setGrip(H, Q, c1, N(sd * 0.85, -0.35, 0.1, _v4).clone(), N(sd * 0.35, 0.55, -1, _v2).clone(), [0.62, 0.1, 0.5, 0.35, 0, 0.3]);
+        const w1 = inOutCubic(k / 0.3), w2 = outCubic((k - 0.36) / 0.26), w3 = inOutCubic((k - 0.74) / 0.26);
+        this.mixPose(W, B, T, w1, smooth(w1 * 1.2), w1);
+        W.p.y -= 0.008 * bell((k - 0.28) / 0.1); // the tug (the tape gives)
+        this.mixPose(W, W, Q, w2, w2, w2);
+        this.mixPose(W, W, B, w3, w3, w3);
+        if (k > 0.36 && !a.ripped) { a.ripped = true; audio.play('flap', { vol: 0.5 }); }
+        return 'boxOpen';
+      }
+      case 'stock': {
+        // the hand rides the item to its place, presses it home, the fingers open and it draws back
+        const fl = a.fl, obj = fl.obj;
+        const both = fl.kind === 'box' || fl.pose === 'box';
+        if (!R && !both) return null;
+        const B = this.basePose(H), T = this.tgt;
+        if (!obj.parent || !this.gripPose(obj, fl.kind, fl.data, fl.pose, H, T)) return null;
+        const land = a.land / a.dur, after = clamp((k - land) / (1 - land), 0, 1);
+        const into = _v2.copy(T.p).normalize();
+        T.p.addScaledVector(into, 0.012 * bell(after / 0.35));
+        const open = win(after, 0.15, 0.45);
+        T.f[0] -= open * 0.3; T.f[1] += open * 0.25; T.f[2] -= open * 0.3;
+        if (after > 0.3 && !a.pressed) { a.pressed = true; if (fl.kind === 'toy') audio.play('place', { vol: 0.25 }); }
+        const w0 = inOutCubic(k / 0.18), w3 = inOutCubic((after - 0.4) / 0.6);
+        this.mixPose(W, B, T, w0, w0, w0);
+        this.mixPose(W, W, B, w3, w3, w3);
+        return 'stock';
+      }
+      case 'count': {
+        // coins counted out of the tray: the index slides them one by one towards you (a click each), the other hand
+        // cupped beside with the rest
+        const B = this.basePose(H), T = this.tgt, P = this._pv;
+        const at = P[2].copy(a.at), d = at.length(), max = 0.5 * this.bs;
+        if (d > max) at.multiplyScalar(max / d);
+        const counting = H.h === (a.hand ?? 1);
+        if (!counting) {
+          const side = (a.hand ?? 1) === 1 ? -1 : 1; // beside the counting hand
+          P[0].copy(at).add(_v.set(side * 0.14, 0.06, 0.07));
+          this.setGrip(H, T, P[0], N(-side * 0.15, 1, 0.2, _v4).clone(), N(-side * 0.45, 0.1, -1, _v2).clone(), [0.45, 0.2, 0.35, 0.2, 0, 0.35], { ext: 0.75 });
+          const w = inOutCubic(k / 0.2) * (1 - inOutCubic((k - 0.82) / 0.18));
+          this.mixPose(W, B, T, w, w, w);
+          return 'cup';
+        }
+        const n = 5, span = 0.72, u = clamp((k - 0.14) / span, 0, 0.9999), i = Math.floor(u * n), ph = u * n - i;
+        P[0].copy(at).add(_v.set(-0.045 + i * 0.022, 0, -0.03));
+        // press down on a coin, slide it towards you, lift and move to the next
+        const press = k > 0.14 && k < 0.14 + span ? smooth(ph / 0.25) * (1 - smooth((ph - 0.7) / 0.3)) : 0;
+        P[0].z += 0.028 * smooth((ph - 0.25) / 0.45) * (k < 0.14 + span ? 1 : 0);
+        P[0].y += 0.018 * (1 - press);
+        this.setGrip(H, T, P[0], N(H.sd * 0.15, -1, 0.25, _v4).clone(), N(-H.sd * 0.1, -0.35, -1, _v2).clone(), F_TAP, { at: this.TIP });
+        if (press > 0.9 && a.last !== i) { a.last = i; audio.play('coinClink', { vol: 0.6, v: 0.7 }); }
+        const w = inOutCubic(k / 0.14) * (1 - inOutCubic((k - 0.86) / 0.14));
+        this.mixPose(W, B, T, w, smooth(w * 1.2), w);
+        return 'count';
+      }
+      case 'water': {
+        // the can lifted out towards the plant and tipped (a slow pour, a little shake at the end), the other hand
+        // under its belly carrying the weight
+        const o = a.obj;
+        if (!o?.parent) return null;
+        const lift = inOutCubic(k / 0.3), tip = smoother((k - 0.22) / 0.25) * (1 - smoother((k - 0.8) / 0.2)), back = inOutCubic((k - 0.78) / 0.22);
+        if (R) {
+          const P = this._pv, at = P[3].copy(a.at), d = at.length(), max = 0.5 * this.bs;
+          if (d > max) at.multiplyScalar(max / d);
+          o.position.copy(a.p0).lerp(at, lift * (1 - back));
+          o.position.y += Math.sin(this.t * 19) * 0.0015 * tip;
+          o.quaternion.copy(a.q0).multiply(_q.setFromAxisAngle(Z, -0.78 * tip));
+          if (tip > 0.5 && !a.poured) { a.poured = true; }
+          return null; // the right fist stays on the handle (gripPose)
+        }
+        const B = this.basePose(H), T = this.tgt;
+        this.frame(o);
+        this.ip(0.62, 0, 0.5, _c);
+        _c.y -= 0.006;
+        this.setGrip(H, T, _c, N(0.15, 1, 0.1, _v4).clone(), N(0.35, 0.1, -1, _v2).clone(), [0.35, 0.3, 0.3, 0.2, 0, 0.3], { ext: 0.6 });
+        const w = inOutCubic((k - 0.08) / 0.25) * (1 - back);
+        this.mixPose(W, B, T, w, w, w);
+        return 'support';
+      }
       default: return null;
     }
+  }
+
+  // ------------------------------------------------------------------ dragging
+  /** The free hand on the grab point of the thing you drag: a fist round it, palm towards its middle; out of reach,
+   *  the arm stretches towards it as far as it goes. */
+  grabPose(H, W) {
+    const g = this.game, dr = g.drag, b = dr.body, P = this._pv;
+    if (!dr.anchor(P[0])) return this.freePose(H, W);
+    const c = this.toAnchor(P[0], _c);
+    const S = H.shoulder, arm = (this.la + this.lc) * this.bs * 0.9;
+    const d = _v2.subVectors(c, S), L = d.length();
+    if (L > arm) c.copy(S).addScaledVector(d, arm / L);
+    const mid = this.toAnchor(P[1].copy(b.pos), P[1]);
+    const palm = _v3.subVectors(mid, this.toAnchor(P[0], P[2]));
+    if (palm.lengthSq() < 1e-6) palm.set(0, -1, 0);
+    palm.normalize();
+    // fingers point away from you, across the palm
+    const dir = _v4.set(-H.sd * 0.25, 0.1, -1).addScaledVector(palm, -_v4.dot(palm));
+    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1);
+    dir.normalize();
+    // heavier things: a tighter grip
+    const tight = clamp(b.mass / 6, 0, 1);
+    this.setGrip(H, W, c, palm.clone(), dir.clone(), [0.62 + tight * 0.25, 0.15, 0.55, 0.35, 0, 0.25], { ext: 0.35 });
+    return 'grab';
+  }
+
+  // ------------------------------------------------------------------ chores held down (WORK)
+  workKind() {
+    const g = this.game, ho = g.interaction.holding, it = g.held.item;
+    if (g.work?.kind) return g.work.kind; // set by a system (the ramen sink)
+    if (!ho || ho.handler === g.drag?.holdHandler) return null;
+    if (ho.handler.anim) return ho.handler.anim;
+    const m = g.machines.find((x) => x.root === ho.obj);
+    if (m) return m.holdMode === 'pour' ? 'restock' : null;
+    if (it?.kind === 'tool') {
+      const id = it.data.id;
+      if (id === 'rag') return 'wipe';
+      if (id === 'sponge') return 'scrub';
+    }
+    return null;
+  }
+
+  /** Hand poses for the held-down chores. Returns a key, or null for the usual pose. */
+  workPose(kind, H, W) {
+    const g = this.game, R = H.h === 1, P = this._pv, c = _c;
+    if (kind === 'wipe' || kind === 'scrub') {
+      const ho = g.interaction.holding, it = g.held.item;
+      const pt = ho?.hit?.point;
+      if (!finite(pt) || !it?.obj.visible) return null;
+      // the surface: its normal and two directions along it (anchor space)
+      const nW = ho.hit.face ? P[0].copy(ho.hit.face.normal).transformDirection(ho.hit.object.matrixWorld) : P[0].set(0, 1, 0);
+      const n = this.dirToAnchor(nW, P[1]).clone();
+      if (n.dot(this.toAnchor(pt, P[2])) > 0) n.negate();
+      const t1 = P[2].set(1, 0, 0).addScaledVector(n, -n.x).normalize();
+      const t2 = P[3].crossVectors(n, t1).normalize();
+      if (t2.z > 0) t2.negate();
+      this.toAnchor(pt, c);
+      const d = c.length(), max = 0.56 * this.bs;
+      if (d > max) c.multiplyScalar(max / d);
+      if (R) {
+        // circles (wiping) or quick strokes (scrubbing), pressed into the surface, weight leaning into the push
+        const sp = kind === 'scrub' ? 8 : 5.2, ph = this.t * sp;
+        const ox = kind === 'scrub' ? Math.sin(ph) * 0.055 : Math.cos(ph) * 0.07, oy = kind === 'scrub' ? Math.sin(ph * 2) * 0.008 : Math.sin(ph) * 0.045;
+        c.addScaledVector(t1, ox).addScaledVector(t2, oy).addScaledVector(n, 0.016 - 0.004 * (0.5 + 0.5 * Math.sin(ph)));
+        const along = _v4.copy(t2).addScaledVector(t1, -0.25 - Math.sin(ph) * 0.15).normalize();
+        this.setGrip(H, W, c, _v5.copy(n).negate().clone(), along.clone(), [0.22, 0.28, 0.25, 0.1, 0, 0.15], { ext: 0.55 });
+        this.cloth = { obj: it.obj, n: n.clone(), ph, H };
+        return 'wipe';
+      }
+      // the other hand braced flat on the surface beside it
+      c.addScaledVector(t1, -0.25).addScaledVector(t2, 0.04).addScaledVector(n, 0.012);
+      if (c.distanceTo(H.shoulder) > (this.la + this.lc) * this.bs * 0.92) return null;
+      this.setGrip(H, W, c, _v5.copy(n).negate().clone(), _v4.copy(t2).addScaledVector(t1, 0.35).normalize().clone(), [0.08, 0.5, 0.25, 0.08, 0, 0.08], { ext: 0.6 });
+      return 'brace';
+    }
+    if (kind === 'wash') {
+      const w = g.work, sp = w.obj, bowl = w.bowl;
+      if (!sp?.parent) return null;
+      if (R) {
+        sp.updateWorldMatrix(true, false);
+        this.toAnchor(P[0].setFromMatrixPosition(sp.matrixWorld), c);
+        c.y += 0.022;
+        this.setGrip(H, W, c, N(0.1, -1, 0.15, _v4).clone(), N(-0.3, -0.2, -1, _v2).clone(), [0.55, 0.2, 0.5, 0.3, 0, 0.25], { ext: 0.45 });
+        return 'wash';
+      }
+      if (!bowl?.parent) return null;
+      // fingers over the bowl's near-left rim, thumb inside: holding it steady in the basin
+      this.frame(bowl);
+      this.ip(0.1, 0.85, 0.75, c);
+      const inward = _v4.subVectors(this.ip(0.5, 0.6, 0.5, P[2]), c).normalize();
+      this.setGrip(H, W, c, inward.clone(), N(0.2, -0.7, -0.6, _v2).clone(), [0.55, 0.25, 0.6, 0.3, 0, 0.3]);
+      return 'rim';
+    }
+    return null; // restock / mop / sweep move the held thing itself (tipBox, Held); the grips follow it
+  }
+
+  /** Tipping a capsule carton into a machine (held LMB to pour): lifted, tipped forward over the top, shaken. */
+  tipBox(dt) {
+    const g = this.game, it = g.held.item, T = this.tip || (this.tip = { k: 0, obj: null, p: V(), q: new THREE.Quaternion() });
+    const on = this.workKind() === 'restock' && it?.kind === 'box' && it.obj.visible && !g.held.trans;
+    if (on && T.obj !== it.obj) { T.obj = it.obj; T.p.copy(it.obj.position); T.q.copy(it.obj.quaternion); T.k = 0; }
+    if (!T.obj) return;
+    T.k = clamp(T.k + (on ? dt / 0.45 : -dt / 0.35), 0, 1);
+    const o = T.obj, e = smoother(T.k);
+    if (T.k <= 0 || o !== it?.obj) { if (o === it?.obj) { o.position.copy(T.p); o.quaternion.copy(T.q); } T.obj = null; return; }
+    o.position.copy(T.p).add(_v.set(-0.02 * e, 0.13 * e + Math.sin(this.t * 22) * 0.003 * e, -0.1 * e));
+    o.quaternion.copy(T.q).premultiply(_q.setFromAxisAngle(X, -0.62 * e + Math.sin(this.t * 11) * 0.03 * e));
+  }
+
+  /** The rag / sponge rides under the wiping palm (and goes back into the hand's usual hold after). */
+  carryCloth() {
+    const C = this.cloth, g = this.game;
+    this.cloth = null;
+    if (!C) {
+      if (this.clothObj) { if (g.held.item?.obj === this.clothObj) g.held.startTrans(g.held.pose, 0.3); this.clothObj = null; }
+      return;
+    }
+    const O = C.H.out, k = this.k * this.bs, sd = C.H.sd;
+    // the palm centre from the wrist (wrist() backwards)
+    _v.set(PALM_C[0] * sd * k, PALM_C[1] * k, PALM_C[2] * k).applyQuaternion(O.q);
+    const p = _v2.set(O.p.x - _v.x, O.p.y + _v.y, O.p.z - _v.z).addScaledVector(C.n, 0.006);
+    const o = C.obj;
+    if (g.held.trans) g.held.trans = null;
+    this.clothObj = o;
+    o.position.lerp(p, Math.min(1, this.dt * 25));
+    _q.setFromUnitVectors(Y, C.n);
+    o.quaternion.slerp(_q.multiply(_q2.setFromAxisAngle(Y, C.ph * 0.15)), Math.min(1, this.dt * 18));
   }
 
   // ------------------------------------------------------------------ the empty hand
@@ -1546,7 +1809,7 @@ export class FPBody {
     // rig space: anchor rotated 180° about y and scaled by the body
     // viewmodel shoulders sit low under the view (forearms rise from the bottom edge instead of looming over it);
     // reaching out into the world, or hanging at your sides when you look down, the arms move from your real shoulders
-    const real = FAR.test(H.src) || H.src === 'reach' ? 1 : H.src === 'free' ? this.lookDown : 0;
+    const real = FAR.test(H.src) || H.src === 'reach' || H.src === 'grab' ? 1 : H.src === 'free' ? this.lookDown : 0;
     H.sb += (real - H.sb) * Math.min(1, this.dt * 6);
     const sh = t[0].set(-sd * 0.2 * bs, -0.37 * bs, 0.02).lerp(H.shoulder, H.sb);
     H.bendS = (H.bendS || 0) + (H.bend * H.sb - (H.bendS || 0)) * Math.min(1, this.dt * 8);
@@ -1688,7 +1951,7 @@ export class FPBody {
   applyStash(dt) {
     const g = this.game, it = g.held.item, S = this.stash, a = this.act, ho = g.interaction.holding;
     // the right hand is needed elsewhere: crank, coin, repairs (and taps / flyers it does for you)
-    const onWorld = ho && (g.machines.some((m) => m.root === ho.obj) || (g.story?.covers && [...g.story.covers.values()].some((c) => c.box === ho.obj)));
+    const onWorld = ho && (g.machines.some((m) => m.root === ho.obj && m.holdMode !== 'pour') || (g.story?.covers && [...g.story.covers.values()].some((c) => c.box === ho.obj)));
     const on = !!it && it.obj.visible && it.obj.parent === g.held.anchor && !g.held.reading && !g.held.busy
       && (onWorld || !!this.coinMachine() || (a && (a.name === 'tap' || a.name === 'give') && a.hand === 1));
     if (S.obj && S.obj !== it?.obj) this.unstash();

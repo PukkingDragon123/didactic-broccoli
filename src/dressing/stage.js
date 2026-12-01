@@ -20,7 +20,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const FOCUS = {
   full: { y: 0.5, span: 1.2, orbit: 0 },
   upper: { y: 0.71, span: 0.64, orbit: 0.12 },
-  head: { y: 0.905, span: 0.36, orbit: 0.2 },
+  head: { y: 0.915, span: 0.46, orbit: 0.2 },
   legs: { y: 0.3, span: 0.76, orbit: -0.1 },
   feet: { y: 0.08, span: 0.42, orbit: -0.22 },
   back: { y: 0.66, span: 0.74, orbit: 0.3 },
@@ -87,7 +87,7 @@ export class Stage {
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NoToneMapping; // (the output pass does it)
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap; // (soft: the light's shadow.radius)
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x2e2030);
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 24);
@@ -112,7 +112,7 @@ export class Stage {
         tScene: { value: this.rt.texture }, tDepth: { value: this.rt.depthTexture }, uRes: { value: new THREE.Vector2(4, 4) },
         uNear: { value: this.camera.near }, uFar: { value: this.camera.far }, uWidth: { value: 1 }, uExposure: { value: 1.2 },
         uInk: { value: new THREE.Color(0x1c1016) }, uInkK: { value: new THREE.Color(0.24, 0.2, 0.28) }, uLift: { value: new THREE.Color(0.006, 0.005, 0.009) },
-        uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0x2e2030) },
+        uFade: { value: 1 }, uFadeCol: { value: new THREE.Color().setRGB(0x2e / 255, 0x20 / 255, 0x30 / 255, THREE.SRGBColorSpace).convertLinearToSRGB() },
       },
       vertexShader: OUT_VS, fragmentShader: OUT_FS, depthTest: false, depthWrite: false,
     });
@@ -125,7 +125,7 @@ export class Stage {
     this.yaw = REST_YAW; this.yawVel = 0; this.idleT = 0;
     this.poseYaw = null; this.poseT = 0;
     this.focus = 'full'; this.goal = { ...FOCUS.full }; this.cam = { ...FOCUS.full, pitch: 0.1 };
-    this.squashT = 1; this.hopT = 1; this.t = 0; this.fade = 0;
+    this.squashT = 1; this.hopT = 1; this.t = 0; this.fade = 1; // (fade: 0 = the plum the page fades up from)
     this.rectCSS = { x: 0, y: 0, w: innerWidth, h: innerHeight };
     this.me = null;
   }
@@ -138,7 +138,11 @@ export class Stage {
     sh.mapSize.setScalar(this.cheap ? 1024 : 2048);
     this.scene.add(this.set.group);
     this.updateCamera(1);
-    try { await this.renderer.compileAsync(this.scene, this.camera); } catch { /* compiled on first draw instead */ }
+    const r = this.renderer;
+    try {
+      if (r.extensions.has('KHR_parallel_shader_compile')) await r.compileAsync(this.scene, this.camera);
+      else r.compile(this.scene, this.camera);
+    } catch { /* compiled on first draw instead */ }
   }
 
   get height() { return this.me?.height || 1.65; }

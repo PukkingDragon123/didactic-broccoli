@@ -104,9 +104,11 @@ export class Items {
     const { center, size } = localBounds(obj);
     if (size.x * size.y * size.z < 1e-7) return;
     obj.updateMatrixWorld(true);
+    const half = size.clone().multiplyScalar(0.5).max(new THREE.Vector3(0.006, 0.006, 0.006)), pos = center.clone().applyMatrix4(obj.matrixWorld);
+    const quat = obj.getWorldQuaternion(new THREE.Quaternion());
+    if (g.physics.embedded(pos, quat, half)) return; // set into something solid: it stays put
     ent.pbody = g.physics.addBoxBody({
-      half: size.clone().multiplyScalar(0.5).max(new THREE.Vector3(0.006, 0.006, 0.006)), position: center.clone().applyMatrix4(obj.matrixWorld),
-      quaternion: obj.getWorldQuaternion(new THREE.Quaternion()), object: obj, objOffset: center.clone().negate(), sleeping: true, ...o,
+      half, position: pos, quaternion: quat, object: obj, objOffset: center.clone().negate(), sleeping: true, ...o,
       onImpact: (sp) => { if (sp > 0.5 && audio.canPlay('it' + ent.id, 0.08)) audio.play('capsuleHit', { pos: ent.pbody.pos, speed: sp, mat: o.material }); },
     });
     g.props?.track(ent.pbody);

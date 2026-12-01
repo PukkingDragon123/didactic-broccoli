@@ -52,7 +52,7 @@ export class FacePainter {
     L.lipL = s * (kid ? 2.6 : f ? 3.3 : 2.9) * (F.lipFull || 1);
     this.skin = spec.skin;
     this.lip = F.lipstick || mixc(mixc(spec.skin, [176, 82, 80], f ? 0.62 : 0.5), [110, 54, 54], 0.15);
-    this.brow = F.browCol || mixc(mixc(spec.hair.col, [30, 22, 20], spec.hair.grey ? 0 : 0.25), spec.skin, spec.hair.grey ? 0.25 : kid ? 0.3 : 0.08);
+    this.brow = F.browCol || mixc(mixc(spec.hair.col, [30, 22, 20], spec.hair.grey ? 0 : 0.4), spec.skin, spec.hair.grey ? 0.2 : kid ? 0.22 : 0.04);
     this.iris = F.iris || [72, 44, 30];
     this.age = spec.age === 'elder' ? 1 : spec.age === 'adult' ? 0.25 : 0;
     this.hair = spec.hair;
@@ -354,7 +354,7 @@ export class FacePainter {
     if (this.deep && t > -1.2 && t < 1.3 && y < top && y > top - 4 * s) over(o, [70, 44, 44], 0.16 * (1 - (top - y) / (4 * s)));
     if (this.hood && t > -0.6 && t < 1.15 && Math.abs(y - (top - 0.6 * s - L.eh * 0.15)) < 0.6 * s) over(o, INK, 0.45);
     // upper lash line (thicker at the outer half), closed-lid line
-    const lw = (open < 0.08 ? 1.4 : 1.45 + 0.9 * sstep(-0.3, 0.8, t)) * s * this.ink * (side > 0 ? 1 : 0.92) + liner;
+    const lw = (open < 0.08 ? 1.5 : 1.65 + 0.95 * sstep(-0.3, 0.8, t)) * s * this.ink * (side > 0 ? 1 : 0.92) + liner;
     if (t > -1.02 && t < 1.04 && y <= top + 0.45 && y > top - lw) over(o, INK, t < -0.75 ? 0.6 : 0.95);
     // winged liner / lashes beyond the outer corner
     if ((lash > 0 || liner > 0) && t >= 0.85 && t < 1.15 + lash * 0.35) {

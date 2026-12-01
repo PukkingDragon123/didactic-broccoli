@@ -256,7 +256,7 @@ export class DressingRoom {
       const c = C[t.id], n = newIn(t);
       const label = `${t.name}${c ? `, ${c.own} of ${c.total} collected` : ''}${n ? `, ${n} new` : ''}`;
       return `<button class="dr-cat${t.id === this.tab ? ' on' : ''}" role="tab" aria-selected="${t.id === this.tab}" data-tab="${t.id}" aria-label="${esc(label)}" style="--i:${i}">
-        <span class="dr-cat-t">${esc(t.short || t.name)}</span>${c ? `<small>${c.own}/${c.total}</small>` : ''}${n ? '<i class="dr-cat-new"></i>' : ''}</button>`;
+        <span class="dr-cat-t">${esc(t.short || t.name)}</span>${n ? '<i class="dr-cat-new"></i>' : ''}</button>`;
     }).join('');
   }
 

@@ -21,8 +21,8 @@ const CROP = {
   face: { y: [0.82, 1.0], w: 0.13 },
   torso: { y: [0.45, 0.92], w: 0.27 },
   legs: { y: [0.0, 0.6], w: 0.25 },
-  feet: { y: [-0.01, 0.2], w: 0.2, up: 0.5 },
-  back: { y: [0.36, 0.96], w: 0.3, turn: Math.PI },
+  feet: { y: [-0.01, 0.13], w: 0.19, up: 0.55 },
+  back: { y: [0.36, 0.96], w: 0.3, turn: Math.PI - 0.4 },
   full: { y: [-0.01, 1.04], w: 0.32 },
 };
 const CROP_OF = { hair: 'head', hairCol: 'head', eyes: 'face', brows: 'face', cheeks: 'face', eyeCol: 'face', top: 'torso', topCol: 'torso', bottom: 'legs', botCol: 'legs', body: 'full', skin: 'full', hat: 'head', face: 'head', outfit: 'full', bag: 'back', shoes: 'feet' };
@@ -52,6 +52,7 @@ export class Previews {
     this.scene.add(key, fill);
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 20);
     this.ink = new THREE.MeshBasicMaterial({ color: 0x3a2c44 });
+    this.lights = this.scene.children.filter((o) => o.isLight).map((l) => [l, l.intensity]);
     this.entries = new Map(); // key -> { obj, pivot, c (centre), dist, human, ready, used }
     this.cards = [];
     this.hovered = null;
@@ -183,14 +184,23 @@ export class Previews {
       cam.position.set(e.c.x, e.c.y + Math.sin(e.up) * e.dist, e.c.z + Math.cos(e.up) * e.dist);
       cam.lookAt(e.c);
       this.scene.add(e.obj);
-      this.scene.overrideMaterial = card.locked ? this.ink : null;
+      // not yours yet: a model on its own turns as an ink silhouette; you wearing it, in dim light (the shape still reads)
+      this.scene.overrideMaterial = card.locked && !e.human ? this.ink : null;
+      this.dim(card.locked && e.human);
       r.setViewport(x, this.h - y - h, w, h);
       r.render(this.scene, cam);
       this.scene.remove(e.obj);
     }
     this.scene.overrideMaterial = null;
+    this.dim(false);
     r.setViewport(0, 0, this.w, this.h);
     this.evict(now);
+  }
+
+  dim(on) {
+    if (on === this.dimmed) return;
+    this.dimmed = on;
+    for (const [l, i] of this.lights) l.intensity = on ? i * 0.22 : i;
   }
 
   /** Drop the people not drawn for a while once too many are built. */

@@ -403,8 +403,8 @@ html body .panel .rows { display: flex; flex-direction: column; gap: 2px; margin
 html body .panel .rows::before, html body .panel .rows::after { display: none; }
 html body .panel label { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 40px; color: var(--ui-fg); font-size: 16px; cursor: pointer; transition: color .2s; }
 html body .panel label:hover { color: var(--ui-accent); }
-html body .panel label .lbl { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-html body .panel label .val { min-width: 40px; text-align: right; color: var(--ui-fg3); font-size: 16px; }
+html body .panel label .lbl { flex: 1; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+html body .panel label .val { flex: none; min-width: 48px; text-align: right; color: var(--ui-fg3); font-size: 16px; }
 html body .hm-tip, html body #pause .hm-tip { margin: -6px 0 4px; font-size: 16px; line-height: 20px; color: var(--ui-fg3); }
 /* sliders: a thin track filled to the thumb, a round thumb */
 html body .panel input[type=range] {

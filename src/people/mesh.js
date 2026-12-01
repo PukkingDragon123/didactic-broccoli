@@ -1,6 +1,8 @@
 // Turns a body plan into one skinned BufferGeometry with a packed texture atlas (1 draw call a person).
+// The owner's blocky humans (src/people/blocky.js): every tube is flat-shaded by default (one normal per facet, so the
+// chamfered boxes read as bevelled blocks) and skips the rounding pass; t.flat = false keeps a tube smooth.
 // Two kinds of surface:
-//  - tubes (src/people/anatomy.js, hair.js): smooth lofted anatomy, rings of N points along a path, blended skin
+//  - tubes (src/people/blocky.js, anatomy.js, hair.js): lofted sections, rings of N points along a path, blended skin
 //    weights per ring, smooth normals. Each tube owns one rectangular atlas island unwrapped cylindrically (u around,
 //    v along), sized from the longest edge of every column / row so texels stay roughly square. A far level of detail
 //    reuses the same islands with every other side / ring, so both levels share the atlas.

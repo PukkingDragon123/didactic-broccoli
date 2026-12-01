@@ -850,8 +850,9 @@ export function makePainters(spec, P) {
       else if (n2 > 0.66) shadeInto(o, [128, 124, 82], bodyK(c) * fabricK(c, 'nylon'));
     }
     if (T.sashiko) {
-      const g = 0.014 * H, u = ((around(c) % g) + g) % g / g, v = ((y % g) + g) % g / g;
-      if ((Math.abs(u - 0.5) < 0.07 && Math.abs(v - 0.5) < 0.3) || (Math.abs(v - 0.5) < 0.07 && Math.abs(u - 0.5) < 0.3)) shadeInto(o, [96, 102, 132], bodyK(c) * 0.95);
+      // jūjizashi: little running-stitch crosses on a grid, the rows offset
+      const g = 0.02 * H, row = Math.floor(y / g), u = ((((around(c) + (row & 1) * g * 0.5) % g) + g) % g) / g, v = (((y % g) + g) % g) / g;
+      if ((Math.abs(u - 0.5) < 0.05 && Math.abs(v - 0.5) < 0.26) || (Math.abs(v - 0.5) < 0.05 && Math.abs(u - 0.5) < 0.26)) shadeInto(o, [92, 98, 126], bodyK(c) * 0.95);
     }
     if (T.vestPockets && fr && !arm && y < P.bustY - 0.06 * H && y > topHem + 0.015 * H && ax > 0.016 * H && ax < 0.064 * H) {
       const dE = Math.min(ax - 0.016 * H, 0.064 * H - ax, y - topHem - 0.015 * H, P.bustY - 0.06 * H - y);
