@@ -5,9 +5,9 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
 ## Look and feel (the owner's explicit rules)
 - **Never use a white hover highlight / rim / outline glow** on interactables or anything else. Hover feedback is the
   crosshair hint text only.
-- **Never use the gacha capsule as a generic button / menu icon** (Continue, New Game…): each button gets its own
-  fitting, detailed pixel icon. No itch.io "follow" call-to-action in the menu. Menu UI is physical, kinda-3D and
-  interactive (signs / tags with depth that tilt, swing and press), never flat.
+- **Never use the gacha capsule as a generic button / menu icon** (Continue, New Game…). No itch.io "follow"
+  call-to-action in the menu. **Title menu (owner, latest):** every option in ONE column; no Settings or Wardrobe
+  items in it (settings live in the pause menu); clicking your character opens the dressing room.
 - **All particles are 2D pixel-art sprites** (hand-pixelled frames, nearest filtering, stepped animation). No soft
   round glows, no smooth gradients, no additive blobs.
 - 2D art is pixel art: no text effects (glows, gradients, bevels), no "AI-looking" slick posters, no circles-and-
@@ -18,10 +18,13 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
 - The pixel-art kit (public/img/pixelkit via src/ui/pixelkit.js; built by tools/pixelkit/build.py, hand-pixelled or
   pixelised Blender renders to the docs/ref/pixel refs) is the standard for coins, notes, banks, tickets, receipts,
   stamp cards and capsules in the UI and on posters / cards: use it, never redraw them.
-- UI is detailed pixel art that feels physical, kinda-3D and interactive (owner, latest: "not always paper"):
-  inventory, pause, settings, HUD are cool objects (tin box, wooden drawer, enamel sign, radio dial…) with depth,
-  tilt, press and swing, hard pixel shadows. The paper kit (src/ui/paper.js + paper.css) is only for things that really
-  are paper (notes, tickets, receipts, tags). **Never the 2D gacha capsule icon anywhere in the UI.**
+- **UI (owner, latest; overrides older UI rules):** modern, minimal and polished. **Never a paper UI** (no torn paper,
+  receipts or paper cards as UI panels). The HUD is very minimal: floating text, small and clean; **text smaller**.
+  Every screen fits the window at any resolution and aspect (nothing cut off). UI feels 3D (depth, parallax, motion),
+  **item icons are spinning 3D renders of the real model**, never pixel-art icons. Settings are minimal and cool, like a
+  minimalist game: no pixel-art icons. **Never the 2D gacha capsule icon anywhere in the UI.**
+- Props have real physics: things you can pick up can be dragged and dropped (and thrown) with physics; everyday
+  actions (chores, wiping, cleaning, stocking) have proper first-person animations.
 - 3D art uses the owner's lowpix technique (docs/ART.md, last Update): properly proportioned models with detailed,
   realistic hand-painted pixel-art textures, built as lowpix specs (art/lowpix/) or converted from CC0 / CC BY Poly
   Haven and Sketchfab models. **No voxel assets at all, ever** (owner, latest); any left are bugs to replace. Never chibi, never stuck-together primitives, never cartoon.
@@ -120,8 +123,9 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   made of stacked blocks or primitives; nothing untextured. Hunt them down, every pass.
 - Real photos come from Google Open Images (CC BY), Wikimedia Commons (PD / CC0 / CC BY) or other CC0 sources, never
   AI images, each credited in CREDITS.md and public/CREDITS.txt.
-- **People (owner, final word):** the blocky human version from before commit dbbc66b, made a little more detailed
-  (slightly more polys, better textures). Never change the rig (skeleton, bone names, bind pose, clips, attach points)
+- **People (owner, final word; picked from a lineup):** the blocky ~1k-tri humans of commit 4be61c9c ("B"), made a
+  little higher poly but strongly stylised (not realistic, not uncanny), with many more face types (more realistic,
+  hand-painted) and detailed clothes and textures, the anime characters most of all. Never change the rig (skeleton, bone names, bind pose, clips, attach points)
   and never swap the human model generation again without the owner asking.
 - People talk in 8-bit voices (src/people/voice.js).
 
