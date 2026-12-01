@@ -2,7 +2,8 @@
 // Painted by paint.js (mat 'acc' + part name). Props that only appear in gestures sit on their own bones
 // (prop / box) and are hidden by scaling those bones to zero.
 import { seg } from './body.js';
-import { ptube, vtube, headShape } from './anatomy.js';
+import { ptube, vtube } from './anatomy.js';
+import { headShape } from './blocky.js';
 
 export function accSegments(spec, P, J) {
   const S = [], H = P.H, hu = P.hu;

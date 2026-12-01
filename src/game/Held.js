@@ -301,7 +301,7 @@ export class Held {
     // slot switching: 1-6, mouse wheel (unless zooming an inspected figure)
     if (inp.locked && !g.pc?.active && !g.uiOpen && !this.reading) {
       for (let i = 0; i < SLOTS; i++) if (inp.keyPressed('Digit' + (i + 1))) this.select(i);
-      if (inp.mouse.wheel && !this.inspecting) this.select(this.sel + Math.sign(inp.mouse.wheel));
+      if (inp.mouse.wheel && !this.inspecting && !g.drag?.active) this.select(this.sel + Math.sign(inp.mouse.wheel));
     }
     if (this.swing !== undefined) this.swing = Math.max(0, this.swing - dt * 2.2);
     // the previous slot's item dipping out of view

@@ -1,11 +1,11 @@
 // The title screen. Dusk in the back lane: the garage lit up behind its half-rolled shutter, lanterns and noren, pigeons
 // on the wire, a moth at the lamp, a train now and then over the west bridge; you idling by a Shōwa gacha machine with
-// your phone, Mikan asleep on the bench. Over it hangs the shop's enamel sign, and under the sign a strand of manila
-// price tags: the menu. Picking Continue / New Game plays the machine (you crank it, a capsule drops and pops open),
-// then the camera moves into the scene and the screen fades into the game. Wardrobe (or clicking yourself) turns the
-// camera to you and opens the dressing room (src/dressing, or the old closet while that isn't there).
+// your phone, Mikan asleep on the bench. On the left, one column floating over it: the 3D title and the menu as floating
+// text (src/menu/ui.js). Picking Continue / New Game plays the machine (you crank it, a capsule drops and pops open),
+// then the camera moves into the scene and the screen fades into the game. Clicking yourself turns the camera to you and
+// opens the dressing room (src/dressing, or the old closet while that isn't there). Settings live in the pause menu.
 //
-//   const menu = new TitleMenu(game, { lockInput(), onEnter(kind), openSettings(), openShare(mode) });
+//   const menu = new TitleMenu(game, { lockInput(), onEnter(kind), openShare(mode) });
 //   menu.update(dt) every frame while it is up (it ticks the world it shows and drives the camera)
 //   menu.busy (a sequence or the dressing room), menu.leaving (on its way into the game)
 //   menu.play('continue' | 'new')  menu.dispose() (hands the borrowed scene back)
@@ -52,25 +52,21 @@ export class TitleMenu {
     this.fade = document.getElementById('tm-fade') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tm-fade' }));
     this.ui = new MenuUI(document.getElementById('title'), {
       onPick: (id) => this.pick(id),
-      onHover: (id) => { this.cast.hover = id === 'wardrobe'; },
+      onHover: () => {},
     });
     this.ui.setItems(this.items());
-    // the pointer over the scene: you (hover = you look up and wave, the Wardrobe tag swings; click = the wardrobe)
+    // the pointer over the scene: you (hover = you look up and wave; click = the dressing room)
     const canvas = g.renderer.renderer.domElement;
     this.canvas = canvas;
     const ndc = (e) => [(e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1];
     this.onMove = (e) => {
       if (this.busy || !this.idle()) { canvas.style.cursor = ''; return; }
-      if (e.target?.closest?.('.tm-tag, .tm-title, .panel, .tm-modal, .tm-credits')) return;
+      if (e.target?.closest?.('.tm-item, .panel, .ui-modal, .tm-credits')) return;
       const over = this.cast.pick(g.camera, ...ndc(e));
       if (over !== this.overMe) {
         this.overMe = over;
         canvas.style.cursor = over ? 'pointer' : '';
-        if (e.pointerType !== 'touch') {
-          this.cast.hover = over;
-          const i = this.ui.tags.findIndex((t) => t.it.id === 'wardrobe');
-          if (over && i >= 0) this.ui.setHot(i, true); else if (!over && this.ui.tags[this.ui.hot]?.it.id === 'wardrobe' && document.activeElement !== this.ui.tags[this.ui.hot].b) this.ui.setHot(-1);
-        }
+        if (e.pointerType !== 'touch') this.cast.hover = over;
       }
     };
     this.onDown = (e) => { this.downAt = this.idle() && !this.busy ? { x: e.clientX, y: e.clientY, me: this.cast.pick(g.camera, ...ndc(e)) } : null; if (this.leaving) this.skip(); };
@@ -89,20 +85,18 @@ export class TitleMenu {
     this.offAvatar = g.events?.on?.('avatar', (look) => { if (!this.closetOpen && !this.dressingOpen && !this.leaving) this.cast.build(look); });
   }
 
-  /** What's on the strand, from the save: Continue only once there's a shop to go back to. */
+  /** The menu, from the save: Continue only once there's a shop to go back to. */
   items() {
     const g = this.game, st = g.state.story || {};
     const progress = !!(g.story?.done || st.intro);
     const visiting = !!g.visiting;
     this.progress = progress;
     const it = [];
-    if (progress || visiting) it.push({ id: 'continue', label: visiting ? 'Visit Shop' : 'Continue', note: visiting ? '' : `DAY ${g.clock?.day ?? 1}`, icon: visiting ? 'shutter' : 'ledger', primary: true });
-    if (!visiting) it.push({ id: 'new', label: 'New Game', note: '¥100', icon: 'key', primary: !progress });
-    it.push({ id: 'host', label: 'Host Shop', icon: 'noren' });
-    it.push({ id: 'join', label: 'Join Friend', icon: 'bike' });
-    if (!visiting) it.push({ id: 'wardrobe', label: 'Wardrobe', icon: 'hanger' });
-    it.push({ id: 'settings', label: 'Settings', icon: 'dial' });
-    it.push({ id: 'credits', label: 'Credits', icon: 'scroll' });
+    if (progress || visiting) it.push({ id: 'continue', label: visiting ? 'Visit Shop' : 'Continue', note: visiting ? '' : `Day ${g.clock?.day ?? 1}`, primary: true });
+    if (!visiting) it.push({ id: 'new', label: 'New Game', primary: !progress });
+    it.push({ id: 'host', label: 'Host Shop' });
+    it.push({ id: 'join', label: 'Join Friend' });
+    it.push({ id: 'credits', label: 'Credits' });
     return it;
   }
 
@@ -110,7 +104,7 @@ export class TitleMenu {
   idle() {
     if (this.leaving || this.busy) return false;
     for (const id of ['pause', 'share']) { const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) return false; }
-    return !document.querySelector('.tm-modal, .tm-credits');
+    return !document.querySelector('.ui-modal, .tm-credits');
   }
 
   async pick(id) {
@@ -120,15 +114,13 @@ export class TitleMenu {
       if (!this.progress) { this.play('new'); return; }
       this.ui.show(false);
       const yes = await confirmSlip({
-        title: 'Start over?', yes: 'Tear it up', no: 'Keep my shop',
-        body: `Your shop (day ${this.game.clock?.day ?? 1}) and everything in it will be torn up for good.`,
+        title: 'Start over?', yes: 'Start over', no: 'Keep my shop',
+        body: `Your shop on day ${this.game.clock?.day ?? 1}, and everything in it, will be gone for good.`,
       });
       if (yes) { this.ui.stamp('new'); setTimeout(() => this.game.reset(), 350); return; }
       this.ui.show(true);
       this.ui.focus('new');
     } else if (id === 'host' || id === 'join') this.opts.openShare?.(id);
-    else if (id === 'settings') this.opts.openSettings?.();
-    else if (id === 'wardrobe') this.wardrobe();
     else if (id === 'credits') {
       this.ui.show(false);
       await openCredits();
@@ -137,7 +129,7 @@ export class TitleMenu {
     }
   }
 
-  /** Into the game: lock the pointer now (inside the click), stamp the tag, crank, the capsule, the camera move, fade. */
+  /** Into the game: lock the pointer now (inside the click), flash the line, crank, the capsule, the camera move, fade. */
   async play(kind) {
     if (this.leaving) return;
     this.leaving = true;
@@ -190,7 +182,7 @@ export class TitleMenu {
     this.ui.show(false);
     this.ui.el.classList.add('hide-all');
     this.cast.faceCamera(true);
-    sfx('paper', { vol: 0.4 });
+    sfx('uiClick', { vol: 0.4 });
     const p = this.cast.me.root.position;
     if (g.dressing?.open) {
       // turn to you and close in (the dressing room fades up over this)

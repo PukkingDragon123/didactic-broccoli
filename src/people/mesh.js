@@ -119,6 +119,8 @@ const blendW = (wa, wb, t) => {
 function refineTube(t) {
   if (t.refined) return;
   t.refined = true;
+  // the blocky humans (src/people/blocky.js) are flat-shaded boxes: no rounding pass, the authored sections only
+  if (t.flat !== false) { t.N0 = t.rings[0].pts.length; t.N = t.N0; return; }
   const D = DETAIL[t.part] || [1, 0, 1], m = D[0];
   let R = t.rings;
   const N0 = R[0].pts.length;
@@ -349,6 +351,7 @@ function emit(plan, faces, tubes, block, size, lod) {
         if (v === undefined) { const p = R[r].pts[k % N]; const [U, V] = blockUV(p); v = pushV(p, t.nrm[r][k % N], U, V, R[r].w, mirror); bvid.set(key, v); }
         return v;
       };
+      const flat = t.flat !== false, qn = [0, 0, 0];
       for (let ri = 0; ri < rows.length - 1; ri++) {
         const r0 = rows[ri], r1 = rows[ri + 1];
         for (let ci = 0; ci < cols.length - 1; ci++) {
@@ -356,12 +359,20 @@ function emit(plan, faces, tubes, block, size, lod) {
           const pa = R[r0].pts[k0 % N], pb = R[r0].pts[k1 % N], pc = R[r1].pts[k1 % N], pd = R[r1].pts[k0 % N];
           const degBot = dist(pa, pb) < 1e-7, degTop = dist(pc, pd) < 1e-7;
           if (degBot && degTop) continue;
-          let V = vert;
-          if (t.block === 'face') {
-            const nz = t.nrm[r0][k0 % N][2] + t.nrm[r0][k1 % N][2] + t.nrm[r1][k0 % N][2] + t.nrm[r1][k1 % N][2];
-            const ny = t.nrm[r0][k0 % N][1] + t.nrm[r0][k1 % N][1] + t.nrm[r1][k0 % N][1] + t.nrm[r1][k1 % N][1];
-            if (nz / 4 > (t.blockNz ?? 0.45) && ny / 4 > (t.blockNy ?? -0.7)) V = bvert;
+          let V = vert, blk = false;
+          const n0 = t.nrm[r0][k0 % N], n1 = t.nrm[r0][k1 % N], n2 = t.nrm[r1][k1 % N], n3 = t.nrm[r1][k0 % N];
+          if (flat) {
+            // one facet: the quad's own normal (from its diagonals), turned the way the smooth normals face
+            const g = cross(sub(pc, pa), sub(pd, pb)), sm = [n0[0] + n1[0] + n2[0] + n3[0], n0[1] + n1[1] + n2[1] + n3[1], n0[2] + n1[2] + n2[2] + n3[2]];
+            const gn = norm(g), s0 = dot(gn, sm) < 0 ? -1 : 1;
+            qn[0] = gn[0] * s0; qn[1] = gn[1] * s0; qn[2] = gn[2] * s0;
           }
+          if (t.block === 'face') {
+            const nz = flat ? qn[2] * 4 : n0[2] + n1[2] + n2[2] + n3[2];
+            const ny = flat ? qn[1] * 4 : n0[1] + n1[1] + n2[1] + n3[1];
+            if (nz / 4 > (t.blockNz ?? 0.45) && ny / 4 > (t.blockNy ?? -0.7)) { V = bvert; blk = true; }
+          }
+          if (flat) V = (r, k) => { const p = R[r].pts[k % N], [U, Vv] = blk ? blockUV(p) : tubeUV(t, r, k); return pushV(p, qn, U, Vv, R[r].w, mirror); };
           const a = V(r0, k0), b = V(r0, k1), c = V(r1, k1), d = V(r1, k0);
           const f = t.flip !== mirror;
           if (!degBot) { if (f) idx.push(a, c, b); else idx.push(a, b, c); }
@@ -387,7 +398,14 @@ function emit(plan, faces, tubes, block, size, lod) {
           for (let ci = 0; ci < cols.length - 1; ci++) {
             const k0 = cols[ci], k1 = cols[ci + 1];
             if (t.doubleCols && !t.doubleCols(k0, k1)) continue;
-            const a = ivert(r0, k0), b = ivert(r0, k1), c = ivert(r1, k1), d = ivert(r1, k0);
+            let IV = ivert;
+            if (t.flat !== false) {
+              const P0 = R[r0].pts[k0 % N], P1 = R[r0].pts[k1 % N], P2 = R[r1].pts[k1 % N], P3 = R[r1].pts[k0 % N];
+              const sm = [0, 1, 2].map((m) => t.nrm[r0][k0 % N][m] + t.nrm[r0][k1 % N][m] + t.nrm[r1][k1 % N][m] + t.nrm[r1][k0 % N][m]);
+              const gn = norm(cross(sub(P2, P0), sub(P3, P1))), s0 = dot(gn, sm) < 0 ? 1 : -1, fn = [gn[0] * s0, gn[1] * s0, gn[2] * s0];
+              IV = (r, k) => { const p = R[r].pts[k % N], n = t.nrm[r][k % N], o = t.double, [U, Vv] = tubeUV(t, r, k); return pushV([p[0] - n[0] * o, p[1] - n[1] * o, p[2] - n[2] * o], fn, U, Vv, R[r].w, mirror); };
+            }
+            const a = IV(r0, k0), b = IV(r0, k1), c = IV(r1, k1), d = IV(r1, k0);
             const f = t.flip === mirror;
             if (dist(R[r0].pts[k0 % N], R[r0].pts[k1 % N]) > 1e-7) { if (f) idx.push(a, c, b); else idx.push(a, b, c); }
             if (dist(R[r1].pts[k0 % N], R[r1].pts[k1 % N]) > 1e-7) { if (f) idx.push(a, d, c); else idx.push(a, c, d); }

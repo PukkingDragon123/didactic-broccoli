@@ -248,6 +248,30 @@ else if (show === 'perf') {
   tile(w, h, out[0], '', () => { only(hs); camera.position.set(0, 2.2, 6.5); camera.lookAt(0, 0.9, -2); camTarget.set(0, 0.9, -2); });
   console.log(out[0]); window.__perf = out[0];
 }
+else if (show === 'crowd') {
+  // frame time with a crowd: n painted street people in a block 3-20 m from the camera, walking / talking / looking;
+  // per frame: every update() and one render (gl.finish, so the GPU work counts) -> window.__perf
+  const N = num('n', 40), F = num('frames', 60), hs = [];
+  for (let i = 0; i < N; i++) hs.push(place(createHuman({ seed: 500 + i, lazy: false }), ((i % 8) - 3.5) * 1.3, -2 - Math.floor(i / 8) * 3.4));
+  const W = num('w', 960), Hh = num('h', 540);
+  grid.style.gridTemplateColumns = `${W}px`;
+  size(W, Hh);
+  camera.position.set(0, 1.6, 2.5); camera.lookAt(0, 1.0, -8); camTarget.set(0, 1.0, -8);
+  const gl = R.renderer.getContext();
+  const step = (f) => hs.forEach((hm, i) => hm.update(1 / 60, { speed: i % 3 ? 1.2 : 0, talking: i % 4 === 0, lookAt: i % 2 ? camera.position : null }));
+  for (let f = 0; f < 10; f++) { step(f); R.render(1 / 60, f / 60); }
+  gl.finish();
+  let tu = 0, tr = 0;
+  for (let f = 0; f < F; f++) {
+    const a = performance.now(); step(f); const b = performance.now();
+    R.render(1 / 60, (10 + f) / 60); gl.finish(); const c = performance.now();
+    tu += b - a; tr += c - b;
+  }
+  const tris = hs.reduce((a, h) => a + h.tris, 0), drawn = R.renderer.info.render.triangles;
+  const out = `${N} people: update ${(tu / F).toFixed(2)} ms + render ${(tr / F).toFixed(2)} ms per frame (${((tu + tr) / F).toFixed(2)} ms), ${(tris / N).toFixed(0)} tris each near, ${drawn} tris drawn last frame`;
+  tile(W, Hh, out, '', () => { only(hs); camera.position.set(0, 1.6, 2.5); camera.lookAt(0, 1.0, -8); camTarget.set(0, 1.0, -8); });
+  console.log(out); window.__perf = out;
+}
 else if (show === 'atlas') {
   const sc = num('scale', 3);
   grid.style.gridTemplateColumns = `repeat(${num('cols', 2)}, ${Q.has('face') ? 64 * sc : 256 * sc}px)`;

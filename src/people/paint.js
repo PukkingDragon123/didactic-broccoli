@@ -104,6 +104,8 @@ export function makePainters(spec, P) {
   const pack = spec.acc.find((a) => a.kind === 'backpack' || a.kind === 'randoseru');
   const cam = accOf('camera'), apron = accOf('apron');
   const LIMB = { uarm: 1, farm: 1, thigh: 1, calf: 1, shin: 1 };
+  const WORK = { construction: 1, delivery: 0.7, shopkeeper: 0.45, gonta: 0.4, okuyasu: 0.25, tanuki: 0.4 }[spec.id] || (T.kind === 'workjacket' ? 0.6 : 0);
+  const dash = (n) => (n & 3) < 2;
   const TORSO = { spine: 1, chestLo: 1, chestHi: 1, traps: 1, hipsUp: 1, hipsLo: 1 };
 
   // ---------------------------------------------------------------- shared shading
@@ -750,21 +752,119 @@ export function makePainters(spec, P) {
     // garment above it, in its own shadow
     const under = c.tube && c.ny < -0.25;
     if (p === 'uarm' || p === 'farm') {
-      if (y > cuffY - (c.tube ? 0.0015 * H : 0)) { topPx(c, o); if (under && y < cuffY + 0.001 * H) scaleO(o, 0.66); } else skinPx(c, o);
+      if (y > cuffY - (c.tube ? 0.0015 * H : 0)) { topPx(c, o); if (!under) tailor(c, o, true); if (under && y < cuffY + 0.001 * H) scaleO(o, 0.66); } else skinPx(c, o);
       straps(c, o);
       return;
     }
     if (p === 'thigh' || p === 'calf' || p === 'shin') {
-      if (!skirt && y >= botHem - (c.tube ? 0.0017 * H : 0)) { bottomPx(c, o); if (under && y < botHem + 0.001 * H) scaleO(o, 0.62); } else legwearPx(c, o);
+      if (!skirt && y >= botHem - (c.tube ? 0.0017 * H : 0)) { bottomPx(c, o); if (!under) tailor(c, o, false); if (under && y < botHem + 0.001 * H) scaleO(o, 0.62); } else legwearPx(c, o);
       if (apron && y > P.kneeY + 0.02 * H) apronLeg(c, o);
       return;
     }
     // torso
-    if (y > topHem - (c.tube ? 0.0017 * H : 0)) { topPx(c, o); if (under && y < topHem + 0.001 * H) scaleO(o, 0.66); }
-    else bottomPx(c, o);
+    if (y > topHem - (c.tube ? 0.0017 * H : 0)) { topPx(c, o); if (!under) tailor(c, o, true); if (under && y < topHem + 0.001 * H) scaleO(o, 0.66); }
+    else { bottomPx(c, o); tailor(c, o, false); }
     if (T.haramaki || T.braces) periodPx(c, o);
     if (apron) apronBib(c, o);
     straps(c, o);
+  }
+  /**
+   * Tailoring and wear over a garment's own painter (cloth texels only): dashed topstitching above the hems and cuffs,
+   * a stitched patch pocket on work shirts and jackets, belt loops on the waistband, rubbed elbows / knees / seat, pilled
+   * knits, frayed light flecks along the hem edges, and grime on work clothes (soft blotches, darker low down).
+   */
+  function stitchH(c, o, y0, k = 1) {
+    const d = c.y - y0;
+    if (Math.abs(d) < c.px * 0.55) { if (dash(c.i)) scaleO(o, 1 + 0.2 * k); }
+    else if (d < 0 && d > -c.px * 1.55 && dash(c.i)) scaleO(o, 1 - 0.1 * k);
+  }
+  function tailor(c, o, top) {
+    const p = c.part, y = c.y, ax = Math.abs(c.x), fr = front(c), bk = back(c), arm = p === 'uarm' || p === 'farm', leg = p === 'thigh' || p === 'calf' || p === 'shin';
+    const k = top ? T.kind : Bt.kind;
+    if (top) {
+      if (T.crop && !arm && y < P.bustY - 0.02 * H) return; // (bare midriff under a cropped top)
+      if (arm) { if (y > cuffY + 0.003 * H && !(k === 'suit' || k === 'blazer')) stitchH(c, o, cuffY + 0.007 * H); }
+      else if (!tuck && k !== 'sailor' && k !== 'onesie' && y > topHem + 0.003 * H) stitchH(c, o, topHem + 0.008 * H);
+      // a stitched patch pocket on the left chest (work shirts, flannels, jackets)
+      if (!arm && fr && (k === 'workjacket' || k === 'flannel' || k === 'jacket' || (k === 'shirt' && spec.sex !== 'f'))) {
+        const px0 = 0.018 * H, px1 = 0.058 * H, py0 = P.bustY - 0.018 * H, py1 = P.bustY + 0.03 * H;
+        if (c.x > px0 && c.x < px1 && y > py0 && y < py1) {
+          const dE = Math.min(c.x - px0, px1 - c.x, y - py0, py1 - y);
+          if (dE < c.px * 0.8) over(o, INK, 0.4); else if (dE < c.px * 2.2 && dash(c.i + c.j)) scaleO(o, 1.14);
+          if (y > py1 - 0.008 * H) { scaleO(o, 1.05); if (Math.abs(y - (py1 - 0.008 * H)) < c.px * 0.6) over(o, INK, 0.3); } // the flap
+        }
+      }
+      costume(c, o, arm, fr, bk, ax);
+      // rubbed elbows; pilling on knits
+      if (arm && bk) scaleO(o, 1 + 0.06 * G(y - P.elbowY, 0, 0.025 * H, 1) * (0.6 + 0.4 * vnoise(c.i * 0.3, c.j * 0.3, 81)));
+      if ((k === 'knit' || k === 'cardigan') && h2(c.i, c.j, 82) > 0.985) scaleO(o, 1.15);
+    } else if (!skirt) {
+      if (Bt.rolled && leg && y < botHem + 0.02 * H) { // rolled-up denim: a turned-back cuff showing the paler inside
+        const q = (y - botHem) / (0.02 * H);
+        scaleO(o, 1.22 + (q > 0.5 ? -0.08 : 0)); if (Math.abs(q - 0.5) < 0.08 || q > 0.94) over(o, INK, 0.3);
+        if (q < 0.12 && h2(c.i, c.j, 88) > 0.6) scaleO(o, 1.15);
+      }
+      if (leg && y > botHem + 0.003 * H && k !== 'tobi') stitchH(c, o, botHem + 0.009 * H, k === 'jeans' ? 1.4 : 1);
+      if (leg && fr) scaleO(o, 1 + 0.05 * G(y - P.kneeY - 0.01 * H, 0, 0.03 * H, 1) * (0.5 + 0.5 * vnoise(c.i * 0.25, c.j * 0.25, 83))); // shiny knees
+      if (!leg && bk && y < P.hipY + 0.02 * H) scaleO(o, 1 + 0.04 * (vnoise(c.i * 0.2, c.j * 0.2, 84) - 0.3)); // the seat
+      // belt loops on the waistband
+      if (!leg && y > waist - 0.02 * H && y < waist + 0.002 * H && !(y > topHem)) {
+        for (const lx of [0.034 * H, 0.074 * H]) if (Math.abs(ax - lx) < 0.0032 * H && (fr || bk)) { scaleO(o, Math.abs(ax - lx) > 0.0022 * H ? 0.72 : 1.08); break; }
+        if (bk && ax < 0.0032 * H) scaleO(o, ax > 0.0022 * H ? 0.72 : 1.08);
+      }
+    } else return;
+    // frayed flecks along the edges, grime on work clothes
+    const yh = top ? (arm ? cuffY : topHem) : botHem, dh = y - yh;
+    if (dh > 0 && dh < 0.006 * H && h2(c.i, c.j, 85) > 0.93) scaleO(o, 1.12);
+    if (WORK) {
+      const g = vnoise(c.x * 22 + c.z * 9, c.y * 18, 86), low = sstep(P.hipY, P.ankleY, y);
+      const t = WORK * (0.1 + 0.16 * low) * sstep(0.45, 0.8, g);
+      if (t > 0.01) { o[0] = o[0] * (1 - t) + 92 * t; o[1] = o[1] * (1 - t) + 78 * t; o[2] = o[2] * (1 - t) + 60 * t; }
+      if (WORK > 0.5 && h2(c.i >> 1, c.j >> 1, 87) > 0.992) over(o, [70, 62, 54], 0.5); // spatters
+    }
+  }
+  /**
+   * The named cast's signature cloth (presets.js flags): Rohan's cable knit, Kuromaru's silver sigil and red-stitched
+   * cuffs, Yabuki's camouflage, the ninja's sashiko cross-stitch, Dr. Kusaka's bellows pockets, the yurei's crossed
+   * kimono front.
+   */
+  function costume(c, o, arm, fr, bk, ax) {
+    const y = c.y;
+    if (T.cable && !arm && fr && y > P.bustY - 0.04 * H) {
+      for (const cx of [0.022 * H, 0.05 * H]) {
+        const u = (ax - cx) / (0.008 * H), ph = (y / (0.016 * H)) % 1;
+        if (Math.abs(u) < 1) { const tw = Math.sin((ph + (u > 0 ? 0 : 0.5)) * Math.PI * 2); scaleO(o, 1 + 0.12 * tw * (1 - Math.abs(u))); if (Math.abs(Math.abs(u) - 1) < 0.15) scaleO(o, 0.82); }
+      }
+    }
+    if (T.sigil) {
+      if (bk && !arm) {
+        const r = Math.hypot(c.x, y - (P.bustY + 0.005 * H)), R0 = 0.05 * H, a = Math.atan2(c.x, y - (P.bustY + 0.005 * H));
+        const star = Math.cos(2.5 * a) * 0.5 + 0.5, rs = R0 * (0.42 + 0.48 * star ** 3);
+        if (Math.abs(r - R0) < c.px * 0.9 || Math.abs(r - R0 * 0.86) < c.px * 0.6 || (r < R0 * 0.86 && Math.abs(r - rs) < c.px * 0.8)) shadeInto(o, [196, 196, 210], bodyK(c) * 0.95);
+      }
+      if (arm && y < cuffY + 0.02 * H && Math.abs(((c.i + 2 * c.j) % 6) - 1) < 1 && Math.abs(y - cuffY - 0.012 * H) < 0.002 * H) shadeInto(o, [170, 30, 44], 0.95);
+    }
+    if (T.camo) {
+      const n1 = vnoise(around(c) * 26 + (arm ? 5 : 0), y * 22, 89), n2 = vnoise(around(c) * 31 + 7, y * 27 + 3, 90);
+      if (n1 > 0.62) shadeInto(o, [58, 50, 34], bodyK(c) * fabricK(c, 'nylon'));
+      else if (n2 > 0.66) shadeInto(o, [128, 124, 82], bodyK(c) * fabricK(c, 'nylon'));
+    }
+    if (T.sashiko) {
+      const g = 0.014 * H, u = ((around(c) % g) + g) % g / g, v = ((y % g) + g) % g / g;
+      if ((Math.abs(u - 0.5) < 0.07 && Math.abs(v - 0.5) < 0.3) || (Math.abs(v - 0.5) < 0.07 && Math.abs(u - 0.5) < 0.3)) shadeInto(o, [96, 102, 132], bodyK(c) * 0.95);
+    }
+    if (T.vestPockets && fr && !arm && y < P.bustY - 0.06 * H && y > topHem + 0.015 * H && ax > 0.016 * H && ax < 0.064 * H) {
+      const dE = Math.min(ax - 0.016 * H, 0.064 * H - ax, y - topHem - 0.015 * H, P.bustY - 0.06 * H - y);
+      if (dE < c.px * 0.8) over(o, INK, 0.45); else if (dE < c.px * 2) scaleO(o, 1.12);
+      if (Math.abs(y - (P.bustY - 0.075 * H)) < c.px * 0.7) over(o, INK, 0.35);
+    }
+    if (T.kimono && !arm && fr) {
+      // the collars cross left over right down to the sash, a fold beside them
+      const xo = (P.neckBase - y) * 0.42 - 0.012 * H;
+      if (y > P.pelvisY && y < P.neckBase && Math.abs(c.x - xo) < c.px * 0.8) over(o, [150, 154, 164], 0.6);
+      if (y > P.pelvisY && y < P.neckBase && c.x > xo && c.x < xo + 0.012 * H) scaleO(o, 0.96);
+      if (Math.abs(y - (P.pelvisY + 0.03 * H)) < 0.022 * H) { shadeInto(o, [226, 228, 232], bodyK(c) * fabricK(c, 'cotton') * 0.96); if (Math.abs(Math.abs(y - (P.pelvisY + 0.03 * H)) - 0.022 * H) < c.px) over(o, [150, 154, 164], 0.5); }
+    }
   }
   /** Shōwa wardrobe over the top: a knitted haramaki belly band, trouser braces (suspenders) clipped to the waistband. */
   function periodPx(c, o) {

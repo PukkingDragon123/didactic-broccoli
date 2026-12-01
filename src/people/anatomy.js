@@ -17,6 +17,7 @@ const dotv = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
  * The first point sits at angle `a0` (0 = front, PI/2 = +x side); points run towards +x.
  */
 export function section(N, s, a0 = Math.PI) {
+  if (s.box != null) return boxSection(N, s, a0);
   const out = [], p = s.p ?? 2.4, pB = s.pB ?? p;
   for (let k = 0; k < N; k++) {
     const a = a0 + (k / N) * Math.PI * 2, sn = Math.sin(a), cs = Math.cos(a);
@@ -28,6 +29,32 @@ export function section(N, s, a0 = Math.PI) {
   }
   return out;
 }
+/**
+ * The blocky cross-section (the owner's B humans: chamfered boxes): a rectangle hx x (hzF front, hzB back) whose four
+ * corners are bevelled with an arc of N / 4 points (2: a plain chamfer, 3: a chamfer with a bevel facet each side, 4: a
+ * rounded bevel). s.box: the bevel size as a fraction of the smaller half-size (front corners; s.boxB scales the back ones).
+ * Points run in the same angular order as section() (from a0, angle = atan2(x, z)); s.mod as in section().
+ */
+export function boxSection(N, s, a0 = Math.PI) {
+  const hx = s.hx ?? 0, zF = s.hzF ?? 0, zB = s.hzB ?? 0, m = Math.max(1, Math.round(N / 4)), TAU = Math.PI * 2;
+  const pts = [];
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) {
+    const hz = sz > 0 ? zF : zB, c = Math.max(0, Math.min(hx, hz) * (s.box || 0) * (sz > 0 ? 1 : s.boxB ?? 1));
+    const ox = sx * (hx - c), oz = sz * (hz - c);
+    for (let j = 0; j < m; j++) {
+      if (m === 1 || c < 1e-7) { pts.push([sx * hx, sz * hz, j]); continue; }
+      const th = (j / (m - 1)) * Math.PI / 2, rr = j > 0 && j < m - 1 ? 0.93 : 1; // bevel facets, a little flatter than a round
+      pts.push([ox + sx * c * Math.sin(th) * rr, oz + sz * c * Math.cos(th) * rr, j]);
+    }
+  }
+  const key = (p) => { const a = Math.atan2(p[0], p[1]); return (((a - a0 + 1e-6) % TAU) + TAU) % TAU; };
+  const out = pts.map((p) => [p[0], p[1], key(p), p[2]]).sort((a, b) => a[2] - b[2] || a[3] - b[3]).slice(0, N);
+  while (out.length < N) out.push(out[out.length - 1]);
+  return out.map(([x, z]) => {
+    if (s.mod) { const d = s.mod(x, z, Math.atan2(x, z)); return [x + d[0], z + d[1]]; }
+    return [x, z];
+  });
+}
 /** Weights: one bone, or a blend a -> b (t 0..1). */
 const W1 = (b) => [[b, 1]];
 const WB = (a, b, t) => (t <= 0.001 ? W1(a) : t >= 0.999 ? W1(b) : [[a, 1 - t], [b, t]]);
@@ -37,7 +64,7 @@ export function vtube(o, ys, sec, w) {
   const N = o.N;
   const rings = ys.map((y) => {
     const s = sec(y), cx = s.cx || 0, cz = s.cz || 0;
-    const pts = section(N, s, o.a0 ?? Math.PI).map(([x, z]) => [cx + x, y, cz + z]);
+    const pts = section(N, o.box != null && s.box == null ? { ...s, box: o.box, boxB: s.boxB ?? o.boxB } : s, o.a0 ?? Math.PI).map(([x, z]) => [cx + x, y, cz + z]);
     return { pts, c: [cx, y, cz], w: w(y), keep: s.keep, sub: s.sub };
   });
   return { tube: true, closed: true, ...o, rings };
@@ -56,7 +83,8 @@ export function ptube(o, path, up) {
     const k = dotv(u, T);
     const Z = norm([u[0] - T[0] * k, u[1] - T[1] * k, u[2] - T[2] * k]);
     const X = cross(T, Z);
-    const pts = section(N, P.s, o.a0 ?? Math.PI).map(([x, z]) => [P.c[0] + X[0] * x + Z[0] * z, P.c[1] + X[1] * x + Z[1] * z, P.c[2] + X[2] * x + Z[2] * z]);
+    const sp = o.box != null && P.s.box == null ? { ...P.s, box: o.box, boxB: P.s.boxB ?? o.boxB } : P.s;
+    const pts = section(N, sp, o.a0 ?? Math.PI).map(([x, z]) => [P.c[0] + X[0] * x + Z[0] * z, P.c[1] + X[1] * x + Z[1] * z, P.c[2] + X[2] * x + Z[2] * z]);
     return { pts, c: P.c.slice(), w: P.w, keep: P.keep };
   });
   return { tube: true, closed: true, ...o, rings };
@@ -383,13 +411,13 @@ function headTubes(spec, P) {
 }
 
 // ------------------------------------------------------------------ hands
-function handTubes(spec, P) {
+export function handTubes(spec, P) {
   const H = P.H, f = P.f, hs = f ? 0.92 : 1, out = [];
   const ax = P.shX, hz = 0.004 * H; // hand centre (palm faces -x, the thumb side is +z)
   const k = H * hs; // hand scale
   const wr = P.wristY, kn = wr - 0.05 * k; // knuckle line
   // palm: thick at the heel, flatter and wider at the knuckles
-  out.push(vtube({ part: 'palm', mat: 'hand', N: 6, lodMinN: 9, mirror: true, dens: 1.5, a0: -Math.PI / 2 }, [kn - 0.004 * k, kn + 0.006 * k, wr - 0.03 * k, wr - 0.008 * k, wr + 0.008 * H], (y) => {
+  out.push(vtube({ part: 'palm', mat: 'hand', N: 8, box: 0.4, lodMinN: 99, mirror: true, dens: 1.5, a0: -Math.PI / 2 }, [kn - 0.004 * k, kn + 0.006 * k, wr - 0.02 * k, wr + 0.008 * H], (y) => {
     const t = clamp((wr - y) / (wr - kn), 0, 1.1);
     return { hx: lerp(0.0092, 0.0074, t) * k, hzF: lerp(0.019, 0.0235, t) * k, hzB: lerp(0.019, 0.0228, t) * k, cx: ax - 0.0012 * k - t * 0.0016 * k, cz: hz + (y < kn ? 0.0005 * k : 0), p: 2.6 };
   }, () => W1('handL')));
@@ -413,12 +441,13 @@ function handTubes(spec, P) {
       const rr = r * (1 - 0.16 * (j + 1) / 3) * k;
       if (j < 2) path.push({ c: p.slice(), s: { hx: rr * 0.95, hzF: rr * 1.02, hzB: rr * 1.02, p: 2.3 }, w: W1('handL'), keep: true });
       else {
-        path.push({ c: p.slice(), s: { hx: rr * 0.7, hzF: rr * 0.75, hzB: rr * 0.75, p: 2 }, w: W1('handL') });
-        const tip = [p[0] + dir[0] * rr * 0.4, p[1] + dir[1] * rr * 0.4, p[2] + dir[2] * rr * 0.4];
+        // a blunt box fingertip: the last section, then a small flat end
+        path.push({ c: p.slice(), s: { hx: rr * 0.78, hzF: rr * 0.82, hzB: rr * 0.82, p: 2 }, w: W1('handL') });
+        const tip = [p[0] + dir[0] * rr * 0.25, p[1] + dir[1] * rr * 0.25, p[2] + dir[2] * rr * 0.25];
         path.push({ c: tip, s: { hx: 0, hzF: 0, hzB: 0 }, w: W1('handL') });
       }
     }
-    out.push(ptube({ part: 'fingers', mat: 'hand', N: 4, lodMinN: 6, mirror: true, dens: 1.7, fi, a0: Math.PI / 2 }, path, [1, 0, 0]));
+    out.push(ptube({ part: 'fingers', mat: 'hand', N: 4, box: 0, lodMinN: 99, mirror: true, dens: 1.7, fi, a0: Math.PI / 2 }, path, [1, 0, 0]));
   });
   // thumb: from the heel of the palm on the +z side, forward and down
   {
@@ -429,7 +458,7 @@ function handTubes(spec, P) {
     const p2 = [p1[0] + d2[0] * 0.026 * k, p1[1] + d2[1] * 0.026 * k, p1[2] + d2[2] * 0.026 * k];
     const p3 = [p2[0] + d2[0] * 0.016 * k, p2[1] + d2[1] * 0.016 * k, p2[2] + d2[2] * 0.016 * k];
     const tip = [p3[0] + d2[0] * 0.004 * k, p3[1] + d2[1] * 0.004 * k, p3[2] + d2[2] * 0.004 * k];
-    out.push(ptube({ part: 'thumb', mat: 'hand', N: 4, lodMinN: 6, mirror: true, dens: 1.7, a0: Math.PI / 2 }, [
+    out.push(ptube({ part: 'thumb', mat: 'hand', N: 4, box: 0, lodMinN: 99, mirror: true, dens: 1.7, a0: Math.PI / 2 }, [
       { c: [p0[0] + 0.004 * k, p0[1] + 0.006 * k, p0[2] - 0.008 * k], s: { hx: r * 1.3, hzF: r * 1.5, hzB: r * 1.5, p: 2.2 }, w: W1('handL') },
       { c: p1, s: { hx: r * 1.02, hzF: r * 1.05, hzB: r * 1.05, p: 2.3 }, w: W1('handL'), keep: true },
       { c: p2, s: { hx: r * 0.96, hzF: r * 0.98, hzB: r * 0.98, p: 2.3 }, w: W1('handL'), keep: true },
@@ -451,7 +480,7 @@ export function shoeShape(spec, P) {
   return { sole, heel, collar, toeH, point, bare: k === 'sandal' };
 }
 
-function shoeTubes(spec, P) {
+export function shoeTubes(spec, P) {
   const H = P.H, out = [], S = shoeShape(spec, P);
   const fl = P.footL * 0.96, fx = P.footX * (spec.shoes.kind === 'boots' || spec.shoes.kind === 'sneaker' ? 0.98 : 0.9), lx = P.hipX + 0.003 * H;
   const z0 = -0.24 * fl, z1 = z0 + fl;
@@ -473,14 +502,14 @@ function shoeTubes(spec, P) {
     if (t < 0.72) return lerp(fx * 0.82, fx * 1.06, (t - 0.25) / 0.47);
     return lerp(fx * 1.06, fx * 0.25 / S.point, ((t - 0.72) / 0.28) ** (1.6 / S.point));
   };
-  const zs = [z0 - 0.002, z0 + 0.05 * fl, z0 + 0.3 * fl, z0 + 0.6 * fl, z0 + 0.84 * fl, z1 - 0.004, z1];
+  const zs = [z0 - 0.002, z0 + 0.04 * fl, z0 + 0.32 * fl, z0 + 0.62 * fl, z1 - 0.006, z1];
   const path = zs.map((z, i) => {
     const b = base(z) - 0.0015 * H, tp = top(z), hy = Math.max(0.004, (tp - b) / 2), hx = width(z);
     const last = i === zs.length - 1, first = i === 0;
     const sh = first || last ? 0.25 : 1;
     return { c: [lx + (z - z0) / fl * 0.003 * H, b + hy * (last ? 0.7 : 1), z], s: { hx: hx * sh, hzF: hy * (last ? 0.3 : first ? 0.6 : 1), hzB: hy * (last ? 0.3 : first ? 0.6 : 1), p: 3.4, pB: 4.2 }, w: W1('footL') };
   });
-  out.push(ptube({ part: 'foot', mat: 'shoe', N: 6, lodMinN: 8, mirror: true, dens: 1.15, partAt: (c) => (c.z > z0 + 0.62 * fl ? 'toe' : 'foot'), meta: { z0, fl, base, top, lx, width, S } }, path, [0, 1, 0]));
+  out.push(ptube({ part: 'foot', mat: 'shoe', N: 8, box: 0.42, boxB: 0.3, lodMinN: 99, mirror: true, dens: 1.15, partAt: (c) => (c.z > z0 + 0.62 * fl ? 'toe' : 'foot'), meta: { z0, fl, base, top, lx, width, S } }, path, [0, 1, 0]));
   // the sole: a slab a little wider than the upper, following the heel lift
   const sz = [z0 - 0.004, z0 + 0.3 * fl, z0 + 0.8 * fl, z1 + 0.004];
   const solePath = sz.map((z, i) => {
@@ -489,17 +518,17 @@ function shoeTubes(spec, P) {
     const hy = (b1 - b0) / 2;
     return { c: [lx + (z - z0) / fl * 0.003 * H, b0 + hy, z], s: { hx: hx * (end ? 0.7 : 1), hzF: hy, hzB: hy, p: 6, pB: 8 }, w: W1('footL') };
   });
-  out.push(ptube({ part: 'sole', mat: 'shoe', N: 4, lodMinN: 8, mirror: true, dens: 1.1, meta: { z0, fl, base, lx, S } }, solePath, [0, 1, 0]));
+  out.push(ptube({ part: 'sole', mat: 'shoe', N: 4, box: 0, lodMinN: 99, mirror: true, dens: 1.1, meta: { z0, fl, base, lx, S } }, solePath, [0, 1, 0]));
   // a block heel under women's pumps / a real heel on dress shoes is part of the sole's rise; pumps get a slim heel post
   if (heel > 0.02 * H) {
     const hzc = z0 + 0.1 * fl;
-    out.push(vtube({ part: 'heel', mat: 'shoe', N: 4, lodMinN: 9, mirror: true, dens: 1.2, meta: { z0, fl, base, lx, S } }, [0, heel * 0.5, base(hzc) - sole + 0.002], (y) => ({ hx: 0.006 * H * (y < 0.01 ? 0.8 : 1), hzF: 0.007 * H, hzB: 0.008 * H, cx: lx, cz: hzc - 0.004 * H * (y / heel), p: 2.6 }), () => W1('footL')));
+    out.push(vtube({ part: 'heel', mat: 'shoe', N: 4, box: 0, lodMinN: 99, mirror: true, dens: 1.2, meta: { z0, fl, base, lx, S } }, [0, heel * 0.5, base(hzc) - sole + 0.002], (y) => ({ hx: 0.006 * H * (y < 0.01 ? 0.8 : 1), hzF: 0.007 * H, hzB: 0.008 * H, cx: lx, cz: hzc - 0.004 * H * (y / heel), p: 2.6 }), () => W1('footL')));
   }
   return out;
 }
 
 // ------------------------------------------------------------------ skirts
-function skirtTube(spec, P) {
+export function skirtTube(spec, P) {
   const H = P.H, cut = spec.bottom.cut;
   const hem = { pleated: P.kneeY + 0.075 * H, pencil: P.kneeY - 0.02 * H, long: P.kneeY - 0.13 * H, mini: P.hipY - 0.085 * H, aline: P.kneeY - 0.025 * H, kneepleat: P.kneeY - 0.045 * H }[cut] ?? P.kneeY;
   const flare = { pleated: 1.32, pencil: 0.98, long: 1.32, mini: 1.24, aline: 1.34, kneepleat: 1.36 }[cut] ?? 1.2;
@@ -507,7 +536,7 @@ function skirtTube(spec, P) {
   // an untucked top hangs over the skirt: the skirt then starts just under its hem (no facets poking through)
   const yt = topHem0 < yt0 ? Math.max(yh + 0.006 * H, topHem0 - 0.004 * H) : yt0;
   const pleats = cut === 'pleated' || cut === 'kneepleat' ? 8 : cut === 'long' ? 5 : 0;
-  const N = pleats ? 16 : 10;
+  const N = pleats ? 16 : 12;
   // an untucked top hangs over the skirt's waistband: the skirt then hugs the body under it (no poke-through at the hem)
   const g = garmentLines(spec, P), under = g.topHem < yt, k1 = under ? 0.94 : 1.08, k2 = under ? 0.95 : 1.1;
   const tb = table([
@@ -517,7 +546,7 @@ function skirtTube(spec, P) {
     [yt, P.waistX * k1, P.waistZ * (under ? 1.0 : 1.1) + P.belly * 0.7, P.waistZ * (under ? 0.95 : 1.08)],
   ]);
   const ys = uniq([hem - 0.002 * H, (hem + yh) / 2, yh, yt]);
-  return vtube({ part: 'skirt', mat: 'acc', N, lodMinN: 8, double: 0, dens: 0.95, meta: { hem, yt, pleats }, partAt: (c) => (c.y > yh + 0.004 * H ? 'skirtUp' : 'skirt') }, ys, (y) => {
+  return vtube({ part: 'skirt', mat: 'acc', N, box: pleats ? null : 0.5, lodMinN: 99, double: 0, dens: 0.95, meta: { hem, yt, pleats }, partAt: (c) => (c.y > yh + 0.004 * H ? 'skirtUp' : 'skirt') }, ys, (y) => {
     const [hx, hzF, hzB] = tb(y);
     const pk = pleats ? clamp((yh - y) / (yh - hem), 0, 1) : 0;
     const mod = pleats ? (x, z, a) => { const q = ((a / (Math.PI * 2)) * pleats) % 1; const zz = (q < 0.5 ? q : 1 - q) * 2; const r = Math.hypot(x, z) || 1; const d = (zz - 0.5) * 0.012 * H * pk; return [x / r * d, z / r * d]; } : null;

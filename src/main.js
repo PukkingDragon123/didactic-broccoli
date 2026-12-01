@@ -4,6 +4,7 @@ import '@fontsource/dotgothic16/400.css';
 import '@fontsource/pixelify-sans/400.css';
 import './ui/fonts.css';
 import './style.css';
+import './ui/modern.css';
 import * as THREE from 'three';
 import './gfx/giShader.js'; // (first: the room light hook must see every material created after it)
 import { whenPrint } from './gfx/printAtlas.js';
@@ -19,6 +20,8 @@ import { autoQuality } from './core/autoQuality.js';
 import { isTouchDevice, installTouch } from './core/touch.js';
 import { TitleMenu } from './menu/Menu.js';
 import { installStaticIcons, setLabel } from './ui/staticIcons.js';
+import { installPauseUI } from './ui/settings.js';
+import { openCredits } from './menu/credits.js';
 import { encodeShop, decodeShop } from './game/shareCode.js';
 import { prepareNet } from './net/boot.js';
 import { VISIT_KEY } from './game/state.js';
@@ -45,7 +48,7 @@ async function loadFonts() {
 }
 
 async function boot() {
-  installStaticIcons(); // pixel icons on the static buttons
+  installStaticIcons(); // slider fills on the static panels (no pixel icons in the UI)
   // the loading screen (index.html #loading: just the van driving along, its exhaust, the percentage) is already up
   const loading = window.__loading || { set() {}, msg() {}, done() { $('loading')?.remove(); } };
   // multiplayer: a guest's tab connects to the host first and loads the host's world (src/net/boot.js)
@@ -118,12 +121,11 @@ async function boot() {
     if (menu) menu.play(kind);
     else { game.input.lock(); enter(kind); }
   };
-  // the title screen: dusk in the lane, the sign and the menu tags (autotest boots straight into the game)
+  // the title screen: dusk in the lane, the title and the menu column (autotest boots straight into the game)
   if (!params.has('autotest')) {
     menu = new TitleMenu(game, {
       lockInput: () => { audio.init(); game.startAudio(); game.input.lock(); },
       onEnter: (kind) => enter(kind),
-      openSettings: () => { sfx('uiClick', 0.6); openSettings(); },
       openShare: (mode) => openShare(mode),
     });
     game.titleMenu = menu;
@@ -136,19 +138,28 @@ async function boot() {
     for (const id of ['share', 'pause']) { const el = $(id); if (!el.classList.contains('hidden')) { el.querySelector('[data-close]')?.click(); e.preventDefault(); return; } }
   });
 
-  // settings: the Settings tag on the menu, Esc / pause button in game
-  const openSettings = () => {
-    $('pause').classList.remove('hidden'); $('resume-btn').classList.toggle('hidden', !started);
+  // pause (Esc / the pause button in game): a floating column, Settings opens its card beside it (src/ui/settings.js)
+  const resume = () => { $('pause').classList.add('hidden'); if (started) start(); };
+  const pauseUI = installPauseUI(game, {
+    onResume: () => resume(),
+    onCredits: async () => { $('pause').classList.add('hidden'); await openCredits(); if (started) { openSettings(); } },
+  });
+  const openSettings = (view = 'menu') => {
+    pauseUI?.open(view);
+    $('resume-btn').classList.toggle('hidden', !started && !!menu);
     const mpOn = !!game.mp?.active;
     $('leave-btn').classList.toggle('hidden', !game.visiting && !mpOn);
-    if (mpOn) setLabel('leave-btn', game.mp.isHost ? 'Close the room' : 'Leave the room', 'home');
+    if (mpOn) setLabel('leave-btn', game.mp.isHost ? 'Close the room' : 'Leave the room');
+    else if (game.visiting) setLabel('leave-btn', 'Back to my shop');
   };
+  // (for the UI screenshots and the debug console)
+  window.__ui = { pause: (v) => openSettings(v), closePause: () => pauseUI?.close(), inventory: (on) => game.hotbar?.setOpen?.(on) };
   for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', (e) => {
     e.stopPropagation();
     b.closest('.overlay').classList.add('hidden');
     if (b.closest('#pause') && started) start();
   });
-  $('resume-btn').addEventListener('click', (e) => { e.stopPropagation(); $('pause').classList.add('hidden'); if (started) start(); });
+  $('resume-btn').addEventListener('click', (e) => { e.stopPropagation(); resume(); });
   $('leave-btn').addEventListener('click', () => {
     if (game.mp?.active) { const host = game.mp.isHost; game.mp.leave(); if (host) $('leave-btn').classList.add('hidden'); return; }
     try { sessionStorage.removeItem(VISIT_KEY); } catch { /* ignore */ }
@@ -176,14 +187,14 @@ async function boot() {
       code.value = '...';
       game.save();
       code.value = await encodeShop(game.state);
-      setLabel(act, 'Copy code', 'copy');
+      setLabel(act, 'Copy code');
       note.textContent = 'Send this code to a friend so they can visit your shop';
     } else {
       $('share-title').textContent = 'Visit a friend';
       code.readOnly = false;
       code.value = pasted;
       code.placeholder = 'GG1....';
-      setLabel(act, 'Go!', 'play');
+      setLabel(act, 'Go!');
       note.textContent = "Paste your friend's shop code";
       setTimeout(() => code.focus(), 50);
     }
@@ -233,8 +244,8 @@ async function boot() {
   $('reset-btn').addEventListener('click', () => {
     if (Date.now() - resetArm < 4000) { game.reset(); return; }
     resetArm = Date.now();
-    setLabel('reset-btn', 'Click again to erase', 'warning');
-    setTimeout(() => setLabel('reset-btn', 'Reset save', 'trash'), 4000);
+    setLabel('reset-btn', 'Click again to erase');
+    setTimeout(() => setLabel('reset-btn', 'Reset save'), 4000);
   });
   for (const el of document.querySelectorAll('#pause .panel')) el.addEventListener('click', (e) => e.stopPropagation());
 

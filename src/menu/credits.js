@@ -1,6 +1,6 @@
-// Credits: a long till receipt that feeds up the screen, printed from CREDITS.md (every song, sound, photo and the font,
-// with its author and licence as the "price"), headed with the 3D title, totalled THANK YOU and stamped 済.
-// It scrolls by itself; the wheel, a drag or the arrow keys take over for a moment. Esc / the red-pen X / a click
+// Credits: film-style rolling credits floating over the blurred scene, from CREDITS.md (every song, sound, photo and font,
+// with its author and licence), headed with the 3D title and ending on a thank you.
+// It scrolls by itself; the wheel, a drag or the arrow keys take over for a moment. Esc / the close cross / a click
 // beside it closes it.   openCredits() -> Promise (resolves on close)
 import raw from '../../CREDITS.md?raw';
 import { audio } from '../core/audio.js';
@@ -28,36 +28,25 @@ function parse(md) {
   return out.filter((s) => s.items.length);
 }
 
-const short = (lic) => (/free to use/i.test(lic) ? 'FREE' : lic.replace(/ 1\.0$/, '').replace(/^Public domain$/i, 'PD').toUpperCase());
+const short = (lic) => (/free to use/i.test(lic) ? 'Free to use' : lic.replace(/ 1\.0$/, ''));
 
 export function openCredits() {
   return new Promise((resolve) => {
     const secs = parse(raw);
     const wrap = document.createElement('div');
     wrap.className = 'tm-credits';
-    const rows = secs.map((s) => `<div class="rc-h">* ${esc(s.head.toUpperCase())} *</div>` + s.items.map((it) =>
-      `<div class="rc-row"><b>${esc(it.title)}</b><i>${esc(short(it.lic))}</i>${it.author ? `<small>${esc(it.author)}</small>` : ''}</div>`).join('')).join('<div class="rc-rule"></div>');
-    const n = secs.reduce((a, s) => a + s.items.length, 0);
+    const rows = secs.map((s) => `<div class="rc-h">${esc(s.head)}</div>` + s.items.map((it) =>
+      `<div class="rc-row"><b>${esc(it.title)}</b>${it.author ? `<small>${esc(it.author)}</small>` : ''}<i>${esc(short(it.lic))}</i></div>`).join('')).join('');
     wrap.innerHTML = `<div class="tm-roll"><div class="tm-receipt">
       <div class="rc-logo"></div>
-      <div class="rc-jp">ガチャガレージ・領収書</div>
-      <div class="rc-c">No. 1999-0401 &nbsp; CASHIER: GRANDPA</div>
-      <div class="rc-rule"></div>
-      <div class="rc-c">THE PEOPLE WHO MADE<br>THE SOUNDS, SONGS, PHOTOS<br>AND LETTERS IN THIS GAME</div>
-      <div class="rc-rule"></div>
+      <div class="rc-jp">ガチャ・ガレージ</div>
+      <div class="rc-c">With thanks to the people who made the sounds, songs, photos and letters in this game</div>
       ${rows}
-      <div class="rc-rule"></div>
-      <div class="rc-h">* MADE WITH *</div>
+      <div class="rc-h">Made with</div>
       <div class="rc-row"><b>three.js</b><i>MIT</i></div>
       <div class="rc-row"><b>Vite</b><i>MIT</i></div>
-      <div class="rc-row"><b>DotGothic16</b><i>OFL</i><small>Fontworks</small></div>
-      <div class="rc-rule"></div>
-      <div class="rc-c">ITEMS ${n}</div>
-      <div class="rc-total"><span>TOTAL</span><span>THANK YOU!</span></div>
-      <div class="rc-hanko"></div>
-      <div class="rc-jp">またのご来店をお待ちしております</div>
-      <div class="rc-bar"></div>
-      <div class="rc-c">0 1 9 9 9 0 4 0 1 7</div>
+      <div class="rc-row"><b>DotGothic16</b><small>Fontworks</small><i>OFL</i></div>
+      <div class="rc-total">Thank you for playing</div>
     </div></div>
     <button class="tm-x" aria-label="Close"></button>`;
     document.body.appendChild(wrap);
@@ -65,11 +54,11 @@ export function openCredits() {
       const t = m.sizes[0];
       if (!t) return;
       const im = new Image(); im.src = t.url; im.alt = 'Gacha Garage'; im.width = t.w; im.height = t.h;
-      im.style.cssText = 'display:block;margin:0 auto;image-rendering:pixelated;max-width:100%;height:auto';
+      im.style.cssText = 'display:block;margin:0 auto;image-rendering:pixelated;max-width:min(100%, 420px);height:auto';
       wrap.querySelector('.rc-logo')?.appendChild(im);
     });
     const roll = wrap.querySelector('.tm-roll'), rec = wrap.querySelector('.tm-receipt');
-    sfx('paper', { vol: 0.6 });
+    sfx('uiClick', { vol: 0.4 });
     let y = innerHeight * 0.55, hold = 0.8, drag = null, last = performance.now(), raf = 0, closed = false;
     const maxY = () => -(rec.offsetHeight - innerHeight * 0.6);
     const frame = (now) => {
@@ -85,7 +74,7 @@ export function openCredits() {
       cancelAnimationFrame(raf);
       removeEventListener('keydown', onKey, true);
       wrap.classList.add('out');
-      sfx('paper', { vol: 0.5 });
+      sfx('uiClick', { vol: 0.3 });
       setTimeout(() => { wrap.remove(); resolve(); }, 220);
     };
     const onKey = (e) => {

@@ -1,5 +1,7 @@
-// The 6-slot inventory bar: detailed 2D sprites of what you carry (pixel icons for tools, rendered
-// thumbnails for figures and capsules), the selected slot raised, the item's name popping up on change.
+// The 6-slot inventory bar. Each slot shows the real 3D model of what you carry, turning slowly (src/ui/spinIcons.js: the
+// model rendered once all the way round, played back by CSS), with a still picture while that renders. The selected slot
+// lifts toward you; the item's name floats up on change. I opens the inventory: the tray spreads out, bigger models with
+// their names under them.
 import './hud.css';
 import { iconURL } from '../gfx/icons.js';
 import { TOOLS } from '../data/tools.js';
@@ -8,36 +10,59 @@ import { bannerCanvas, BANNER_W, BANNER_H } from '../gfx/banner.js';
 import { SLOTS } from '../game/Held.js';
 import { boxLabel } from '../game/Delivery.js';
 import { CatRig } from '../world/CatRig.js';
+import { spinIcons } from './spinIcons.js';
+
+/** A stable key for an item's look (its uses count left out: the model doesn't change with it). */
+function lookKey(it) {
+  if (!it) return '';
+  const d = { ...(it.data || {}) };
+  delete d.uses;
+  return `${it.kind}:${JSON.stringify(d)}`;
+}
 
 export class Hotbar {
   constructor(game) {
     this.game = game;
     const el = document.createElement('div');
     el.id = 'hotbar';
-    el.innerHTML = `<div class="label"></div><div class="slots">${Array.from({ length: SLOTS }, (_, i) => `<div class="slot" data-i="${i}"><span class="key">${i + 1}</span><img class="ico" alt="" draggable="false"><span class="count"></span></div>`).join('')}</div>`;
+    el.innerHTML = `<div class="inv-h">Inventory</div><div class="label"></div><div class="slots">${Array.from({ length: SLOTS }, (_, i) => `<div class="slot" data-i="${i}"><span class="key">${i + 1}</span><i class="ico"></i><span class="count"></span><span class="nm"></span></div>`).join('')}</div>`;
     document.getElementById('hud').appendChild(el);
     this.el = el;
     this.slots = [...el.querySelectorAll('.slot')];
     this.label = el.querySelector('.label');
     this.capCache = new Map();
     this.sig = '';
+    this.spin = spinIcons(game);
     // tap / click a slot to select it (touch devices have no number keys)
     for (const s of this.slots) {
       s.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); game.held.select(+s.dataset.i); });
     }
     game.events.on('slot', () => this.refresh(true));
     game.events.on('held', () => this.refresh(false));
-    game.events.on('figureReady', () => this.refresh(false)); // a figure's model arrived: its card picture
+    game.events.on('figureReady', () => { this.sig = ''; this.refresh(false); }); // a figure's model arrived
+    // I: the inventory spreads out (again, or Esc, to put it away)
+    addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.code === 'KeyI' && game.input.locked && !game.uiOpen && !game.cutscene?.active && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) this.setOpen(!this.open);
+      else if (e.code === 'Escape' && this.open) this.setOpen(false);
+    });
     this.refresh(false);
   }
 
+  setOpen(on) {
+    this.open = !!on;
+    this.el.classList.toggle('open', this.open);
+    if (this.open) this.game.hudCtl?.peek?.('hotbar', 1e6); else this.game.hudCtl?.peek?.('hotbar', 1.5);
+  }
+
+  /** A still picture for the slot while the turning model renders (plugins override this for their own things). */
   iconFor(it) {
     const g = this.game;
     if (!it) return null;
     if (it.kind === 'tool') return iconURL(TOOLS[it.data.id]?.icon || 'box', 2);
     if (it.kind === 'toy') return g.thumbs.item(it.data.key, { size: 64, finish: it.data.finish, variant: it.data.variant }).toDataURL();
     if (it.kind === 'capsule') {
-      // never a picture of the ball itself (owner's rule): the slot shows the series' display card in miniature
+      // the series' display card in miniature until the capsule's own model has turned once
       const k = it.data.series;
       if (!this.capCache.has(k)) {
         try {
@@ -46,12 +71,10 @@ export class Hotbar {
           c.width = c.height = 64;
           const x = c.getContext('2d');
           x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-          // the whole card inside the slot (it is wider than tall), an ink rim round it, centred
           const w = 60, h = Math.round(w * BANNER_H / BANNER_W), x0 = 2, y0 = Math.round((64 - h) / 2);
-          x.fillStyle = '#1a1216'; x.fillRect(x0 - 1, y0 - 1, w + 2, h + 2);
           x.drawImage(src, x0, y0, w, h);
           this.capCache.set(k, c.toDataURL());
-        } catch { return iconURL('box', 2); } // (the card isn't ready: the box icon for now, the card next time)
+        } catch { return ''; }
       }
       return this.capCache.get(k);
     }
@@ -64,7 +87,7 @@ export class Hotbar {
       }
       return this.catURL;
     }
-    return iconURL('box', 2);
+    return '';
   }
 
   nameFor(it) {
@@ -81,18 +104,27 @@ export class Hotbar {
 
   refresh(announce) {
     const h = this.game.held;
-    const sig = h.slots.map((it) => (it ? `${it.kind}:${it.data?.id || it.data?.key || it.data?.series || it.data?.type}:${it.data?.uses ?? ''}:${it.data?.finish || ''}${it.data?.variant || ''}` : '-')).join('|') + '#' + h.sel;
+    const sig = h.slots.map((it) => (it ? `${lookKey(it)}:${it.data?.uses ?? ''}` : '-')).join('|') + '#' + h.sel;
     if (sig === this.sig && !announce) return;
     this.sig = sig;
     h.slots.forEach((it, i) => {
       const s = this.slots[i];
       s.classList.toggle('sel', i === h.sel);
       s.classList.toggle('full', !!it);
-      const img = s.querySelector('.ico');
-      const url = this.iconFor(it);
-      if (url) { if (img.src !== url) img.src = url; img.style.display = ''; } else img.style.display = 'none';
-      img.classList.toggle('photo', it?.kind === 'cat');
+      const ico = s.querySelector('.ico');
+      const key = lookKey(it);
+      if (ico.dataset.key !== key) {
+        ico.dataset.key = key;
+        if (!it) { ico.classList.remove('spin'); ico.style.backgroundImage = ''; delete ico.dataset.spin; }
+        else {
+          let still = '';
+          try { still = this.iconFor(it) || ''; } catch { /* no still: the model will do */ }
+          // the live object in that slot, borrowed for its turn in the studio
+          this.spin.apply(ico, key, () => this.game.held.slots.find((x) => x && lookKey(x) === key)?.obj, { fallback: still });
+        }
+      }
       s.querySelector('.count').textContent = it?.data?.uses ? it.data.uses : '';
+      s.querySelector('.nm').textContent = it ? this.nameFor(it).replace(/ \(\d+\)$/, '') : '';
     });
     const it = h.item;
     if (announce || it) this.say(this.nameFor(it));

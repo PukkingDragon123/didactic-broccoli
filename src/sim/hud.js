@@ -103,7 +103,7 @@ export class SimHud {
 
   showLevel({ level, unlocks }) {
     const list = (unlocks || []).slice(0, 6).map((u) => `<li>${iconHTML(KIND_ICON[u.kind] || 'unlock', 2)}<span><small>${esc(kindLabel(u.kind))}</small>${esc(u.name)}</span></li>`).join('');
-    this.lu.innerHTML = `<div class="lu-card"><div class="lu-h">${iconHTML('star', 3)}<div><b>LEVEL UP!</b><span>Shop level ${level}</span></div></div>`
+    this.lu.innerHTML = `<div class="lu-card"><div class="lu-h">${iconHTML('star', 3)}<div><b>Level ${level}</b><span>Your shop grew</span></div></div>`
       + (list ? `<ul>${list}</ul>` : '<p>Keep it up!</p>') + '</div>';
     this.lu.classList.remove('show'); void this.lu.offsetWidth;
     this.lu.classList.add('show');

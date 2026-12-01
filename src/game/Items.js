@@ -7,6 +7,7 @@ import { itemValue } from './economy.js';
 import { makeToolMesh } from './Held.js';
 import { TOOLS } from '../data/tools.js';
 import { boxLabel } from './Delivery.js';
+import { localBounds } from './PropPhysics.js';
 
 let uid = 1;
 
@@ -33,6 +34,7 @@ export class Items {
         audio.play('capsuleHit', { pos: ent.body.pos, speed, mat, vol: Math.min(1, speed / 2) });
       },
     });
+    cap.group.userData.grabBody = () => ent.body; // hold LMB: grab it (src/game/Drag.js)
     this.registerPickup(ent);
     this.list.add(ent);
     if (data.rarity === 'secret' || data.rarity === 'ultra') ent.glint = 0;
@@ -59,6 +61,7 @@ export class Items {
       });
     } else {
       mesh.position.y = 0;
+      this.rigid(ent, { mass: 0.06, friction: 0.7, restitution: 0.12, material: 'capsule' });
     }
     this.registerPickup(ent);
     this.list.add(ent);
@@ -86,9 +89,28 @@ export class Items {
     obj.rotation.y = rotY;
     g.scene.add(obj);
     const ent = { id: uid++, kind: 'tool', data, obj, body: null };
+    if (!data.story) this.rigid(ent, { mass: Math.min(3, 0.15 + box.getSize(new THREE.Vector3()).length() * 0.6), friction: 0.6, restitution: 0.12, material: 'wood' });
     this.registerPickup(ent);
     this.list.add(ent);
     return ent;
+  }
+
+  /**
+   * A loose toy / tool as a rigid box (src/core/physics.js), asleep where it stands: knocked by whatever hits it,
+   * grabbed with a held click (src/game/Drag.js). Kept apart from ent.body (the capsules' sphere).
+   */
+  rigid(ent, o) {
+    const g = this.game, obj = ent.obj;
+    const { center, size } = localBounds(obj);
+    if (size.x * size.y * size.z < 1e-7) return;
+    obj.updateMatrixWorld(true);
+    ent.pbody = g.physics.addBoxBody({
+      half: size.clone().multiplyScalar(0.5).max(new THREE.Vector3(0.006, 0.006, 0.006)), position: center.clone().applyMatrix4(obj.matrixWorld),
+      quaternion: obj.getWorldQuaternion(new THREE.Quaternion()), object: obj, objOffset: center.clone().negate(), sleeping: true, ...o,
+      onImpact: (sp) => { if (sp > 0.5 && audio.canPlay('it' + ent.id, 0.08)) audio.play('capsuleHit', { pos: ent.pbody.pos, speed: sp, mat: o.material }); },
+    });
+    g.props?.track(ent.pbody);
+    obj.userData.grabBody = () => ent.pbody;
   }
 
   registerPickup(ent) {
@@ -120,6 +142,8 @@ export class Items {
   detach(ent) {
     const g = this.game;
     if (ent.body) { g.physics.removeBody(ent.body); ent.body = null; }
+    if (ent.pbody) { if (g.drag?.body === ent.pbody) g.drag.end(true); g.physics.removeBoxBody(ent.pbody); g.props?.untrack(ent.pbody); ent.pbody = null; }
+    delete ent.obj.userData.grabBody;
     g.interaction.remove(ent.obj);
     this.list.delete(ent);
   }

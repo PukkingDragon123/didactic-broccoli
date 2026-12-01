@@ -56,6 +56,48 @@ export class FacePainter {
     this.iris = F.iris || [72, 44, 30];
     this.age = spec.age === 'elder' ? 1 : spec.age === 'adult' ? 0.25 : 0;
     this.hair = spec.hair;
+    // ---- the face type (src/people/faceTypes.js): eye shape, brows, mouth, nose, wrinkles; bolder than a photo so the
+    // features read on the box heads at street distance, inked with a slightly uneven hand
+    const ink = this.ink = F.ink ?? 1;
+    this.wr = F.wrinkles ?? (this.age > 0.5 ? 0.8 : 0);
+    this.bags = F.bags ?? this.age * 0.6;
+    this.hud = P.hu * d;
+    this.lidK = 1; this.hood = 0; this.deep = 0; this.browInner = 0; this.browTilt = 0; this.bushy = 0; this.mCorner = 0; this.smirk = 0; this.bow = 0;
+    L.ew *= kid ? 1.06 : 1.1; L.eh *= 1.1;
+    switch (F.eyeShape) {
+      case 'round': L.eh *= 1.28; L.ew *= 0.95; L.tilt *= 0.35; break;
+      case 'narrow': L.eh *= 0.7; L.ew *= 1.07; break;
+      case 'droopy': L.tilt = -Math.abs(L.tilt) * 0.6 - 0.7 * s; L.eh *= 0.95; break;
+      case 'upturned': L.tilt = L.tilt * 1.5 + 0.8 * s; break;
+      case 'hooded': L.eh *= 0.9; this.hood = 1; break;
+      case 'sleepy': this.lidK = 0.72; break;
+      case 'deepset': this.deep = 1; L.eh *= 0.94; break;
+    }
+    L.ir = L.ew * (kid ? 0.6 : 0.56) * (F.eyeShape === 'round' ? 1.04 : 1);
+    L.browTh *= 1.2 * ink;
+    switch (F.browShape) {
+      case 'straight': L.browArch *= 0.35; break;
+      case 'arched': L.browArch *= 1.55; break;
+      case 'soft': L.browTh *= 0.82; break;
+      case 'thick': L.browTh *= 1.45; break;
+      case 'thin': L.browTh *= 0.6; L.browArch *= 1.2; break;
+      case 'angled': this.browTilt = 1.6 * s; L.browArch *= 0.8; break;
+      case 'worried': this.browInner = 1.7 * s; break;
+      case 'bushy': L.browTh *= 1.6; this.bushy = 1; break;
+      case 'flat': L.browArch = 0.15 * s; L.browTh *= 1.12; break;
+    }
+    L.browIn *= F.browGap ?? 1;
+    switch (F.mouthShape) {
+      case 'wide': L.mouthW *= 1.2; break;
+      case 'small': L.mouthW *= 0.8; break;
+      case 'thin': L.lipU *= 0.55; L.lipL *= 0.6; break;
+      case 'full': L.lipU *= 1.3; L.lipL *= 1.38; break;
+      case 'down': this.mCorner = -0.75; break;
+      case 'smirk': this.smirk = 1.2; break;
+      case 'pout': L.lipL *= 1.35; L.lipU *= 1.1; L.mouthW *= 0.86; break;
+      case 'bow': L.lipU *= 1.15; L.mouthW *= 0.9; this.bow = 1; break;
+    }
+    L.noseW *= { broad: 1.3, button: 0.86, small: 0.8, long: 0.94, snub: 0.9, roman: 1.06 }[F.nose] ?? 1;
     this.hb = new Float32Array((block.w + 4) * (block.h + 4));
     this.o = new Float32Array(4);
   }
@@ -114,13 +156,13 @@ export class FacePainter {
       h += 1.1 * s * G(dx, y - (L.mouthY - 1.5 * s), mw * 1.5, 7 * s); // muzzle
       const lipB = L.mouthY + (E.open || 0) * 0.7 + L.lipL;
       if (Math.abs(y - lipB - 1.6 * s) < 4 * s) h -= 1.3 * s * G(dx, y - (lipB + 1.6 * s), mw * 0.7, 1.2 * s); // mentolabial sulcus
-      const nl = (0.12 + this.age * 1.2 + ch * 1.0) * s;
+      const nl = (0.12 + this.wr * 1.2 + ch * 1.0) * s;
       if (y > L.noseY - 3 * s && y < L.mouthY + 5 * s) {
         const ty = clamp01((y - (L.noseY - 2 * s)) / (L.mouthY + 4 * s - L.noseY));
         h -= nl * G(ax - lerp(L.noseW + 1.4 * s, mw + 2.2 * s + ch * s, ty ** 0.8), 0, 1.5 * s, 1) * sstep(0, 0.25, ty); // nasolabial folds
       }
     }
-    const lines = (E.lines || 0) + this.age * 0.8;
+    const lines = (E.lines || 0) + this.wr * 0.9;
     if (lines > 0 && y < L.browY - 3.5 * s && y > L.browY - 13 * s) {
       const wob = (y - L.browY) * 1.9 / s + Math.sin(dx * 0.35 / s) * 0.8 + (dx * dx) / (hw * hw) * 2.2;
       h -= lines * 0.5 * s * Math.max(0, Math.sin(wob)) ** 2 * G(dx, 0, 10 * s, 1) * (0.6 + 0.4 * Math.sin(dx * 0.7 / s + 1));
@@ -161,10 +203,11 @@ export class FacePainter {
       tint([96, 66, 80], 0.1 * G(ax - L.eyeX + 1.2 * s, y - L.eyeY + 0.5 * s, 6 * s, 3.6 * s) * (0.7 + this.age));
       if (F.stubble) {
         const z = G(dx, y - (L.mouthY + 2 * s), L.mouthW * 1.5, 7 * s) * sstep(L.noseY + 0.5 * s, L.noseY + 2.2 * s, y) + 0.8 * sstep(L.hw * 0.62, L.hw * 0.86, ax) * sstep(L.noseY, L.mouthY, y);
-        if (z > 0.05) tint([70, 72, 84], F.stubble * clamp01(z) * (0.18 + h2(i, j, 77) * 0.22));
+        if (z > 0.05) tint([62, 62, 74], F.stubble * clamp01(z) * (0.16 + (h2(i, j, 77) > 0.55 ? 0.34 : 0.08)));
       }
       if (F.spots && this.age > 0.5 && h2(i, j, 91) > 0.988 && (y < L.browY - 2 * s || ax > L.hw * 0.5)) tint([150, 100, 72], 0.28);
       if (F.freckles && y > L.eyeY + 2 * s && y < L.noseY + 2 * s && ax < L.hw * 0.7 && h2(i, j, 92) > 0.93) tint([168, 102, 70], 0.4 * F.freckles);
+      this.handLines(tint, x, y, dx, ax, i, j);
       const mk = F.makeup;
       if (mk?.blush) tint(mk.blush, 0.22 * G(ax - L.hw * 0.55, y - (L.eyeY + 6 * s), 5 * s, 3.5 * s));
       if (mk?.highlight) tint([255, 246, 236], mk.highlight * (0.5 * G(dx, y - (L.eyeY + 1 * s), 1.2 * s, 5 * s) + 0.6 * G(ax - L.eyeX, y - (L.eyeY + L.eh + 2.2 * s), L.ew * 0.7, 1 * s)));
@@ -252,15 +295,18 @@ export class FacePainter {
     const t = (u - u0) / (u1 - u0);
     if (t < -0.08 || t > 1.08) return;
     const br = (E.brow || 0) * s, inn = (E.inner || 0) * s;
-    const yIn = L.browY + 0.8 * s - br * 0.85 - inn + (E.furrow || 0) * 0.8 * s;
-    const yPk = L.browY - L.browArch - br, yOut = L.browY + 1.4 * s - br * 0.7 - inn * 0.25;
+    const yIn = L.browY + 0.8 * s - br * 0.85 - inn + (E.furrow || 0) * 0.8 * s - this.browInner + this.browTilt * 0.4;
+    const yPk = L.browY - L.browArch - br - this.browTilt * 0.4, yOut = L.browY + 1.4 * s - br * 0.7 - inn * 0.25 - this.browTilt + this.browInner * 0.5;
     const tc = Math.max(0, Math.min(1, t));
     const yc = tc < 0.62 ? lerp(yIn, yPk, Math.sin(tc / 0.62 * Math.PI / 2)) : lerp(yPk, yOut, ((tc - 0.62) / 0.38) ** 1.4);
     const th = L.browTh * (1.18 - 0.72 * tc);
     const dist = Math.abs(y - yc + (tc < 0.25 ? (0.25 - tc) * 1.5 * s : 0));
     let a = sstep(th / 2 + 0.7, th / 2 - 0.3, dist) * sstep(-0.08, 0.14, t) * sstep(1.08, 0.86, t);
     if (a <= 0) return;
-    a *= 0.62 + h2(i, j, 41) * 0.5 - (tc < 0.15 ? 0.25 : 0);
+    // brush hairs: strokes slanting up and out (bushy brows: ragged, with strays above and below)
+    const hair = h2(Math.round(i + j * 0.6), 0, 41 + side), hj = this.bushy ? h2(i, j >> 1, 43) * 1.4 * s : 0;
+    if (this.bushy && dist > th / 2 - 0.2 && dist < th / 2 + hj) a = Math.max(a, 0.7 * (hair > 0.45 ? 1 : 0));
+    a *= 0.72 + hair * 0.4 - (tc < 0.15 ? 0.2 : 0);
     const k = 0.75 + h2(i, j + 3, 42) * 0.4;
     const c = this.brow, bc = this.bc || (this.bc = [0, 0, 0]);
     bc[0] = c[0] * k; bc[1] = c[1] * k; bc[2] = c[2] * k;
@@ -272,7 +318,7 @@ export class FacePainter {
     const ecx = L.cx + side * L.eyeX, ecy = L.eyeY;
     const u = (x - ecx) * side, t = u / L.ew;
     if (t < -1.25 || t > 1.45 || Math.abs(y - ecy) > L.eh * 2.8 + 2) return;
-    const open = Math.max(0, (E.upper ?? 1) * (1 - (E.blink || 0)));
+    const open = Math.max(0, (E.upper ?? 1) * this.lidK * (1 - (E.blink || 0)));
     const tc = Math.max(-1, Math.min(1, t));
     const sh = Math.max(0, 1 - tc * tc);
     const yC = ecy + L.tilt * 0.5 * (-tc); // corner line: outer corner higher
@@ -297,14 +343,18 @@ export class FacePainter {
       } else {
         const corner = Math.pow(Math.abs(tc), 3);
         const k = (0.93 - corner * 0.3) * (1 - 0.35 * Math.exp(-(y - top) / 0.9));
-        o[0] = 236 * k; o[1] = 228 * k; o[2] = 220 * k;
+        o[0] = 222 * k; o[1] = 212 * k; o[2] = 204 * k;
         if (t < -0.82) { o[0] = 212; o[1] = 150; o[2] = 142; } // caruncle
       }
       // upper lid shadow over the eyeball
       if (y - top < 1) { o[0] *= 0.75; o[1] *= 0.72; o[2] *= 0.72; }
+      // a hooded lid: a fold of skin over the top of the eye
+      if (this.hood && open > 0.2 && y < top + L.eh * 0.32 * sstep(-0.9, 0.2, t)) { const sk = this.skin; o[0] = sk[0] * 0.8; o[1] = sk[1] * 0.72; o[2] = sk[2] * 0.7; }
     }
+    if (this.deep && t > -1.2 && t < 1.3 && y < top && y > top - 4 * s) over(o, [70, 44, 44], 0.16 * (1 - (top - y) / (4 * s)));
+    if (this.hood && t > -0.6 && t < 1.15 && Math.abs(y - (top - 0.6 * s - L.eh * 0.15)) < 0.6 * s) over(o, INK, 0.45);
     // upper lash line (thicker at the outer half), closed-lid line
-    const lw = (open < 0.08 ? 1.3 : 1.25 + 0.8 * sstep(-0.3, 0.8, t)) * s + liner;
+    const lw = (open < 0.08 ? 1.4 : 1.45 + 0.9 * sstep(-0.3, 0.8, t)) * s * this.ink * (side > 0 ? 1 : 0.92) + liner;
     if (t > -1.02 && t < 1.04 && y <= top + 0.45 && y > top - lw) over(o, INK, t < -0.75 ? 0.6 : 0.95);
     // winged liner / lashes beyond the outer corner
     if ((lash > 0 || liner > 0) && t >= 0.85 && t < 1.15 + lash * 0.35) {
@@ -323,11 +373,7 @@ export class FacePainter {
       if (mk.shadow) over(o, mk.shadow, 0.4 * (1 - gap / (3.4 * s)));
       if (F.lid !== 'mono' && open > 0.3 && Math.abs(gap - 1.7 * s * Math.min(1, open)) < 0.55 && t > -0.55) over(o, [92, 56, 50], 0.4);
     }
-    // crow's feet
-    if (this.age > 0.5 && t > 1.12 && t < 1.65) {
-      const r = (t - 1.1) * L.ew;
-      for (const a of [-0.5, 0, 0.45]) if (Math.abs(y - (ecy - 0.5 * s + a * r)) < 0.4) over(o, [120, 74, 62], 0.22);
-    }
+    // (crow's feet: handLines)
   }
 
   mouth(o, x, y, E) {
@@ -336,11 +382,11 @@ export class FacePainter {
     const u = (x - L.cx) / mw;
     if (u < -1.35 || u > 1.35 || y < L.mouthY - 6 * s || y > L.mouthY + 9 * s) return;
     const uc = Math.max(-1, Math.min(1, u)), sh = Math.max(0, 1 - uc * uc);
-    const corner = (E.corner || 0) * s;
-    const yLine = L.mouthY - corner * uc * uc + 0.25 * s * (E.sneer || 0) * (1 - sh);
+    const corner = ((E.corner || 0) + this.mCorner) * s;
+    const yLine = L.mouthY - corner * uc * uc + 0.25 * s * (E.sneer || 0) * (1 - sh) - this.smirk * s * Math.max(0, uc) ** 2;
     const open = (E.open || 0) * s * Math.pow(sh, 0.5 + (E.round || 0) * 0.35);
     const yT = yLine - open * 0.32, yB = yLine + open * 0.68;
-    const upTh = L.lipU * Math.pow(sh, 0.4) * (1 - 0.28 * G(u, 0, 0.13, 1)) * (1 - (E.corner > 1 ? 0.15 : 0));
+    const upTh = L.lipU * Math.pow(sh, 0.4) * (1 - (0.28 + 0.25 * this.bow) * G(u, 0, 0.13, 1) + 0.18 * this.bow * G(Math.abs(u) - 0.3, 0, 0.14, 1)) * (1 - (E.corner > 1 ? 0.15 : 0));
     const loTh = L.lipL * Math.pow(sh, 0.55) * (1 - 0.2 * (E.round || 0) * 0);
     const lip = this.lip;
     if (y > yT - upTh - 0.5 && y < yT + 0.2 && Math.abs(u) < 1.02) {
@@ -364,9 +410,87 @@ export class FacePainter {
       if (y < yT + 0.6) { o[0] *= 0.8; o[1] *= 0.8; o[2] *= 0.8; }
     } else if (Math.abs(y - yLine - 0.2) < 0.62 && Math.abs(u) < 1.02) {
       // closed: the dark line between the lips, darkest in the middle and the corners
-      over(o, [62, 26, 28], 0.62 + 0.25 * (1 - sh) + 0.1 * G(u, 0, 0.3, 1));
+      over(o, [52, 22, 24], Math.min(1, (0.72 + 0.25 * (1 - sh) + 0.1 * G(u, 0, 0.3, 1)) * this.ink));
     }
     if (Math.abs(u) > 0.95 && Math.abs(u) < 1.15 && Math.abs(y - yLine) < 0.9) over(o, [96, 50, 46], 0.4);
+  }
+
+  /**
+   * Hand-painted lines and marks that don't move with the expression (folded into the static tint): the nose's shadow
+   * side and nostrils, under-eye bags, forehead lines, crow's feet, smile lines, jowls, a dimple, moles. Brown ink, a
+   * little uneven (each stroke wobbles and fades along its length), weighted by the face type's wrinkles / bags.
+   */
+  handLines(tint, x, y, dx, ax, i, j) {
+    const L = this.L, s = this.s, F = this.spec.face, wr = this.wr, ink = this.ink, kid = this.P.kid;
+    const line = [112, 64, 56], deep = [86, 46, 42];
+    const wob = (v, sd) => (vnoise(v * 0.35, sd, 57) - 0.5) * 1.2 * s;
+    // nose: a shadow down the side away from the light, the nostrils, the wing creases, a lit tip
+    const nt = (y - (L.eyeY + 1.5 * s)) / (L.noseY - L.eyeY - 1.5 * s);
+    if (nt > 0 && nt < 1) {
+      const xs = L.cx - L.noseW * (0.32 + 0.2 * nt) + wob(y, 3) * 0.4;
+      if (Math.abs(x - xs) < 0.55 * s * ink) tint(line, (0.14 + 0.22 * nt) * ink);
+    }
+    const ny = L.noseY + 0.3 * s;
+    for (const sd of [-1, 1]) {
+      const nx = L.cx + sd * L.noseW * 0.42, d = ((x - nx) / (1.15 * s)) ** 2 + ((y - ny) / (0.65 * s)) ** 2;
+      if (d < 1) tint(deep, 0.75 * ink);
+      const wx = L.cx + sd * L.noseW * 0.78, wd = Math.abs(Math.hypot((x - wx) * 0.8, y - (ny - 1.6 * s)) - 1.6 * s);
+      if (wd < 0.45 * s && y > ny - 2.8 * s && (x - L.cx) * sd > L.noseW * 0.65) tint(line, 0.35 * ink);
+    }
+    if (Math.abs(dx - 0.4 * s) < 0.9 * s && Math.abs(y - (L.noseY - 2.6 * s)) < 0.7 * s) tint([255, 236, 222], 0.28);
+    // a line under the lower lip and in the philtrum
+    if (Math.abs(y - (L.mouthY + L.lipL + 2.2 * s)) < 0.5 * s && ax < L.mouthW * 0.5) tint(line, 0.18 * ink);
+    if (kid && !wr) return this.marks(tint, x, y, i, j);
+    // under-eye bags: one or two curved strokes under each eye
+    const bags = this.bags;
+    if (bags > 0.05) for (const sd of [-1, 1]) {
+      const ex = L.cx + sd * L.eyeX, u = (x - ex) / (L.ew * 1.05);
+      if (Math.abs(u) < 0.95) {
+        const yb = L.eyeY + L.eh * 0.9 + 1.6 * s + (1 - u * u) * 1.7 * s;
+        if (Math.abs(y - yb) < 0.45 * s) tint(line, 0.32 * bags * (1 - u * u) * ink);
+        if (bags > 0.5 && Math.abs(y - yb - 1.8 * s) < 0.4 * s && Math.abs(u) < 0.7) tint(line, 0.18 * bags * ink);
+        if (y < yb && y > yb - 2.4 * s) tint([120, 84, 92], 0.07 * bags);
+      }
+    }
+    if (wr <= 0.02) return this.marks(tint, x, y, i, j);
+    // forehead lines: two or three long wobbly strokes, broken in places
+    for (let k = 0; k < (wr > 0.6 ? 3 : 2); k++) {
+      const yl = L.browY - (4.2 + k * 2.6) * s + (dx * dx) / (L.hw * L.hw) * 1.6 * s + wob(x, 10 + k);
+      if (Math.abs(y - yl) < 0.42 * s && ax < L.hw * (0.62 - k * 0.08) && vnoise(x * 0.18, k, 70) > 0.32) tint(line, 0.42 * wr * ink);
+    }
+    // crow's feet: three short strokes fanning from each outer eye corner
+    if (wr > 0.25) for (const sd of [-1, 1]) {
+      const cx = L.cx + sd * (L.eyeX + L.ew * 1.15), cy = L.eyeY - 0.2 * s, u = (x - cx) * sd;
+      if (u > 0 && u < 3.6 * s) for (const sl of [-0.55, 0, 0.5]) if (Math.abs(y - cy - sl * u) < 0.38 * s) tint(line, 0.4 * wr * (1 - u / (3.6 * s)) * ink);
+    }
+    // smile lines (nose wing to past the mouth corner) and, older, jowl lines down from the corners
+    for (const sd of [-1, 1]) {
+      const t0 = (y - (L.noseY - 0.5 * s)) / (L.mouthY + 3 * s - L.noseY);
+      if (t0 > 0 && t0 < 1) {
+        const xl = L.cx + sd * (L.noseW + 1.2 * s + t0 * (L.mouthW * 0.75)) + wob(y, 20 + sd);
+        if (Math.abs(x - xl) < 0.48 * s) tint(line, (0.2 + 0.4 * wr) * Math.sin(Math.PI * Math.min(1, t0 * 1.1)) * ink);
+      }
+      if (wr > 0.5) {
+        const t1 = (y - (L.mouthY + 1.5 * s)) / (L.chinY - L.mouthY - 3 * s);
+        const xj = L.cx + sd * (L.mouthW * 1.08 + t1 * 0.8 * s);
+        if (t1 > 0 && t1 < 1 && Math.abs(x - xj) < 0.42 * s) tint(line, 0.3 * wr * (1 - t1) * ink);
+      }
+    }
+    return this.marks(tint, x, y, i, j);
+  }
+
+  /** Moles and a dimple / cheek line from the face type. */
+  marks(tint, x, y) {
+    const L = this.L, s = this.s, F = this.spec.face;
+    for (const m of F.moles || []) {
+      const mx = L.cx + m[0] * L.hw, my = L.chinY - m[1] * this.hud, d = Math.hypot(x - mx, y - my);
+      if (d < 1.05 * s) tint([74, 44, 36], 0.85);
+      else if (d < 1.6 * s) tint([120, 78, 62], 0.2);
+    }
+    if (F.cheekLine) {
+      const sd = (this.spec.seed || 1) % 2 ? 1 : -1, cx = L.cx + sd * (L.mouthW + 2.4 * s), cy = L.mouthY - 0.5 * s;
+      if (Math.abs(Math.hypot((x - cx) * 1.4, y - cy) - 1.6 * s) < 0.4 * s && (x - cx) * sd < 0.6 * s) tint([120, 70, 62], 0.3 * F.cheekLine);
+    }
   }
 
   /** Glasses into the layer colour c (alpha c[3]); returns the new alpha. */

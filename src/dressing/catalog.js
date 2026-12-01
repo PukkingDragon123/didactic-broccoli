@@ -1,4 +1,4 @@
-// What the dressing room shows: the categories (paper tabs), their sections and items, which you own, and how you get
+// What the dressing room shows: the categories, their sections and items, which you own, and how you get
 // the ones you don't (with progress where it can be measured).
 //   TABS                          [{ id, name, icon, focus, at, pose }]
 //   sections(tabId, look, game)   [{ title, kind: 'cards' | 'chips', items: [item] }]

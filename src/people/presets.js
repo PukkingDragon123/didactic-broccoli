@@ -2,6 +2,7 @@
 // makeSpec(presetId, seed, height) -> a plain spec object that the body / paint / face builders read.
 import { rng } from '../core/util.js';
 import { hex, mixc } from './paintlib.js';
+import { applyFaceType } from './faceTypes.js';
 
 export const HUMAN_PRESETS = [
   { id: 'salaryman', name: 'Salaryman' }, { id: 'office_lady', name: 'Office Lady' },
@@ -36,8 +37,9 @@ export function makeSpec(id, seed = 1, height) {
   const spec = { ...base, build: 1, belly: 0, acc: [], hat: null, glasses: null, socks: null, legs: 'skin', walk: { style: 'normal' }, ...s };
   if (height) spec.H = height;
   // shared derived face defaults
-  const F = spec.face = { iris: hex(IRIS.dbrown), lid: ch(0.45) ? 'double' : 'mono', tilt: rr(0.4, 1.0), blush: 0.25, ...(spec.face || {}) };
+  const F = spec.face = { iris: hex(IRIS.dbrown), lid: ch(0.45) ? 'double' : 'mono', tilt: rr(0.4, 1.0), ...(spec.face || {}) };
   if (Array.isArray(F.iris) === false && typeof F.iris === 'number') F.iris = hex(F.iris);
+  applyFaceType(spec); // seeded face type: eyes, brows, nose, mouth, jaw, wrinkles, moles... (faceTypes.js)
   if (typeof spec.skin === 'number') spec.skin = hex(spec.skin);
   spec.skin = spec.skin.map((v) => Math.max(0, Math.min(255, v * (1 + (r() - 0.5) * 0.05))));
   const hc = typeof spec.hair.col === 'number' ? hex(spec.hair.col) : spec.hair.col;
@@ -288,7 +290,7 @@ Object.assign(BUILD, {
     skin: SKIN.fair,
     hair: { style: 'rohan', col: [38, 58, 50], hi: [120, 168, 150], part: -1 },
     face: { iris: [44, 120, 100], lid: 'double', tilt: 1.25, eyeW: 1.06, eyeH: 0.86, browW: 0.8, browArch: 1.5, lipFull: 0.78, blush: 0.12, browCol: [34, 46, 40] },
-    top: { kind: 'knit', col: [46, 112, 84], sleeve: 'short', crop: true },
+    top: { kind: 'knit', col: [46, 112, 84], sleeve: 'short', crop: true, cable: true },
     bottom: { kind: 'slacks', col: [226, 214, 190], belt: [28, 24, 22], noCrease: false },
     shoes: { kind: 'loafer', col: [52, 36, 30] }, socks: { col: [40, 70, 60] },
     acc: [],
@@ -358,7 +360,7 @@ Object.assign(BUILD, {
     hair: { style: 'messy', col: HAIR.black },
     face: { iris: [120, 40, 60], lid: 'double', tilt: 1.1, browW: 0.9, browArch: 1.6, makeup: { liner: 0.7, lash: 0.2 }, lipFull: 0.8 },
     hat: { kind: 'hood' },
-    top: { kind: 'knit', col: [40, 34, 52], sleeve: 'long' },
+    top: { kind: 'knit', col: [40, 34, 52], sleeve: 'long', sigil: true },
     bottom: { kind: 'slacks', col: [34, 32, 40], belt: [24, 22, 20], wide: true, noCrease: true },
     shoes: { kind: 'loafer', col: hex(0x1e1a18) }, socks: { col: [30, 30, 36] },
     acc: [],
@@ -372,7 +374,7 @@ Object.assign(BUILD, {
     face: { iris: hex(IRIS.dbrown), lid: 'mono', tilt: 0.2, eyeW: 1.12, eyeH: 1.1, browW: 1.1, lipFull: 1.0, blush: 0.2 },
     hat: { kind: 'sunhat', col: hex(0xe8c878), col2: hex(0xc02a2a) },
     top: { kind: 'shirt', col: hex(0xc8282a), sleeve: 'short', open: true },
-    bottom: { kind: 'shorts', col: hex(0x3a5a9a) },
+    bottom: { kind: 'shorts', col: hex(0x3a5a9a), rolled: true },
     shoes: { kind: 'sandal', col: hex(0x8a5a32) }, // geta
     acc: [],
     walk: { style: 'young' },
@@ -384,7 +386,7 @@ Object.assign(BUILD, {
     hair: { style: 'buzz', col: HAIR.dbrown },
     face: { stubble: 0.7, browW: 1.3, browArch: 0.4, eyeH: 0.9 },
     hat: { kind: 'cap', col: hex(0x5a6238), col2: hex(0x3a4226) },
-    top: { kind: 'workjacket', col: hex(0x5e6640), sleeve: 'long' },
+    top: { kind: 'workjacket', col: hex(0x5e6640), sleeve: 'long', camo: true },
     bottom: { kind: 'cargo', col: hex(0x4a4a34) },
     shoes: { kind: 'boots', col: hex(0x3a2a20) }, socks: { col: [60, 60, 50] },
     acc: [{ kind: 'pouch', col: hex(0x3a3a2a) }],
@@ -397,7 +399,7 @@ Object.assign(BUILD, {
     hair: { style: 'ponytail', col: HAIR.dbrown, part: 1 },
     face: { makeup: { liner: 0.2, lash: 0.5, blush: [230, 150, 140] }, lipstick: hex(0xc07a70), blush: 0.3, browW: 1.0 },
     glasses: { kind: 'round', col: [120, 90, 60], thick: 1 },
-    top: { kind: 'polo', col: hex(0xcadab8), vest: hex(0x9a8a5e), sleeve: 'long' },
+    top: { kind: 'polo', col: hex(0xcadab8), vest: hex(0x9a8a5e), sleeve: 'long', vestPockets: true },
     bottom: { kind: 'slacks', col: hex(0x7a6e52), noCrease: true, wide: true },
     shoes: { kind: 'boots', col: hex(0x5a3a24) }, socks: { col: [120, 110, 90] },
     acc: [{ kind: 'shoulderbag', col: hex(0x6a4a2a), side: 1 }],
@@ -440,7 +442,7 @@ Object.assign(BUILD, {
     skin: [232, 236, 238],
     hair: { style: 'long', col: [20, 18, 24], hi: [70, 74, 96], volume: 1.25 },
     face: { iris: [40, 44, 60], lid: 'double', tilt: 0.9, eyeH: 0.8, browW: 0.7, lipFull: 0.7, blush: 0, lipstick: [190, 196, 204], makeup: { liner: 0.4, lash: 0.3, shadow: [170, 180, 196] } },
-    top: { kind: 'blouse', col: [244, 244, 240], sleeve: 'long' },
+    top: { kind: 'blouse', col: [244, 244, 240], sleeve: 'long', kimono: true },
     bottom: { kind: 'skirt', cut: 'long', col: [240, 240, 236] },
     legs: 'socks', socks: { col: [244, 244, 240] },
     shoes: { kind: 'sandal', col: [230, 226, 216] },
@@ -454,7 +456,7 @@ Object.assign(BUILD, {
     hair: { style: 'short', col: [26, 24, 28] },
     face: { iris: [40, 28, 20], lid: 'mono', tilt: 0.9, eyeW: 0.95, eyeH: 0.8, browW: 1.3, browArch: 1.2 },
     hat: { kind: 'headband', col: [30, 32, 46] },
-    top: { kind: 'workjacket', col: [36, 38, 52], sleeve: 'long' },
+    top: { kind: 'workjacket', col: [36, 38, 52], sleeve: 'long', sashiko: true },
     bottom: { kind: 'tobi', col: [34, 36, 48] },
     shoes: { kind: 'tabi', col: [28, 28, 34] },
     acc: [],

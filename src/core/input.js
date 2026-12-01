@@ -16,15 +16,16 @@ export class Input {
     this.free = false; // free-cursor look (no pointer lock available)
     this.cursor = { x: 0.5, y: 0.5, in: false }; // last cursor position, 0..1 of the window
 
+    this.remap = {}; // physical key code -> the code the game reads (rebound keys, setBinds)
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
-      const k = e.code;
+      const k = this.remap[e.code] || e.code;
       this.keys.add(k);
       this.pressed.add(k);
       if (this.locked && ['Tab', 'Space', 'KeyQ'].includes(k)) e.preventDefault();
       if (k === 'Escape' && this.free && this.locked) this.unlock(); // (the browser only does this for real pointer lock)
     });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('keyup', (e) => this.keys.delete(this.remap[e.code] || e.code));
     window.addEventListener('blur', () => { this.keys.clear(); this.mouse.buttons = [false, false, false]; });
     document.addEventListener('mousemove', (e) => {
       this.cursor.x = e.clientX / innerWidth; this.cursor.y = e.clientY / innerHeight; this.cursor.in = true;
@@ -97,6 +98,15 @@ export class Input {
     const E = 0.07, zone = (v) => (v < E ? -(1 - v / E) : v > 1 - E ? (v - (1 - E)) / E : 0);
     this.mouse.dx += zone(this.cursor.x) * 900 * dt;
     this.mouse.dy += zone(this.cursor.y) * 420 * dt;
+  }
+
+  /** Rebound keys: { action's default code: the physical code that now does it } (Settings > Controls). A physical key
+   *  bound to another action stops doing its own; an action's default key keeps working unless it's been given away. */
+  setBinds(binds = {}) {
+    const m = {};
+    for (const [action, phys] of Object.entries(binds)) if (phys && phys !== action) m[phys] = action;
+    this.remap = m;
+    this.keys.clear();
   }
 
   key(code) { return this.keys.has(code); }

@@ -1,6 +1,6 @@
-// The Dressing Room (src/dressing/): character customisation in a small walk-in closet of its own. Your character stands
-// on a rag rug in the afternoon sun (drag to turn them); a paper catalogue beside it has every category, with locked
-// pieces shown as ink silhouettes and a slip that says how to get them.
+// The Dressing Room (src/dressing/): character customisation in your own room (#102). Your character stands by the
+// mirror (drag to turn them); a small floating panel beside them has every category, each piece a spinning 3D preview of
+// the real thing (locked ones as silhouettes, with how to get them), try-on, buy and wear.
 // game.dressing.open({ from: 'menu' | 'mirror' }) -> Promise (resolves on close). Debug: window.dbg.dressing.
 import { installDressing } from '../dressing/index.js';
 

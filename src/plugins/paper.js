@@ -1,6 +1,5 @@
-// The paper look for the HUD (src/ui/paper.js + paper.css). Loaded with the plugins, so the textures and the
-// stylesheet are in place before the first frame of play.
-import '../ui/paper.css';
+// The old paper kit's CSS properties, defined as plain modern values (src/ui/paper.js: no paper UI anywhere). Loaded with
+// the plugins, so every panel that still names them is a clean card from the first frame of play.
 import { installPaper } from '../ui/paper.js';
 
 installPaper();

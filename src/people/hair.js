@@ -9,7 +9,8 @@
 //  - hats: crowns that fit the skull (and the hair under them), brims as rings, visors as plates.
 import { seg } from './body.js';
 import { garbSegments } from './garb.js';
-import { headShape, section } from './anatomy.js';
+import { section } from './anatomy.js';
+import { headShape } from './blocky.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;

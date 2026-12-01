@@ -1,16 +1,15 @@
 // Crosshair raycasting, contextual hints and click / hold dispatch. Hover feedback is the crosshair and its hint text
 // only: nothing in the world is ever outlined, rimmed or made to glow.
 import * as THREE from 'three';
-import { iconHTML } from '../gfx/icons.js';
 
-/** 'LMB' / 'Hold LMB' / 'RMB' become little mouse icons (or a tap hint on touch screens). */
+/** 'LMB' / 'Hold LMB' / 'RMB' become short key caps (no icons in the UI), or a tap hint on touch screens. */
 function keyHTML(key) {
   if (!key) return '';
   const touch = document.body.classList.contains('touchmode');
   const m = /^(Hold )?(LMB|RMB)$/.exec(key);
   if (m) {
     if (touch) return `<span class="k">${m[1] ? 'Hold' : 'Tap'}${m[2] === 'RMB' ? ' 2' : ''}</span>`;
-    return `<span class="k">${m[1] ? 'Hold ' : ''}${iconHTML(m[2] === 'LMB' ? 'mouse_left' : 'mouse_right', 2)}</span>`;
+    return `<span class="k">${m[1] ? 'Hold ' : ''}${m[2] === 'LMB' ? 'Click' : 'R-Click'}</span>`;
   }
   return `<span class="k">${key}</span>`;
 }
@@ -67,6 +66,8 @@ export class Interaction {
     const g = this.game;
     const inp = g.input;
     if (!this.enabled || !inp.locked || g.pc?.active || g.uiOpen || g.held.reading) {
+      this.pending = null;
+      if (this.holding?.handler === g.drag?.holdHandler) { g.drag.end(true); this.holding = null; }
       this.setHover(null);
       this.setHint(null);
       this.crossEl.classList.remove('active');
@@ -90,6 +91,19 @@ export class Interaction {
       }
     }
     this.crossEl.classList.remove('busy');
+    // a press on something you can both use and grab (a loose capsule, a toy, the piggy bank): a click uses it,
+    // holding on grabs it with the physics spring (src/game/Drag.js)
+    if (this.pending) {
+      const P = this.pending;
+      P.t += dt;
+      if (!inp.button(0)) { this.pending = null; this.fire(P.found, held); }
+      else if (P.t > 0.2) {
+        this.pending = null;
+        const body = P.grab();
+        if (body && g.drag?.start(body, P.found.hit.point, null)) this.holding = { handler: g.drag.holdHandler, obj: P.found.obj, hit: P.found.hit };
+        else this.fire(P.found, held);
+      } else { this.setHint(P.found.hint); return; }
+    }
 
     this.ray.setFromCamera(this._center, g.camera);
     const hits = this.ray.intersectObjects(this.targets, true);
@@ -122,11 +136,18 @@ export class Interaction {
     this.crossEl.classList.toggle('active', !!found);
     if (found && !held && inp.buttonDown(2) && found.handler.alt) found.handler.alt(found.hit);
     if (found && inp.buttonDown(0)) {
-      const res = found.handler.use?.(held, found.hit);
-      if (found.handler.hold && res !== false && found.handler.hold.canStart?.() !== false) {
-        found.handler.hold.start?.();
-        this.holding = { handler: found.handler, obj: found.obj, hit: found.hit };
-      }
+      const grab = !held && !found.handler.hold && g.drag && found.obj.userData.grabBody;
+      if (grab && grab()) this.pending = { found, grab, t: 0 };
+      else this.fire(found, held);
+    }
+  }
+
+  /** Use the target (a click), starting its hold if it has one. */
+  fire(found, held) {
+    const res = found.handler.use?.(held, found.hit);
+    if (found.handler.hold && res !== false && found.handler.hold.canStart?.() !== false) {
+      found.handler.hold.start?.();
+      this.holding = { handler: found.handler, obj: found.obj, hit: found.hit };
     }
   }
 

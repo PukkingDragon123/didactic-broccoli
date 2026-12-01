@@ -346,12 +346,16 @@ const BG = {
  */
 export function photo(g, key, build, opts = {}) {
   const k = `${key}|${opts.size || 96}`;
+  PHOTO_BUILD.set(k, build);
   if (PHOTOS.has(k)) return PHOTOS.get(k);
   PHOTOS.set(k, '');
   queue.push({ k, build, opts, g });
   return '';
 }
 export const photoReady = (key, size = 96) => PHOTOS.get(`${key}|${size}`) || '';
+// which item a photo shows (its URL -> its key -> how to build it): the shop's pictures turn on hover (src/plugins/spinshop.js)
+const PHOTO_BUILD = new Map(), PHOTO_OF_URL = new Map();
+export function photoModel(url) { const k = PHOTO_OF_URL.get(url); return k ? { key: k, build: PHOTO_BUILD.get(k) } : null; }
 /** Render queued photos for up to `ms`; returns the keys that finished. */
 export function pumpPhotos(ms = 8) {
   const done = [];
@@ -361,6 +365,7 @@ export function pumpPhotos(ms = 8) {
     let url = '';
     try { url = renderPhoto(q.g, q.build, q.opts); } catch (e) { console.warn('market photo', e); }
     PHOTOS.set(q.k, url);
+    if (url) PHOTO_OF_URL.set(url, q.k);
     done.push(q.k);
   }
   return done;
