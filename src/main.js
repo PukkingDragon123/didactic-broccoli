@@ -21,6 +21,7 @@ import { isTouchDevice, installTouch } from './core/touch.js';
 import { TitleMenu } from './menu/Menu.js';
 import { installStaticIcons, setLabel } from './ui/staticIcons.js';
 import { installPauseUI } from './ui/settings.js';
+import { installUIScale } from './ui/scale.js';
 import { openCredits } from './menu/credits.js';
 import { encodeShop, decodeShop } from './game/shareCode.js';
 import { prepareNet } from './net/boot.js';
@@ -48,6 +49,7 @@ async function loadFonts() {
 }
 
 async function boot() {
+  installUIScale(); // the UI scales with the viewport height (1080p reference)
   installStaticIcons(); // slider fills on the static panels (no pixel icons in the UI)
   // the loading screen (index.html #loading: just the van driving along, its exhaust, the percentage) is already up
   const loading = window.__loading || { set() {}, msg() {}, done() { $('loading')?.remove(); } };

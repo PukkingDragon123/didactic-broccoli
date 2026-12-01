@@ -1,4 +1,4 @@
-/* Gacha Garage UI: modern and minimal. Floating text over the world (a hard 1 px ink outline and a short drop, never a
+/* Gacha Garage UI: modern and minimal, scaled with the viewport height against 1080p (src/ui/scale.js: --ui-s, text steps --t1..--t4). Floating text over the world (a hard 1 px ink outline and a short drop, never a
    glow), small sizes, one quiet accent, and real depth: panels sit in perspective, tilt a little toward the cursor
    (--mx / --my, set on <html> by src/ui/phys.js) and ease in and out. Fonts stay pixel fonts at their crisp sizes
    (Alagard on its 16 px grid, DotGothic16 for kana). No paper, no pixel icons, no white highlights.
@@ -24,8 +24,10 @@
   --ui-text: var(--ui-out), 0 2px 0 rgba(13, 10, 12, .55);
   --ui-shadow: 0 30px 70px -20px rgba(0, 0, 0, .6), 0 2px 0 rgba(0, 0, 0, .25);
   /* the HUD keeps to a 16:9 frame on ultrawide screens (its edges never drift into the far corners) */
-  --ui-gutter: max(24px, env(safe-area-inset-left), calc((100vw - 177.78vh) / 2 + 24px));
+  --ui-gutter: max(calc(24px * var(--ui-s)), env(safe-area-inset-left), calc((100vw - 177.78vh) / 2 + 24px * var(--ui-s)));
   --mx: 0; --my: 0;
+  /* the UI scale against 1080p and the snapped pixel-font text steps (set by src/ui/scale.js; these are the 1080p values) */
+  --ui-s: 1; --t0: 16px; --t1: 16px; --t2: 32px; --t3: 48px; --t4: 64px;
   /* legacy names other modules still read */
   --cream: #f3eee6; --paper: #efe9df; --paper-hi: #fbf8f2; --paper-lo: #d9d0c2;
   --ink: #120e10; --ink-2: #2a2224; --wood: #2a2224;

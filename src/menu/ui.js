@@ -86,11 +86,12 @@ export class MenuUI {
       this.titleEl.style.setProperty('--ts', `${s}px`);
     }
     this.col.style.left = `${left}px`;
-    this.col.style.width = `${Math.max(tw, 280)}px`;
+    this.col.style.width = `${Math.max(tw, Math.round(280 * Math.max(0.8, Math.min(2, H / 1080))))}px`;
     this.el.classList.toggle('portrait', portrait);
     // the column sits a little above the middle; it never runs off the bottom
-    const navH = this.tags.length * 44;
-    const total = th + 36 + navH;
+    const k = Math.max(0.8, Math.min(2, H / 1080)); // (the UI scale, src/ui/scale.js)
+    const navH = this.nav.offsetHeight || this.tags.length * 44 * k;
+    const total = th + 28 * k + navH;
     const top = portrait ? Math.max(pad, H - pad - total) : Math.max(pad * 0.8, Math.min(H * 0.12, H - pad - total));
     this.col.style.top = `${Math.round(top)}px`;
     this.titleBox = { x: left, y: top, w: tw, h: th };

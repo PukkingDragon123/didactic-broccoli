@@ -3,30 +3,29 @@
    over a thin bar. The base layout is in src/ui/hud.css; these rules win on specificity (html body #cutscene.on).
    Alagard only at whole multiples of 16 px. */
 html body #cutscene.on .sub {
-  background: none; border: 0; border-image: none; outline: 0; box-shadow: none; filter: none; padding: 0 12px;
-  width: min(720px, 86vw); text-align: center; bottom: calc(11vh + 22px);
-  font: 16px/22px 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-fg, #f3eee6); letter-spacing: 0;
+  background: none; border: 0; border-image: none; outline: 0; box-shadow: none; filter: none; padding: 0 calc(12px * var(--ui-s));
+  width: min(calc(720px * var(--ui-s)), 86vw); text-align: center; bottom: calc(11vh + calc(22px * var(--ui-s)));
+  font: var(--t1)/1.375 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-fg, #f3eee6); letter-spacing: 0;
   text-shadow: var(--ui-text);
   transition: opacity .3s cubic-bezier(.2, .8, .2, 1), transform .45s cubic-bezier(.2, .8, .2, 1);
 }
 html body #cutscene.on .sub::before { content: none; display: none; }
 html body #cutscene.on .sub .who {
   display: block; background: none; padding: 0; margin-bottom: 2px;
-  font: 16px/20px 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-accent, #f2b45c); letter-spacing: 1px;
+  font: var(--t1)/1.25 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-accent, #f2b45c); letter-spacing: 1px;
   text-shadow: var(--ui-out);
 }
 html body #cutscene.on .sub .txt::after { display: none; }
-@media (min-height: 1300px) { html body #cutscene.on .sub { width: min(1100px, 80vw); font-size: 32px; line-height: 38px; } }
-@media (max-width: 560px) { html body #cutscene.on .sub { font-size: 16px; line-height: 22px; padding: 0 8px; } }
+@media (max-width: 560px) { html body #cutscene.on .sub { font-size: var(--t1); line-height: 1.375; padding: 0 calc(8px * var(--ui-s)); } }
 
 html body #cutscene.on .skip {
-  right: 28px; bottom: calc(11vh + 14px); width: auto; height: auto; border: 0; border-radius: 0; overflow: visible;
-  background: none; box-shadow: none; padding: 0 0 8px; transition: opacity .3s cubic-bezier(.2, .8, .2, 1);
+  right: calc(28px * var(--ui-s)); bottom: calc(11vh + calc(14px * var(--ui-s))); width: auto; height: auto; border: 0; border-radius: 0; overflow: visible;
+  background: none; box-shadow: none; padding: 0 0 calc(8px * var(--ui-s)); transition: opacity .3s cubic-bezier(.2, .8, .2, 1);
 }
 html body #cutscene.on .skip.show { opacity: 1; }
 html body #cutscene.on .skip.hint { opacity: .85; }
 html body #cutscene.on .skip .lbl {
-  font: 16px/18px 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-fg2, #f3eee6); letter-spacing: 0; white-space: nowrap;
+  font: var(--t1)/1.125 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-fg2, #f3eee6); letter-spacing: 0; white-space: nowrap;
   text-shadow: var(--ui-out);
 }
 html body #cutscene.on .skip .fill {
