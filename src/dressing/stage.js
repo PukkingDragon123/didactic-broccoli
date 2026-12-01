@@ -137,6 +137,8 @@ export class Stage {
     const sh = this.set.sun.shadow;
     sh.mapSize.setScalar(this.cheap ? 1024 : 2048);
     this.scene.add(this.set.group);
+    this.floorY = this.set.floorY;
+    this.ground();
     this.updateCamera(1);
     const r = this.renderer;
     try {
@@ -157,8 +159,51 @@ export class Stage {
     if (old) { old.dispose(); old.root.removeFromParent(); }
     this.me = h;
     for (let i = 0; i < 3; i++) h.update(1 / 30, {});
+    this.ground();
     if (opts.pop) this.squash(opts.pop === 'big' ? 0.8 : 0.55);
     return h;
+  }
+
+  /** Stand you on the floor: the lowest point of you as dressed (soles of whatever shoes, in the pose you're in) goes
+   *  exactly onto the tatami's top, and the soft contact shadow lies on it under your feet. */
+  ground() {
+    const h = this.me;
+    if (!h) return;
+    const floor = this.floorY ?? 0;
+    h.root.position.y = 0;
+    this.spin.position.y = 0;
+    const sy = this.pivot.scale.y, py = this.pivot.position.y;
+    this.pivot.scale.set(1, 1, 1); this.pivot.position.y = 0;
+    this.spin.updateMatrixWorld(true);
+    let low = Infinity;
+    const b = new THREE.Box3();
+    h.root.traverse((o) => {
+      if (!o.isMesh || !o.visible || !o.geometry) return;
+      if (o.isSkinnedMesh) o.computeBoundingBox(); // (posed: the bones as they stand now)
+      else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox;
+      if (!bb || bb.isEmpty()) return;
+      b.copy(bb).applyMatrix4(o.matrixWorld);
+      low = Math.min(low, b.min.y);
+    });
+    this.pivot.scale.set(this.pivot.scale.x, sy, this.pivot.scale.z); this.pivot.position.y = py;
+    if (!Number.isFinite(low)) low = 0;
+    this.spin.position.y = floor;
+    h.root.position.y = -low; // (low was measured with you standing at y 0)
+    this.lowest = low;
+    if (!this.blob) {
+      // a soft contact shadow: a dark ellipse that fades out to nothing (in the floor's light, so it reads as shade)
+      this.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.52), new THREE.ShaderMaterial({
+        uniforms: { uOpacity: { value: 0.55 }, uCol: { value: new THREE.Color(0x24142a) } },
+        vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform float uOpacity; uniform vec3 uCol; varying vec2 vUv; void main() { float r = length((vUv - 0.5) * 2.0); float a = (1.0 - smoothstep(0.0, 1.0, r)); a = a * a * (0.55 + 0.45 * (1.0 - smoothstep(0.0, 0.45, r))); gl_FragColor = vec4(uCol, a * uOpacity); }',
+        transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      }));
+      this.blob.rotation.x = -Math.PI / 2;
+      this.blob.position.y = 0.002;
+      this.blob.renderOrder = 1;
+      this.spin.add(this.blob);
+    }
   }
 
   /** Squash and stretch. */
@@ -249,7 +294,7 @@ export class Stage {
     const flat = Math.cos(c.pitch), maxD = (this.maxDist - Math.abs(c.orbit) * 0.35) / flat;
     let tanHalf = Math.tan(half);
     if (dist > maxD) { dist = maxD; tanHalf = want / dist; }
-    const cam = this.camera, ty = c.y * H;
+    const cam = this.camera, ty = (this.floorY ?? 0) + c.y * H;
     const dir = this.toCam.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, c.orbit);
     cam.position.set(SPOT.x + dir.x * dist * flat, ty + Math.sin(c.pitch) * dist, SPOT.z + dir.z * dist * flat);
     cam.lookAt(SPOT.x, ty, SPOT.z);
@@ -291,6 +336,7 @@ export class Stage {
     }
     this.pivot.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
     this.pivot.position.y = hy;
+    if (this.blob) { this.blob.material.uniforms.uOpacity.value = 0.55 * (1 - hy * 8); this.blob.scale.setScalar(1 - hy * 3); }
     if (h) h.update(Math.min(dt, 0.05), {});
     this.updateCamera(dt);
     if (!this.noRender) this.render();
@@ -311,7 +357,7 @@ export class Stage {
     const p = v.clone().project(this.camera);
     return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (1 - (p.y * 0.5 + 0.5)) * innerHeight };
   }
-  headScreen() { return this.toScreen(new THREE.Vector3(SPOT.x, this.height * 1.04 + this.pivot.position.y, SPOT.z)); }
+  headScreen() { return this.toScreen(new THREE.Vector3(SPOT.x, (this.floorY ?? 0) + this.height * 1.04 + this.pivot.position.y, SPOT.z)); }
 
   pick(clientX, clientY) {
     const ray = this._ray || (this._ray = new THREE.Raycaster());
@@ -325,6 +371,7 @@ export class Stage {
     this.me?.dispose(); this.me?.root.removeFromParent(); this.me = null;
     this.set?.dispose(); this.set = null;
     this.proxy.geometry.dispose(); this.proxy.material.dispose();
+    if (this.blob) { this.blob.geometry.dispose(); this.blob.material.dispose(); }
     this.quad.geometry.dispose(); this.out.dispose();
     this.rt.depthTexture?.dispose(); this.rt.dispose();
     this.scene.clear();

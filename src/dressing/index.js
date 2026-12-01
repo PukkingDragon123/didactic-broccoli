@@ -54,6 +54,8 @@ export function installDressing(game) {
     key: (key) => { dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); return true; },
     /** Mark a cosmetic as newly arrived (owned, not seen yet). */
     makeNew: (id) => { const A = g.state.avatar; if (!A.owned.includes(id)) A.owned.push(id); const r = get(); r.S.seen = r.S.seen.filter((x) => x !== id); if (r.isOpen) r.render(); return true; },
+    /** Where you stand: the floor's top, how far your lowest point was below your root, and the gap now (m). */
+    ground: () => { const st = get().stage; if (!st?.me) return null; st.spin.updateMatrixWorld(true); let low = Infinity; st.me.root.traverse((o) => { if (o.isMesh && o.visible) { if (o.isSkinnedMesh) o.computeBoundingBox(); const bb = (o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).clone().applyMatrix4(o.matrixWorld); low = Math.min(low, bb.min.y); } }); return { floor: st.floorY, lowest: st.lowest, gap: low - st.floorY }; },
     state: () => { const r = get(); return { open: r.isOpen, ready: !!r.ready, tab: r.tab, sel: r.sel, sticky: r.sticky, hover: r.hover, covering: r.covering, focus: r.stage?.focus, previews: r.previews?.entries.size ?? 0 }; },
     /** Run the room for `sec` seconds of game time right now (drawing only the last frame): headless screenshots. */
     step: (sec = 1, dt = 1 / 30) => { const r = get(); if (!r.isOpen || !r.stage) return 0; const n = Math.max(1, Math.round(sec / dt)); for (let i = 0; i < n; i++) { r.stage.noRender = i < n - 1; r.frame(dt); } r.stage.noRender = false; return r.frames; },

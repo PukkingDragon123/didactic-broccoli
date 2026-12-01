@@ -5,7 +5,8 @@
 // current look from real lights: a bright lilac-shaded afternoon, the soft cel steps of src/gfx/sunMask.js, sun through
 // the window behind the camera with soft shadows, the ceiling lamp warm overhead. If the room isn't there (a test page),
 // it is built fresh with buildRoom().
-//   const set = await buildSet(game);  scene.add(set.group);  set.sun (shadowed DirectionalLight)  set.dispose()
+//   const set = await buildSet(game);  scene.add(set.group);  set.sun (shadowed DirectionalLight), set.floorY (the tatami's
+//   top where you stand), set.dispose()
 //   SPOT: where you stand (room-local metres); CAM: where the camera stands back to for the full view
 import * as THREE from 'three';
 import { buildRoom } from '../room/build.js';
@@ -62,6 +63,7 @@ export async function buildSet(game) {
     room.add(mirror);
     // (its materials mix fresh ones and the shared voxel / pixel sets: the stage's context going away frees the GPU side)
   }
+  const floorY = floorAt(room);
   room.traverse((o) => { if (o.isMesh) { o.raycast = () => {}; o.receiveShadow = true; } });
   group.add(room);
   clearView(room);
@@ -80,6 +82,7 @@ export async function buildSet(game) {
   const sc = sun.shadow.camera;
   sc.left = -2.2; sc.right = 2.2; sc.top = 2.4; sc.bottom = -1.6; sc.near = 0.5; sc.far = 9;
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
+  sc.updateProjectionMatrix();
   // the window behind you: a warm edge of evening light on your shoulders and hair
   const fill = new THREE.DirectionalLight(0xffd2a8, 0.9);
   fill.position.set(SPOT.x - 0.4, 2.2, SPOT.z - 3);
@@ -91,7 +94,7 @@ export async function buildSet(game) {
   group.add(hemi, sun, sun.target, fill, lamp);
 
   return {
-    group, sun, hemi, fill, lamp,
+    group, sun, hemi, fill, lamp, floorY,
     dispose() { for (const m of owned) m.dispose(); owned.clear(); group.clear(); },
   };
 }
@@ -124,4 +127,26 @@ function twin(src, copy, obj) {
   let o = copy;
   for (const i of path) { o = o?.children[i]; if (!o) return null; }
   return o;
+}
+
+/** The top of the floor where you stand (the tatami's surface): rays straight down round your spot, onto the big flat
+ *  surfaces only (the floor, not a stray toy). */
+function floorAt(room) {
+  room.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), box = new THREE.Box3(), sz = new THREE.Vector3();
+  let top = -Infinity;
+  for (const [dx, dz] of [[0, 0], [0.14, 0], [-0.14, 0], [0, 0.14], [0, -0.14]]) {
+    ray.set(new THREE.Vector3(SPOT.x + dx, 0.6, SPOT.z + dz), down);
+    ray.far = 1.2;
+    for (const h of ray.intersectObject(room, true)) {
+      const o = h.object;
+      if (!o.visible || !o.isMesh || o.isInstancedMesh) continue;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).getSize(sz);
+      if (Math.min(sz.x, sz.z) < 1.0 || sz.y > 0.3) continue;
+      top = Math.max(top, h.point.y);
+      break;
+    }
+  }
+  return Number.isFinite(top) ? top : 0;
 }
