@@ -201,7 +201,7 @@ export class DressingRoom {
           <div class="dr-zchips" role="group" aria-label="Camera">
             <button data-zoom="head">Head</button><button data-zoom="upper">Body</button><button data-zoom="full">Full</button><button data-zoom="feet">Feet</button>
           </div>
-          <div class="dr-hint">Drag to turn · Scroll to zoom</div>
+          <div class="dr-hint">Drag to turn · Scroll to zoom · Q E categories · B buy</div>
         </div>
         <div class="dr-side">
           <nav class="dr-cats" role="tablist" aria-label="Categories"></nav>
@@ -212,7 +212,6 @@ export class DressingRoom {
           </section>
         </div>
         <div class="dr-toast" aria-live="polite"></div>
-        <div class="dr-keys">Q E categories · Arrows browse · Enter wear · B buy · Esc back</div>
       </div>`;
     document.body.appendChild(root);
     const $ = (s) => root.querySelector(s);

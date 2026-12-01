@@ -162,8 +162,6 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .dr-zchips button.on { background: var(--amber); color: #2a1c22; }
 .dr-hint { color: var(--ink); text-shadow: var(--outline); transition: opacity .6s ease; }
 .dr-hint.done { opacity: 0; }
-.dr-keys { position: absolute; bottom: max(var(--gap), env(safe-area-inset-bottom)); translate: -50% 0; color: var(--ink); opacity: .7; white-space: nowrap;
-  text-shadow: var(--outline); left: calc(var(--free-w, 50vw) / 2); }
 /* speech: plain floating text with a hard ink outline (no box) */
 .dr-bubble { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
 .dr-bubble.on { opacity: 1; }
@@ -183,9 +181,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 @media (max-height: 760px) {
   .dr-detail { gap: 4px; padding: 10px 14px 12px; }
   .dr-d-desc { -webkit-line-clamp: 1; }
-  .dr-keys { display: none; }
 }
-@media (max-width: 1100px) { .dr-keys { display: none; } }
 /* tall and narrow (a phone held upright): the panel is a sheet along the bottom, categories in a row above the list */
 @media (max-width: 720px) {
   .dr { --pw: 100%; }

@@ -593,3 +593,25 @@ html body .panel .mp-menu .foot.bad { color: var(--ui-bad); }
 html body #guide .g-say:empty { display: none; }
 /* the capsule-opening gauge (src/game/ritualGauge.js, inline styles): a small rounded card */
 html body #ritual-gauge { padding: 8px 10px !important; border: 0 !important; border-image: none !important; border-radius: 10px; background: rgba(242, 240, 236, .92) !important; filter: none !important; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .55); }
+
+/* ================================================================ cinematic moments (src/cinema): the title card is floating text */
+html body #cine-card { left: var(--ui-gutter); top: calc(11vh + 26px); perspective: 700px; }
+html body #cine-card.show { animation: ui-board .6s var(--ui-ease) both; }
+html body #cine-card .cc {
+  align-items: flex-start; gap: 2px; padding: 0; color: var(--ui-fg); border: 0; border-image: none; background: none; filter: none; transform: none; text-shadow: var(--ui-text);
+}
+html body #cine-card .cc::before { display: none; }
+html body #cine-card .cc b { font: 48px/52px var(--font-display); letter-spacing: 1px; }
+html body #cine-card .cc.long b { font-size: 32px; line-height: 36px; }
+html body #cine-card .cc span { padding: 0; background: none; color: var(--ui-fg2); text-shadow: var(--ui-out); }
+html body #cine-card .cc .hk { display: none; }
+@media (max-height: 800px) { html body #cine-card .cc b { font-size: 32px; line-height: 36px; } }
+/* photo mode's help: floating text */
+html body #photo-hud .ph-tag, html body #photo-hud .ph-note {
+  left: var(--ui-gutter); padding: 0; color: var(--ui-fg); border: 0; border-image: none; background: none; filter: none; transform: none; opacity: 1; text-shadow: var(--ui-text);
+}
+html body #photo-hud .ph-tag::before, html body #photo-hud .ph-note::before { display: none; }
+html body #photo-hud .ph-tag small, html body #photo-hud .ph-tag span, html body #photo-hud .pose { color: var(--ui-fg2); }
+html body #photo-hud .ph-tag b { font-size: 32px; line-height: 36px; }
+html body #photo-hud .ph-note b { color: var(--ui-accent); }
+html body #photo-hud kbd { padding: 0 5px; border-radius: 4px; color: var(--ui-ink); background: rgba(243, 238, 230, .92); box-shadow: 0 2px 0 rgba(13, 10, 12, .5); text-shadow: none; }

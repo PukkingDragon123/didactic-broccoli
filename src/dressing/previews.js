@@ -200,7 +200,8 @@ export class Previews {
   dim(on) {
     if (on === this.dimmed) return;
     this.dimmed = on;
-    for (const [l, i] of this.lights) l.intensity = on ? i * 0.22 : i;
+    for (const [l, i] of this.lights) l.intensity = on ? i * 0.5 : i;
+    this.renderer.toneMappingExposure = on ? 0.34 : 1.12; // (people's own shading ignores most of the lights)
   }
 
   /** Drop the people not drawn for a while once too many are built. */
