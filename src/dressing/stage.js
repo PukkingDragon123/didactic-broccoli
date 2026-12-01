@@ -106,7 +106,7 @@ export class Stage {
     this.toCam.normalize();
     this.baseYaw = Math.atan2(this.toCam.x, this.toCam.z);
     // the scene pass (multisampled, with depth for the outline) and the output pass
-    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.cheap ? 0 : 4, depthTexture: new THREE.DepthTexture(4, 4) });
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.cheap ? 0 : 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }); // (24-bit: a 16-bit depth lost the contact shadow to the floor)
     this.out = new THREE.ShaderMaterial({
       uniforms: {
         tScene: { value: this.rt.texture }, tDepth: { value: this.rt.depthTexture }, uRes: { value: new THREE.Vector2(4, 4) },
@@ -154,7 +154,7 @@ export class Stage {
     const old = this.me;
     const h = createAvatarHuman(normalizeAvatar(look), { lazy: false });
     h.shiftTarget = 0.6; h.shiftT = 1e9;
-    h.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+    h.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.renderOrder = 2; } });
     this.pivot.add(h.root);
     if (old) { old.dispose(); old.root.removeFromParent(); }
     this.me = h;
@@ -191,19 +191,39 @@ export class Stage {
     this.spin.position.y = floor;
     h.root.position.y = -low; // (low was measured with you standing at y 0)
     this.lowest = low;
+    this.trackSoles?.();
     if (!this.blob) {
-      // a soft contact shadow: a dark ellipse that fades out to nothing (in the floor's light, so it reads as shade)
-      this.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.52), new THREE.ShaderMaterial({
-        uniforms: { uOpacity: { value: 0.55 }, uCol: { value: new THREE.Color(0x24142a) } },
+      // soft contact shadows: a wide faint one under you and a dark one under each sole (they follow your feet)
+      const mat = (o) => new THREE.ShaderMaterial({
+        uniforms: { uOpacity: { value: o }, uCol: { value: new THREE.Color(0x1c1020) } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform float uOpacity; uniform vec3 uCol; varying vec2 vUv; void main() { float r = length((vUv - 0.5) * 2.0); float a = (1.0 - smoothstep(0.0, 1.0, r)); a = a * a * (0.55 + 0.45 * (1.0 - smoothstep(0.0, 0.45, r))); gl_FragColor = vec4(uCol, a * uOpacity); }',
-        transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-      }));
-      this.blob.rotation.x = -Math.PI / 2;
-      this.blob.position.y = 0.002;
-      this.blob.renderOrder = 1;
-      this.spin.add(this.blob);
+        fragmentShader: 'uniform float uOpacity; uniform vec3 uCol; varying vec2 vUv; void main() { float r = length((vUv - 0.5) * 2.0); float a = 1.0 - smoothstep(0.45, 1.0, r); a = a * (0.75 + 0.25 * a); gl_FragColor = vec4(uCol, a * uOpacity); }',
+        // (drawn in the opaque pass right after the room and before you, blended, no depth test: the tatami's depth
+        // won over a decal lying on it, and nothing stands between the camera and your feet)
+        transparent: false, depthWrite: false, depthTest: false, blending: THREE.CustomBlending,
+        blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+      });
+      const plane = (w, l, m) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, l), m); p.rotation.x = -Math.PI / 2; p.position.y = 0.002; p.renderOrder = 1; this.spin.add(p); return p; };
+      this.blob = plane(0.66, 0.54, mat(0.55));
+      const soleM = mat(0.85);
+      this.soles = [plane(0.24, 0.42, soleM), plane(0.24, 0.42, soleM)];
     }
+  }
+
+  /** The sole shadows under your feet as they are now (a lifted foot's shadow grows fainter). */
+  trackSoles() {
+    const h = this.me, S = this.soles;
+    if (!h || !S || !h.b?.footL) return;
+    this.spin.updateMatrixWorld(true);
+    const v = this._fv || (this._fv = new THREE.Vector3());
+    ['footL', 'footR'].forEach((k, i) => {
+      h.b[k].getWorldPosition(v);
+      this.spin.worldToLocal(v);
+      const lift = Math.max(0, v.y - (h.P?.ankleY ?? 0.08));
+      S[i].position.x = v.x; S[i].position.z = v.z + 0.04;
+      S[i].scale.setScalar(1 + lift * 2);
+      S[i].visible = lift < 0.25;
+    });
   }
 
   /** Squash and stretch. */
@@ -336,8 +356,9 @@ export class Stage {
     }
     this.pivot.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
     this.pivot.position.y = hy;
-    if (this.blob) { this.blob.material.uniforms.uOpacity.value = 0.55 * (1 - hy * 8); this.blob.scale.setScalar(1 - hy * 3); }
+    if (this.blob) { this.blob.material.uniforms.uOpacity.value = 0.55 * (1 - hy * 8); this.soles[0].material.uniforms.uOpacity.value = 0.85 * (1 - hy * 12); this.blob.scale.setScalar(1 - hy * 3); }
     if (h) h.update(Math.min(dt, 0.05), {});
+    this.trackSoles();
     this.updateCamera(dt);
     if (!this.noRender) this.render();
   }
@@ -371,7 +392,7 @@ export class Stage {
     this.me?.dispose(); this.me?.root.removeFromParent(); this.me = null;
     this.set?.dispose(); this.set = null;
     this.proxy.geometry.dispose(); this.proxy.material.dispose();
-    if (this.blob) { this.blob.geometry.dispose(); this.blob.material.dispose(); }
+    if (this.blob) for (const m of [this.blob, ...this.soles]) { m.geometry.dispose(); m.material.dispose(); }
     this.quad.geometry.dispose(); this.out.dispose();
     this.rt.depthTexture?.dispose(); this.rt.dispose();
     this.scene.clear();
