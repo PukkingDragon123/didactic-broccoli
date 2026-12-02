@@ -88,7 +88,7 @@ export function hairSegments(spec, P, J) {
   const add = (part, bone, mat, y0, y1, b, t, o) => { const x = seg(part, bone, mat, y0, y1, b, t, o); S.push(x); return x; };
   void add;
   const covered = hat && hat !== 'headband'; // a hat / hood: only the hair under the band
-  const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : 0.2) * hu;
+  const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : hat === 'hood' ? 0.07 : 0.2) * hu;
   const sty = styleOf(spec, P);
   const seed = (spec.seed || 1) * 31 + st.length;
   // ---------------- the shell
@@ -250,7 +250,7 @@ export function shellHem(spec, P) {
   if (!sty) return null;
   const hat = spec.hat?.kind, hu = P.hu;
   if (hat && hat !== 'headband' && hat !== 'hood' && hat !== 'scarf') {
-    const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : 0.2) * hu;
+    const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : hat === 'hood' ? 0.07 : 0.2) * hu;
     return () => yBand - 0.01 * hu;
   }
   return (a) => hemAt(sty, P, a);

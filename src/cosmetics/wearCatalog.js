@@ -9,7 +9,7 @@ import { preloadAssets } from '../kit/assets.js';
 // ------------------------------------------------------------------ fits (model id, size, place; tuned on the display head)
 const F = {
   // hats on the head (cover: hair tucked in under the band)
-  cap: { m: 'wear_cap', w: 17.2, y: 10.2, z: 3.2, ry: 0 },
+  cap: { m: 'wear_cap', w: 17.2, y: 0.9, z: 3.2, rx: 0.64, ry: 0 }, // (the model's bounds reach well past the visible cap: placed by eye)
   beaniePom: { m: 'wear_beanie_pom', w: 17, y: 9.6, z: 2.2 },
   beanie: { m: 'wear_beanie', w: 17, y: 9.8, z: 2.2 },
   bucket: { m: 'wear_bucket', w: 23, y: 10.4, z: 2.3 },
@@ -30,7 +30,7 @@ const F = {
   fedora2: { m: 'wear_fedora2', w: 25, y: 11.8, z: 2.3 },
   fedora3: { m: 'wear_fedora3', w: 25, y: 11.8, z: 2.3 },
   trilby: { m: 'wear_trilby', w: 23, y: 11.8, z: 2.3 },
-  beret: { m: 'wear_beret', w: 19, y: 12.6, z: 2, rz: -0.14 },
+  beret: { m: 'wear_beret', w: 19, yt: 19.4, z: 2, rz: -0.14 }, // (by its top: the puff is the top third of the model)
   chef: { m: 'wear_chef', w: 17.5, y: 11, z: 2.2 },
   chef2: { m: 'wear_chef2', w: 17.5, y: 11, z: 2.2 },
   propeller: { m: 'wear_propeller', w: 17, y: 10, z: 2.3 },
@@ -42,8 +42,8 @@ const F = {
   // things that sit on the hair (crown)
   crown: { m: 'wear_crown', w: 13.5, y: 14.6, z: 2.2 },
   reindeer: { m: 'wear_reindeer', w: 22, y: 7.4, z: 2.6 },
-  catears: { m: 'wear_catears', w: 15, y: 13.2, z: 2.4 },
-  catears2: { m: 'wear_catears2', w: 15, y: 13.2, z: 2.4 },
+  catears: { m: 'wear_catears', w: 15, y: 10.6, z: 2.4 },
+  catears2: { m: 'wear_catears2', w: 15, y: 12.4, z: 2.4 },
   party: { m: 'wear_party', w: 8, y: 15.4, x: 2, z: 1.6, rz: -0.3 },
   bow: { m: 'wear_bow', w: 9, y: 14.8, x: 3.4, z: 2.6, rz: -0.25 },
   nigiri: { m: 'wear_nigiri2', w: 10, y: 15.6, z: 2 },

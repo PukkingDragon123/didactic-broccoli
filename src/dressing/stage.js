@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
-import { buildSalon, CHAIR, STAND, SPOTS, ROOM } from './salon.js';
+import { buildSalon, CHAIR, STAND, ROOM } from './salon.js';
 import { Stylist } from './stylist.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

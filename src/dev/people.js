@@ -412,6 +412,8 @@ if (show === 'oldman') {
   for (const a of angs) tile(w, h, 'Mikawa-san', `head ${a}`, () => { only([hm]); frameHead(hm, a, num('dist', 0.8)); });
 }
 
+if (Q.has('delay')) await new Promise((r) => setTimeout(r, +Q.get('delay'))); // (&delay=ms: let worn models load first)
 await renderTiles();
 document.getElementById('info').textContent = `${people.length} humans`;
+window.__people = people; window.__THREE = THREE;
 window.__ready = true;

@@ -7,7 +7,7 @@
 //   const pv = new Previews(game, panelEl, scrollEl);  pv.setCards([{ uid, item, pic, locked }], look);
 //   pv.hover(uid);  pv.frame(dt);  pv.layout();  pv.dispose()
 import * as THREE from 'three';
-import { COSMETIC_BY_ID, cosmeticPreview } from '../people/cosmetics.js';
+import { cosmeticPreview } from '../people/cosmetics.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
 import { hasPrint, printOf, loadPrint } from '../cosmetics/prints.js';
 import { assetReady, preloadAssets } from '../kit/assets.js';
