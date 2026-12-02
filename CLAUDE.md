@@ -18,11 +18,12 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
 - The pixel-art kit (public/img/pixelkit via src/ui/pixelkit.js; built by tools/pixelkit/build.py, hand-pixelled or
   pixelised Blender renders to the docs/ref/pixel refs) is the standard for coins, notes, banks, tickets, receipts,
   stamp cards and capsules in the UI and on posters / cards: use it, never redraw them.
-- **UI (owner, latest; overrides older UI rules):** modern, minimal and polished. **Never a paper UI** (no torn paper,
-  receipts or paper cards as UI panels). The HUD is very minimal: floating text, small and clean; **text smaller**.
-  Every screen fits the window at any resolution and aspect (nothing cut off). UI feels 3D (depth, parallax, motion),
-  **item icons are spinning 3D renders of the real model**, never pixel-art icons. Settings are minimal and cool, like a
-  minimalist game: no pixel-art icons. **Never the 2D gacha capsule icon anywhere in the UI.**
+- **UI (owner, latest; overrides older UI rules):** detailed, polished PIXEL-ART UI everywhere; never a simple modern /
+  flat / non-pixel UI. All UI text in pixel fonts (Alagard first). Built on the earlier physical pixel-art UI (enamel
+  signs, tin boxes, wooden drawers, dials with depth, tilt, press and swing, hard pixel shadows), but never paper panels.
+  The HUD stays minimal (floating pixel text, small); every screen fits the window at any resolution and aspect
+  (src/ui/scale.js); item icons are spinning 3D renders of the real model inside pixel-art frames.
+  **Never the 2D gacha capsule icon anywhere in the UI.**
 - Props have real physics: things you can pick up can be dragged and dropped (and thrown) with physics; everyday
   actions (chores, wiping, cleaning, stocking) have proper first-person animations.
 - 3D art uses the owner's lowpix technique (docs/ART.md, last Update): properly proportioned models with detailed,
@@ -123,10 +124,14 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   made of stacked blocks or primitives; nothing untextured. Hunt them down, every pass.
 - Real photos come from Google Open Images (CC BY), Wikimedia Commons (PD / CC0 / CC BY) or other CC0 sources, never
   AI images, each credited in CREDITS.md and public/CREDITS.txt.
-- **People (owner, final word; picked from a lineup):** the blocky ~1k-tri humans of commit 4be61c9c ("B"), made a
-  little higher poly but strongly stylised (not realistic, not uncanny), with many more face types (more realistic,
-  hand-painted) and detailed clothes and textures, the anime characters most of all. Never change the rig (skeleton, bone names, bind pose, clips, attach points)
-  and never swap the human model generation again without the owner asking.
+- **People (owner, latest):** low poly but good-looking and fairly realistic, in our own unique art style in the
+  spirit of the blocky "B" humans (commit 4be61c9c): angular, faceted heads and faces (never round heads or round
+  faces), faces that are NOT uncanny (calm proportions, well-placed features, hand-painted), many face types,
+  detailed clothes and textures, the anime characters most of all. Never change the rig (skeleton, bone names, bind
+  pose, clips, attach points).
+- **Wardrobe = a JoJo-inspired beauty salon (owner, latest):** a detailed, cute-cool salon room where a stylist
+  (homage to JoJo's Cinderella salon) makes you over while you sit in the salon chair; dramatic JoJo-style poses and
+  menacing kana; a full 3D cosmetics collection; absolutely detailed, beautiful pixel-art UI.
 - People talk in 8-bit voices (src/people/voice.js).
 
 ## Code
