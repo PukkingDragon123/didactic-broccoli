@@ -544,7 +544,7 @@ html body #share textarea:focus { outline: none; box-shadow: inset calc(var(--px
 html body #pause { justify-content: flex-start; align-items: center; padding: calc(20px * var(--ui-s)) var(--ui-gutter); gap: clamp(calc(24px * var(--ui-s)), 4vw, calc(80px * var(--ui-s))); }
 html body #pause .pz-menu {
   position: relative; display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--px) * 3); width: max-content; min-width: round(calc(250px * var(--ui-s)), var(--px)); flex: none;
-  translate: var(--pa-x) var(--pa-y); transform-origin: 0 50%; transition: opacity .3s steps(3);
+  translate: var(--pa-x) var(--pa-y); transform-origin: 0 50%; transition: filter .2s steps(2);
   animation: px-col-in .5s steps(7) backwards;
 }
 @keyframes px-col-in { from { opacity: 0; transform: perspective(1100px) rotateY(50deg) translateX(-40px); } }
@@ -572,8 +572,9 @@ html body #pause .pz-foot { margin-top: calc(var(--px) * 6); font: var(--t1)/1.2
 html body #pause .pz-foot:empty { display: none; }
 html body #pause .panel { display: none; width: min(calc(640px * var(--ui-s)), calc(100vw - calc(300px * var(--ui-s)) - var(--ui-gutter) * 2 - clamp(calc(24px * var(--ui-s)), 4vw, calc(80px * var(--ui-s))))); }
 html body #pause[data-view='settings'] .panel { display: flex; }
-html body #pause[data-view='settings'] .pz-menu { opacity: .6; }
-html body #pause[data-view='settings'] .pz-menu:hover, html body #pause[data-view='settings'] .pz-menu:focus-within { opacity: 1; }
+/* (dimmed, not see-through: the plates stay solid enamel) */
+html body #pause[data-view='settings'] .pz-menu { filter: brightness(.62) saturate(.8); }
+html body #pause[data-view='settings'] .pz-menu:hover, html body #pause[data-view='settings'] .pz-menu:focus-within { filter: none; }
 /* settings: a row of radio band buttons (the picked one stays pressed in, red), then that band's rows */
 html body #pause .st-tabs { display: flex; flex-wrap: wrap; gap: calc(var(--px) * 2); margin: 0; padding: 0; border: 0; }
 html body #pause .st-tab { flex: 1 1 0; min-width: max-content; padding: 0 calc(var(--px) * 4) var(--px); }

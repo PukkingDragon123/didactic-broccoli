@@ -125,8 +125,8 @@ Object.assign(EXTRA_POSES, {
   salon_wait(t, h, g, o) {
     const T = at(o); if (!T) return;
     const k = h.P.H / 1.72;
-    g.L = arm(toward(h, T, 1, 0.98), 1, -0.6, -0.4, 0, 1.4, 0);
-    g.R = arm([-0.2 * k, -0.07 * k, 0.0], -1, 0.4, -0.8, -0.2, -0.5, 0.85);
+    g.R = arm(toward(h, T, -1, 0.98), -1, -0.6, -0.4, 0, -1.4, 0);
+    g.L = arm([0.2 * k, -0.07 * k, 0.0], 1, 0.4, -0.8, -0.2, 0.5, -0.85);
     g.head[2] = 0.06 + Math.sin(t * 0.8) * 0.03; g.chest[2] = 0.04;
   },
 });
