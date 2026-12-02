@@ -209,7 +209,7 @@ export function headTubes(spec, P) {
   const rings = [cap(S[0]), ...S.map(ring), cap(S[S.length - 1])];
   const head = {
     // (far level of detail: every other column, every third ring + the jaw line, cheekbones, brow and crown)
-    tube: true, closed: true, part: 'head', mat: 'head', N: HEAD_N, lodMinN: 12, lodStep: 3, rings, block: 'face', blockNz: 0.5, blockNy: -0.45, dens: 1.25,
+    tube: true, closed: true, part: 'head', mat: 'head', N: HEAD_N, lodMinN: 12, lodStep: 3, rings, block: 'face', blockNz: 0.64, blockNy: -0.45, dens: 1.25,
     partAt: (c) => (c.y < P.noseY ? 'jaw' : 'cranium'),
   };
   // ---- the nose: a small wedge (narrow bridge from the nasion, wings and a tip), shaped by the face type; its back sits

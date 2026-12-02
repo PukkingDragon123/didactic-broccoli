@@ -36,7 +36,7 @@ function styleOf(spec, P) {
   switch (st) {
     case 'short': case 'sidepart': return {
       th: 0.05 * vol, mode: 'follow', locks: 5, side: st === 'sidepart', part: st === 'sidepart' ? part || 1 : 0,
-      hem: keys([[0, hairY - (st === 'sidepart' ? 0.015 : 0.05) * hu], [0.45, hairY - 0.03 * hu], [0.75, hairY + 0.02 * hu], [0.95, hairY - 0.02 * hu], [1.3, earTop + 0.06 * hu], [1.42, earBot + 0.07 * hu], [1.56, earBot + 0.07 * hu], ...shortBack]),
+      hem: keys([[0, hairY - (st === 'sidepart' ? 0.015 : 0.05) * hu], [0.45, hairY - 0.03 * hu], [0.75, hairY + 0.02 * hu], [0.95, hairY - 0.02 * hu], [1.3, earTop + 0.05 * hu], [1.44, earTop + 0.03 * hu], [1.56, earTop + 0.03 * hu], ...shortBack]),
       sweep: st === 'sidepart' ? 0.5 : 0.2,
     };
     case 'messy': return {
@@ -123,7 +123,7 @@ export function hairSegments(spec, P, J) {
     const point = (k, s) => {
       const yh = colHem[k];
       const y = P.crown - (P.crown - yh) * s * s;
-      const yc = clamp(y, P.chin + 0.12 * hu, P.crown), a = head.ang(k, sty.mode === 'follow' || covered ? yc : Math.max(yc, yFall));
+      const yc = clamp(y, P.chin + 0.12 * hu, P.crown), a = head.ang(k, sty.mode === 'follow' || (covered && hat !== 'scarf') ? yc : Math.max(yc, yFall));
       const Aa = Math.abs(a);
       // short cuts taper to the skin at the nape and over the ears (a fade); at the front every cut thins out to its
       // hairline, so the hair grows out of the scalp (fringes keep a little body down to their tips)
@@ -134,7 +134,7 @@ export function hairSegments(spec, P, J) {
       // a little more volume over the crown
       th *= 1 + 0.25 * smooth((y - P.hairY) / (P.crown - P.hairY)) * (1 - 0.5 * fr);
       if (covered && y > yBand + 0.005 * hu) return head.at(a, y, 0.004 * hu); // tucked under the hat
-      if (sty.mode === 'follow' || y >= yFall || covered) {
+      if (sty.mode === 'follow' || y >= yFall || (covered && hat !== 'scarf')) {
         const p = head.at(a, yc, th);
         if (y < P.chin + 0.12 * hu) p[1] = y;
         // down the back of the neck below the skull base (not into it)
@@ -173,7 +173,7 @@ export function hairSegments(spec, P, J) {
     S.push({
       tube: true, closed: true, part: 'hairShell', mat: 'hair', N, lodMinN: 8, rings, dens: 1.05,
       double: sty.long ? 0.003 * hu : 0,
-      meta: { sty, P, hem: (a) => (covered ? yBand - 0.01 * hu : hemAt(sty, P, a)), A0: Math.PI, colA, seed, covered },
+      meta: { sty, P, hem: (a) => (covered && hat !== 'scarf' ? yBand - 0.01 * hu : hemAt(sty, P, a)), A0: Math.PI, colA, seed, covered },
     });
   }
   // ---------------- tails, buns, quiffs, spikes, tufts
@@ -249,7 +249,7 @@ export function shellHem(spec, P) {
   const sty = styleOf(spec, P);
   if (!sty) return null;
   const hat = spec.hat?.kind, hu = P.hu;
-  if (hat && hat !== 'headband' && hat !== 'hood') {
+  if (hat && hat !== 'headband' && hat !== 'hood' && hat !== 'scarf') {
     const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : 0.2) * hu;
     return () => yBand - 0.01 * hu;
   }
@@ -266,7 +266,7 @@ export function hairlineAt(spec, P, a) {
   const A = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), hu = P.hu, m = spec.sex === 'm' && spec.age !== 'kid';
   const old = spec.age === 'elder' ? 1 : 0;
   const K = m ? [[0, P.hairY - (0.015 - 0.02 * old) * hu], [0.42, P.hairY + (-0.006 + 0.045 * old) * hu], [0.78, P.hairY - 0.035 * hu], [1.05, P.browY + 0.03 * hu],
-    [1.32, P.earBot + 0.07 * hu], [1.62, P.earBot + 0.08 * hu], [1.78, P.earTop + 0.03 * hu], [2.05, P.earTop - 0.03 * hu], [2.45, P.napeY + 0.06 * hu], [Math.PI, P.napeY]]
+    [1.3, P.earTop + 0.01 * hu], [1.42, P.earBot + 0.1 * hu], [1.62, P.earBot + 0.08 * hu], [1.78, P.earTop + 0.03 * hu], [2.05, P.earTop - 0.03 * hu], [2.45, P.napeY + 0.06 * hu], [Math.PI, P.napeY]]
     : [[0, P.hairY - 0.012 * hu], [0.42, P.hairY - 0.016 * hu], [0.78, P.hairY - 0.065 * hu], [1.05, P.browY + 0.01 * hu],
       [1.32, P.earTop - 0.01 * hu], [1.62, P.earTop - 0.005 * hu], [1.78, P.earTop + 0.03 * hu], [2.05, P.earTop - 0.03 * hu], [2.45, P.napeY + 0.05 * hu], [Math.PI, P.napeY - 0.01 * hu]];
   for (let i = 0; i < K.length - 1; i++) if (A <= K[i + 1][0]) { const t = (A - K[i][0]) / (K[i + 1][0] - K[i][0]); return lerp(K[i][1], K[i + 1][1], smooth(t) * 0.5 + t * 0.5); }
@@ -312,7 +312,8 @@ function ptubeH(o, path, up) {
 // ------------------------------------------------------------------ hats
 function hatTubes(spec, P, head, hairTh, yBand) {
   const hu = P.hu, hat = spec.hat.kind, out = [];
-  const th = Math.max(hairTh * 0.45, 0.01 * hu) + 0.012 * hu;
+  // (a headscarf sits over the hair's full thickness: the hair hangs out below it)
+  const th = hat === 'scarf' ? hairTh * 1.2 + 0.01 * hu : Math.max(hairTh * 0.45, 0.01 * hu) + 0.012 * hu;
   // a crown that fits over the skull + hair from the band up, closed at the top (shape: top lift, front tilt)
   const crown = (part, lift, round, fwd = 0, N = 12, flat = false) => {
     const M = 4, rings = [];
