@@ -94,37 +94,51 @@ export function hairSegments(spec, P, J) {
   // ---------------- the shell
   let shellTh = 0;
   if (sty) {
-    const N = sty.long ? 11 : 12, M = sty.mode === 'fall' ? 8 : 6;
+    // the shell's columns are the head's own (src/people/head.js): it lies parallel to the facets, so it sits on the head
+    // instead of standing off it like a helmet
+    const N = head.N, M = sty.mode === 'fall' ? 8 : 6;
     const th0 = sty.th * hu;
     shellTh = th0;
     // per column: thickness jitter (locks in the silhouette), the hem
-    const colTh = [], colHem = [];
-    const yFall = P.browY + 0.08 * hu;
-    const A = (k) => Math.PI + (k / N) * Math.PI * 2; // section angle of column k (0 = front)
+    const colTh = [], colHem = [], colA = [];
+    const yFall = P.browY + 0.08 * hu, yMid = (P.browY + P.hairY) / 2;
+    const fringe = sty.mode === 'fall' || sty.blunt || sty.jag > 1.5 || sty.sideBangs; // hair hanging over the forehead
     for (let k = 0; k < N; k++) {
-      const a = Math.atan2(Math.sin(A(k)), Math.cos(A(k)));
-      const side = Math.sign(a) || 1, Aa = Math.abs(a);
+      const a = head.ang(k, yMid), Aa = Math.abs(a);
+      colA.push(a);
       let th = th0 * (sty.locks >= 5 && !sty.blunt ? 0.68 + 0.64 * hash(k, seed) : 0.84 + 0.32 * hash(k, seed)) * (1 + (sty.flareTh || 0) * smooth((Aa - 1.0) / 1.2));
       if (sty.tight) th *= Aa < 1.0 ? 1 : lerp(1, 0.7, smooth((Aa - 1.0) / 0.8));
       if (sty.side && sty.part) th *= 1 + 0.25 * G1(a - sty.part * 0.5, 0.5); // the swept side is fuller
+      // close over the ears, fuller over the crown and at the back (no even helmet)
+      th *= 1 - 0.28 * G1(Aa - Math.PI / 2, 0.38) + 0.12 * smooth((Aa - 1.9) / 0.8);
       colTh.push(th);
       // the mesh reaches a little past the lowest tip of its neighbours (the painter cuts the exact hem)
       let lo = Infinity;
-      for (const d of [-1.3, -0.65, 0, 0.65, 1.3]) lo = Math.min(lo, hemAt(sty, P, a + d * (Math.PI * 2 / N)));
+      const da = Math.PI * 2 / N;
+      for (const d of [-1.3, -0.65, 0, 0.65, 1.3]) lo = Math.min(lo, hemAt(sty, P, a + d * da));
       colHem.push(lo - 0.035 * hu * (sty.jag || 1));
-      void side;
     }
+    const neckBack = -0.0075 * H - 0.215 * hu, skullBase = P.noseY + 0.07 * hu;
     // ring s (0 = crown .. 1 = hem) on column k
     const point = (k, s) => {
-      const a = A(k), yh = colHem[k];
+      const yh = colHem[k];
       const y = P.crown - (P.crown - yh) * s * s;
-      // short cuts taper to the skin at the nape and over the ears (a fade), thick fringes stay thick
-      const Aa = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
-      const th = colTh[k] * (sty.mode === 'follow' && !sty.blunt && Aa > 0.9 ? lerp(0.3, 1, smooth((y - yh) / (0.14 * hu))) : 1);
-      if (covered && y > yBand + 0.005 * hu) return head.at(a, y, 0.002 * hu); // tucked under the hat
+      const yc = clamp(y, P.chin + 0.12 * hu, P.crown), a = head.ang(k, sty.mode === 'follow' || covered ? yc : Math.max(yc, yFall));
+      const Aa = Math.abs(a);
+      // short cuts taper to the skin at the nape and over the ears (a fade); at the front every cut thins out to its
+      // hairline, so the hair grows out of the scalp (fringes keep a little body down to their tips)
+      let th = colTh[k] * (sty.mode === 'follow' && !sty.blunt && Aa > 0.9 ? lerp(0.3, 1, smooth((y - yh) / (0.14 * hu))) : 1);
+      const fr = 1 - smooth((Aa - 0.7) / 0.6);
+      if (fr > 0) th *= lerp(1, lerp(fringe ? 0.34 : 0.2, 1, smooth((y - yh) / (0.22 * hu))), fr);
+      th = Math.max(th, 0.012 * hu);
+      // a little more volume over the crown
+      th *= 1 + 0.25 * smooth((y - P.hairY) / (P.crown - P.hairY)) * (1 - 0.5 * fr);
+      if (covered && y > yBand + 0.005 * hu) return head.at(a, y, 0.004 * hu); // tucked under the hat
       if (sty.mode === 'follow' || y >= yFall || covered) {
-        const p = head.at(a, Math.max(y, P.chin + 0.12 * hu), th);
+        const p = head.at(a, yc, th);
         if (y < P.chin + 0.12 * hu) p[1] = y;
+        // down the back of the neck below the skull base (not into it)
+        if (Aa > 2.0 && y < skullBase) p[2] = Math.min(p[2], neckBack - th * 0.6);
         return p;
       }
       // falling free below the widest part of the head
@@ -142,6 +156,7 @@ export function hairSegments(spec, P, J) {
         const k3 = smooth((P.shoulderY - y) / (0.06 * H));
         z = lerp(z, Math.min(z, -P.chestZ * 0.95 - 0.006 * H), k3);
       }
+      if (Aa > 2.0 && y < skullBase) z = Math.min(z, neckBack - th * 0.6);
       return [x, y, z];
     };
     const rings = [];
@@ -158,7 +173,7 @@ export function hairSegments(spec, P, J) {
     S.push({
       tube: true, closed: true, part: 'hairShell', mat: 'hair', N, lodMinN: 8, rings, dens: 1.05,
       double: sty.long ? 0.003 * hu : 0,
-      meta: { sty, P, hem: (a) => (covered ? yBand - 0.01 * hu : hemAt(sty, P, a)), A0: Math.PI, seed, covered },
+      meta: { sty, P, hem: (a) => (covered ? yBand - 0.01 * hu : hemAt(sty, P, a)), A0: Math.PI, colA, seed, covered },
     });
   }
   // ---------------- tails, buns, quiffs, spikes, tufts
@@ -186,15 +201,17 @@ export function hairSegments(spec, P, J) {
       S.push(vtubeH({ part: 'bun', mat: 'hair', N: 8, lodMinN: 8, dens: 1.1, meta: { kind: 'bun', seed } }, [-1, -0.8, -0.4, 0, 0.4, 0.8, 1], (u) => ({ y: cy + u * r * 0.85, hx: r * Math.sqrt(1 - u * u * 0.96), hz: r * 0.9 * Math.sqrt(1 - u * u * 0.96), cz: cz + u * 0.02 * hu }), W1('head')));
     } else if (st === 'pompadour') {
       // a towering roll of hair over the brow, combed up and jutting forward like a ship's prow (a loft across the head)
-      const vol = spec.hair.volume || 1, f = head.at(0, P.hairY, shellTh);
+      // (a fat roll that grows out of the hairline: it follows the hairline's arc over the front of the skull, so it sits
+      // on the head, as wide as the head there, and rises well above the crown)
+      const vol = spec.hair.volume || 1, yq = P.hairY + 0.02 * hu, wq = head.sec(yq).hx * 0.72;
       const path = [], n = 8;
       for (let i = 0; i <= n; i++) {
-        const t = i / n, x = (t * 2 - 1) * P.hw * 0.86, e = Math.sin(t * Math.PI);
-        const k = i === 0 || i === n ? 0.05 : 0.35 + 0.65 * Math.pow(e, 0.6);
-        const top = head.at(Math.atan2(x, 0.05), P.crown - 0.05 * hu, shellTh);
-        path.push({ c: [x, lerp(top[1], P.hairY + 0.16 * hu * vol, 0.7) , f[2] - 0.1 * hu + 0.05 * hu * vol * e], s: { hx: 0.15 * hu * vol * k, hzF: 0.26 * hu * vol * k, hzB: 0.16 * hu * k, p: 2.2, pB: 2.4 }, w: W1('head') });
+        const t = i / n, x = (t * 2 - 1) * wq, e = Math.sin(t * Math.PI);
+        const k = i === 0 || i === n ? 0.05 : 0.3 + 0.7 * Math.pow(e, 0.8);
+        const base = head.at(Math.atan2(x, Math.sqrt(Math.max(1e-6, wq * wq - x * x)) + 0.02 * hu), yq, 0);
+        path.push({ c: [base[0] * 0.95, base[1] + 0.11 * hu * vol * (0.3 + 0.7 * e), base[2] - 0.02 * hu + 0.04 * hu * vol * e], s: { hx: 0.15 * hu * vol * k, hzF: 0.21 * hu * vol * k, hzB: 0.13 * hu * k, p: 2.2, pB: 2.5 }, w: W1('head') });
       }
-      S.push(ptubeH({ part: 'quiff', mat: 'hair', N: 8, lodMinN: 8, dens: 1.0, meta: { kind: 'quiff', seed } }, path, [0, 0.35, 1]));
+      S.push(ptubeH({ part: 'quiff', mat: 'hair', N: 8, lodMinN: 8, dens: 1.0, meta: { kind: 'quiff', seed } }, path, [0, 1, 0.6]));
     } else if (st === 'spiky') {
       const SP = [[0, 0.8, 1.1], [-0.42, 0.72, 1], [0.42, 0.72, 1], [-0.2, 0.35, 1.15], [0.22, 0.38, 1.1], [-0.66, 0.3, 0.9], [0.66, 0.3, 0.9],
         [0, -0.05, 1.1], [-0.45, -0.1, 1], [0.45, -0.1, 1], [-0.25, -0.5, 0.95], [0.25, -0.5, 0.95], [-0.6, -0.42, 0.8], [0.6, -0.42, 0.8], [0, -0.8, 0.85]];
@@ -225,6 +242,36 @@ export function hairSegments(spec, P, J) {
 }
 
 const G1 = (x, s) => Math.exp(-(x * x) / (2 * s * s));
+
+/** The shell's hem as a function of head angle (null: no shell, e.g. buzz cuts): where the hair's own cut ends, under a
+ *  hat at the hat band. Read by the face painter for the shadow a fringe casts on the forehead. */
+export function shellHem(spec, P) {
+  const sty = styleOf(spec, P);
+  if (!sty) return null;
+  const hat = spec.hat?.kind, hu = P.hu;
+  if (hat && hat !== 'headband' && hat !== 'hood') {
+    const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : 0.2) * hu;
+    return () => yBand - 0.01 * hu;
+  }
+  return (a) => hemAt(sty, P, a);
+}
+
+/**
+ * The natural hairline: the height (metres) at head angle a (0 = front, + = left, PI = back) where the hair grows out
+ * of the skin. Painted on the face (src/people/face.js) and the scalp (paintHair.js) so both meet, and every shell's
+ * hem (its own cut) lies over it. Men recede a little at the temples and grow sideburns; women's hairlines are rounder.
+ * Returns -Infinity where nothing grows (bald crowns are handled by the scalp painter).
+ */
+export function hairlineAt(spec, P, a) {
+  const A = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), hu = P.hu, m = spec.sex === 'm' && spec.age !== 'kid';
+  const old = spec.age === 'elder' ? 1 : 0;
+  const K = m ? [[0, P.hairY - (0.015 - 0.02 * old) * hu], [0.42, P.hairY + (-0.006 + 0.045 * old) * hu], [0.78, P.hairY - 0.035 * hu], [1.05, P.browY + 0.03 * hu],
+    [1.32, P.earBot + 0.07 * hu], [1.62, P.earBot + 0.08 * hu], [1.78, P.earTop + 0.03 * hu], [2.05, P.earTop - 0.03 * hu], [2.45, P.napeY + 0.06 * hu], [Math.PI, P.napeY]]
+    : [[0, P.hairY - 0.012 * hu], [0.42, P.hairY - 0.016 * hu], [0.78, P.hairY - 0.065 * hu], [1.05, P.browY + 0.01 * hu],
+      [1.32, P.earTop - 0.01 * hu], [1.62, P.earTop - 0.005 * hu], [1.78, P.earTop + 0.03 * hu], [2.05, P.earTop - 0.03 * hu], [2.45, P.napeY + 0.05 * hu], [Math.PI, P.napeY - 0.01 * hu]];
+  for (let i = 0; i < K.length - 1; i++) if (A <= K[i + 1][0]) { const t = (A - K[i][0]) / (K[i + 1][0] - K[i][0]); return lerp(K[i][1], K[i + 1][1], smooth(t) * 0.5 + t * 0.5); }
+  return K[K.length - 1][1];
+}
 
 /** Strand-tip height at angle a (radians, 0 = front, + = left) for a style (with a side-swept fringe on side parts). */
 export function hemAt(sty, P, a) {

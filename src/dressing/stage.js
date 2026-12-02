@@ -1,44 +1,53 @@
-// The dressing room's stage: its own canvas, renderer and scene (the game world is never touched), made when the room
-// opens and thrown away when it closes (renderer, targets, materials it made, the context itself). The set is your room
-// #102 (src/dressing/room.js); you stand on the tatami by the mirror. Drag to turn you; let go and you coast to a stop,
-// and after a while settle back three-quarters on. The camera stands back toward the window and eases between framings
-// (your whole body, your upper body, your head, your legs, your feet) with a little orbit for each, and the picture goes
-// through the game's own finish: the ink outline where depth jumps (people's skin kept clean), the pastel grade with
-// lilac-lifted darks, Khronos Neutral tone mapping. Light, shadows and the soft cel steps are the game's (src/gfx).
+// The salon's stage: its own canvas, renderer and scene (the game world is never touched), made when the salon opens and
+// thrown away when it closes (renderer, targets, materials it made, the GL context itself). The set is the Glass Slipper
+// (src/dressing/salon.js); you sit in the barber chair facing the room, the big bulb mirror glowing behind you (its glass
+// reflects the salon live, except on the cheapest presets), and for clothes you stand up and step onto the rug.
+// The camera has two modes, eased between (or cut, for a snap):
+//   framing  you, framed on a part (full, upper, head, legs, feet, back) in the part of the screen the panel leaves free;
+//            the framing reads your bones each frame (sitting or standing, whatever you're wearing), so it never guesses
+//   shot     a fixed camera (position, look-at, lens, roll): the wide establishing shot, the JoJo-style snaps
+// The picture goes through the game's own finish in one pass: the ink outline where depth jumps (people's skin kept
+// clean), the pastel grade with lilac-lifted darks, Khronos Neutral tone mapping, plus the salon's own touch for the
+// dramatic moments: a stepped manga duotone (plum shadows, rose mids, cream lights) that flashes in and fades.
 //   const st = new Stage(game, host);  await st.load();  st.layout(freeRectCSS);  st.setLook(look, { pop });  st.frame(dt)
-//   st.zoomTo('full' | 'upper' | 'head' | 'legs' | 'feet' | 'back'), st.spinBy(rad), st.pose(yaw), st.react(kind), st.hop()
-//   st.me (the Human), st.headScreen() -> { x, y } CSS px, st.dispose()
+//   st.zoomTo(name), st.shot(name | { pos, look, fov, roll }, { cut }), st.release(), st.sit(), st.standUp(), st.spinChair(turns)
+//   st.me (your Human), st.stylist (src/dressing/stylist.js), st.headScreen(human) -> { x, y }, st.dispose()
 import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
-import { buildSet, SPOT, CAM } from './room.js';
+import { buildSalon, CHAIR, STAND, SPOTS, ROOM } from './salon.js';
+import { Stylist } from './stylist.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
-// framings, as fractions of your height: the height looked at, how much of you fills the picture, a little orbit
+// framings: which part of you, how much room around it, a little orbit (radians round you) and how far down we look
 export const FOCUS = {
-  full: { y: 0.5, span: 1.2, orbit: 0 },
-  upper: { y: 0.71, span: 0.64, orbit: 0.12 },
-  head: { y: 0.915, span: 0.46, orbit: 0.2 },
-  legs: { y: 0.3, span: 0.76, orbit: -0.1 },
-  feet: { y: 0.08, span: 0.42, orbit: -0.22 },
-  back: { y: 0.66, span: 0.74, orbit: 0.3 },
+  full: { part: 'full', pad: 1.16, orbit: 0.16, pitch: 0.12 },
+  upper: { part: 'upper', pad: 1.2, orbit: 0.2, pitch: 0.08 },
+  head: { part: 'head', pad: 1, orbit: 0.24, pitch: 0.03 },
+  legs: { part: 'legs', pad: 1.15, orbit: 0.1, pitch: 0.2 },
+  feet: { part: 'feet', pad: 1, orbit: -0.18, pitch: 0.42 },
+  back: { part: 'upper', pad: 1.2, orbit: 0.2, pitch: 0.1 },
 };
-const MIN_SPAN = 0.26, MAX_SPAN = 1.25, FOV = 36;
-export const REST_YAW = 0.3; // three-quarters on: where you settle when left alone
-/** How far the camera looks down: well down at your feet, level at your face, a little down for the full view. */
-function pitchFor(fy, span) {
-  const close = fy < 0.15 ? 0.4 : fy < 0.42 ? 0.24 : fy < 0.78 ? 0.1 : 0.03;
-  return lerp(close, 0.1, clamp((span - 0.7) / 0.5, 0, 1));
-}
+export const SHOTS = {
+  // the way in: from the front corner by the counter, the whole salon, the mirror glowing at the back
+  wide: { pos: [2.45, 1.72, 2.75], look: [-0.35, 1.0, -1.45], fov: 52, free: true },
+  // over the stylist's shoulder, into the mirror
+  mirror: { pos: [0.62, 1.38, 0.55], look: [-0.05, 1.22, -2.3], fov: 40, free: true },
+  // the waiting area (dryers and sofa), looking back toward the chair
+  dryers: { pos: [-0.8, 1.5, 2.6], look: [-1.6, 0.9, -0.8], fov: 48, free: true },
+};
+const FOV = 34, MIN_SPAN = 0.3;
+export const REST_YAW = 0.32; // three-quarters on: where you (or the chair) settle when left alone
 
 const OUT_VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-// the game's finish in one pass (src/core/renderer.js OutlineShader + GradeShader + Neutral tone mapping + sRGB)
 const OUT_FS = /* glsl */`
   uniform sampler2D tScene, tDepth;
-  uniform vec2 uRes; uniform float uNear, uFar, uWidth, uFade, uExposure;
-  uniform vec3 uInk, uInkK, uLift, uFadeCol;
+  uniform vec2 uRes; uniform float uNear, uFar, uWidth, uFade, uExposure, uBiz;
+  uniform vec3 uInk, uInkK, uLift, uFadeCol, uBizA, uBizB, uBizC, uBizD;
   varying vec2 vUv;
   float lin(vec2 uv) { float z = texture2D(tDepth, uv).x * 2.0 - 1.0; return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear)); }
   vec3 neutral(vec3 c) {
@@ -63,23 +72,30 @@ const OUT_FS = /* glsl */`
     float skin = step(col.a, 0.75) * step(0.25, col.a);
     float e = max(smoothstep(0.05, 0.12, lap) * (1.0 - skin), smoothstep(0.08, 0.16, jump) * (1.0 - 0.5 * skin));
     vec3 c = mix(col.rgb, col.rgb * uInkK + uInk * 0.4, e * 0.4);
-    // the grade: pastel saturation, a soft log contrast, lilac in the darks, a hint of warmth, a light vignette
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    c = mix(vec3(l), c, 0.88);
+    c = mix(vec3(l), c, 0.9);
     c = 0.18 * pow(max(c, vec3(0.0)) / 0.18, vec3(0.9));
     c += uLift * (0.05 / (0.05 + l));
     c += vec3(0.004, 0.0018, -0.0012) * smoothstep(0.15, 1.2, l);
     vec2 v = vUv - 0.5;
-    c *= 1.0 - 0.12 * smoothstep(0.08, 0.55, dot(v, v) * 1.6);
+    c *= 1.0 - 0.14 * smoothstep(0.08, 0.55, dot(v, v) * 1.6);
     vec3 outc = srgb(neutral(c));
+    // the dramatic moment: a stepped duotone (four flat bands by brightness), ink lines darker
+    if (uBiz > 0.001) {
+      float L = dot(outc, vec3(0.299, 0.587, 0.114));
+      vec3 duo = L < 0.22 ? uBizA : L < 0.45 ? uBizB : L < 0.72 ? uBizC : uBizD;
+      duo = mix(duo, uBizA, e * 0.8);
+      outc = mix(outc, duo, uBiz);
+    }
     gl_FragColor = vec4(mix(uFadeCol, outc, uFade), 1.0);
   }`;
+const srgbCol = (h) => new THREE.Color().setStyle(h, THREE.SRGBColorSpace).convertLinearToSRGB();
 
 export class Stage {
   constructor(game, host) {
     this.game = game;
     const cv = this.canvas = document.createElement('canvas');
-    cv.className = 'dr-canvas';
+    cv.className = 'sl-canvas';
     host.appendChild(cv);
     const q = game.renderer?.qualityName || 'medium';
     this.cheap = q === 'verylow' || q === 'low';
@@ -87,32 +103,18 @@ export class Stage {
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NoToneMapping; // (the output pass does it)
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFShadowMap; // (soft: the light's shadow.radius)
+    r.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x2e2030);
-    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 24);
-    // you turn on the spot; the squash-and-stretch pivot and the hop live inside
-    this.spin = new THREE.Group();
-    this.spin.position.copy(SPOT);
-    this.scene.add(this.spin);
-    this.pivot = new THREE.Group();
-    this.spin.add(this.pivot);
-    this.proxy = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.8, 0.5), new THREE.MeshBasicMaterial({ visible: false }));
-    this.proxy.position.y = 0.9;
-    this.spin.add(this.proxy);
-    // facing the camera = turned toward the window
-    this.toCam = new THREE.Vector3().subVectors(CAM, SPOT).setY(0);
-    this.maxDist = this.toCam.length();
-    this.toCam.normalize();
-    this.baseYaw = Math.atan2(this.toCam.x, this.toCam.z);
-    // the scene pass (multisampled, with depth for the outline) and the output pass
-    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.cheap ? 0 : 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }); // (24-bit: a 16-bit depth lost the contact shadow to the floor)
+    this.scene.background = new THREE.Color(0x2a1828);
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30);
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.cheap ? 0 : 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
     this.out = new THREE.ShaderMaterial({
       uniforms: {
         tScene: { value: this.rt.texture }, tDepth: { value: this.rt.depthTexture }, uRes: { value: new THREE.Vector2(4, 4) },
-        uNear: { value: this.camera.near }, uFar: { value: this.camera.far }, uWidth: { value: 1 }, uExposure: { value: 1.2 },
-        uInk: { value: new THREE.Color(0x1c1016) }, uInkK: { value: new THREE.Color(0.24, 0.2, 0.28) }, uLift: { value: new THREE.Color(0.006, 0.005, 0.009) },
-        uFade: { value: 1 }, uFadeCol: { value: new THREE.Color().setRGB(0x2e / 255, 0x20 / 255, 0x30 / 255, THREE.SRGBColorSpace).convertLinearToSRGB() },
+        uNear: { value: this.camera.near }, uFar: { value: this.camera.far }, uWidth: { value: 1 }, uExposure: { value: 1.16 },
+        uInk: { value: new THREE.Color(0x1c1016) }, uInkK: { value: new THREE.Color(0.24, 0.2, 0.28) }, uLift: { value: new THREE.Color(0.006, 0.004, 0.009) },
+        uFade: { value: 1 }, uFadeCol: { value: srgbCol('#2a1828') },
+        uBiz: { value: 0 }, uBizA: { value: srgbCol('#2a0f2e') }, uBizB: { value: srgbCol('#7a2a78') }, uBizC: { value: srgbCol('#e0648e') }, uBizD: { value: srgbCol('#ffe6b0') },
       },
       vertexShader: OUT_VS, fragmentShader: OUT_FS, depthTest: false, depthWrite: false,
     });
@@ -121,25 +123,45 @@ export class Stage {
     this.quadScene = new THREE.Scene();
     this.quadScene.add(this.quad);
     this.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    // view state
-    this.yaw = REST_YAW; this.yawVel = 0; this.idleT = 0;
-    this.poseYaw = null; this.poseT = 0;
-    this.focus = 'full'; this.goal = { ...FOCUS.full }; this.cam = { ...FOCUS.full, pitch: 0.1 };
-    this.squashT = 1; this.hopT = 1; this.t = 0; this.fade = 1; // (fade: 0 = the plum the page fades up from)
+    // you: standing (a pivot on the rug you turn on) or seated (in the chair's pivot, which spins)
+    this.standPivot = new THREE.Group();
+    this.standPivot.position.copy(STAND);
+    this.scene.add(this.standPivot);
+    this.mode = 'sit'; // 'sit' | 'stand' | 'moving'
+    this.yaw = REST_YAW; this.yawVel = 0; this.idleT = 0; this.poseYaw = null; this.poseT = 0;
+    this.chairYaw = 0; this.chairGoal = 0; this.chairSpin = null;
+    this.focus = 'upper'; this.zoomK = 1;
+    this.cam = { pos: new THREE.Vector3(0, 1.4, 2), look: new THREE.Vector3(0, 1, -1), fov: FOV, roll: 0 };
+    this.goal = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: FOV, roll: 0 };
+    this.shotGoal = null; this.camRate = 4.2;
+    this.squashT = 1; this.hopT = 1; this.t = 0; this.fade = 1; this.biz = 0; this.bizGoal = 0;
     this.rectCSS = { x: 0, y: 0, w: innerWidth, h: innerHeight };
     this.me = null;
+    this._v = new THREE.Vector3(); this._v2 = new THREE.Vector3(); this._v3 = new THREE.Vector3();
   }
 
-  /** The set (your room): copied from the game's, its shaders compiled off the main thread where the GPU allows. */
+  /** The set, the stylist, the mirror's reflection; shaders compiled off the main thread where the GPU allows. */
   async load() {
-    this.set = await buildSet(this.game);
+    this.set = await buildSalon(this.game, { cheap: this.cheap });
     if (this.disposed) { this.set.dispose(); return; }
-    const sh = this.set.sun.shadow;
-    sh.mapSize.setScalar(this.cheap ? 1024 : 2048);
     this.scene.add(this.set.group);
-    this.floorY = this.set.floorY;
-    this.ground();
-    this.updateCamera(1);
+    this.chair = this.set.chair;
+    this.seat = this.set.seat;
+    // the mirror's live reflection (rounded like its glass), slightly smoky; a painted glass shows on the cheap presets
+    const m = this.set.mirror;
+    if (m.group && !this.cheap) {
+      const G = m.glass, s = new THREE.Shape(), w = G.w / 2, h = G.h / 2, r = G.r;
+      s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h);
+      s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h);
+      const pr = Math.min(devicePixelRatio || 1, 2);
+      this.reflector = new Reflector(new THREE.ShapeGeometry(s, 4), { textureWidth: Math.round(900 * pr), textureHeight: Math.round(690 * pr), color: 0xc8c2c4, clipBias: 0.002, multisample: 0 });
+      this.reflector.position.set(0, G.y, G.z + 0.0015);
+      m.group.add(this.reflector);
+    }
+    this.stylist = new Stylist(this);
+    this.scene.add(this.stylist.root);
+    this.stylist.goTo('greet', true);
+    this.updateCamera(1, true);
     const r = this.renderer;
     try {
       if (r.extensions.has('KHR_parallel_shader_compile')) await r.compileAsync(this.scene, this.camera);
@@ -149,100 +171,101 @@ export class Stage {
 
   get height() { return this.me?.height || 1.65; }
 
+  // ------------------------------------------------------------------------------------------ you
   /** Build (or rebuild) you in a look. opts.pop: a little squash as the new piece goes on. */
   setLook(look, opts = {}) {
     const old = this.me;
     const h = createAvatarHuman(normalizeAvatar(look), { lazy: false });
-    h.shiftTarget = 0.6; h.shiftT = 1e9;
-    h.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.renderOrder = 2; } });
-    this.pivot.add(h.root);
-    if (old) { old.dispose(); old.root.removeFromParent(); }
+    h.shiftTarget = 0.6; h.shiftT = 1e9; h.fidgetT = 1e9;
+    h.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
     this.me = h;
+    if (old) {
+      // the new you takes over exactly where the old one was (seat, pose, gesture are re-made)
+      h.root.position.copy(old.root.position); h.root.rotation.copy(old.root.rotation);
+      old.root.parent?.add(h.root);
+      old.dispose(); old.root.removeFromParent();
+    } else this.placeMe();
+    if (this.mode === 'sit') { h.sit(this.seat.y); h.sitK = 1; h.sitV = 0; }
     for (let i = 0; i < 3; i++) h.update(1 / 30, {});
-    this.ground();
     if (opts.pop) this.squash(opts.pop === 'big' ? 0.8 : 0.55);
     return h;
   }
 
-  /** Stand you on the floor: the lowest point of you as dressed (soles of whatever shoes, in the pose you're in) goes
-   *  exactly onto the tatami's top, and the soft contact shadow lies on it under your feet. */
-  ground() {
+  /** Put you where the mode says: in the chair (its pivot) or on the rug (the standing pivot). */
+  placeMe() {
     const h = this.me;
     if (!h) return;
-    const floor = this.floorY ?? 0;
-    h.root.position.y = 0;
-    this.spin.position.y = 0;
-    const sy = this.pivot.scale.y, py = this.pivot.position.y;
-    this.pivot.scale.set(1, 1, 1); this.pivot.position.y = 0;
-    this.spin.updateMatrixWorld(true);
-    let low = Infinity;
-    const b = new THREE.Box3();
-    h.root.traverse((o) => {
-      if (!o.isMesh || !o.visible || !o.geometry) return;
-      if (o.isSkinnedMesh) o.computeBoundingBox(); // (posed: the bones as they stand now)
-      else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      const bb = o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox;
-      if (!bb || bb.isEmpty()) return;
-      b.copy(bb).applyMatrix4(o.matrixWorld);
-      low = Math.min(low, b.min.y);
-    });
-    this.pivot.scale.set(this.pivot.scale.x, sy, this.pivot.scale.z); this.pivot.position.y = py;
-    if (!Number.isFinite(low)) low = 0;
-    this.spin.position.y = floor;
-    h.root.position.y = -low; // (low was measured with you standing at y 0)
-    this.lowest = low;
-    this.trackSoles?.();
-    if (!this.blob) {
-      // soft contact shadows: a wide faint one under you and a dark one under each sole (they follow your feet)
-      const mat = (o) => new THREE.ShaderMaterial({
-        uniforms: { uOpacity: { value: o }, uCol: { value: new THREE.Color(0x1c1020) } },
-        vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform float uOpacity; uniform vec3 uCol; varying vec2 vUv; void main() { float r = length((vUv - 0.5) * 2.0); float a = 1.0 - smoothstep(0.45, 1.0, r); a = a * (0.75 + 0.25 * a); gl_FragColor = vec4(uCol, a * uOpacity); }',
-        // (drawn in the opaque pass right after the room and before you, blended, no depth test: the tatami's depth
-        // won over a decal lying on it, and nothing stands between the camera and your feet)
-        transparent: false, depthWrite: false, depthTest: false, blending: THREE.CustomBlending,
-        blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-      });
-      const plane = (w, l, m) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, l), m); p.rotation.x = -Math.PI / 2; p.position.y = 0.002; p.renderOrder = 1; this.spin.add(p); return p; };
-      this.blob = plane(0.66, 0.54, mat(0.55));
-      const soleM = mat(0.85);
-      this.soles = [plane(0.24, 0.42, soleM), plane(0.24, 0.42, soleM)];
+    if (this.mode === 'sit') {
+      this.chair.add(h.root);
+      h.root.position.set(0, 0, this.seat.z + 0.1 * h.height / 1.7);
+      h.root.rotation.set(0, 0, 0);
+      h.sit(this.seat.y); h.sitK = 1; h.sitV = 0;
+    } else {
+      this.standPivot.add(h.root);
+      h.root.position.set(0, 0, 0); h.root.rotation.set(0, 0, 0);
+      h.sit(0); h.sitK = 0; h.sitV = 0;
     }
   }
 
-  /** The sole shadows under your feet as they are now (a lifted foot's shadow grows fainter). */
-  trackSoles() {
-    const h = this.me, S = this.soles;
-    if (!h || !S || !h.b?.footL) return;
-    this.spin.updateMatrixWorld(true);
-    const v = this._fv || (this._fv = new THREE.Vector3());
-    ['footL', 'footR'].forEach((k, i) => {
-      h.b[k].getWorldPosition(v);
-      this.spin.worldToLocal(v);
-      const lift = Math.max(0, v.y - (h.P?.ankleY ?? 0.08));
-      S[i].position.x = v.x; S[i].position.z = v.z + 0.04;
-      S[i].scale.setScalar(1 + lift * 2);
-      S[i].visible = lift < 0.25;
-    });
+  /** Stand up out of the chair and step onto the rug (about 0.8 s). */
+  standUp() {
+    if (this.mode === 'stand' || !this.me) return;
+    this.chairGoal = 0; // (face the room first)
+    this.transition = { to: 'stand', t: 0, dur: 0.85, from: this.me.root.getWorldPosition(new THREE.Vector3()), yaw0: this.chair.rotation.y };
+    this.mode = 'moving';
+    this.me.sit(0);
+    this.scene.attach(this.me.root);
+    this.stylist.goTo('stand');
   }
 
-  /** Squash and stretch. */
+  /** Back into the chair. */
+  sit() {
+    if (this.mode === 'sit' || !this.me) return;
+    this.transition = { to: 'sit', t: 0, dur: 0.85, from: this.me.root.getWorldPosition(new THREE.Vector3()), yaw0: this.me.root.getWorldQuaternion(new THREE.Quaternion()) };
+    this.mode = 'moving';
+    this.scene.attach(this.me.root);
+    this.me.sit(this.seat.y);
+    this.chairGoal = 0;
+    this.stylist.goTo('work');
+  }
+
+  stepTransition(dt) {
+    const T = this.transition, h = this.me;
+    if (!T || !h) return;
+    T.t += dt;
+    const k = smooth(T.t / T.dur);
+    const seatW = this.chair.localToWorld(this._v.set(0, 0, this.seat.z + 0.1 * h.height / 1.7));
+    const to = T.to === 'stand' ? this._v2.copy(STAND) : this._v2.copy(seatW);
+    // a little arc (lift the feet off the footrest) on the way
+    h.root.position.lerpVectors(T.from, to, k);
+    h.root.rotation.set(0, lerp(this.chair.rotation.y, T.to === 'stand' ? this.standPivot.rotation.y : this.chair.rotation.y, k), 0);
+    if (T.t >= T.dur) {
+      this.transition = null;
+      this.mode = T.to;
+      this.placeMe();
+    }
+  }
+
+  /** Spin the chair (with you in it): turns, over dur seconds, ending facing the room. */
+  spinChair(turns = 1, dur = 0.9) { this.chairSpin = { t: 0, dur, from: this.chair.rotation.y, to: Math.round(this.chair.rotation.y / (Math.PI * 2)) * Math.PI * 2 + turns * Math.PI * 2 }; }
+  /** Face the chair somewhere (0 = the room, PI = the mirror). */
+  turnChair(yaw, instant = false) { this.chairGoal = yaw; if (instant) { this.chair.rotation.y = yaw; this.chairYaw = yaw; } }
+
   squash(k = 1) { this.squashT = 0; this.squashK = k; }
-  /** A little hop on the spot. */
   hop(k = 1) { this.hopT = 0; this.hopK = k; }
 
-  /** A little reaction: a gesture and an expression. */
+  /** A little reaction: a gesture and an expression. Seated: arms only. */
   react(kind = 'pose') {
     const h = this.me;
     if (!h) return;
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
-    if (kind === 'spin') h.gesture?.('spin');
-    else if (kind === 'wave') h.gesture?.('wave');
-    else if (kind !== 'look') h.gesture?.(pick(['peace', 'pose_point', 'pose_lean', 'pose_cross', 'cheer']));
-    h.setExpression?.(kind === 'sad' ? 'sad' : 'happy', 1.6);
+    const seated = this.mode !== 'stand';
+    if (kind === 'wave') h.gesture('wave');
+    else if (kind === 'pose') h.gesture(seated ? pick(['pose_point', 'pose_lean', 'pose_cross', 'peace']) : pick(['pose_tower', 'pose_frame', 'pose_coil', 'pose_point', 'pose_cross']));
+    h.setExpression(kind === 'sad' ? 'sad' : 'happy', 1.6);
   }
 
-  // ------------------------------------------------------------------------------------------ framing + layout
+  // ------------------------------------------------------------------------------------------ the camera
   /** The part of the screen the panel leaves free (CSS px): you're framed in it. */
   layout(rect) {
     const r = this.renderer;
@@ -260,113 +283,161 @@ export class Stage {
     this.rectCSS = rect;
   }
 
-  /** Frame a preset; instant = cut instead of easing. */
+  /** Frame a part of you; instant = cut. */
   zoomTo(name, instant = false) {
-    const f = FOCUS[name];
-    if (!f) return;
-    this.focus = name;
-    this.goal = { y: f.y, span: f.span, orbit: f.orbit };
-    if (instant) Object.assign(this.cam, this.goal, { pitch: pitchFor(f.y, f.span) });
+    if (!FOCUS[name]) return;
+    this.focus = name; this.zoomK = 1; this.shotGoal = null;
+    if (instant) this.updateCamera(1, true);
+  }
+  /** Zoom by a factor (< 1 = closer) on the current framing. */
+  zoomBy(f) { this.zoomK = clamp(this.zoomK * f, 0.45, 1.6); this.shotGoal = null; }
+
+  /** A fixed shot (a name in SHOTS or { pos, look, fov, roll }); cut = no easing. rate: how fast it eases. */
+  shot(s, { cut = false, rate = 4.2 } = {}) {
+    const S = typeof s === 'string' ? SHOTS[s] : s;
+    if (!S) return;
+    this.shotGoal = { pos: new THREE.Vector3(...(S.pos.isVector3 ? S.pos.toArray() : S.pos)), look: new THREE.Vector3(...(S.look.isVector3 ? S.look.toArray() : S.look)), fov: S.fov ?? FOV, roll: S.roll ?? 0, free: !!S.free };
+    this.camRate = rate;
+    if (cut) this.updateCamera(1, true);
+  }
+  /** Back to framing you. */
+  release(rate = 4.2) { this.shotGoal = null; this.camRate = rate; }
+
+  /** Where your parts are now (world): head, the top of your head, your hips, your soles. */
+  bodyPoints() {
+    const h = this.me, V = this.bp || (this.bp = { head: new THREE.Vector3(), top: new THREE.Vector3(), hips: new THREE.Vector3(), feet: new THREE.Vector3(), chest: new THREE.Vector3() });
+    if (!h) { V.head.set(0, 1.5, CHAIR.z); V.top.set(0, 1.62, CHAIR.z); V.hips.set(0, 0.7, CHAIR.z); V.feet.set(0, 0.05, CHAIR.z + 0.4); V.chest.set(0, 1.1, CHAIR.z); return V; }
+    h.root.updateWorldMatrix(true, true);
+    const b = h.b, H = h.height;
+    b.head.getWorldPosition(V.head);
+    V.top.copy(V.head); V.top.y += 0.14 * H / 1.7;
+    b.hips.getWorldPosition(V.hips);
+    b.chest.getWorldPosition(V.chest);
+    b.footL.getWorldPosition(this._v); b.footR.getWorldPosition(this._v2);
+    V.feet.addVectors(this._v, this._v2).multiplyScalar(0.5); V.feet.y = Math.min(this._v.y, this._v2.y) - 0.07 * H / 1.7;
+    return V;
   }
 
-  /** Zoom by a factor (< 1 = closer) about a point on the screen (CSS px): what's under it stays put. */
-  zoomAt(clientX, clientY, factor) {
-    const g = this.goal, rc = this.rectCSS;
-    const span = clamp(g.span * factor, MIN_SPAN, MAX_SPAN);
-    const cy = rc.y + rc.h * 0.5;
-    const at = g.y + ((cy - clientY) / rc.h) * g.span; // height (fraction of you) under the pointer
-    g.y = at + (g.y - at) * (span / g.span);
-    g.span = span;
-    this.clampGoal();
-    this.focus = 'free';
+  /** The framing's camera goal: a centre, the height to fit, a direction out toward the room. */
+  framingGoal() {
+    const F = FOCUS[this.focus] || FOCUS.full, P = this.bodyPoints(), H = this.height;
+    let c, span;
+    if (F.part === 'head') { c = this._v3.copy(P.head); c.y += 0.04 * H / 1.7; span = 0.5 * H / 1.7; }
+    else if (F.part === 'upper') { const top = P.top.y + 0.06, bot = P.hips.y - 0.12; c = this._v3.copy(P.chest); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
+    else if (F.part === 'legs') { const top = P.hips.y + 0.12, bot = P.feet.y - 0.04; c = this._v3.copy(P.hips); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
+    else if (F.part === 'feet') { c = this._v3.copy(P.feet); c.y += 0.1; span = 0.44; }
+    else { const top = P.top.y + 0.08, bot = Math.min(P.feet.y, this.mode === 'stand' ? 0 : P.feet.y) - 0.05; c = this._v3.copy(P.hips); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
+    span = Math.max(MIN_SPAN, span * this.zoomK);
+    // the direction: out toward the room (+z), orbited a little, pitched down
+    const az = F.orbit, pitch = F.pitch + (this.zoomK < 0.8 ? 0 : 0);
+    const dir = this._v2.set(Math.sin(az) * Math.cos(pitch), Math.sin(pitch), Math.cos(az) * Math.cos(pitch));
+    const half = THREE.MathUtils.degToRad(FOV / 2);
+    let dist = (span / 2) / Math.tan(half), fov = FOV;
+    // stand back as far as the room allows (the front wall), past that a wider lens
+    const maxD = Math.max(0.6, (ROOM.z1 - 0.25 - c.z) / Math.max(0.2, dir.z));
+    if (dist > maxD) { fov = THREE.MathUtils.radToDeg(2 * Math.atan((span / 2) / maxD)); dist = maxD; }
+    this.goal.look.copy(c);
+    this.goal.pos.copy(c).addScaledVector(dir, dist);
+    this.goal.fov = fov; this.goal.roll = 0;
   }
 
-  /** Pan up / down your body (CSS px dragged), when zoomed in. */
-  panBy(dyCSS) {
-    const g = this.goal;
-    if (g.span > 1.0) return;
-    g.y += (dyCSS / this.rectCSS.h) * g.span;
-    this.clampGoal();
-    this.focus = 'free';
-  }
-
-  clampGoal() {
-    const g = this.goal;
-    const k = clamp((g.span - 0.95) / (MAX_SPAN - 0.95), 0, 1);
-    g.y = clamp(g.y, 0.05, 0.95);
-    g.y = lerp(g.y, FOCUS.full.y, k);
-  }
-
-  /** Turn to show off a side (0 = facing you, PI = your back) and hold it for a while. */
-  pose(yaw = REST_YAW, hold = 2.6) { this.poseYaw = yaw; this.poseT = hold; this.idleT = 0; }
-  spinBy(rad) { this.yaw += rad; this.poseYaw = null; this.poseT = 0; this.idleT = 0; }
-  /** Drag velocity (rad/s) handed over on release: it slows to a stop. */
-  fling(v) { this.yawVel = clamp(v, -8, 8); this.poseYaw = null; this.idleT = 0; }
-
-  updateCamera(dt) {
-    const H = this.height, g = this.goal, c = this.cam;
-    const k = 1 - Math.exp(-dt * 4.2);
-    c.y = lerp(c.y, g.y, k); c.span = lerp(c.span, g.span, k); c.orbit = lerp(c.orbit ?? 0, g.orbit ?? 0, k);
-    c.pitch = lerp(c.pitch, pitchFor(g.y, g.span), k);
-    const half = THREE.MathUtils.degToRad(FOV / 2), want = (c.span * H) / 2;
-    // stand back as far as the framing needs, up to the window; past that, a wider lens
-    let dist = want / Math.tan(half);
-    const flat = Math.cos(c.pitch), maxD = (this.maxDist - Math.abs(c.orbit) * 0.35) / flat;
-    let tanHalf = Math.tan(half);
-    if (dist > maxD) { dist = maxD; tanHalf = want / dist; }
-    const cam = this.camera, ty = (this.floorY ?? 0) + c.y * H;
-    const dir = this.toCam.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, c.orbit);
-    cam.position.set(SPOT.x + dir.x * dist * flat, ty + Math.sin(c.pitch) * dist, SPOT.z + dir.z * dist * flat);
-    cam.lookAt(SPOT.x, ty, SPOT.z);
+  updateCamera(dt, cut = false) {
+    if (this.shotGoal) { const S = this.shotGoal; this.goal.pos.copy(S.pos); this.goal.look.copy(S.look); this.goal.fov = S.fov; this.goal.roll = S.roll; }
+    else this.framingGoal();
+    const c = this.cam, g = this.goal, k = cut ? 1 : 1 - Math.exp(-dt * this.camRate);
+    c.pos.lerp(g.pos, k); c.look.lerp(g.look, k); c.fov = lerp(c.fov, g.fov, k); c.roll = lerp(c.roll, g.roll, k);
+    const cam = this.camera;
+    cam.position.copy(c.pos);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(c.look);
+    if (c.roll) cam.rotateZ(c.roll);
     cam.updateMatrixWorld();
-    // projection: the free part of the screen gets the view, centred in it (not the whole canvas)
-    const W = this.W || innerWidth, Hh = this.H || innerHeight, ra = this.rectCSS;
-    const P = cam.projectionMatrix, e = P.elements, n = cam.near, f = cam.far, t = 1 / tanHalf;
-    P.makePerspective(-1, 1, 1, -1, n, f);
+    // projection: the free part of the screen gets the view, centred in it (a shot uses the whole screen when free)
+    const W = this.W || innerWidth, Hh = this.H || innerHeight, want = this.shotGoal?.free ? { x: 0, y: 0, w: W, h: Hh } : this.rectCSS;
+    const ra = this.projRect || (this.projRect = { ...want });
+    for (const key of ['x', 'y', 'w', 'h']) ra[key] = cut ? want[key] : lerp(ra[key], want[key], k);
+    const P = cam.projectionMatrix, e = P.elements, t = 1 / Math.tan(THREE.MathUtils.degToRad(c.fov / 2));
+    P.makePerspective(-1, 1, 1, -1, cam.near, cam.far);
     e[0] = (ra.h / W) * t; e[5] = (ra.h / Hh) * t;
     e[8] = -(((ra.x + ra.w / 2) / W) * 2 - 1); e[9] = -(1 - ((ra.y + ra.h * 0.5) / Hh) * 2);
     cam.projectionMatrixInverse.copy(P).invert();
+    cam.fov = c.fov;
   }
 
   // ------------------------------------------------------------------------------------------ per frame
   frame(dt) {
     this.t += dt;
     const h = this.me;
-    if (this.dragging) this.idleT = 0;
-    else if (this.poseYaw != null) {
-      const d = wrap(this.poseYaw - this.yaw);
-      this.yaw += d * Math.min(1, dt * 4);
-      if ((this.poseT -= dt) <= 0) { this.poseYaw = null; this.idleT = 0; }
-    } else {
-      this.yawVel *= Math.exp(-dt * 2.6);
-      if (Math.abs(this.yawVel) < 0.02) this.yawVel = 0;
-      this.yaw += this.yawVel * dt;
-      if (!this.yawVel && (this.idleT += dt) > 6) this.yaw += wrap(REST_YAW - this.yaw) * Math.min(1, dt * 1.2);
+    // turning: standing, you turn on the spot; seated, the chair turns (drag, fling, a pose, settle back)
+    if (this.mode === 'stand') {
+      if (this.dragging) this.idleT = 0;
+      else if (this.poseYaw != null) {
+        this.yaw += wrap(this.poseYaw - this.yaw) * Math.min(1, dt * 4);
+        if ((this.poseT -= dt) <= 0) { this.poseYaw = null; this.idleT = 0; }
+      } else {
+        this.yawVel *= Math.exp(-dt * 2.6);
+        if (Math.abs(this.yawVel) < 0.02) this.yawVel = 0;
+        this.yaw += this.yawVel * dt;
+        if (!this.yawVel && (this.idleT += dt) > 6) this.yaw += wrap(REST_YAW * 0.5 - this.yaw) * Math.min(1, dt * 1.2);
+      }
+      this.standPivot.rotation.y = this.yaw;
     }
-    this.spin.rotation.y = this.baseYaw + this.yaw;
+    if (this.chair) {
+      if (this.chairSpin) {
+        const S = this.chairSpin; S.t += dt;
+        const k = S.t / S.dur, e = k < 1 ? 1 - Math.pow(1 - k, 3) : 1;
+        this.chair.rotation.y = lerp(S.from, S.to, e);
+        if (k >= 1) { this.chairSpin = null; this.chair.rotation.y = wrap(this.chair.rotation.y); this.chairYaw = this.chair.rotation.y; }
+      } else if (this.mode !== 'stand' && this.dragging) { /* the drag sets it */ } else {
+        if (this.mode !== 'stand' && this.chairVel) {
+          this.chairVel *= Math.exp(-dt * 2.4);
+          if (Math.abs(this.chairVel) < 0.03) this.chairVel = 0;
+          this.chair.rotation.y += this.chairVel * dt;
+          this.chairIdle = 0;
+        } else {
+          this.chairIdle = (this.chairIdle || 0) + dt;
+          const goal = this.poseYaw != null && this.mode === 'sit' ? this.poseYaw : this.chairGoal;
+          if (this.mode === 'sit' && this.poseYaw != null && (this.poseT -= dt) <= 0) this.poseYaw = null;
+          if (this.chairIdle > (this.poseYaw != null ? 0 : 3.5) || this.mode !== 'sit') this.chair.rotation.y += wrap(goal - this.chair.rotation.y) * Math.min(1, dt * 3);
+        }
+      }
+    }
+    this.stepTransition(dt);
+    // squash, hop (on the you inside the pivot)
     let sy = 1, hy = 0;
     if (this.squashT < 1) {
       this.squashT = Math.min(1, this.squashT + dt / 0.42);
       const s = this.squashT, K = this.squashK || 1;
-      sy = 1 + K * Math.sin(s * Math.PI * 2.5) * (1 - s) * 0.1;
+      sy = 1 + K * Math.sin(s * Math.PI * 2.5) * (1 - s) * 0.08;
     }
-    if (this.hopT < 1) {
+    if (this.hopT < 1 && this.mode === 'stand') {
       this.hopT = Math.min(1, this.hopT + dt / 0.36);
       hy = Math.sin(this.hopT * Math.PI) * 0.05 * (this.hopK || 1);
     }
-    this.pivot.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
-    this.pivot.position.y = hy;
-    if (this.blob) { this.blob.material.uniforms.uOpacity.value = 0.55 * (1 - hy * 8); this.soles[0].material.uniforms.uOpacity.value = 0.85 * (1 - hy * 12); this.blob.scale.setScalar(1 - hy * 3); }
-    if (h) h.update(Math.min(dt, 0.05), {});
-    this.trackSoles();
+    if (h) {
+      h.root.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
+      if (this.mode === 'stand') h.root.position.y = hy;
+      h.update(Math.min(dt, 0.05), { lookAt: this.lookAtFor(h) });
+    }
+    this.stylist?.update(dt);
+    this.set?.update(dt);
+    // the duotone eases toward its goal (a flash in, a slower fade out)
+    this.biz = lerp(this.biz, this.bizGoal, 1 - Math.exp(-dt * (this.bizGoal > this.biz ? 30 : 5)));
     this.updateCamera(dt);
     if (!this.noRender) this.render();
   }
 
+  /** What you look at: the camera mostly (you're checking yourself out), the stylist when she talks. */
+  lookAtFor(h) {
+    if (this.lookAt === 'stylist' && this.stylist) return this.stylist.headPos();
+    return this.camera.position;
+  }
+
   render() {
     const r = this.renderer;
-    if (!this.set) { r.setRenderTarget(null); r.setClearColor(0x2e2030, 1); r.clear(); return; }
+    if (!this.set) { r.setRenderTarget(null); r.setClearColor(0x2a1828, 1); r.clear(); return; }
     this.out.uniforms.uFade.value = this.fade;
+    this.out.uniforms.uBiz.value = this.biz;
     r.setRenderTarget(this.rt);
     r.render(this.scene, this.camera);
     r.setRenderTarget(null);
@@ -375,24 +446,28 @@ export class Stage {
 
   /** World position -> CSS px on the screen. */
   toScreen(v) {
-    const p = v.clone().project(this.camera);
-    return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (1 - (p.y * 0.5 + 0.5)) * innerHeight };
+    const p = this._sv || (this._sv = new THREE.Vector3());
+    p.copy(v).project(this.camera);
+    return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (1 - (p.y * 0.5 + 0.5)) * innerHeight, behind: p.z > 1 };
   }
-  headScreen() { return this.toScreen(new THREE.Vector3(SPOT.x, (this.floorY ?? 0) + this.height * 1.04 + this.pivot.position.y, SPOT.z)); }
+  headScreen(h = this.me) { if (!h) return { x: innerWidth / 2, y: innerHeight / 3 }; return this.toScreen(h.headTop(this._v)); }
 
+  /** Is a screen point (CSS px) on you? */
   pick(clientX, clientY) {
+    if (!this.me) return false;
     const ray = this._ray || (this._ray = new THREE.Raycaster());
     ray.setFromCamera({ x: (clientX / innerWidth) * 2 - 1, y: -(clientY / innerHeight) * 2 + 1 }, this.camera);
-    this.spin.updateMatrixWorld(true);
-    return ray.intersectObject(this.proxy, false).length > 0;
+    const P = this.bodyPoints();
+    const box = new THREE.Box3().setFromCenterAndSize(this._v.copy(P.hips).setY((P.top.y + P.feet.y) / 2), this._v2.set(0.7, P.top.y - P.feet.y + 0.1, 0.7));
+    return ray.ray.intersectsBox(box);
   }
 
   dispose() {
     this.disposed = true;
     this.me?.dispose(); this.me?.root.removeFromParent(); this.me = null;
+    this.stylist?.dispose(); this.stylist = null;
+    if (this.reflector) { this.reflector.removeFromParent(); this.reflector.geometry.dispose(); this.reflector.dispose(); this.reflector = null; }
     this.set?.dispose(); this.set = null;
-    this.proxy.geometry.dispose(); this.proxy.material.dispose();
-    if (this.blob) for (const m of [this.blob, ...this.soles]) { m.geometry.dispose(); m.material.dispose(); }
     this.quad.geometry.dispose(); this.out.dispose();
     this.rt.depthTexture?.dispose(); this.rt.dispose();
     this.scene.clear();

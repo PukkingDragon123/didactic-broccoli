@@ -1,0 +1,21 @@
+{
+ "id": "salon_scissors",
+ "src": "art/lowpix/world/made/salon_scissors.glb",
+ "credit": {
+  "title": "Cutting shears (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_scissors.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 634,
+ "tex": 128,
+ "size": [
+  0.182,
+  0.007,
+  0.071
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

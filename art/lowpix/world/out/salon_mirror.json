@@ -1,0 +1,21 @@
+{
+ "id": "salon_mirror",
+ "src": "art/lowpix/world/made/salon_mirror.glb",
+ "credit": {
+  "title": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_mirror.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 3694,
+ "tex": 256,
+ "size": [
+  1.3,
+  1.04,
+  0.172
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

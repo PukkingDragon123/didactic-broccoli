@@ -1,6 +1,6 @@
 // What the dressing room shows: the categories, their sections and items, which you own, and how you get
 // the ones you don't (with progress where it can be measured).
-//   TABS                          [{ id, name, icon, focus, at, pose }]
+//   TABS                          [{ id, name, short, group: 'style' | 'wear', focus, stand, slot, pose, move }]
 //   sections(tabId, look, game)   [{ title, kind: 'cards' | 'chips', items: [item] }]
 //   item = { uid, kind: 'base' | 'swatch' | 'cos' | 'none', key, value, name, c?, col? }
 //   status(game, item, all)       'owned' | 'shop' | 'locked'
@@ -13,17 +13,17 @@ import { SERIES_BY_ID } from '../data/series/index.js';
 import { CAPSULE_ODDS } from '../cosmetics/rewards.js';
 
 export const TABS = [
-  { id: 'hair', name: 'Hair', icon: 'dr_hair', focus: 'hat', at: 0.95 },
-  { id: 'hairCol', name: 'Hair colour', icon: 'dr_dye', focus: 'hat', at: 0.95 },
-  { id: 'face', name: 'Face', icon: 'dr_face', focus: 'face', at: 0.92 },
-  { id: 'skin', name: 'Skin', icon: 'dr_skin', focus: 'body', at: 0.7 },
-  { id: 'tops', name: 'Tops', icon: 'cos_shirt', focus: 'body', at: 0.66, slot: 'outfit' },
-  { id: 'bottoms', name: 'Bottoms', icon: 'dr_pants', focus: 'legs', at: 0.36 },
-  { id: 'shoes', name: 'Shoes', icon: 'cos_shoe', focus: 'feet', at: 0.05, slot: 'shoes' },
-  { id: 'hats', name: 'Hats', icon: 'cos_hat', focus: 'hat', at: 1.0, slot: 'hat' },
-  { id: 'glasses', name: 'Glasses & masks', short: 'Glasses', icon: 'cos_glasses', focus: 'face', at: 0.92, slot: 'face' },
-  { id: 'bags', name: 'Bags', icon: 'cos_bag', focus: 'back', at: 0.66, slot: 'bag', pose: Math.PI - 0.35 },
-  { id: 'body', name: 'Body', icon: 'dr_body', focus: 'full', at: 0.5 },
+  { id: 'hair', name: 'Hair', group: 'style', focus: 'head', move: 'snip' },
+  { id: 'hairCol', name: 'Hair colour', short: 'Colour', group: 'style', focus: 'head', move: 'brush' },
+  { id: 'face', name: 'Face', group: 'style', focus: 'head', move: 'brush' },
+  { id: 'skin', name: 'Skin', group: 'style', focus: 'upper', move: 'brush' },
+  { id: 'body', name: 'Build', group: 'style', focus: 'full', stand: true, move: 'present' },
+  { id: 'hats', name: 'Hats', group: 'wear', focus: 'head', slot: 'hat', move: 'place' },
+  { id: 'glasses', name: 'Glasses & masks', short: 'Glasses', group: 'wear', focus: 'head', slot: 'face', move: 'place' },
+  { id: 'tops', name: 'Tops & outfits', short: 'Tops', group: 'wear', focus: 'full', stand: true, slot: 'outfit', move: 'present' },
+  { id: 'bottoms', name: 'Bottoms', group: 'wear', focus: 'legs', stand: true, move: 'present' },
+  { id: 'shoes', name: 'Shoes', group: 'wear', focus: 'feet', stand: true, slot: 'shoes', move: 'present' },
+  { id: 'bags', name: 'Bags', group: 'wear', focus: 'back', stand: true, slot: 'bag', pose: Math.PI - 0.35, move: 'present' },
 ];
 export const TAB_BY_ID = Object.fromEntries(TABS.map((t) => [t.id, t]));
 /** Which tab a cosmetic slot or base key lives in. */

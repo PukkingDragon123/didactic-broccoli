@@ -1,4 +1,4 @@
-// The pause menu and its Settings card (index.html #pause, styled in src/ui/modern.css). Pause is a floating column on
+// The pause menu and its Settings card (index.html #pause, styled in src/ui/pixui.css). Pause is a floating column on
 // the left (Resume, Settings, Credits, Back to menu); Settings opens a card beside it with tabs. Rows come from
 // index.html and from several systems that add their own later (cinema, people, tutorial, the minimal HUD...): every
 // time the card opens they are sorted into the tabs by their control's id; unknown rows land under Game.

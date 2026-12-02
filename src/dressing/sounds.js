@@ -8,6 +8,9 @@
 //   drDenied     not yours yet: a soft paper thup and two low notes
 //   drOpen       into the room: a wardrobe door on its hinge and a floorboard
 //   drBuy        paid at the counter: coins on the tray and a little till ding
+//   drSnip       the shears: two quick steel snips
+//   drBrush      a soft brush on skin / a dab of colour
+//   drSpin       the barber chair turned round on its column: a hydraulic sigh and a creak
 import { SOUNDS } from '../core/audio.js';
 
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
@@ -51,6 +54,21 @@ const DRESS = {
     a.burst(o, t + 0.18, { dur: 0.04, vol: 0.12, type: 'bandpass', f: 1800, q: 2 });
     a.tone(o, t + 0.32, { f: 120, f2: 90, dur: 0.08, vol: 0.08 });
     swish(a, o, t + 0.05, { dur: 0.2, vol: 0.04, f: 1200, f2: 2000 });
+  },
+  drSnip(a, t, o) {
+    for (let i = 0; i < 3; i++) {
+      a.burst(o, t + i * 0.13, { dur: 0.035, vol: 0.09, type: 'highpass', f: 5200, buf: a.pink, attack: 0.002 });
+      a.tone(o, t + i * 0.13 + 0.01, { type: 'triangle', f: rand(3800, 4400), dur: 0.02, vol: 0.025 });
+    }
+  },
+  drBrush(a, t, o) {
+    swish(a, o, t, { dur: 0.09, vol: 0.05, f: 3000, f2: 4200, q: 0.7 });
+    swish(a, o, t + 0.12, { dur: 0.09, vol: 0.045, f: 2800, f2: 4000, q: 0.7 });
+  },
+  drSpin(a, t, o) {
+    a.burst(o, t, { dur: 0.42, vol: 0.06, type: 'lowpass', f: 500, f2: 900, buf: a.pink, attack: 0.05 });
+    a.tone(o, t + 0.05, { wave: a.pulse(0.125), f: 180, f2: 240, dur: 0.18, vol: 0.01, curve: 'lin' });
+    a.tone(o, t + 0.36, { f: 110, f2: 80, dur: 0.07, vol: 0.05 });
   },
   drBuy(a, t, o) {
     for (let i = 0; i < 3; i++) a.tone(o, t + i * 0.05, { type: 'triangle', f: rand(3000, 3600), dur: 0.05, vol: 0.04 });

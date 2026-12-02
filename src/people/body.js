@@ -19,7 +19,8 @@ export const BONE_INDEX = Object.fromEntries(BONES.map(([b], i) => [b, i]));
 export function proportions(s) {
   const H = s.H, f = s.sex === 'f';
   const a = s.age === 'kid' ? 0 : s.age === 'teen' ? 0.72 : 1; // adulthood
-  const ht = s.age === 'kid' ? 6.25 : s.age === 'teen' ? 6.85 : s.age === 'elder' ? 6.95 : f ? 7.05 : 7.25;
+  // heads to the body height (the remake: realistic adult proportions, ~1 : 7.5)
+  const ht = s.age === 'kid' ? 6.1 : s.age === 'teen' ? 7.1 : s.age === 'elder' ? 7.25 : f ? 7.4 : 7.5;
   const hu = H / ht; // head height (crown to chin)
   const k = (kid, adult) => H * (kid + (adult - kid) * a);
   const w = s.build || 1;
@@ -38,7 +39,7 @@ export function proportions(s) {
     footL: k(0.152, f ? 0.142 : 0.152), footX: k(0.031, f ? 0.027 : 0.03),
   };
   // head: width / depth from head height (kids slightly rounder), face landmarks measured from the chin
-  P.hw = hu * (P.kid ? 0.35 : f ? 0.325 : 0.335);
+  P.hw = hu * (P.kid ? 0.36 : f ? 0.338 : 0.35); // (a touch broader than a skull's 0.335: the faceted face reads narrow)
   P.hd = hu * (P.kid ? 0.43 : 0.42);
   P.hcz = hu * 0.03;
   P.zf = P.hcz + P.hd; // face plane

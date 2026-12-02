@@ -1,87 +1,126 @@
-/* The title screen (src/menu/ui.js): one column on the left, the 3D title over the menu, floating over the dusk lane.
-   Floating text with the hard 1 px ink outline (src/style.css --ui-text), the column in perspective leaning toward the
-   cursor, eased motion. Hover slides a line out and warms it: never a glow, an outline or a white highlight. */
+/* The title screen (src/menu/): the 3D title hanging on its chains with the kana plate under it, the twine with the
+   wooden fuda (one column), and the credits. Pixel art at whole-number scales (painted in src/menu/logo.js, tags.js),
+   hard pixel shadows, stepped motion. Hover is a swing, a turn toward you and warmer lettering: never a glow or a
+   highlight. The 3D title is tools/menulogo.py's render; the fuda's layers are moved by src/menu/ui.js. The question
+   sign (confirm) is src/ui/pixui.css .ui-dialog. */
 
 #title.menu { background: none; }
-/* a soft fall of shade behind the column so the text reads over the bright shop front (a scrim, not a panel) */
-.tm { position: absolute; inset: 0; pointer-events: none; }
-.tm::before {
-  content: ''; position: absolute; inset: 0 auto 0 0; width: min(calc(760px * var(--ui-s)), 62vw); pointer-events: none;
-  background: linear-gradient(90deg, rgba(10, 8, 12, .55), rgba(10, 8, 12, .28) 55%, rgba(10, 8, 12, 0));
-  animation: tm-fade-in 1.2s var(--ui-ease) both;
+.tm { position: absolute; inset: 0; pointer-events: none; --tag-s: 2px; }
+.tm canvas { display: block; image-rendering: pixelated; }
+/* ---------------------------------------------------------------- the sign: the 3D title on its chains */
+.tm-sign {
+  position: absolute; top: 0; pointer-events: none; will-change: transform;
+  animation: tm-sign-in 1.2s steps(10) .15s both;
 }
-.tm.portrait::before { width: 100%; background: linear-gradient(0deg, rgba(10, 8, 12, .6), rgba(10, 8, 12, 0) 60%); }
-@keyframes tm-fade-in { from { opacity: 0; } }
-.tm-col { position: absolute; display: flex; flex-direction: column; align-items: flex-start; transform-origin: 0 40%; transform-style: preserve-3d; will-change: transform; }
-
-/* the title: the 3D render at a whole-number scale, its hard ink shadow sliding away from the cursor */
-.tm-title { position: relative; flex: none; margin: 0 0 calc(28px * var(--ui-s)); pointer-events: none; will-change: transform; --sx: 6px; --sy: 8px; animation: tm-title-in 1.1s var(--ui-ease) .1s both; }
+@keyframes tm-sign-in { 0% { translate: 0 -110%; } 58% { translate: 0 4%; } 76% { translate: 0 -2%; } 90% { translate: 0 .8%; } 100% { translate: 0 0; } }
+.tm-chain { position: absolute; image-rendering: pixelated; }
+.tm-title { position: absolute; will-change: transform; pointer-events: auto; cursor: grab; --sx: 6px; --sy: 8px; }
 .tm-title img { position: absolute; left: 0; top: 0; image-rendering: pixelated; user-select: none; -webkit-user-drag: none; }
-.tm-title img.sh { filter: brightness(0); opacity: .35; translate: var(--sx) var(--sy); }
-@keyframes tm-title-in { from { opacity: 0; translate: 0 -30px; scale: .96; } }
+/* the hard shadow it throws on the dusk behind it: its silhouette in ink, sliding away from the cursor */
+.tm-title img.sh { filter: brightness(0); opacity: .42; translate: var(--sx) var(--sy); }
+.tm-kana { position: absolute; will-change: transform; filter: drop-shadow(calc(var(--tag-s) * 2) calc(var(--tag-s) * 3) 0 rgba(26, 18, 22, .42)); }
+.tm-kana canvas { image-rendering: pixelated; }
 
-/* the menu: floating lines, one column */
-.tm-nav { display: flex; flex-direction: column; align-items: flex-start; gap: calc(4px * var(--ui-s)); perspective: 900px; }
-.tm-item {
-  position: relative; display: flex; align-items: baseline; gap: calc(12px * var(--ui-s)); margin: 0; padding: calc(4px * var(--ui-s)) 0 calc(4px * var(--ui-s)) calc(22px * var(--ui-s)); border: 0; background: none; cursor: pointer; pointer-events: auto;
-  font: var(--t2)/1.125 var(--font-display); color: rgba(243, 238, 230, .78); text-shadow: var(--ui-text); text-align: left; white-space: nowrap;
-  -webkit-tap-highlight-color: transparent; transform-origin: 0 50%;
-  transition: color .22s, transform .4s var(--ui-ease), padding .4s var(--ui-ease);
-  animation: tm-item-in .7s var(--ui-ease) both; animation-delay: calc(.45s + var(--i) * 70ms);
+/* ---------------------------------------------------------------- the twine (two plies, twisted, in whole texels) */
+.tm-twine {
+  position: absolute; pointer-events: none; image-rendering: pixelated;
+  background:
+    repeating-linear-gradient(to bottom, #6e5232 0 var(--tag-s), #c8a670 var(--tag-s) calc(var(--tag-s) * 3), #9e7c4a calc(var(--tag-s) * 3) calc(var(--tag-s) * 4)) left / 50% 100% no-repeat,
+    repeating-linear-gradient(to bottom, #9e7c4a 0 calc(var(--tag-s) * 2), #6e5232 calc(var(--tag-s) * 2) calc(var(--tag-s) * 3), #c8a670 calc(var(--tag-s) * 3) calc(var(--tag-s) * 4)) right / 50% 100% no-repeat;
+  filter: drop-shadow(var(--tag-s) var(--tag-s) 0 rgba(26, 18, 22, .4));
+  animation: tm-in .3s steps(3) .9s both;
 }
-.tm-item:focus { outline: none; }
-.tm-item::before {
-  content: ''; position: absolute; left: 0; top: 50%; width: calc(10px * var(--ui-s)); height: 2px; margin-top: -1px; border-radius: 1px;
-  background: rgba(243, 238, 230, .35); box-shadow: 0 1px 0 rgba(13, 10, 12, .6); transition: width .4s var(--ui-ease), background-color .2s;
+/* the knot where it's tied to the sign's screw eye, and the frayed tail at the end */
+.tm-twine::before, .tm-twine::after { content: ''; position: absolute; left: calc(var(--tag-s) * -1); width: calc(var(--tag-s) * 4); }
+.tm-twine::before { top: 0; height: calc(var(--tag-s) * 3); background: #6e5232; box-shadow: inset var(--tag-s) var(--tag-s) 0 #c8a670; }
+.tm-twine::after {
+  bottom: calc(var(--tag-s) * -3); height: calc(var(--tag-s) * 3);
+  background: linear-gradient(to right, #c8a670 0 25%, transparent 25% 50%, #9e7c4a 50% 75%, transparent 75%);
 }
-.tm-item.primary { color: var(--ui-fg); }
-.tm-item .tm-n { font: var(--t1)/1.25 var(--font-ui); color: var(--ui-fg3); text-shadow: var(--ui-out); transition: color .2s; }
-.tm-item.hot { color: var(--ui-accent); padding-left: calc(32px * var(--ui-s)); transform: translateZ(30px) rotateY(-6deg); }
-.tm-item.hot::before { width: calc(20px * var(--ui-s)); background: var(--ui-accent); }
-.tm-item.hot .tm-n { color: var(--ui-fg2); }
-.tm-item:active { transform: translateZ(10px) scale(.98); }
-.tm-item.stamped { color: var(--ui-accent); animation: tm-picked .5s var(--ui-ease) both; }
-@keyframes tm-picked { 0% { transform: translateZ(30px); } 35% { transform: translateZ(60px) scale(1.04); } 100% { transform: translateZ(30px); } }
-@keyframes tm-item-in { from { opacity: 0; transform: translateZ(-120px) rotateX(60deg) translateY(16px); } }
-.tm.portrait .tm-item { font-size: var(--t2); }
-@media (max-height: 520px) { .tm-item { font-size: var(--t1); line-height: 1.25; } }
+@keyframes tm-in { from { opacity: 0; } }
 
-/* off (a dialog, the dressing room) and leaving */
-.tm.off .tm-nav { opacity: 0; pointer-events: none; transition: opacity .3s var(--ui-ease); }
-.tm.off .tm-item { pointer-events: none; }
-.tm.hide-all .tm-col, .tm.hide-all::before { opacity: 0; transition: opacity .4s var(--ui-ease); }
-.tm.leaving::before { opacity: 0; transition: opacity .8s var(--ui-ease); }
-.tm.leaving .tm-title { animation: tm-title-out .8s var(--ui-ease) forwards; }
-.tm.leaving .tm-item { pointer-events: none; animation: tm-item-out .55s var(--ui-ease) forwards; animation-delay: calc(var(--i) * 40ms); }
-.tm.leaving .tm-item.stamped { animation-delay: .25s; }
-@keyframes tm-title-out { to { opacity: 0; translate: 0 -40px; scale: 1.04; } }
-@keyframes tm-item-out { to { opacity: 0; transform: translateX(-60px) translateZ(-80px) rotateY(30deg); } }
-
-/* fade (into the game / the new game) */
-#tm-fade { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: #0e0b0d; opacity: 0; }
-#tm-fade.on { opacity: 1; transition: opacity .38s var(--ui-ease); }
-#tm-fade.off { opacity: 0; transition: opacity .6s var(--ui-ease); }
-
-/* the credits: film-style lines rolling up over the blurred scene */
-.tm-credits {
-  position: fixed; inset: 0; z-index: 35; display: flex; justify-content: center; background: rgba(8, 6, 7, .62);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: ui-dim .35s var(--ui-ease) both;
+/* ---------------------------------------------------------------- the fuda: face, thick side, hard shadow (moved apart by ui.js) */
+.tm-tag {
+  position: absolute; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; overflow: visible;
+  transform-origin: var(--ox) var(--oy);
+  animation: tm-tag-in .6s steps(7) both; animation-delay: calc(1.05s + var(--i) * 85ms);
 }
-.tm-credits.out { opacity: 0; transition: opacity .25s var(--ui-ease); }
-.tm-roll { position: relative; width: min(calc(560px * var(--ui-s)), calc(100vw - calc(48px * var(--ui-s)))); height: 100%; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
-.tm-receipt { position: absolute; left: 0; right: 0; top: 0; padding: 0 0 calc(40px * var(--ui-s)); color: var(--ui-fg); text-align: center; font-size: var(--t1); line-height: 1.25; will-change: transform; text-shadow: var(--ui-text); }
-.tm-receipt .rc-logo { margin: 0 auto calc(10px * var(--ui-s)); }
-.tm-receipt .rc-jp { font-family: 'DotGothic16', var(--font-ui); color: var(--ui-fg2); }
-.tm-receipt .rc-c { margin: calc(18px * var(--ui-s)) auto 0; max-width: calc(380px * var(--ui-s)); color: var(--ui-fg2); }
-.tm-receipt .rc-h { margin: calc(44px * var(--ui-s)) 0 calc(12px * var(--ui-s)); font: var(--t1)/1.25 var(--font-ui); letter-spacing: 2px; color: var(--ui-accent); }
-.tm-receipt .rc-row { display: flex; flex-direction: column; align-items: center; margin: 0 0 calc(14px * var(--ui-s)); }
-.tm-receipt .rc-row b { font-weight: normal; color: var(--ui-fg); }
-.tm-receipt .rc-row small { color: var(--ui-fg2); font-size: var(--t1); }
-.tm-receipt .rc-row i { font-style: normal; color: var(--ui-fg3); }
-.tm-receipt .rc-total { margin: calc(60px * var(--ui-s)) 0 0; font: var(--t2)/1.125 var(--font-display); color: var(--ui-fg); }
-.tm-credits .tm-x {
-  position: absolute; right: max(calc(24px * var(--ui-s)), env(safe-area-inset-right)); top: max(calc(24px * var(--ui-s)), env(safe-area-inset-top)); width: calc(40px * var(--ui-s)); height: calc(40px * var(--ui-s)); border: 0; border-radius: calc(20px * var(--ui-s)); cursor: pointer;
-  background: rgba(17, 14, 16, .5); box-shadow: inset 0 0 0 1px var(--ui-line); color: var(--ui-fg2); transition: transform .3s var(--ui-ease), color .2s;
+.tm-tag:focus { outline: none; }
+.tm-tag .tm-swing { position: absolute; inset: 0; will-change: transform; transform-style: flat; }
+.tm-tag .tm-face, .tm-tag .sd, .tm-tag .sh { position: absolute; left: 0; top: 0; }
+.tm-tag .sh { opacity: .45; will-change: transform; }
+.tm-tag .tm-face canvas { position: absolute; left: 0; top: 0; }
+.tm-tag canvas { image-rendering: pixelated; }
+.tm-tag .tm-face canvas.b { visibility: hidden; }
+.tm-tag.hot .tm-face canvas.a { visibility: hidden; }
+.tm-tag.hot .tm-face canvas.b { visibility: visible; }
+/* keyboard / pad focus: a gold pixel pointer at the plank's point (never a glow or outline) */
+.tm-tag:focus-visible .tm-swing::before {
+  content: ''; position: absolute; left: calc(var(--s) * -10); top: calc(50% - var(--s) * 4.5); width: calc(var(--s) * 6); height: calc(var(--s) * 9);
+  background: var(--ph-g-arrow) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; animation: tm-nudge .8s steps(2) infinite;
 }
-.tm-credits .tm-x::after { content: ''; position: absolute; inset: calc(13px * var(--ui-s)); background: linear-gradient(45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(-45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
-.tm-credits .tm-x:hover, .tm-credits .tm-x:focus-visible { outline: none; color: var(--ui-accent); transform: rotate(90deg); }
+@keyframes tm-nudge { 50% { translate: calc(var(--s) * 2) 0; } }
+@keyframes tm-tag-in {
+  0% { opacity: 0; translate: 0 calc(var(--s) * -18); rotate: -14deg; }
+  35% { opacity: 1; translate: 0 calc(var(--s) * 2); rotate: 7deg; }
+  62% { translate: 0 0; rotate: -3deg; }
+  82% { rotate: 1deg; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
+
+/* the 済 hanko on a picked fuda (painted in src/menu/tags.js paintHanko) */
+.tm-stamp {
+  position: absolute; right: calc(var(--s) * 3); top: 50%; width: calc(var(--s) * 22); height: calc(var(--s) * 22);
+  background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; opacity: 0; pointer-events: none;
+  translate: 0 -50%; rotate: -10deg;
+}
+.tm-tag.stamped .tm-stamp { animation: tm-stamp .24s steps(3) forwards; }
+@keyframes tm-stamp { from { opacity: 0; scale: 1.9; rotate: -18deg; } to { opacity: .94; scale: 1; rotate: -10deg; } }
+
+/* ---------------------------------------------------------------- off (a panel, the dressing room) and leaving */
+.tm.off .tm-tag, .tm.off .tm-twine { opacity: 0; pointer-events: none; transition: opacity .2s steps(3); }
+.tm.hide-all .tm-sign { opacity: 0; transition: opacity .25s steps(3); }
+.tm.off .tm-title { pointer-events: none; }
+.tm.leaving .tm-sign { animation: tm-sign-out .8s steps(7) forwards; }
+.tm.leaving .tm-tag { pointer-events: none; animation: tm-tag-out .55s steps(6) forwards; animation-delay: calc(var(--i) * 45ms); }
+.tm.leaving .tm-tag.stamped { animation-delay: .25s; }
+.tm.leaving .tm-twine { animation: tm-out .4s steps(4) .2s forwards; }
+@keyframes tm-sign-out { 0% { translate: 0 0; } 20% { translate: 0 3%; } 100% { translate: 0 -118%; } }
+@keyframes tm-tag-out { 0% { opacity: 1; translate: 0 0; } 25% { translate: 0 calc(var(--s) * -4); rotate: 4deg; } 100% { opacity: 0; translate: calc(var(--s) * -16) calc(var(--s) * 90); rotate: -32deg; } }
+@keyframes tm-out { to { opacity: 0; } }
+
+/* ---------------------------------------------------------------- fade (into the game / the new game) */
+#tm-fade { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: #120c14; opacity: 0; }
+#tm-fade.on { opacity: 1; transition: opacity .38s steps(5); }
+#tm-fade.off { opacity: 0; transition: opacity .6s steps(6); }
+
+/* ---------------------------------------------------------------- the credits: lines rolling up a dark cinema screen, floating pixel text */
+.tm-credits { position: fixed; inset: 0; z-index: 35; display: flex; justify-content: center; background: rgba(14, 10, 12, .78); animation: tm-in .24s steps(3) both; }
+.tm-credits.out { opacity: 0; transition: opacity .2s steps(2); }
+.tm-roll {
+  position: relative; width: min(calc(600px * var(--ui-s)), calc(100vw - calc(48px * var(--ui-s)))); height: 100%; overflow: hidden;
+  /* the lines come in and go out through hard bands of shade, not a soft fade */
+  -webkit-mask: linear-gradient(transparent 0 6%, rgba(0, 0, 0, .35) 6% 9%, rgba(0, 0, 0, .7) 9% 12%, #000 12% 88%, rgba(0, 0, 0, .7) 88% 91%, rgba(0, 0, 0, .35) 91% 94%, transparent 94%);
+  mask: linear-gradient(transparent 0 6%, rgba(0, 0, 0, .35) 6% 9%, rgba(0, 0, 0, .7) 9% 12%, #000 12% 88%, rgba(0, 0, 0, .7) 88% 91%, rgba(0, 0, 0, .35) 91% 94%, transparent 94%);
+}
+.tm-receipt { position: absolute; left: 0; right: 0; top: 0; padding: 0 0 calc(40px * var(--ui-s)); color: var(--fl); text-align: center; font: var(--t1)/1.25 var(--font-ui); will-change: transform; text-shadow: var(--d1); }
+.tm-receipt .rc-logo { margin: 0 auto calc(var(--px) * 5); }
+.tm-receipt .rc-jp { font-family: 'DotGothic16', var(--font-ui); color: var(--kana); }
+.tm-receipt .rc-c { margin: calc(var(--px) * 9) auto 0; max-width: calc(400px * var(--ui-s)); color: var(--fl-2); }
+/* section heads on small red enamel plates */
+.tm-receipt .rc-h {
+  display: table; margin: calc(var(--px) * 22) auto calc(var(--px) * 8); padding: 0 calc(var(--px) * 4) var(--px);
+  font: var(--t1)/1.25 var(--font-ui); letter-spacing: 1px; color: var(--en-cream-hi); text-shadow: 0 var(--k1) 0 var(--en-red-sd);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8);
+  border-image: var(--ph-red) 5 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8) repeat; image-rendering: pixelated;
+}
+.tm-receipt .rc-row { display: flex; flex-direction: column; align-items: center; margin: 0 0 calc(var(--px) * 7); }
+.tm-receipt .rc-row b { font-weight: normal; color: var(--fl); }
+.tm-receipt .rc-row small { color: var(--fl-2); font-size: var(--t1); }
+.tm-receipt .rc-row i { font-style: normal; color: var(--gold); }
+.tm-receipt .rc-total { margin: calc(var(--px) * 30) 0 0; font: var(--t2)/1.125 var(--font-display); color: var(--gold); text-shadow: var(--d2); }
+/* the close knob: a red enamel plate with a cream cross */
+.tm-credits .tm-x { position: absolute; right: max(calc(24px * var(--ui-s)), env(safe-area-inset-right)); top: max(calc(24px * var(--ui-s)), env(safe-area-inset-top)); width: calc(var(--px) * 19); height: calc(var(--px) * 21); padding: 0; }
+.tm-credits .tm-x::after { content: ''; display: block; width: calc(var(--px) * 9); height: calc(var(--px) * 9); background: var(--ph-g-x) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.tm-credits .tm-x:hover { rotate: 8deg; }

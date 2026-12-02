@@ -1,4 +1,4 @@
-// Spinning 3D previews for the dressing room's cards: every card shows the real thing turning slowly on the spot (the
+// Spinning 3D previews for the salon's collection cards: every card shows the real thing turning slowly on the spot (the
 // hovered one turns faster), drawn live by one small renderer on a transparent canvas laid over the card list. Hats,
 // glasses and masks are their own models (src/cosmetics/wear.js through cosmeticPreview); clothes, shoes, bags and the
 // base look (hair, face, tops, bottoms, build) are you wearing it, framed on the part that changes. Pieces you don't own
@@ -36,7 +36,7 @@ export class Previews {
     this.game = game;
     this.scroll = scroll;
     const cv = this.canvas = document.createElement('canvas');
-    cv.className = 'dr-pv-layer';
+    cv.className = 'sl-pv-layer';
     cv.setAttribute('aria-hidden', 'true');
     panel.appendChild(cv);
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, stencil: false, premultipliedAlpha: true });
@@ -51,7 +51,7 @@ export class Previews {
     const fill = new THREE.DirectionalLight(0xd8dcff, 0.6); fill.position.set(2, 0.6, 1);
     this.scene.add(key, fill);
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 20);
-    this.ink = new THREE.MeshBasicMaterial({ color: 0x3a2c44 });
+    this.ink = new THREE.MeshBasicMaterial({ color: 0x2a1428 });
     this.lights = this.scene.children.filter((o) => o.isLight).map((l) => [l, l.intensity]);
     this.entries = new Map(); // key -> { obj, pivot, c (centre), dist, human, ready, used }
     this.cards = [];
@@ -195,6 +195,32 @@ export class Previews {
     this.dim(false);
     r.setViewport(0, 0, this.w, this.h);
     this.evict(now);
+  }
+
+  /** Render one object on its own (transparent background) into a new canvas: a portrait for the salon's posters. */
+  snapshot(obj, { w = 160, h = 200, look = new THREE.Vector3(), span = 0.7, up = 0.1 } = {}) {
+    this.layout();
+    const r = this.renderer, pr = r.getPixelRatio(), cw = this.canvas.width, ch = this.canvas.height;
+    const W = Math.min(w, Math.floor(cw / pr)), H = Math.min(h, Math.floor(ch / pr));
+    if (W < 16 || H < 16) return null;
+    const cam = this.camera;
+    cam.aspect = W / H; cam.fov = FOV; cam.updateProjectionMatrix();
+    const dist = (span / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    cam.position.set(look.x, look.y + Math.sin(up) * dist, look.z + Math.cos(up) * dist);
+    cam.lookAt(look);
+    this.scene.overrideMaterial = null; this.dim(false);
+    this.scene.add(obj);
+    r.setRenderTarget(null); r.setScissorTest(false);
+    r.setViewport(0, 0, W, H);
+    r.clear(true, true, true);
+    r.render(this.scene, cam);
+    this.scene.remove(obj);
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    out.getContext('2d').drawImage(this.canvas, 0, ch - H * pr, W * pr, H * pr, 0, 0, W, H);
+    r.setViewport(0, 0, this.w, this.h);
+    r.clear(true, true, true);
+    return out;
   }
 
   dim(on) {

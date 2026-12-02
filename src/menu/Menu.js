@@ -1,7 +1,8 @@
 // The title screen. Dusk in the back lane: the garage lit up behind its half-rolled shutter, lanterns and noren, pigeons
 // on the wire, a moth at the lamp, a train now and then over the west bridge; you idling by a Shōwa gacha machine with
-// your phone, Mikan asleep on the bench. On the left, one column floating over it: the 3D title and the menu as floating
-// text (src/menu/ui.js). Picking Continue / New Game plays the machine (you crank it, a capsule drops and pops open),
+// your phone, Mikan asleep on the bench. Over it hangs the 3D title on its chains, and under it one strand of twine with
+// the menu's wooden fuda, each with its own pixel icon (src/menu/ui.js, tags.js). Picking Continue / New Game plays the
+// machine (you crank it, a capsule drops and pops open),
 // then the camera moves into the scene and the screen fades into the game. Clicking yourself turns the camera to you and
 // opens the dressing room (src/dressing, or the old closet while that isn't there). Settings live in the pause menu.
 //
@@ -61,7 +62,7 @@ export class TitleMenu {
     const ndc = (e) => [(e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1];
     this.onMove = (e) => {
       if (this.busy || !this.idle()) { canvas.style.cursor = ''; return; }
-      if (e.target?.closest?.('.tm-item, .panel, .ui-modal, .tm-credits')) return;
+      if (e.target?.closest?.('.tm-tag, .tm-title, .panel, .ui-modal, .tm-credits')) return;
       const over = this.cast.pick(g.camera, ...ndc(e));
       if (over !== this.overMe) {
         this.overMe = over;
@@ -92,11 +93,11 @@ export class TitleMenu {
     const visiting = !!g.visiting;
     this.progress = progress;
     const it = [];
-    if (progress || visiting) it.push({ id: 'continue', label: visiting ? 'Visit Shop' : 'Continue', note: visiting ? '' : `Day ${g.clock?.day ?? 1}`, primary: true });
-    if (!visiting) it.push({ id: 'new', label: 'New Game', primary: !progress });
-    it.push({ id: 'host', label: 'Host Shop' });
-    it.push({ id: 'join', label: 'Join Friend' });
-    it.push({ id: 'credits', label: 'Credits' });
+    if (progress || visiting) it.push({ id: 'continue', label: visiting ? 'Visit Shop' : 'Continue', note: visiting ? '' : `Day ${g.clock?.day ?? 1}`, icon: visiting ? 'shutter' : 'ledger', primary: true });
+    if (!visiting) it.push({ id: 'new', label: 'New Game', icon: 'key', primary: !progress });
+    it.push({ id: 'host', label: 'Host Shop', icon: 'noren' });
+    it.push({ id: 'join', label: 'Join Friend', icon: 'bike' });
+    it.push({ id: 'credits', label: 'Credits', icon: 'scroll' });
     return it;
   }
 
@@ -129,7 +130,7 @@ export class TitleMenu {
     }
   }
 
-  /** Into the game: lock the pointer now (inside the click), flash the line, crank, the capsule, the camera move, fade. */
+  /** Into the game: lock the pointer now (inside the click), stamp the fuda, crank, the capsule, the camera move, fade. */
   async play(kind) {
     if (this.leaving) return;
     this.leaving = true;

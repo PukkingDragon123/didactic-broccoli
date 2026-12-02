@@ -5874,6 +5874,78 @@
    "tris": 300,
    "cap": 256,
    "name": "Terracotta flower pot (our own model, hand-painted)"
+  },
+  {
+   "id": "salon_mirror",
+   "src": "art/lowpix/world/made/salon_mirror.glb",
+   "h": 1.04,
+   "name": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_dresser",
+   "src": "art/lowpix/world/made/salon_dresser.glb",
+   "h": 0.8,
+   "name": "Rosewood styling-station dresser (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_dryer",
+   "src": "art/lowpix/world/made/salon_dryer.glb",
+   "h": 1.4118,
+   "name": "Hood hair dryer on a stand (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_rug",
+   "src": "art/lowpix/world/made/salon_rug.glb",
+   "h": 0.012,
+   "name": "Round wool salon rug (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_scissors",
+   "src": "art/lowpix/world/made/salon_scissors.glb",
+   "h": 0.0074,
+   "name": "Cutting shears (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "salon_comb",
+   "src": "art/lowpix/world/made/salon_comb.glb",
+   "h": 0.052,
+   "name": "Tortoiseshell cutting comb (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "salon_brush",
+   "src": "art/lowpix/world/made/salon_brush.glb",
+   "h": 0.188,
+   "name": "Round make-up brush (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "salon_bottles",
+   "src": "art/lowpix/world/made/salon_bottles.glb",
+   "h": 0.192,
+   "name": "Salon bottles (tonic, shampoo, oil, scent) (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "salon_sign",
+   "src": "art/lowpix/world/made/salon_sign.glb",
+   "h": 0.34,
+   "name": "Salon signboard (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
   }
  ]
 }

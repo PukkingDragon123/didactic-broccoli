@@ -1,7 +1,8 @@
-// The 6-slot inventory bar. Each slot shows the real 3D model of what you carry, turning slowly (src/ui/spinIcons.js: the
-// model rendered once all the way round, played back by CSS), with a still picture while that renders. The selected slot
-// lifts toward you; the item's name floats up on change. I opens the inventory: the tray spreads out, bigger models with
-// their names under them.
+// The 6-slot inventory bar: a wooden tool tray with six sunken compartments in pixel art (src/ui/phys.js paints them,
+// src/ui/pixui.css lays them out). Each compartment shows the real 3D model of what you carry, turning slowly
+// (src/ui/spinIcons.js: the model rendered once all the way round, played back by CSS), with a still picture while that
+// renders. The selected one gets a brass rim and lifts; the item's name flips up on a navy enamel nameplate on change.
+// I opens the inventory: the compartments grow, bigger turning models with their names under them.
 import './hud.css';
 import { iconURL } from '../gfx/icons.js';
 import { TOOLS } from '../data/tools.js';

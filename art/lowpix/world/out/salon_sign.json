@@ -1,0 +1,21 @@
+{
+ "id": "salon_sign",
+ "src": "art/lowpix/world/made/salon_sign.glb",
+ "credit": {
+  "title": "Salon signboard (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_sign.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 178,
+ "tex": 256,
+ "size": [
+  1.2,
+  0.34,
+  0.04
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

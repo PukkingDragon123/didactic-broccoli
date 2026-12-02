@@ -11,7 +11,7 @@ import * as THREE from 'three';
 
 const COLS = 8, ROWS = 6, N = COLS * ROWS; // 48 frames, a full turn
 const SIZE = 96; // px a frame (icons show at 44..90 css px)
-// (a turn takes --dur, 8 s by default: src/ui/modern.css)
+// (a turn takes --dur, 8 s by default: src/ui/pixui.css)
 const SS = 2; // rendered at twice the size and scaled down on a canvas (antialiasing without a multisampled target: three
 // resolves and then discards an MSAA target's colour after every render, which would lose the cells drawn before)
 

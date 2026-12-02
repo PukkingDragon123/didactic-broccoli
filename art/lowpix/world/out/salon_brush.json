@@ -1,0 +1,21 @@
+{
+ "id": "salon_brush",
+ "src": "art/lowpix/world/made/salon_brush.glb",
+ "credit": {
+  "title": "Round make-up brush (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_brush.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 336,
+ "tex": 128,
+ "size": [
+  0.039,
+  0.188,
+  0.039
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -4,7 +4,7 @@ import '@fontsource/dotgothic16/400.css';
 import '@fontsource/pixelify-sans/400.css';
 import './ui/fonts.css';
 import './style.css';
-import './ui/modern.css';
+import './ui/pixui.css';
 import * as THREE from 'three';
 import './gfx/giShader.js'; // (first: the room light hook must see every material created after it)
 import { whenPrint } from './gfx/printAtlas.js';

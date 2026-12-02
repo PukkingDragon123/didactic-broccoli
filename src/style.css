@@ -1,37 +1,59 @@
-/* Gacha Garage UI: modern and minimal, scaled with the viewport height against 1080p (src/ui/scale.js: --ui-s, text steps --t1..--t4). Floating text over the world (a hard 1 px ink outline and a short drop, never a
-   glow), small sizes, one quiet accent, and real depth: panels sit in perspective, tilt a little toward the cursor
-   (--mx / --my, set on <html> by src/ui/phys.js) and ease in and out. Fonts stay pixel fonts at their crisp sizes
-   (Alagard on its 16 px grid, DotGothic16 for kana). No paper, no pixel icons, no white highlights.
-   The design tokens live here; the HUD pieces, panels and floating text are styled in src/ui/modern.css. */
+/* Gacha Garage UI: Shōwa objects in detailed pixel art (src/ui/phys.js paints them texel by texel; src/ui/pixui.css lays
+   them out). Enamel plates and signs, a wooden radio cabinet, a tool tray, tuning dials, brass knobs and bakelite
+   switches, each with a thick pixel side, a hard ink shadow that slides with the cursor, and real motion (hover lifts
+   and tilts, a press sinks it, panels swing on their hinge). The HUD stays minimal: floating pixel text with a hard ink
+   outline one font pixel thick and a hard drop, never a glow, gradient or box. Every text is Alagard (DotGothic16 for
+   kana) at its 16 px grid or a whole multiple. Sizes: src/ui/scale.js (--ui-s layout scale, --px art texel, --t1..--t4
+   text steps, --k1..--k3 their font pixel). No paper panels, no white highlights, never the capsule icon. */
 :root {
-  --ui-fg: #f3eee6;
-  --ui-fg2: rgba(243, 238, 230, .68);
-  --ui-fg3: rgba(243, 238, 230, .42);
-  --ui-ink: #0d0a0c;
-  --ui-accent: #f2b45c;
-  --ui-accent-2: #e0794f;
-  --ui-good: #92d6a0;
-  --ui-bad: #ff8e7e;
-  --ui-glass: rgba(17, 14, 16, .74);
-  --ui-glass-2: rgba(24, 20, 23, .9);
-  --ui-well: rgba(255, 246, 232, .06);
-  --ui-line: rgba(255, 246, 232, .09);
-  --ui-radius: 14px;
-  --ui-radius-s: 8px;
-  --ui-ease: cubic-bezier(.2, .8, .2, 1);
-  --ui-ease-back: cubic-bezier(.3, 1.35, .45, 1);
-  --ui-out: 1px 0 0 rgba(13, 10, 12, .9), -1px 0 0 rgba(13, 10, 12, .9), 0 1px 0 rgba(13, 10, 12, .9), 0 -1px 0 rgba(13, 10, 12, .9);
-  --ui-text: var(--ui-out), 0 2px 0 rgba(13, 10, 12, .55);
-  --ui-shadow: 0 30px 70px -20px rgba(0, 0, 0, .6), 0 2px 0 rgba(0, 0, 0, .25);
+  /* ink and the floating text's colours */
+  --ink: #1a1216;
+  --ink-2: #2a2224;
+  --fl: #fff6e4;
+  --fl-2: #e8dcc0;
+  --fl-3: #b4a68c;
+  --gold: #ffd23f;
+  --gold-lo: #c8962e;
+  --warm: #ffe39a;
+  --red: #e5483b;
+  --green: #9ce89c;
+  --bad: #ff9a86;
+  --kana: #d4c8ee;
+  /* the enamels (base / lit / shade / thick side) */
+  --en-cream: #f0e4c4; --en-cream-hi: #fcf4de; --en-cream-lo: #cdb88e; --en-cream-sd: #8a7650;
+  --en-red: #c0302a; --en-red-hi: #d8503e; --en-red-lo: #8c1e20; --en-red-sd: #5e1416;
+  --en-navy: #26346e; --en-navy-hi: #3a4c8e; --en-navy-lo: #18224e; --en-navy-sd: #0e1430;
+  --en-green: #4e8a6c; --en-green-hi: #6aa686; --en-green-lo: #346650; --en-green-sd: #1c3a2c;
+  --brass: #c8962e; --brass-hi: #f2d27a; --brass-lo: #8a5e1c;
+  --wood-sd: #34200f;
+  --shadow: rgba(14, 8, 10, .46);
+  /* sizes (set by src/ui/scale.js; these are the 1080p values) */
+  --ui-s: 1; --px: 2px; --t0: 16px; --t1: 16px; --t2: 32px; --t3: 48px; --t4: 64px; --k1: 1px; --k2: 2px; --k3: 3px;
+  --mx: 0; --my: 0;
+  /* the hard ink outline of floating text, one font pixel thick (8 directions), and the same with a hard drop under it */
+  --o1: var(--k1) 0 0 var(--ink), calc(var(--k1) * -1) 0 0 var(--ink), 0 var(--k1) 0 var(--ink), 0 calc(var(--k1) * -1) 0 var(--ink),
+    var(--k1) var(--k1) 0 var(--ink), calc(var(--k1) * -1) var(--k1) 0 var(--ink), var(--k1) calc(var(--k1) * -1) 0 var(--ink), calc(var(--k1) * -1) calc(var(--k1) * -1) 0 var(--ink);
+  --d1: var(--o1), 0 calc(var(--k1) * 2) 0 var(--ink), var(--k1) calc(var(--k1) * 2) 0 var(--ink), calc(var(--k1) * -1) calc(var(--k1) * 2) 0 var(--ink);
+  --o2: var(--k2) 0 0 var(--ink), calc(var(--k2) * -1) 0 0 var(--ink), 0 var(--k2) 0 var(--ink), 0 calc(var(--k2) * -1) 0 var(--ink),
+    var(--k2) var(--k2) 0 var(--ink), calc(var(--k2) * -1) var(--k2) 0 var(--ink), var(--k2) calc(var(--k2) * -1) 0 var(--ink), calc(var(--k2) * -1) calc(var(--k2) * -1) 0 var(--ink);
+  --d2: var(--o2), 0 calc(var(--k2) * 2) 0 var(--ink), var(--k2) calc(var(--k2) * 2) 0 var(--ink), calc(var(--k2) * -1) calc(var(--k2) * 2) 0 var(--ink);
+  --o3: var(--k3) 0 0 var(--ink), calc(var(--k3) * -1) 0 0 var(--ink), 0 var(--k3) 0 var(--ink), 0 calc(var(--k3) * -1) 0 var(--ink),
+    var(--k3) var(--k3) 0 var(--ink), calc(var(--k3) * -1) var(--k3) 0 var(--ink), var(--k3) calc(var(--k3) * -1) 0 var(--ink), calc(var(--k3) * -1) calc(var(--k3) * -1) 0 var(--ink);
+  --d3: var(--o3), 0 calc(var(--k3) * 2) 0 var(--ink), var(--k3) calc(var(--k3) * 2) 0 var(--ink), calc(var(--k3) * -1) calc(var(--k3) * 2) 0 var(--ink);
+  /* parallax, snapped to whole texels (a fractional offset would blur the pixel art): a cast shadow slides away from the
+     cursor (--sh-x / --sh-y), a panel drifts toward it (--pa-x / --pa-y) */
+  --sh-x: round(calc(var(--mx) * var(--px) * -2), var(--px)); --sh-y: round(calc(var(--my) * var(--px) * -1), var(--px));
+  --pa-x: round(calc(var(--mx) * var(--px) * 2), var(--px)); --pa-y: round(calc(var(--my) * var(--px)), var(--px));
+  /* a pixel box: an ink rim 1 texel thick with notched corners, as box-shadows (add a side under it with --side) */
+  --rim: 0 calc(var(--px) * -1) 0 var(--ink), 0 var(--px) 0 var(--ink), calc(var(--px) * -1) 0 0 var(--ink), var(--px) 0 0 var(--ink);
   /* the HUD keeps to a 16:9 frame on ultrawide screens (its edges never drift into the far corners) */
   --ui-gutter: max(calc(24px * var(--ui-s)), env(safe-area-inset-left), calc((100vw - 177.78vh) / 2 + 24px * var(--ui-s)));
-  --mx: 0; --my: 0;
-  /* the UI scale against 1080p and the snapped pixel-font text steps (set by src/ui/scale.js; these are the 1080p values) */
-  --ui-s: 1; --t0: 16px; --t1: 16px; --t2: 32px; --t3: 48px; --t4: 64px;
   /* legacy names other modules still read */
-  --cream: #f3eee6; --paper: #efe9df; --paper-hi: #fbf8f2; --paper-lo: #d9d0c2;
-  --ink: #120e10; --ink-2: #2a2224; --wood: #2a2224;
-  --accent: #f2b45c; --gold: #f2b45c; --gold-lo: #b77f30; --red: #e0794f; --green: #92d6a0; --muted: rgba(243, 238, 230, .68);
+  --cream: #f2e6c6; --paper: #f0e4c4; --paper-hi: #fcf4de; --paper-lo: #cdb88e; --wood: #3a281e; --accent: #ffd23f; --muted: #e8dcc0;
+  --ui-fg: var(--fl); --ui-fg2: var(--fl-2); --ui-fg3: var(--fl-3); --ui-ink: var(--ink); --ui-accent: var(--gold); --ui-accent-2: var(--red);
+  --ui-good: var(--green); --ui-bad: var(--bad); --ui-out: var(--o1); --ui-text: var(--d1); --ui-ease: cubic-bezier(.2, .8, .2, 1);
+  --ui-glass: rgba(26, 18, 22, .82); --ui-glass-2: rgba(26, 18, 22, .92); --ui-well: rgba(255, 246, 228, .08); --ui-line: rgba(255, 246, 228, .14);
+  --ui-radius: 0; --ui-radius-s: 0; --ui-shadow: 6px 8px 0 var(--shadow);
   --font-ui: 'Alagard', 'Pixelify Sans', 'DotGothic16';
   --font-display: 'Alagard', 'Pixelify Sans', 'DotGothic16';
   --font-key: 'Alagard', 'Pixelify Sans', 'DotGothic16';
@@ -39,22 +61,22 @@
   --font-en: var(--font-ui);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0b0d; color: var(--ui-fg); font-family: var(--font-ui); font-size: 16px; line-height: 20px; user-select: none; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #120e10; color: var(--fl); font-family: var(--font-ui); font-size: 16px; line-height: 20px; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: none; }
 #app, #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 body.free-look #app canvas { cursor: crosshair; }
 .hidden { display: none !important; }
 
-/* No pixel icons in the UI (owner): the icon hooks from src/ui/staticIcons.js and iconHTML() draw nothing on UI chrome. */
+/* pixel icons (src/gfx/icons.js iconHTML(), the pixel-art kit) are crisp squares; the static data-icon hooks in the markup draw
+   nothing (the coin in the wallet is the kit's own sprite, src/plugins/pixelkit.js) */
+.px-icon { image-rendering: pixelated; }
 [data-icon]::before { content: none !important; display: none !important; }
-#hud .px-icon, #pause .px-icon, #share .px-icon, #guide .px-icon, #levelup .px-icon, #daysum .px-icon, #news .px-icon,
-#simclock .px-icon, #hotbar .px-icon, #sidequests .px-icon, #sq-banner .px-icon, .tk-choices .px-icon, #title .px-icon { display: none !important; }
 
 /* ------------------------------------------------------------- overlays */
 .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; }
 .menu { pointer-events: none; justify-content: flex-start; align-items: stretch; }
-.menu.fade { transition: opacity .6s var(--ui-ease); opacity: 0; pointer-events: none; }
+.menu.fade { transition: opacity .6s steps(6); opacity: 0; pointer-events: none; }
 #share { z-index: 12; }
 
-/* ------------------------------------------------------------- HUD frame (the pieces: src/ui/modern.css) */
+/* ------------------------------------------------------------- HUD frame (the pieces: src/ui/pixui.css) */
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #touch { position: fixed; inset: 0; z-index: 5; pointer-events: none; }

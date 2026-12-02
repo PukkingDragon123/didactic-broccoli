@@ -1,10 +1,12 @@
-// Credits: film-style rolling credits floating over the blurred scene, from CREDITS.md (every song, sound, photo and font,
-// with its author and licence), headed with the 3D title and ending on a thank you.
+// Credits: film-style rolling credits, floating pixel text on a darkened screen, from CREDITS.md (every song, sound, photo
+// and font, with its author and licence), headed with the 3D title (at a whole-number scale), each section under a red
+// enamel plate, ending on a thank you.
 // It scrolls by itself; the wheel, a drag or the arrow keys take over for a moment. Esc / the close cross / a click
 // beside it closes it.   openCredits() -> Promise (resolves on close)
 import raw from '../../CREDITS.md?raw';
 import { audio } from '../core/audio.js';
-import { loadTitle } from './logo.js';
+import { loadTitle, pickTitle } from './logo.js';
+import { installPhys } from '../ui/phys.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ESC[c]);
@@ -31,6 +33,7 @@ function parse(md) {
 const short = (lic) => (/free to use/i.test(lic) ? 'Free to use' : lic.replace(/ 1\.0$/, ''));
 
 export function openCredits() {
+  installPhys();
   return new Promise((resolve) => {
     const secs = parse(raw);
     const wrap = document.createElement('div');
@@ -51,11 +54,12 @@ export function openCredits() {
     <button class="tm-x" aria-label="Close"></button>`;
     document.body.appendChild(wrap);
     loadTitle().then((m) => {
-      const t = m.sizes[0];
-      if (!t) return;
-      const im = new Image(); im.src = t.url; im.alt = 'Gacha Garage'; im.width = t.w; im.height = t.h;
-      im.style.cssText = 'display:block;margin:0 auto;image-rendering:pixelated;max-width:min(100%, 420px);height:auto';
-      wrap.querySelector('.rc-logo')?.appendChild(im);
+      const box = wrap.querySelector('.rc-logo');
+      const P = pickTitle(m, Math.min(box?.offsetWidth || 400, innerWidth * 0.8), innerHeight * 0.26);
+      if (!P || !box) return;
+      const im = new Image(); im.src = P.size.url; im.alt = 'Gacha Garage';
+      im.style.cssText = `display:block;margin:0 auto;image-rendering:pixelated;width:${P.size.w * P.s}px;height:${P.size.h * P.s}px`;
+      box.appendChild(im);
     });
     const roll = wrap.querySelector('.tm-roll'), rec = wrap.querySelector('.tm-receipt');
     sfx('uiClick', { vol: 0.4 });

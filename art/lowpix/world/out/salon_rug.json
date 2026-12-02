@@ -1,0 +1,21 @@
+{
+ "id": "salon_rug",
+ "src": "art/lowpix/world/made/salon_rug.glb",
+ "credit": {
+  "title": "Round wool salon rug (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_rug.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 320,
+ "tex": 512,
+ "size": [
+  1.9,
+  0.012,
+  1.9
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

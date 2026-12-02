@@ -1,18 +1,18 @@
-// The Dressing Room: you, standing in your own room (#102: src/dressing/stage.js, room.js), and a small floating panel
-// beside you. Categories on the left of it, a list of cards (each a spinning 3D preview of the real thing:
-// src/dressing/previews.js), and a detail strip at the bottom for whatever you're looking at: what it is, how you get it,
-// and Wear / Take off / Buy. The camera eases to your head for hats and glasses, to your feet for shoes, round to your
-// back for bags, and back to your whole body for clothes; drag yourself to turn round, scroll to zoom.
-//
-// Hover a card (or move to it with the keys / a pad) and it's tried on; click it and it's yours to wear: saved at once
-// (state.avatar, game.events 'avatar'), with a little hop and a rustle (a rare piece adds a soft note). Pieces you don't
-// own yet turn as a dark silhouette; you can still try them on ("Trying on, not yours yet") and the detail says how to get
-// them, with progress where it can be counted. Shop pieces are bought right here with yen (the Buy button, B, or Y on a
-// pad); the Duck Head has a "Take it" button (a free gift, src/cosmetics/itch.js). New arrivals carry a small dot until
-// you've looked at them (save: 'dressing').
-// Everything (the stage, its renderer and context, the previews, the page) is made on open and freed on close.
+// The Wardrobe, remade as the Glass Slipper: a beauty salon on the lane (an affectionate homage to a certain bizarre
+// manga's little salon of fortunes; all names, models and lines are original). You sit in the barber chair, the big
+// bulb mirror glowing behind you; Haiko Kaburagi, the stylist, works on you (src/dressing/stylist.js) and every change
+// lands with a dramatic beat (src/dressing/moment.js): poses, menacing pixel kana, a camera snap, a duotone flash.
+// For clothes you stand up and step onto the rug; she spins the chair to show you off.
+// The collection is a pixel-art panel on the right (src/dressing/pixui.js frames, Alagard type): the categories as
+// ribbons (styling: hair, colour, face, skin, build; wardrobe: hats, glasses, tops, bottoms, shoes, bags), every piece a
+// gilt-framed card with a spinning 3D render of the real model (src/dressing/previews.js), framed in its rarity's metal,
+// marked owned, worn, locked (with how you get it) or priced. Point at a card and you try it on at once; click and Haiko
+// puts it on you (saved: state.avatar, the 'avatar' event). Pieces you don't own stay on while you look ("trying on");
+// shop pieces are bought at the counter (Buy, then Pay: a confirm step with your wallet before and after).
+// Everything (the stage and its GL context, the previews and theirs, the kana overlay, the page) is made on open and
+// freed on close.
 //   const room = new DressingRoom(game);  room.open({ from: 'menu' | 'mirror' }) -> Promise (resolves on close)
-import './dressing.css';
+import './salon.css';
 import { audio } from '../core/audio.js';
 import { COSMETIC_BY_ID, SLOTS } from '../people/cosmetics.js';
 import { normalizeAvatar, avatarSpec } from '../people/avatar.js';
@@ -22,9 +22,14 @@ import { ensureState } from '../game/stateExt.js';
 import { talk } from '../people/voice.js';
 import { Stage, REST_YAW } from './stage.js';
 import { Previews } from './previews.js';
-import { TABS, TAB_BY_ID, TAB_OF, AT_KEY, sections, itemsOf, status, howTo, counts } from './catalog.js';
+import { Moment } from './moment.js';
+import { STYLIST } from './stylist.js';
+import { installPixUI } from './pixui.js';
+import { salonArt } from './posters.js';
+import { TABS, TAB_BY_ID, TAB_OF, sections, itemsOf, status, howTo, counts } from './catalog.js';
 import { claimItch, DUCK_ID } from '../cosmetics/itch.js';
 import { installDressSounds } from './sounds.js';
+import { loadPixelKit, pkReady, pkURL } from '../ui/pixelkit.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -34,29 +39,47 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const LOOK_KEYS = ['body', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol', ...SLOTS.map((s) => s.id)];
 const lookOf = (a) => Object.fromEntries(LOOK_KEYS.map((k) => [k, a[k] ?? null]));
 const sameLook = (a, b) => LOOK_KEYS.every((k) => (a[k] ?? null) === (b[k] ?? null));
-const LINES = ['Ooh.', 'Hmm, nice.', 'Fits.', 'Looking good.', 'Is this too much?', 'Not bad at all.', 'Grandpa would laugh.', 'Snug.', 'Very 1999.', "I'll keep it."];
-const ITEM_LINES = { dino: 'Rawr!', chicken: 'Bawk!', frog: 'Ribbit.', shark: 'Chomp chomp.', banana: 'I am bananas.', cone: 'Road work ahead.', box: 'Beep boop.', groucho: 'Nobody will know.', happi: 'Wasshoi!', bear: 'Grr. Cute grr.', nigiri: 'Fresh!', kitsune: 'Festival time!', stars: 'Superstar!', cx_crown: 'Bow, lane!', cx_pigeon: 'Poppo.', cx_cow: 'Moo.', cx_shiba: 'Wan!', cx_calico: 'Nya.', cx_pompadour: 'Nobody touch it.', cx_goldkicks: 'Shiny!', cx_paperbag: "Don't look at me.", cx_ranger: 'Henshin!', cx_astro: 'One small step...',
-  cx_duck: 'Quack.', cx_tengu: 'My nose!', cx_daruma: 'Wish granted.', cx_kabuto: 'Banzai!', cx_hachimaki: 'Hisshō!', cx_tanuki: 'Pon-poko!', cx_tanukitail: 'Pon-poko!', cx_chonmage: 'Gozaru.', cx_kagami: 'Akemashite!', cx_santa: 'Cake! Cake for sale!', cx_kogal: 'Cho-kawaii!', cx_overtime: 'One more beer.', cx_toilet: 'Un ga tsuku.', cx_capsulehat: 'Gacha gacha!', cx_kaiser: 'Hmm. Quite.', cx_jersey: 'Gym class.', cx_furoshiki: 'Not a thief. Promise.' };
-// where the camera goes for each category: your head for hats, glasses and hair, your feet for shoes, round to your back
-// for bags, your whole body for clothes
-const VIEW = { hair: 'head', hairCol: 'head', face: 'head', hats: 'head', glasses: 'head', shoes: 'feet', bags: 'back', skin: 'full', tops: 'full', bottoms: 'full', body: 'full' };
-const SHORT_HOW = { ach: 'Trophy', quest: 'Quest', capsule: 'Capsule', web: 'Web shop', thrift: 'Thrift', itch: 'Free' };
+const SHORT_HOW = { ach: 'Trophy', quest: 'Quest', capsule: 'Capsule', web: 'Mail order', thrift: 'Thrift', itch: 'Free' };
+const RAR_FRAME = { common: 'common', uncommon: 'uncommon', rare: 'rare', ultra: 'ultra', secret: 'secret' };
+
+// Haiko's lines: short, plain, in her voice (a beautician who thinks a good face brings good luck)
+const LINES = {
+  hello: ['Sit, sit. Let me look at you.', 'There you are. Chair\'s warm.', 'Come in. Mind the step.'],
+  mirror: ['Back again? Good. Sit down.', 'Mirror not good enough at home? Sit.'],
+  hair: ['Hold still. Just the ends.', 'Chin down for me.', 'Better. It was hiding your eyes.', 'Clean line. Don\'t touch it.'],
+  hairCol: ['Colour takes. Trust me.', 'Don\'t wash it tonight.', 'That shade suits your skin.', 'Bold. I like bold.'],
+  face: ['Don\'t blink.', 'Small change, big difference.', 'There. Now you look awake.', 'That\'s your good side.'],
+  skin: ['Just evening it out.', 'There. You look rested.'],
+  body: ['Stand tall. There.', 'Good. Walk like that.'],
+  hats: ['Tip it back a little. There.', 'A hat means you meant to go out.', 'That one has an attitude.'],
+  glasses: ['Frames change the whole face.', 'Very serious. I approve.', 'Can you see me? Good.'],
+  tops: ['Turn round. Slowly.', 'Shoulders back. It fits.', 'That\'s the one.'],
+  bottoms: ['The hem\'s right. Good.', 'Walk a step. Yes.'],
+  shoes: ['People look at the shoes first.', 'Good shoes, good day.'],
+  bags: ['Carry it like it\'s light.', 'Everything fits in it? Liar.'],
+  bought: ['It\'s yours. Wear it out.', 'Good choice. I nearly bought it myself.', 'Paid. Now wear it like you mean it.'],
+  short: ['A little short today? It\'ll keep.', 'Come back after a good day at the shop.'],
+  locked: ['Not for sale, that one. You earn it.', 'That one\'s a prize. Earn it first.'],
+  trying: ['Try it. Trying\'s free.', 'Go on, have a look.'],
+  bye: ['Off you go. Good luck today.', 'Your luck looks better already.', 'Come back when it grows out.'],
+};
 
 export class DressingRoom {
   constructor(game) {
     this.game = game;
     installDressSounds();
     this.isOpen = false;
-    this.tab = 'tops';
+    this.tab = 'hair';
     this.sticky = {}; // try-ons that stay (a clicked piece you don't own)
     this.hover = {}; // the piece under the pointer / keyboard focus
-    this.sel = null; // the item in the detail strip
+    this.sel = null; // the item in the detail plate
+    this.confirm = false; // the buy step: waiting for Pay
     this.allOwned = false; // debug: show everything as yours (screenshots)
-    this.S = ensureState(game, 'dressing', { v: 1, seen: null, tab: 'tops' });
+    this.S = ensureState(game, 'dressing', { v: 1, seen: null, tab: 'hair' });
     if (!Array.isArray(this.S.seen)) this.S.seen = [...(game.state.avatar?.owned || [])]; // an older save: what you had is not new
     this.pads = {};
     game.events.on('cosmetic', () => { if (this.isOpen) this.render(); });
-    game.events.on('wallet', () => { if (this.isOpen) this.renderWallet(); });
+    game.events.on('wallet', () => { if (this.isOpen) { this.renderWallet(); if (this.confirm) this.renderDetail(); } });
   }
 
   // ------------------------------------------------------------------------------------------ state helpers
@@ -71,7 +94,7 @@ export class DressingRoom {
   markSeen(id) {
     if (!id || this.S.seen.includes(id)) return;
     this.S.seen.push(id);
-    this.scroll?.querySelector(`[data-uid="cos:${CSS.escape(id)}"] .dr-new`)?.classList.add('gone');
+    this.scroll?.querySelector(`[data-uid="cos:${CSS.escape(id)}"] .sl-new`)?.classList.add('gone');
     this.renderTabs();
   }
   sfx(n, v = 0.5) { try { audio.init(); audio.play(n, { vol: v }); } catch { /* audio not ready */ } }
@@ -80,15 +103,14 @@ export class DressingRoom {
   open({ from = 'menu' } = {}) {
     const g = this.game;
     if (this.isOpen) return this.done;
-    if (g.visiting) { g.news?.("Your closet's at home", 'You can change clothes in your own shop.', 4000); return Promise.resolve(g.state.avatar); }
+    if (g.visiting) { g.news?.('The salon\'s on your own lane', 'You can change clothes from your own shop.', 4000); return Promise.resolve(g.state.avatar); }
     this.from = from;
     this.isOpen = true;
     this.closing = false;
-    this.sticky = {}; this.hover = {}; this.sel = null; this.hoverUid = null;
-    this.tab = TAB_BY_ID[this.S.tab] ? this.S.tab : 'tops';
+    this.sticky = {}; this.hover = {}; this.sel = null; this.hoverUid = null; this.confirm = false;
+    this.tab = TAB_BY_ID[this.S.tab] ? this.S.tab : 'hair';
     this.done = new Promise((res) => { this.resolve = res; });
     if (from === 'mirror') {
-      // in the game: hold still, hands down, mouse free (put back on close)
       this.prev = { frozen: g.player?.frozen, anchor: g.held?.anchor?.visible };
       g.uiOpen = true; g.uiCine = true;
       if (g.player) g.player.frozen = true;
@@ -98,32 +120,29 @@ export class DressingRoom {
     }
     this.build();
     this.root.dataset.from = from;
-    this.root.querySelector('.dr-back-t').textContent = from === 'mirror' ? 'Step away' : 'Back';
     document.body.classList.add('dressing-on');
     this.layout();
+    this.covering = false; this.ready = false; this.introDone = false; this.introT = -1;
+    this.openT = 0; this.frames = 0; this.time = 0; this.lastLook = null; this.pending = null;
     const st = this.stage;
-    st.yaw = REST_YAW; st.yawVel = 0; st.poseYaw = null; st.idleT = 0;
-    st.setLook(this.shown);
-    this.lastLook = lookOf(this.shown);
-    this.render();
-    this.covering = false;
-    this.ready = false;
-    this.introDone = false;
-    this.zoomShown = null;
-    this.openT = 0;
-    this.frames = 0;
-    // the way in: from the menu the camera sweeps round to you; through the mirror it starts on your face and steps back
-    const v = VIEW[this.tab] || 'full';
-    if (from === 'mirror') { st.zoomTo('head', true); st.cam.orbit = -0.15; }
-    else { st.zoomTo('full', true); st.cam.orbit = 0.75; st.cam.span = 0.95; st.cam.y = 0.62; }
-    st.zoomTo(v);
     this.loadP = st.load().then(() => {
       if (!this.isOpen || this.stage !== st) return;
+      st.mode = 'sit';
+      // the way in: you in the chair facing the mirror, then she turns you round to face the room
+      st.turnChair(Math.PI, true);
+      st.setLook(this.shown);
+      this.lastLook = lookOf(this.shown);
+      if (from === 'mirror') st.shot('mirror', { cut: true }); else st.shot('wide', { cut: true });
+      st.stylist.goTo('greet', true);
+      this.render();
       this.ready = true;
       this.openT = 0;
+      this.introT = 0;
       this.root.classList.add('on');
       this.sfx('drOpen', 0.6);
-    }).catch((e) => { console.error('dressing room', e); this.close(); });
+      // the sign's lettering and the posters (people rendered by the cards' renderer): a moment after the way in
+      salonArt(this.previews, st.set).then((a) => { if (this.stage === st && this.isOpen) this.art = a; else a.dispose(); }).catch((e) => console.warn('salon posters', e));
+    }).catch((e) => { console.error('salon', e); this.close(); });
     this.last = performance.now();
     cancelAnimationFrame(this.raf);
     const loop = (now) => {
@@ -138,15 +157,42 @@ export class DressingRoom {
     return this.done;
   }
 
+  /** The intro, step by step on the room's clock (skippable: any click or key jumps to its end). */
+  intro(dt) {
+    const st = this.stage, s = st.stylist;
+    const t0 = this.introT, t1 = (this.introT += dt);
+    const at = (t) => t0 < t && t1 >= t;
+    if (at(0.35)) { this.caption(true); this.say(pick(this.from === 'mirror' ? LINES.mirror : LINES.hello)); }
+    if (at(1.1)) { s.goTo('work'); this.root.classList.add('ui-on'); }
+    if (at(1.75)) { s.move('push'); this.sfx('drSpin', 0.6); st.spinChair(1, 1.25); st.release(2.6); st.zoomTo(TAB_BY_ID[this.tab].focus); }
+    if (at(2.4)) this.caption(false);
+    if (at(3.2)) this.endIntro();
+  }
+  endIntro() {
+    if (this.introDone) return;
+    this.introDone = true; this.introT = -1;
+    const st = this.stage;
+    this.caption(false);
+    this.root.classList.add('ui-on');
+    if (st.chairSpin) { st.chairSpin.t = st.chairSpin.dur; }
+    st.turnChair(0, !st.chairSpin);
+    st.stylist.goTo('work');
+    st.release(4);
+    st.zoomTo(TAB_BY_ID[this.tab].focus);
+    st.stylist.idle();
+    if (TAB_BY_ID[this.tab].stand) st.standUp();
+  }
+
   close() {
     if (!this.isOpen || this.closing) return;
     this.closing = true;
-    this.covering = false; // the game draws again underneath while the room fades away
+    this.covering = false; // the game draws again underneath while the salon fades away
+    this.moment?.stop();
+    if (this.ready) this.say(pick(LINES.bye));
     this.sfx('drHover', 0.5);
     this.root.classList.add('closing');
     this.root.classList.remove('on');
-    this.bubble(null);
-    setTimeout(() => this.finish(), 420);
+    setTimeout(() => this.finish(), 520);
   }
 
   finish() {
@@ -170,11 +216,13 @@ export class DressingRoom {
     this.resolve?.(g.state.avatar);
   }
 
-  /** Free everything the room made: the stage (its renderer and GL context), the previews, the page and its listeners. */
+  /** Free everything the salon made: the stage (its renderer and GL context), the previews, the kana, the page. */
   teardown() {
     removeEventListener('keydown', this.onKey, true);
     removeEventListener('resize', this.onResize);
     this.ro?.disconnect(); this.ro = null;
+    this.moment?.dispose(); this.moment = null;
+    this.art?.dispose(); this.art = null;
     this.previews?.dispose(); this.previews = null;
     this.stage?.dispose(); this.stage = null;
     this.root?.remove(); this.root = null;
@@ -184,42 +232,49 @@ export class DressingRoom {
   // ------------------------------------------------------------------------------------------ DOM
   build() {
     const root = this.root = document.createElement('div');
-    root.className = 'dr';
+    root.className = 'sl';
     root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-label', 'Dressing room');
+    root.setAttribute('aria-label', 'Salon Glass Slipper: wardrobe');
     root.innerHTML = `
-      <div class="dr-stagehost"></div>
-      <div class="dr-ui">
-        <div class="dr-top">
-          <button class="dr-back" data-act="close"><i class="dr-chev" aria-hidden="true"></i><span class="dr-back-t">Back</span></button>
-          <div class="dr-title"><b>Dressing room</b><span>Room 102</span></div>
+      <div class="sl-stagehost"></div>
+      <div class="sl-fxhost"></div>
+      <div class="sl-ui">
+        <div class="sl-top">
+          <button class="sl-back" data-act="close"><i class="sl-ico back" aria-hidden="true"></i><span>${this.from === 'mirror' ? 'Step away' : 'Leave'}</span></button>
+          <div class="sl-sign"><b>Glass Slipper</b><span>Beauty salon · cuts · colour · wardrobe</span></div>
         </div>
-        <div class="dr-wallet" aria-live="polite"></div>
-        <div class="dr-bubble" aria-live="polite"></div>
-        <div class="dr-trying" aria-hidden="true">Trying on · not yours yet</div>
-        <div class="dr-view">
-          <div class="dr-zchips" role="group" aria-label="Camera">
+        <div class="sl-wallet" aria-live="polite"></div>
+        <div class="sl-say" aria-live="polite"><b class="sl-say-who">${esc(STYLIST.short)}</b><span class="sl-say-t"></span></div>
+        <div class="sl-caption" aria-hidden="true"><b>${esc(STYLIST.name)}</b><i></i><span>${esc(STYLIST.title)}</span></div>
+        <div class="sl-trying" aria-hidden="true">Trying on · not yours yet</div>
+        <div class="sl-view">
+          <div class="sl-zoom" role="group" aria-label="Camera">
             <button data-zoom="head">Head</button><button data-zoom="upper">Body</button><button data-zoom="full">Full</button><button data-zoom="feet">Feet</button>
           </div>
-          <div class="dr-hint">Drag to turn · Scroll to zoom · Q E categories · B buy</div>
+          <div class="sl-hint">Drag to turn · Scroll to zoom · Q E categories · B buy</div>
         </div>
-        <div class="dr-side">
-          <nav class="dr-cats" role="tablist" aria-label="Categories"></nav>
-          <section class="dr-panel" aria-label="Wardrobe">
-            <header class="dr-head"><h2 class="dr-h-name"></h2><span class="dr-h-count"></span></header>
-            <div class="dr-scroll" tabindex="-1"></div>
-            <div class="dr-detail" aria-live="polite"></div>
-          </section>
-        </div>
-        <div class="dr-toast" aria-live="polite"></div>
+        <section class="sl-panel" aria-label="Collection">
+          <header class="sl-head">
+            <div class="sl-groups" role="tablist"><button data-group="style">Styling</button><button data-group="wear">Wardrobe</button></div>
+            <div class="sl-total"></div>
+          </header>
+          <nav class="sl-tabs" role="tablist" aria-label="Categories"></nav>
+          <div class="sl-titlebar"><h2 class="sl-h-name"></h2><span class="sl-h-count"></span></div>
+          <div class="sl-scrollwrap"><div class="sl-scroll" tabindex="-1"></div></div>
+          <div class="sl-detail" aria-live="polite"></div>
+        </section>
+        <div class="sl-toast" aria-live="polite"></div>
       </div>`;
     document.body.appendChild(root);
+    installPixUI(root);
+    loadPixelKit().then(() => { if (this.root === root && pkReady()) root.style.setProperty('--coin', `url(${pkURL('coin100', 0, 1)})`); });
     const $ = (s) => root.querySelector(s);
-    this.side = $('.dr-side'); this.panel = $('.dr-panel'); this.tabsEl = $('.dr-cats'); this.scroll = $('.dr-scroll'); this.detailEl = $('.dr-detail');
-    this.nameEl = $('.dr-h-name'); this.countEl = $('.dr-h-count'); this.walletEl = $('.dr-wallet');
-    this.bubbleEl = $('.dr-bubble'); this.tryEl = $('.dr-trying'); this.hintEl = $('.dr-hint'); this.toastEl = $('.dr-toast');
-    this.stage = new Stage(this.game, $('.dr-stagehost'));
-    this.previews = new Previews(this.game, this.panel, this.scroll);
+    this.panel = $('.sl-panel'); this.tabsEl = $('.sl-tabs'); this.scroll = $('.sl-scroll'); this.detailEl = $('.sl-detail');
+    this.nameEl = $('.sl-h-name'); this.countEl = $('.sl-h-count'); this.walletEl = $('.sl-wallet'); this.totalEl = $('.sl-total');
+    this.sayEl = $('.sl-say'); this.tryEl = $('.sl-trying'); this.hintEl = $('.sl-hint'); this.toastEl = $('.sl-toast'); this.capEl = $('.sl-caption');
+    this.stage = new Stage(this.game, $('.sl-stagehost'));
+    this.previews = new Previews(this.game, $('.sl-scrollwrap'), this.scroll);
+    this.moment = new Moment(this);
     this.bindInput();
     this.onResize = () => { if (this.isOpen) this.layout(); };
     this.ro = new ResizeObserver(this.onResize);
@@ -227,18 +282,29 @@ export class DressingRoom {
     addEventListener('resize', this.onResize);
   }
 
-  /** You're framed in whatever the panel leaves free: the left of the screen (or the top, on a tall narrow one). */
+  /** The art scale (whole screen pixels per art pixel), the type sizes (Alagard's 16 px grid), and the free area. */
   layout() {
-    const W = innerWidth, H = innerHeight, s = this.side;
-    const r = { left: s.offsetLeft, top: s.offsetTop, width: s.offsetWidth };
-    const bottom = r.top > H * 0.3 && r.width > W * 0.7;
-    const rect = bottom ? { x: 0, y: 0, w: W, h: Math.max(160, r.top) } : { x: 0, y: 0, w: Math.max(220, r.left), h: H };
+    const W = innerWidth, H = innerHeight, r = this.root.style;
+    const px = Math.max(2, Math.min(4, Math.round(H / 400)));
+    r.setProperty('--px', String(px));
+    r.setProperty('--pxc', String(Math.max(2, px - 1)));
+    r.setProperty('--t1', '16px');
+    r.setProperty('--t2', H >= 860 ? '32px' : '16px');
+    r.setProperty('--t3', H >= 860 ? '48px' : '32px');
+    r.setProperty('--t4', H >= 1300 ? '64px' : H >= 860 ? '48px' : '32px');
+    // the panel: about six tenths of the height wide, never more than half the screen
+    const pw = Math.round(Math.min(W * 0.5, Math.max(400, H * 0.62)));
+    r.setProperty('--pw', `${pw}px`);
+    const top = this.root.querySelector('.sl-top');
+    r.setProperty('--top-h', `${Math.max(40, top?.offsetHeight || 0)}px`);
+    const rect = { x: 0, y: 0, w: Math.max(240, W - pw - px * 8), h: H };
     this.rect = rect;
-    this.root.style.setProperty('--free-w', `${rect.w}px`);
-    this.root.style.setProperty('--free-h', `${rect.h}px`);
+    r.setProperty('--free-w', `${rect.w}px`);
     this.stage.layout(rect);
     this.previews.layout();
   }
+  /** A point across the free area (fraction), for screen-anchored lettering. */
+  freeCentre(fx = 0.5) { return ((this.rect?.w || innerWidth) * fx) / innerWidth; }
 
   render() {
     this.renderTabs();
@@ -249,17 +315,23 @@ export class DressingRoom {
 
   renderTabs() {
     if (!this.tabsEl) return;
-    const own = this.owned, C = counts(this.game, own);
+    const own = this.owned, C = counts(this.game, own), grp = TAB_BY_ID[this.tab].group;
     const newIn = (t) => (t.slot ? [...own].filter((id) => COSMETIC_BY_ID[id]?.slot === t.slot && this.isNew(id)).length : 0);
-    this.tabsEl.innerHTML = TABS.map((t, i) => {
+    for (const b of this.root.querySelectorAll('[data-group]')) b.classList.toggle('on', b.dataset.group === grp);
+    this.tabsEl.innerHTML = TABS.filter((t) => t.group === grp).map((t, i) => {
       const c = C[t.id], n = newIn(t);
       const label = `${t.name}${c ? `, ${c.own} of ${c.total} collected` : ''}${n ? `, ${n} new` : ''}`;
-      return `<button class="dr-cat${t.id === this.tab ? ' on' : ''}" role="tab" aria-selected="${t.id === this.tab}" data-tab="${t.id}" aria-label="${esc(label)}" style="--i:${i}">
-        <span class="dr-cat-t">${esc(t.short || t.name)}</span>${n ? '<i class="dr-cat-new"></i>' : ''}</button>`;
+      return `<button class="sl-tab${t.id === this.tab ? ' on' : ''}" role="tab" aria-selected="${t.id === this.tab}" data-tab="${t.id}" aria-label="${esc(label)}" style="--i:${i}">
+        <span>${esc(t.short || t.name)}</span>${c ? `<small>${c.own}/${c.total}</small>` : ''}${n ? '<i class="sl-dot"></i>' : ''}</button>`;
     }).join('');
+    const A = C.all;
+    this.totalEl.innerHTML = `<span>Collection</span><b>${A.own}<small>/${A.total}</small></b><i class="sl-bar"><i style="width:${Math.round((A.own / Math.max(1, A.total)) * 100)}%"></i></i>`;
   }
 
-  renderWallet() { if (this.walletEl) this.walletEl.innerHTML = `<span>Wallet</span><b>${yen(this.game.state.money)}</b>`; }
+  renderWallet() {
+    if (!this.walletEl) return;
+    this.walletEl.innerHTML = `<i class="sl-coin" aria-hidden="true"></i><b>${yen(this.game.state.money)}</b>`;
+  }
 
   renderPage() {
     const t = TAB_BY_ID[this.tab], own = this.owned, look = this.saved;
@@ -267,13 +339,13 @@ export class DressingRoom {
     this.items = new Map(itemsOf(secs).map((it) => [it.uid, it]));
     const C = counts(this.game, own)[this.tab];
     this.nameEl.textContent = t.name;
-    this.countEl.innerHTML = C ? `${C.own} of ${C.total}<i class="dr-bar"><i style="width:${Math.round((C.own / Math.max(1, C.total)) * 100)}%"></i></i>` : 'Free to change';
+    this.countEl.innerHTML = C ? `${C.own} of ${C.total}<i class="sl-bar"><i style="width:${Math.round((C.own / Math.max(1, C.total)) * 100)}%"></i></i>` : '<em>Free to change</em>';
     const shown = this.shown;
-    this.scroll.innerHTML = secs.map((s) => `<section class="dr-sec"><h3>${esc(s.title.replace(/^Outfits: /, ''))}</h3>
-      <div class="${s.kind === 'chips' ? 'dr-chips' : 'dr-grid'}">${s.items.map((it) => (s.kind === 'chips' ? this.chipHTML(it, look, shown) : this.cardHTML(it, look, shown, own))).join('')}</div></section>`).join('');
+    this.scroll.innerHTML = secs.map((s) => `<section class="sl-sec"><h3><span>${esc(s.title.replace(/^Outfits: /, ''))}</span></h3>
+      <div class="${s.kind === 'chips' ? 'sl-chips' : 'sl-grid'}">${s.items.map((it) => (s.kind === 'chips' ? this.chipHTML(it, look, shown) : this.cardHTML(it, look, shown, own))).join('')}</div></section>`).join('');
     const cards = [];
-    for (const el of this.scroll.querySelectorAll('.dr-card')) {
-      const it = this.items.get(el.dataset.uid), pic = el.querySelector('.dr-pic');
+    for (const el of this.scroll.querySelectorAll('.sl-card')) {
+      const it = this.items.get(el.dataset.uid), pic = el.querySelector('.sl-pic');
       if (it && pic && (it.kind === 'cos' || it.kind === 'base')) cards.push({ uid: it.uid, item: it, pic, locked: status(this.game, it, own) === 'locked' });
     }
     this.previews.setCards(cards, look);
@@ -282,38 +354,39 @@ export class DressingRoom {
   cardHTML(it, look, shown, own) {
     const worn = (look[it.key] ?? null) === it.value, trying = !worn && (shown[it.key] ?? null) === it.value;
     const st = status(this.game, it, own), c = it.c;
-    const R = c ? RARITIES[c.rarity] || RARITIES.common : null;
+    const rar = RAR_FRAME[c?.rarity] || 'common';
     let tag = '';
-    if (worn) tag = '<span class="dr-tag on">Wearing</span>';
-    else if (it.kind === 'cos' && st === 'shop') tag = `<span class="dr-tag price">${esc(yen(c.price))}</span>`;
+    if (worn) tag = '<span class="sl-tag worn">Wearing</span>';
+    else if (it.kind === 'cos' && st === 'shop') tag = `<span class="sl-tag price"><i class="sl-coin s"></i>${esc(yen(c.price))}</span>`;
     else if (st === 'locked') {
       const h = howTo(this.game, c);
-      tag = `<span class="dr-tag lock">${esc(h.kind === 'level' ? `Level ${h.prog?.max}` : SHORT_HOW[h.kind] || h.label)}</span>`;
-    } else if (it.kind === 'cos') tag = '<span class="dr-tag">Owned</span>';
-    const pic = it.kind === 'none' ? '<span class="dr-pic none"><span>None</span></span>' : '<span class="dr-pic"></span>';
+      tag = `<span class="sl-tag lock"><i class="sl-ico lock"></i>${esc(h.kind === 'level' ? `Level ${h.prog?.max}` : SHORT_HOW[h.kind] || h.label)}</span>`;
+    } else if (it.kind === 'cos') tag = '<span class="sl-tag own"><i class="sl-ico check"></i>Owned</span>';
+    else tag = '<span class="sl-tag free">Free</span>';
+    const pic = it.kind === 'none' ? '<span class="sl-pic none"><span>None</span></span>' : '<span class="sl-pic"></span>';
     const isNew = it.kind === 'cos' && this.isNew(it.value);
-    return `<button class="dr-card st-${st}${worn ? ' worn' : ''}${trying ? ' trying' : ''}${this.sel === it.uid ? ' sel' : ''}" data-uid="${esc(it.uid)}" style="${R ? `--rc:${R.color}` : ''}" aria-label="${esc(`${it.name}${worn ? ', wearing' : st === 'locked' ? ', locked' : st === 'shop' ? `, ${yen(c.price)}` : ''}`)}">
-      ${pic}${R && c.rarity !== 'common' ? '<i class="dr-rar"></i>' : ''}${isNew ? '<i class="dr-new"></i>' : ''}
-      <span class="dr-name">${esc(it.name)}</span>${tag}
+    return `<button class="sl-card f-${rar} st-${st}${worn ? ' worn' : ''}${trying ? ' trying' : ''}${this.sel === it.uid ? ' sel' : ''}" data-uid="${esc(it.uid)}" aria-label="${esc(`${it.name}${worn ? ', wearing' : st === 'locked' ? ', locked' : st === 'shop' ? `, ${yen(c.price)}` : ''}`)}">
+      ${pic}${isNew ? '<i class="sl-new">New</i>' : ''}
+      <span class="sl-name">${esc(it.name)}</span>${tag}
     </button>`;
   }
 
   chipHTML(it, look, shown) {
     const worn = (look[it.key] ?? null) === it.value, trying = !worn && (shown[it.key] ?? null) === it.value;
     const col = it.col == null ? null : hexCss(it.col);
-    return `<button class="dr-chip${worn ? ' worn' : ''}${trying ? ' trying' : ''}" data-uid="${esc(it.uid)}" aria-label="${esc(it.name)}${worn ? ', wearing' : ''}" title="${esc(it.name)}">
-      <span class="dr-sw${col ? '' : ' auto'}" style="${col ? `--c:${col}` : ''}"></span><span class="dr-chip-n">${esc(it.name)}</span>
+    return `<button class="sl-chip${worn ? ' worn' : ''}${trying ? ' trying' : ''}" data-uid="${esc(it.uid)}" aria-label="${esc(it.name)}${worn ? ', wearing' : ''}" title="${esc(it.name)}">
+      <span class="sl-sw${col ? '' : ' auto'}" style="${col ? `--c:${col}` : ''}"></span><span class="sl-chip-n">${esc(it.name)}</span>
     </button>`;
   }
 
-  /** The strip at the bottom: what you're looking at, and what you can do with it. */
+  /** The plate at the bottom: what you're looking at, how you get it, and the buttons (and the buy step). */
   renderDetail() {
     const el = this.detailEl;
     if (!el) return;
     const it = this.sel ? this.items?.get(this.sel) : null;
     if (!it) {
-      el.className = 'dr-detail idle';
-      el.innerHTML = `<p class="dr-d-idle">Point at something to try it on. Click to ${TAB_BY_ID[this.tab].slot ? 'wear' : 'keep'} it.</p>`;
+      el.className = 'sl-detail idle';
+      el.innerHTML = `<p class="sl-d-idle">Point at a piece to try it on. Click and ${esc(STYLIST.short)} puts it on you.</p>`;
       return;
     }
     const g = this.game, look = this.saved, own = this.owned, st = status(g, it, own), c = it.c;
@@ -322,51 +395,73 @@ export class DressingRoom {
     let how = '', act = '';
     if (it.kind === 'cos' && st !== 'owned') {
       const h = howTo(g, c);
-      const bar = h.prog ? `<div class="dr-prog"><i class="dr-bar"><i style="width:${Math.round((h.prog.n / h.prog.max) * 100)}%"></i></i><span>${h.prog.unit === 'level' ? `Level ${h.prog.n} of ${h.prog.max}` : h.prog.unit === 'steps' ? `Step ${h.prog.n + 1} of ${h.prog.max}` : `${h.prog.n.toLocaleString('en-US')} / ${h.prog.max.toLocaleString('en-US')}`}</span></div>` : '';
+      const bar = h.prog ? `<div class="sl-prog"><i class="sl-bar"><i style="width:${Math.round((h.prog.n / h.prog.max) * 100)}%"></i></i><span>${h.prog.unit === 'level' ? `Level ${h.prog.n} of ${h.prog.max}` : h.prog.unit === 'steps' ? `Step ${h.prog.n + 1} of ${h.prog.max}` : `${h.prog.n.toLocaleString('en-US')} / ${h.prog.max.toLocaleString('en-US')}`}</span></div>` : '';
       if (st === 'shop') {
         const short = g.state.money < c.price;
-        how = `<div class="dr-how"><span class="dr-lab">In the closet</span><span>${short ? `You need ${esc(yen(c.price - g.state.money))} more.` : 'Pay here and put it on.'}</span></div>`;
-        act = `<button class="dr-btn buy${short ? ' off' : ''}" data-act="buy"${short ? ' aria-disabled="true"' : ''}><span>Buy</span><b>${esc(yen(c.price))}</b></button>`;
+        if (this.confirm && !short) {
+          how = `<div class="sl-how buy"><span class="sl-lab">At the counter</span><span>${esc(c.name)} for <b>${esc(yen(c.price))}</b>?</span><small>Wallet ${esc(yen(g.state.money))} <i class="sl-ico arrowR"></i> ${esc(yen(g.state.money - c.price))}</small></div>`;
+          act = `<button class="sl-btn buy" data-act="pay"><span>Pay ${esc(yen(c.price))}</span></button><button class="sl-btn plain" data-act="cancel"><span>Not now</span></button>`;
+        } else {
+          how = `<div class="sl-how"><span class="sl-lab">For sale</span><span>${short ? `You need ${esc(yen(c.price - g.state.money))} more.` : 'Pay at the counter and wear it out.'}</span></div>`;
+          act = `<button class="sl-btn buy${short ? ' off' : ''}" data-act="buy"${short ? ' aria-disabled="true"' : ''}><i class="sl-coin s"></i><span>Buy ${esc(yen(c.price))}</span></button>`;
+        }
       } else if (h.kind === 'itch') {
-        how = `<div class="dr-how"><span class="dr-lab">${esc(h.label)}</span><span>${esc(h.text)}. ${esc(h.sub)}</span></div>`;
-        act = '<button class="dr-btn go" data-act="itch"><span>Take it</span></button>';
+        how = `<div class="sl-how"><span class="sl-lab">${esc(h.label)}</span><span>${esc(h.text)}. ${esc(h.sub)}</span></div>`;
+        act = '<button class="sl-btn go" data-act="itch"><span>Take it</span></button>';
       } else {
-        how = `<div class="dr-how"><span class="dr-lab">${esc(h.label)}</span><span>${esc(h.text)}</span>${h.sub ? `<small>${esc(h.sub)}</small>` : ''}${bar}</div>`;
-        act = '<span class="dr-btn no">Not yours yet</span>';
+        how = `<div class="sl-how"><span class="sl-lab"><i class="sl-ico lock"></i>${esc(h.label)}</span><span>${esc(h.text)}</span>${h.sub ? `<small>${esc(h.sub)}</small>` : ''}${bar}</div>`;
+        act = '<span class="sl-btn off"><span>Not yours yet</span></span>';
       }
     } else if (it.kind === 'cos' || it.kind === 'none') {
-      act = worn ? (it.kind === 'cos' ? '<button class="dr-btn" data-act="off"><span>Take off</span></button>' : '<span class="dr-btn no">As you are</span>') : `<button class="dr-btn go" data-act="wear"><span>${it.kind === 'none' ? 'Take it off' : 'Wear'}</span></button>`;
-    } else act = worn ? '<span class="dr-btn no">Wearing</span>' : '<button class="dr-btn go" data-act="wear"><span>Keep it</span></button>';
-    const desc = c?.desc || (it.kind === 'none' ? 'Nothing at all. A bold choice.' : it.kind === 'swatch' ? 'A colour. Free to change any time.' : 'Part of your everyday look. Free to change.');
-    el.className = `dr-detail st-${st}`;
+      act = worn ? (it.kind === 'cos' ? '<button class="sl-btn plain" data-act="off"><span>Take off</span></button>' : '<span class="sl-btn off"><span>As you are</span></span>') : `<button class="sl-btn go" data-act="wear"><span>${it.kind === 'none' ? 'Take it off' : 'Wear it'}</span></button>`;
+    } else act = worn ? '<span class="sl-btn off"><span>Wearing</span></span>' : '<button class="sl-btn go" data-act="wear"><span>Keep it</span></button>';
+    const desc = c?.desc || (it.kind === 'none' ? 'Nothing at all. A bold choice.' : it.kind === 'swatch' ? 'A colour. Change it any time, no charge.' : 'Part of your everyday look. No charge.');
+    el.className = `sl-detail st-${st}${this.confirm ? ' confirm' : ''}`;
     el.innerHTML = `
-      <div class="dr-d-top"><b class="dr-d-name">${esc(it.name)}</b>${R ? `<span class="dr-d-rar" style="--rc:${R.color}">${esc(R.name)}</span>` : ''}${worn ? '<span class="dr-d-on">Wearing</span>' : ''}</div>
-      <p class="dr-d-desc">${esc(desc)}</p>${how}
-      <div class="dr-d-act">${act}</div>`;
+      <div class="sl-d-top"><b class="sl-d-name">${esc(it.name)}</b>${R ? `<span class="sl-d-rar r-${esc(c.rarity)}" style="--rc:${R.color}">${esc(R.name)}</span>` : ''}${worn ? '<span class="sl-d-on">Wearing</span>' : ''}</div>
+      <p class="sl-d-desc">${esc(desc)}</p>${how}
+      <div class="sl-d-act">${act}</div>`;
   }
 
   // ------------------------------------------------------------------------------------------ actions
-  /** Put a piece on for real (or keep a base option): saved, the 'avatar' event, a hop and a rustle. */
-  commit(change, { at = 0.5, rarity = 'common', item = null, sound = true } = {}) {
+  /** Put a piece on for real (or keep a base option): saved at once; Haiko's move, then the change lands with a beat. */
+  commit(change, { at: _at, rarity = 'common', item = null, sound = true, bought = false } = {}) {
     const g = this.game;
     const A = g.state.avatar = normalizeAvatar({ ...this.saved, ...change });
     for (const k of Object.keys(change)) { delete this.sticky[k]; delete this.hover[k]; }
     for (const k of Object.keys(this.sticky)) if (this.sticky[k] === A[k]) delete this.sticky[k];
+    this.confirm = false;
     g.save?.();
     g.events.emit('avatar', A);
-    if (item?.c && hasPrint(item.value) && !printOf(item.value)) loadPrint(item.value).then(() => { g.events.emit('avatar', g.state.avatar); this.refreshModel(); });
-    this.refreshModel('equip', { at, rarity });
-    if (sound) this.sfx(rarity === 'secret' ? 'drSecret' : rarity === 'rare' || rarity === 'ultra' ? 'drRare' : 'drRustle', 0.8);
-    if (Math.random() < 0.3 || ITEM_LINES[item?.value]) this.say(ITEM_LINES[item?.value] || pick(LINES));
+    if (item?.c && hasPrint(item.value) && !printOf(item.value)) loadPrint(item.value).then(() => { g.events.emit('avatar', g.state.avatar); this.lastLook = null; this.refreshModel(); });
+    const tab = TAB_BY_ID[TAB_OF[item?.key] || this.tab] || TAB_BY_ID[this.tab];
+    const big = bought || rarity === 'rare' || rarity === 'ultra' || rarity === 'secret';
+    // her move first (snip, brush, set it straight, the reveal), then the change lands mid-move with the beat
+    const st = this.stage, s = st?.stylist;
+    const move = tab.move || 'present';
+    const lead = this.introDone && s ? ({ snip: 0.95, brush: 0.85, place: 0.7, present: 0.4 }[move] ?? 0.6) : 0;
+    if (s && this.introDone) { s.move(move); this.sfx(move === 'snip' ? 'drSnip' : move === 'brush' ? 'drBrush' : 'drHover', 0.7); }
+    this.pending = { t: this.time + lead, rarity, sound, big, bought, tab: tab.id, item };
     this.render();
+  }
+
+  /** The change lands: you rebuilt in the new look, the beat, a line. */
+  land(P) {
+    const st = this.stage;
+    this.refreshModel('equip', { rarity: P.rarity });
+    if (P.sound) this.sfx(P.rarity === 'secret' ? 'drSecret' : P.rarity === 'rare' || P.rarity === 'ultra' ? 'drRare' : 'drRustle', 0.8);
+    if (st.mode === 'stand' && (P.tab === 'tops' || P.tab === 'bottoms' || P.tab === 'body')) st.yawVel = 9; // a twirl
+    this.moment.play({ kind: P.bought ? 'don' : P.big ? 'do' : 'go', big: P.big });
+    const L = P.bought ? LINES.bought : LINES[P.tab];
+    if (L && (P.bought || Math.random() < 0.7)) setTimeout(() => { if (this.isOpen && !this.closing) this.say(pick(L)); }, 650);
   }
 
   /** Click / Enter on an item. */
   choose(it) {
     if (!it) return;
     const g = this.game, look = this.saved, own = this.owned, st = status(g, it, own);
+    if (this.sel !== it.uid) this.confirm = false;
     this.sel = it.uid;
-    const at = AT_KEY[it.key] ?? 0.5;
     if (it.kind === 'cos') this.markSeen(it.value);
     if (it.kind === 'base' || it.kind === 'swatch') {
       if ((look[it.key] ?? null) === it.value && !this.sticky[it.key]) { this.stage.react('pose'); this.sfx('drHover', 0.6); this.renderDetail(); this.markCards(); return; }
@@ -374,30 +469,32 @@ export class DressingRoom {
       // an outfit hides the everyday top (and some hide the bottoms): picking one takes the outfit off
       if ((it.key === 'top' || it.key === 'topCol') && look.outfit) change.outfit = null;
       if ((it.key === 'bottom' || it.key === 'botCol') && look.outfit && this.outfitHidesBottoms({ ...look, ...change })) change.outfit = null;
-      this.commit(change, { at, item: it });
+      this.commit(change, { item: it });
       return;
     }
     if (it.kind === 'none') {
       if (look[it.key] == null && !this.sticky[it.key]) { this.stage.react('pose'); this.renderDetail(); this.markCards(); return; }
-      this.commit({ [it.key]: null }, { at, item: it });
+      this.commit({ [it.key]: null }, { item: it });
       return;
     }
     const c = it.c;
     if (st === 'owned') {
       if (look[it.key] === it.value && !this.sticky[it.key]) { this.stage.react('pose'); this.sfx('drHover', 0.6); this.renderDetail(); this.markCards(); return; }
-      this.commit({ [it.key]: it.value }, { at, rarity: c.rarity, item: it });
+      this.commit({ [it.key]: it.value }, { rarity: c.rarity, item: it });
       return;
     }
-    // not yours: it stays tried on; shop pieces can be bought from the detail strip, the rest say how you get them
+    // not yours: it stays tried on; shop pieces can be bought from the plate, the rest say how you get them
     this.sticky[it.key] = it.value;
     delete this.hover[it.key];
-    this.refreshModel(st === 'locked' ? 'denied' : 'try', { at });
+    this.refreshModel(st === 'locked' ? 'denied' : 'try');
     this.sfx(st === 'locked' ? 'drDenied' : 'drHover', 0.6);
     this.tryPose(it);
+    if (Math.random() < 0.35) this.say(pick(st === 'locked' ? LINES.locked : LINES.trying));
     this.renderDetail();
     this.markCards();
   }
 
+  /** Buy (the first press asks; Pay or B again settles it). */
   buy() {
     const it = this.sel ? this.items?.get(this.sel) : null;
     if (!it?.c) return;
@@ -405,14 +502,23 @@ export class DressingRoom {
     if (status(g, it, own) !== 'shop') return;
     if (g.state.money < c.price) {
       this.sfx('error', 0.45);
-      const b = this.detailEl.querySelector('.dr-btn.buy');
+      const b = this.detailEl.querySelector('.sl-btn.buy');
       b?.classList.remove('shake'); void b?.offsetWidth; b?.classList.add('shake');
+      this.say(pick(LINES.short));
       return;
     }
-    if (!g.spend(c.price, `Closet: ${c.name}`)) { this.sfx('error', 0.45); return; }
+    if (!this.confirm) { this.confirm = true; this.sticky[c.slot] = c.id; this.refreshModel('try'); this.sfx('uiClick', 0.5); this.renderDetail(); return; }
+    this.pay();
+  }
+  pay() {
+    const it = this.sel ? this.items?.get(this.sel) : null;
+    if (!it?.c) return;
+    const g = this.game, c = it.c;
+    if (status(g, it, this.owned) !== 'shop' || g.state.money < c.price) { this.confirm = false; this.renderDetail(); return; }
+    if (!g.spend(c.price, `Salon: ${c.name}`)) { this.sfx('error', 0.45); return; }
     this.sfx('drBuy', 0.7);
     this.markSeen(c.id);
-    this.commit({ owned: [...new Set([...this.saved.owned, c.id])], [c.slot]: c.id }, { at: AT_KEY[c.slot], rarity: c.rarity, item: it });
+    this.commit({ owned: [...new Set([...this.saved.owned, c.id])], [c.slot]: c.id }, { rarity: c.rarity, item: it, bought: true });
     this.toast(`Bought ${c.name}`, `−${yen(c.price)}`);
   }
 
@@ -422,9 +528,9 @@ export class DressingRoom {
     if (!got) return;
     this.S.seen = this.S.seen.filter((x) => x !== DUCK_ID); // it arrives marked new, like any new piece
     this.sfx('drRustle', 0.6);
-    this.refreshModel('try', { at: 1 });
+    this.refreshModel('try');
     this.render();
-    setTimeout(() => { if (this.isOpen) this.say('Quack! Thank you!'); }, 400);
+    setTimeout(() => { if (this.isOpen) this.say('A duck. Well. It suits you.'); }, 400);
   }
 
   /** Would these bottoms be hidden by the outfit you're wearing? */
@@ -435,11 +541,12 @@ export class DressingRoom {
     } catch { return false; }
   }
 
-  /** Turn to show a piece (bags from behind, the rest from the front). */
+  /** Turn to show a piece (bags from behind, the rest three-quarters on). */
   tryPose(it) {
     const t = TAB_BY_ID[TAB_OF[it.key]];
-    if (t?.pose != null) this.stage.pose(t.pose, 3);
-    else this.stage.pose(0.3, 2.4);
+    const st = this.stage;
+    if (st.mode === 'stand') { if (t?.pose != null) { st.poseYaw = t.pose; st.poseT = 3; } else { st.poseYaw = 0.3; st.poseT = 2.4; } }
+    else if (t?.pose != null) { st.poseYaw = t.pose; st.poseT = 3; }
   }
 
   /** Hover / keyboard focus: try it on for a moment. */
@@ -454,17 +561,16 @@ export class DressingRoom {
       this.hover = it && it.kind !== 'none' ? { [it.key]: it.value } : it?.kind === 'none' ? { [it.key]: null } : {};
       if (it?.kind === 'cos') this.markSeen(it.value);
       if (JSON.stringify(this.hover) === prev) return;
-      if (it) { this.refreshModel('hover', { at: AT_KEY[it.key] ?? 0.5 }); this.tryPose(it); }
-      else this.refreshModel();
+      if (it) { this.refreshModel('hover'); this.tryPose(it); } else this.refreshModel();
       this.markCards();
-      if (it && this.sel !== it.uid) { this.sel = it.uid; this.renderDetail(); }
+      if (it && this.sel !== it.uid && !this.confirm) { this.sel = it.uid; this.renderDetail(); }
     }, it ? 70 : 160);
   }
 
   /** Rebuild you if what you'd see changed; kind: 'equip' | 'hover' | 'try' | 'denied' | null. */
-  refreshModel(kind = null, { at = 0.5, rarity = 'common' } = {}) {
+  refreshModel(kind = null, { rarity = 'common' } = {}) {
     const look = this.shown, st = this.stage;
-    if (!st) return;
+    if (!st?.me) return;
     const changed = !this.lastLook || !sameLook(look, this.lastLook);
     if (changed) {
       this.lastLook = lookOf(look);
@@ -472,13 +578,9 @@ export class DressingRoom {
       if (id) loadPrint(id).then(() => { if (this.isOpen) { this.lastLook = null; this.refreshModel(); } });
       st.setLook(look, { pop: kind === 'equip' ? (rarity === 'ultra' || rarity === 'secret' ? 'big' : true) : false });
     }
-    if (kind === 'equip') {
-      if (!changed) st.squash(0.55);
-      st.hop(at < 0.15 ? 0.6 : 1);
-      if (Math.random() < 0.45) st.react(rarity === 'ultra' || rarity === 'secret' ? 'pose' : 'look');
-    } else if (kind === 'hover' && changed) { if (audio.canPlay?.('dr-hover', 0.12) ?? true) this.sfx('drHover', 0.45); }
+    if (kind === 'equip') { if (!changed) st.squash(0.55); st.hop(1); }
+    else if (kind === 'hover' && changed) { if (audio.canPlay?.('dr-hover', 0.12) ?? true) this.sfx('drHover', 0.45); }
     else if (kind === 'denied') { st.squash(0.3); st.me?.setExpression?.('sad', 1.2); }
-    // "trying on, not yours yet" while anything you don't own is on
     const own = this.owned;
     this.tryEl?.classList.toggle('on', SLOTS.some((s) => look[s.id] && !own.has(look[s.id])));
   }
@@ -498,10 +600,10 @@ export class DressingRoom {
 
   setTab(id, { focus = false } = {}) {
     if (!TAB_BY_ID[id] || !this.root) return;
+    const st = this.stage, t = TAB_BY_ID[id];
     if (id !== this.tab) {
       this.tab = id;
-      this.sel = null;
-      // try-ons belong to the page they were tried on from
+      this.sel = null; this.confirm = false;
       this.hover = {}; this.hoverUid = null; this.sticky = {};
       this.sfx('uiClick', 0.4);
       this.render();
@@ -509,9 +611,13 @@ export class DressingRoom {
       this.scroll.classList.remove('turn'); void this.scroll.offsetWidth; this.scroll.classList.add('turn');
       this.refreshModel();
     }
-    const t = TAB_BY_ID[id];
-    this.stage.zoomTo(VIEW[id] || 'full');
-    if (t.pose != null) this.stage.pose(t.pose, 3.5); else this.stage.pose(0.3, 1.8);
+    if (this.ready) {
+      // clothes: stand up on the rug; the head and the face: back in the chair
+      if (t.stand && st.mode === 'sit') { st.standUp(); this.sfx('drSpin', 0.4); }
+      else if (!t.stand && st.mode === 'stand') { st.sit(); }
+      st.zoomTo(t.focus);
+      if (t.pose != null) { st.poseYaw = t.pose; st.poseT = 3.5; } else st.poseYaw = null;
+    }
     if (focus) this.scroll.querySelector('[data-uid]')?.focus({ preventScroll: true });
   }
 
@@ -525,65 +631,65 @@ export class DressingRoom {
     this.toastT = setTimeout(() => el.classList.remove('on'), 2400);
   }
 
+  /** Haiko says a line: floating text over her head, typed out in her 8-bit voice. */
   say(text) {
-    const h = this.stage?.me;
-    if (!h || !text) return;
-    this.bubble(text);
-    const onChar = talk(h, { vol: 0.55 });
+    const s = this.stage?.stylist, el = this.sayEl;
+    if (!s || !text || !el) return;
+    const span = el.querySelector('.sl-say-t');
+    span.textContent = '';
+    el.classList.add('on');
+    s.talking = true;
+    const onChar = talk(s.human, { vol: 0.5 });
     let i = 0;
     clearInterval(this.typeT);
     this.typeT = setInterval(() => {
-      const s = this.bubbleEl?.querySelector('span');
-      if (!s || i >= text.length) { clearInterval(this.typeT); return; }
-      s.textContent += text[i]; onChar(text[i]); i++;
-    }, 42);
+      if (!this.sayEl || i >= text.length) { clearInterval(this.typeT); if (this.stage?.stylist) this.stage.stylist.talking = false; return; }
+      span.textContent += text[i]; onChar(text[i]); i++;
+    }, 38);
     clearTimeout(this.bubbleT);
-    this.bubbleT = setTimeout(() => this.bubble(null), 1800 + text.length * 50);
+    this.bubbleT = setTimeout(() => { this.sayEl?.classList.remove('on'); }, 1900 + text.length * 48);
   }
 
-  bubble(text) {
-    const el = this.bubbleEl;
-    if (!el) return;
-    if (!text) { el.classList.remove('on'); clearInterval(this.typeT); return; }
-    el.innerHTML = '<span></span>';
-    el.classList.add('on');
-  }
+  /** The stylist's name card (a bizarre-manga introduction), in and out. */
+  caption(on) { this.capEl?.classList.toggle('on', !!on); }
 
   // ------------------------------------------------------------------------------------------ per frame
   frame(dt) {
     const st = this.stage;
     if (!st) return;
     this.frames = (this.frames || 0) + 1;
-    this.openT += dt;
-    if (this.ready && !this.closing) {
-      if (this.openT > 0.45) this.covering = true;
-      if (this.openT > 0.9 && !this.introDone) {
-        this.introDone = true;
-        st.react('wave');
-        this.say(this.from === 'mirror' ? 'What to wear...' : pick(['What to wear...', 'Hmm, today...', 'Right then.']));
-      }
-    }
+    this.openT += dt; this.time += dt;
+    if (this.ready && !this.closing && this.openT > 0.5) this.covering = true;
+    if (this.ready && !this.introDone && this.introT >= 0) this.intro(dt);
+    if (this.pending && this.time >= this.pending.t) { const P = this.pending; this.pending = null; this.land(P); }
     this.pollPad(dt);
     if (st.focus !== this.zoomShown) {
       this.zoomShown = st.focus;
       for (const b of this.root.querySelectorAll('[data-zoom]')) b.classList.toggle('on', b.dataset.zoom === st.focus);
     }
     st.frame(dt);
+    this.moment?.update(dt);
     if (this.ready && !st.noRender) this.previews.frame(dt);
-    this.placeBubble();
+    this.placeSay();
   }
 
-  placeBubble() {
-    if (!this.bubbleEl?.classList.contains('on')) return;
-    const p = this.stage.headScreen();
-    this.bubbleEl.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
+  placeSay() {
+    const el = this.sayEl, s = this.stage?.stylist;
+    if (!el?.classList.contains('on') || !s) return;
+    const p = this.stage.headScreen(s.human);
+    const w = el.offsetWidth, h = el.offsetHeight, fw = this.rect?.w || innerWidth;
+    const x = Math.round(Math.max(12, Math.min(fw - w - 12, p.x - w / 2))), y = Math.round(Math.max(64, Math.min(innerHeight - h - 80, p.y - h - 8)));
+    el.style.transform = `translate(${x}px, ${y}px)`;
   }
 
   // ------------------------------------------------------------------------------------------ input
   bindInput() {
     const root = this.root, st = this.stage;
+    root.addEventListener('pointerdown', () => { if (this.ready && !this.introDone && this.introT > 0.3) this.endIntro(); }, true);
     root.addEventListener('click', (e) => {
-      const tab = e.target.closest('.dr-cat');
+      const grp = e.target.closest('[data-group]');
+      if (grp) { const t = TABS.find((x) => x.group === grp.dataset.group); if (t && TAB_BY_ID[this.tab].group !== t.group) this.setTab(t.id); return; }
+      const tab = e.target.closest('.sl-tab');
       if (tab) { this.setTab(tab.dataset.tab); return; }
       const z = e.target.closest('[data-zoom]');
       if (z) { st.zoomTo(z.dataset.zoom); this.sfx('uiClick', 0.4); this.hintDone(); return; }
@@ -592,9 +698,11 @@ export class DressingRoom {
         const act = a.dataset.act;
         if (act === 'close') { this.sfx('uiClick', 0.6); this.close(); }
         else if (act === 'buy') this.buy();
+        else if (act === 'pay') this.pay();
+        else if (act === 'cancel') { this.confirm = false; this.sfx('uiClick', 0.4); this.renderDetail(); }
         else if (act === 'itch') this.followItch();
         else if (act === 'wear') { const it = this.items.get(this.sel); if (it) { this.sticky = {}; this.choose(it); } }
-        else if (act === 'off') { const it = this.items.get(this.sel); if (it) this.commit({ [it.key]: null }, { at: AT_KEY[it.key], item: it }); }
+        else if (act === 'off') { const it = this.items.get(this.sel); if (it) this.commit({ [it.key]: null }, { item: it }); }
         return;
       }
       const card = e.target.closest('[data-uid]');
@@ -611,7 +719,7 @@ export class DressingRoom {
       const card = e.target.closest('[data-uid]');
       if (card && card.matches(':focus-visible')) this.preview(this.items.get(card.dataset.uid));
     });
-    // the stage: drag to turn you (vertical drag pans when zoomed in), wheel / pinch to zoom, tap yourself for a pose
+    // the stage: drag to turn you (seated: the chair turns), wheel / pinch to zoom, tap yourself for a pose
     const cv = st.canvas, ptrs = new Map();
     let drag = null, pinch = null;
     cv.addEventListener('pointerdown', (e) => {
@@ -626,18 +734,16 @@ export class DressingRoom {
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pinch && ptrs.size >= 2) {
         const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d > 10) { st.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.d / d); pinch.d = d; this.hintDone(); }
+        if (d > 10) { st.zoomBy(pinch.d / d); pinch.d = d; this.hintDone(); }
         return;
       }
       if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
+      const dx = e.clientX - drag.x, now = performance.now();
       drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0));
       const k = 0.011;
-      st.yaw += dx * k;
-      st.poseYaw = null;
+      if (st.mode === 'stand') { st.yaw += dx * k; st.poseYaw = null; } else if (st.chair && !st.chairSpin) { st.chair.rotation.y += dx * k; st.chairIdle = 0; st.poseYaw = null; }
       const dtm = Math.max(1, now - drag.t) / 1000;
       drag.v = drag.v * 0.6 + ((dx * k) / dtm) * 0.4;
-      if (Math.abs(dy) > Math.abs(dx) * 0.8) st.panBy(-dy);
       drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
       if (drag.moved > 6) this.hintDone();
     });
@@ -646,19 +752,20 @@ export class DressingRoom {
       if (ptrs.size < 2) pinch = null;
       if (!drag) return;
       st.dragging = false;
-      if (drag.moved < 8 && st.pick(e.clientX, e.clientY)) { st.react('pose'); this.sfx('drHover', 0.6); this.say(pick(LINES)); }
-      else st.fling(performance.now() - drag.t < 120 ? drag.v : 0);
+      if (drag.moved < 8 && st.pick(e.clientX, e.clientY)) { st.react('pose'); this.sfx('drHover', 0.6); }
+      else if (performance.now() - drag.t < 120) { if (st.mode === 'stand') st.yawVel = Math.max(-8, Math.min(8, drag.v)); else st.chairVel = Math.max(-8, Math.min(8, drag.v)); }
       drag = null;
     };
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); st.zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0012)); this.hintDone(); }, { passive: false });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); st.zoomBy(Math.exp(e.deltaY * 0.0012)); this.hintDone(); }, { passive: false });
     // keys (captured while open, so the game underneath never sees them)
     this.onKey = (e) => {
       if (!this.isOpen || this.closing) return;
       const k = e.key;
       e.stopPropagation();
-      if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); this.close(); return; }
+      if (this.ready && !this.introDone) { this.endIntro(); if (k !== 'Escape') { e.preventDefault(); return; } }
+      if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); if (this.confirm) { this.confirm = false; this.renderDetail(); } else this.close(); return; }
       if (k === 'q' || k === 'Q' || k === 'PageUp' || k === '[') { e.preventDefault(); this.tabStep(-1); return; }
       if (k === 'e' || k === 'E' || k === 'PageDown' || k === ']') { e.preventDefault(); this.tabStep(1); return; }
       if (k === 'z' || k === 'Z' || k === '+' || k === '=') { e.preventDefault(); this.zoomStep(1); return; }
@@ -720,28 +827,29 @@ export class DressingRoom {
   }
 
   /** Gamepad: d-pad / left stick move, A wears, B backs out, X takes off, Y buys, bumpers switch categories, triggers
-   *  zoom, right stick turns you (and pans up and down when zoomed in). */
+   *  zoom, right stick turns you (or the chair). */
   pollPad(dt) {
     const pads = navigator.getGamepads?.() || [];
     const p = [...pads].find((x) => x && x.connected);
     if (!p) return;
     const B = (i) => !!p.buttons[i]?.pressed, prev = this.pads;
     const edge = (i) => B(i) && !prev[i];
-    const ax = p.axes[0] || 0, ay = p.axes[1] || 0, rx = p.axes[2] || 0, ry = p.axes[3] || 0;
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0, rx = p.axes[2] || 0;
     this.padRep = Math.max(0, (this.padRep || 0) - dt);
     const dir = B(14) || ax < -0.6 ? [-1, 0] : B(15) || ax > 0.6 ? [1, 0] : B(12) || ay < -0.6 ? [0, -1] : B(13) || ay > 0.6 ? [0, 1] : null;
     if (dir && this.padRep <= 0) { this.moveFocus(dir); this.padRep = this.padHeld ? 0.11 : 0.3; this.padHeld = true; }
     if (!dir) this.padHeld = false;
+    if (this.ready && !this.introDone && [0, 1, 2, 3].some(edge)) this.endIntro();
     if (edge(0)) { const c = document.activeElement?.closest?.('[data-uid]'); if (c && this.scroll.contains(c)) this.choose(this.items.get(c.dataset.uid)); }
-    if (edge(1)) this.close();
-    if (edge(2)) { const it = this.items.get(this.sel); if (it && it.kind === 'cos' && this.saved[it.key] === it.value) this.commit({ [it.key]: null }, { at: AT_KEY[it.key], item: it }); }
+    if (edge(1)) { if (this.confirm) { this.confirm = false; this.renderDetail(); } else this.close(); }
+    if (edge(2)) { const it = this.items.get(this.sel); if (it && it.kind === 'cos' && this.saved[it.key] === it.value) this.commit({ [it.key]: null }, { item: it }); }
     if (edge(3)) this.buy();
     if (edge(4)) this.tabStep(-1);
     if (edge(5)) this.tabStep(1);
     if (edge(6)) this.zoomStep(-1);
     if (edge(7)) this.zoomStep(1);
-    if (Math.abs(rx) > 0.2) { this.stage.yaw += rx * dt * 3; this.stage.poseYaw = null; this.stage.yawVel = 0; }
-    if (Math.abs(ry) > 0.3) this.stage.panBy(-ry * dt * 400);
+    const st = this.stage;
+    if (Math.abs(rx) > 0.2) { if (st.mode === 'stand') { st.yaw += rx * dt * 3; st.poseYaw = null; st.yawVel = 0; } else if (st.chair) { st.chair.rotation.y += rx * dt * 3; st.chairIdle = 0; } }
     this.pads = Object.fromEntries(p.buttons.map((b, i) => [i, b.pressed]));
   }
 
@@ -750,3 +858,4 @@ export class DressingRoom {
     this.teardown();
   }
 }
+export { REST_YAW };

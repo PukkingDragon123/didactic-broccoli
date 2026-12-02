@@ -1,0 +1,21 @@
+{
+ "id": "salon_dresser",
+ "src": "art/lowpix/world/made/salon_dresser.glb",
+ "credit": {
+  "title": "Rosewood styling-station dresser (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_dresser.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1640,
+ "tex": 512,
+ "size": [
+  1.48,
+  0.8,
+  0.54
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

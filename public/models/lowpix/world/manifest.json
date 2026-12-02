@@ -7039,6 +7039,168 @@
   ],
   "bytes": 39928
  },
+ "salon_bottles": {
+  "id": "salon_bottles",
+  "name": "Salon bottles (tonic, shampoo, oil, scent) (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_bottles.glb",
+  "title": "Salon bottles (tonic, shampoo, oil, scent) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_bottles.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 880,
+  "tex": 256,
+  "size": [
+   0.284,
+   0.192,
+   0.07
+  ],
+  "bytes": 11592
+ },
+ "salon_brush": {
+  "id": "salon_brush",
+  "name": "Round make-up brush (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_brush.glb",
+  "title": "Round make-up brush (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_brush.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 336,
+  "tex": 128,
+  "size": [
+   0.039,
+   0.188,
+   0.039
+  ],
+  "bytes": 10152
+ },
+ "salon_comb": {
+  "id": "salon_comb",
+  "name": "Tortoiseshell cutting comb (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_comb.glb",
+  "title": "Tortoiseshell cutting comb (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_comb.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 896,
+  "tex": 128,
+  "size": [
+   0.184,
+   0.052,
+   0.003
+  ],
+  "bytes": 16404
+ },
+ "salon_dresser": {
+  "id": "salon_dresser",
+  "name": "Rosewood styling-station dresser (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_dresser.glb",
+  "title": "Rosewood styling-station dresser (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_dresser.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1640,
+  "tex": 512,
+  "size": [
+   1.48,
+   0.8,
+   0.54
+  ],
+  "bytes": 101528
+ },
+ "salon_dryer": {
+  "id": "salon_dryer",
+  "name": "Hood hair dryer on a stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_dryer.glb",
+  "title": "Hood hair dryer on a stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_dryer.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1882,
+  "tex": 256,
+  "size": [
+   0.53,
+   1.412,
+   0.651
+  ],
+  "bytes": 38636
+ },
+ "salon_mirror": {
+  "id": "salon_mirror",
+  "name": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_mirror.glb",
+  "title": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_mirror.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 3694,
+  "tex": 256,
+  "size": [
+   1.3,
+   1.04,
+   0.172
+  ],
+  "bytes": 76048
+ },
+ "salon_rug": {
+  "id": "salon_rug",
+  "name": "Round wool salon rug (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_rug.glb",
+  "title": "Round wool salon rug (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_rug.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 320,
+  "tex": 512,
+  "size": [
+   1.9,
+   0.012,
+   1.9
+  ],
+  "bytes": 20896
+ },
+ "salon_scissors": {
+  "id": "salon_scissors",
+  "name": "Cutting shears (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_scissors.glb",
+  "title": "Cutting shears (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_scissors.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 634,
+  "tex": 128,
+  "size": [
+   0.182,
+   0.007,
+   0.071
+  ],
+  "bytes": 21184
+ },
+ "salon_sign": {
+  "id": "salon_sign",
+  "name": "Salon signboard (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_sign.glb",
+  "title": "Salon signboard (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_sign.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 178,
+  "tex": 256,
+  "size": [
+   1.2,
+   0.34,
+   0.04
+  ],
+  "bytes": 8940
+ },
  "sandals": {
   "id": "sandals",
   "name": "Geta",

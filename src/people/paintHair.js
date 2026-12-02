@@ -4,7 +4,7 @@
 // tone inside it, a broken sheen band where the hair turns towards the light, darker roots and thinner, lighter tips,
 // and every lock ends in its own pointed tip (alpha cut) at the hem.
 import { clamp01, sstep, mixc, mixT, G, h2, vnoise, shadeInto, over } from './paintlib.js';
-import { hemAt } from './hair.js';
+import { hemAt, hairlineAt } from './hair.js';
 
 const INK = [28, 22, 22], WHITE = [244, 242, 236];
 
@@ -47,10 +47,21 @@ export function makeHairPainters(spec, P, fabricK) {
   const sheenOf = (c, band = 0.55) => G(c.ny - band, 0, 0.17, 1) * (0.55 + 0.45 * Math.max(0, c.nz + 0.4));
 
   // ---------------------------------------------------------------- the shell
+  /** The head angle (0 = front, + = left) of a shell texel: the shell's columns follow the head's (src/people/hair.js colA). */
+  function shellAng(c) {
+    const t = c.seg, M = t.meta;
+    if (!M.colA || !t.U) return Math.atan2(Math.sin(M.A0 + c.lu * Math.PI * 2), Math.cos(M.A0 + c.lu * Math.PI * 2));
+    const U = t.U, n = t.nc, N = M.colA.length, x = c.lu * U[n];
+    let k = 0;
+    while (k < n - 1 && U[k + 1] <= x) k++;
+    const f = (x - U[k]) / ((U[k + 1] - U[k]) || 1), a0 = M.colA[k % N];
+    const d = Math.atan2(Math.sin(M.colA[(k + 1) % N] - a0), Math.cos(M.colA[(k + 1) % N] - a0));
+    return Math.atan2(Math.sin(a0 + d * f), Math.cos(a0 + d * f));
+  }
   function shellPx(c, o) {
     const M = c.seg.meta, sty = M.sty, R = c.seg.rect;
     const u = c.i - R.x, v = c.j - R.y;
-    const a = Math.atan2(Math.sin(M.A0 + c.lu * Math.PI * 2), Math.cos(M.A0 + c.lu * Math.PI * 2));
+    const a = shellAng(c);
     const lockW = sty.locks || 5;
     if (sty.curls) { curlsPx(c, o, u, v, M.seed); }
     else {
@@ -95,7 +106,7 @@ export function makeHairPainters(spec, P, fabricK) {
     o[0] = cc[0]; o[1] = cc[1]; o[2] = cc[2]; o[3] = 255;
     if (grey && id > 0.5) over(o, mixT(WHITE, hi, 0.3), 0.35);
     // the hem: curls, not a straight line
-    const M = c.seg.meta, a = Math.atan2(Math.sin(M.A0 + c.lu * Math.PI * 2), Math.cos(M.A0 + c.lu * Math.PI * 2));
+    const M = c.seg.meta, a = shellAng(c);
     const hem = M.hem(a) - Math.abs(Math.sin(u * 0.55)) * 0.025 * hu;
     if (c.y < hem) o[3] = 0;
   }
@@ -132,23 +143,20 @@ export function makeHairPainters(spec, P, fabricK) {
 
   // ---------------------------------------------------------------- the scalp under it all (and buzz cuts / bald heads)
   const st = hair.style, hat = spec.hat?.kind;
-  const buzzHem = (A) => {
-    // short back-and-sides line for buzz cuts / the fringe round a bald head
-    const K = [[0, P.hairY - 0.02 * hu], [0.8, P.hairY - 0.05 * hu], [1.3, P.earTop + 0.06 * hu], [1.42, P.earBot + 0.07 * hu], [1.56, P.earBot + 0.07 * hu], [1.62, P.earTop + 0.03 * hu], [1.98, P.earTop + 0.02 * hu], [2.35, P.napeY + 0.05 * hu], [Math.PI, P.napeY - 0.01 * hu]];
-    for (let i = 0; i < K.length - 1; i++) if (A <= K[i + 1][0]) return K[i][1] + (K[i + 1][1] - K[i][1]) * (A - K[i][0]) / (K[i + 1][0] - K[i][0]);
-    return K[K.length - 1][1];
-  };
-  /** 0..1: how much hair covers this scalp texel, and its kind ('stubble' | 'hair'). */
+  const buzzHem = (A) => hairlineAt(spec, P, A); // the natural hairline (src/people/hair.js), shared with the face painter
+  /** 0..1: how much hair covers this scalp texel (a soft, broken edge at the hairline). */
   function scalpCover(c) {
     if (st === 'none') return 0;
-    const sec = P.hcz, a = Math.atan2(c.x, c.z - sec * 0.5), A = Math.abs(a);
+    const a = Math.atan2(c.x, c.z - P.hcz), A = Math.abs(a);
+    const edge = (c.y - buzzHem(A)) / (0.014 * hu) + (h2(c.i, c.j >> 1, 73) - 0.5) * 0.9;
+    const cov = clamp01(edge + 0.5);
     if (st === 'bald') {
       // a horseshoe of short hair round the back and sides, from temple to temple above the ears
       if (A < 1.2) return 0;
       const top = P.earTop + 0.09 * hu + Math.sin((A - 1.2) * 1.6) * 0.03 * hu + (vnoise(A * 9, 3, 77) - 0.5) * 0.03 * hu;
-      return c.y < top && c.y > buzzHem(A) ? 1 : 0;
+      return c.y < top ? cov : 0;
     }
-    return c.y > buzzHem(A) ? 1 : 0;
+    return cov;
   }
   function scalpPx(c, o) {
     // called after the skin is painted: lays stubble / short hair / hair roots over it
@@ -169,8 +177,10 @@ export function makeHairPainters(spec, P, fabricK) {
       if (grey && d > 0.78) over(o, mixT(WHITE, hi, 0.3), 0.5);
       return true;
     }
-    // under a shell: plain hair so gaps never show skin
+    // under a shell: hair combed into the shell, the skin showing through only along the hairline's fine edge
+    const sk0 = o[0], sk1 = o[1], sk2 = o[2];
     strands(o, c.i, c.j, 4, 0.6, 0, 5);
+    if (cov < 1) { const t = 1 - cov * (0.75 + 0.25 * h2(c.i, c.j, 74)); o[0] += (sk0 - o[0]) * t; o[1] += (sk1 - o[1]) * t; o[2] += (sk2 - o[2]) * t; }
     return true;
   }
 

@@ -1,6 +1,6 @@
-/* Lead-owned HUD pieces (base layout; the modern look is src/ui/modern.css): cutscene letterbox / subtitles / title cards, fade, notebook reader. */
+/* Lead-owned HUD pieces (base layout; the pixel-art look is src/ui/pixui.css): cutscene letterbox / subtitles / title cards, fade, notebook reader. */
 
-/* (the hotbar / inventory is styled in src/ui/modern.css) */
+/* (the hotbar / inventory is styled in src/ui/pixui.css) */
 
 /* ---------------------------------------------------------------- cutscenes */
 #cutscene { position: fixed; inset: 0; pointer-events: none; z-index: 30; display: none; }

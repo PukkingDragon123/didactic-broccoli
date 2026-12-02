@@ -5,6 +5,7 @@
 import { clamp01, sstep, mixc, mixT, G, h2, vnoise, shadeInto, over, hairPx, scaleO, q8 } from './paintlib.js';
 import { walkTexels, cursor, texelAt } from './mesh.js';
 import { makeHairPainters } from './paintHair.js';
+import { noseDims } from './head.js';
 
 const WHITE = [244, 242, 236], INK = [28, 22, 22], GOLD = [214, 170, 70], SILVER = [190, 190, 196];
 const C_255_255_255 = [255, 255, 255];
@@ -167,6 +168,12 @@ export function makePainters(spec, P) {
       }
     }
   }
+  /** Dark cloth keeps its weave visible: the texel-scale variation is stretched on dark colours (a pixel artist's ramp
+   *  has its steps closer together in the darks), so a black gakuran or navy serge still reads as wool. */
+  function darkWeave(f, col) {
+    const lum = col[0] * 0.3 + col[1] * 0.59 + col[2] * 0.11;
+    return 1 + (f - 1) * (1 + 1.6 * clamp01((80 - lum) / 55));
+  }
   /**
    * A field of creases (strokes, not sine bands): streaks run along `a` (low frequency fa, metres) and repeat across `b`
    * (high frequency fb); returns a multiplier with a dark trough and a lit ridge beside it.
@@ -186,11 +193,19 @@ export function makePainters(spec, P) {
   }
   // world-ish horizontal coordinate around the torso / limbs (continuous across front/back/sides)
   const around = (c) => (Math.abs(c.nz) > 0.6 ? c.x * Math.sign(c.nz) : c.z * -Math.sign(c.nx || 1) + 0.3);
+  /** A sewn-on button at (bx, by) on a front: a rim, a lit dome (school buttons: a stamped ring), a highlight, the
+   *  little shadow it drops on the cloth below it. Returns true when the texel is the button itself. */
   function button(c, o, bx, by, r, col) {
     const dx = c.x - bx, dy = c.y - by, d = Math.sqrt(dx * dx + dy * dy);
-    if (d > r + c.px * 0.6) return false;
+    if (d > r + c.px * 1.6) return false;
+    if (d > r + c.px * 0.6) { if (dy < -r * 0.2) scaleO(o, 0.8); return false; }
     if (d > r - c.px * 0.4) over(o, mixT(col, INK, 0.6), 0.9);
-    else { o[0] = col[0]; o[1] = col[1]; o[2] = col[2]; if (dx < 0 && dy > 0) over(o, C_255_255_255, 0.35); }
+    else {
+      const lit = clamp01(0.5 + (dy - dx) / (2 * r));
+      shadeInto(o, col, 0.78 + 0.36 * lit, 0.2);
+      if (r > c.px * 2.6 && Math.abs(d - r * 0.56) < c.px * 0.5) over(o, mixT(col, INK, 0.45), 0.55);
+      if (dx < -r * 0.15 && dy > r * 0.15 && d < r * 0.62) over(o, C_255_255_255, 0.38);
+    }
     return true;
   }
 
@@ -311,7 +326,7 @@ export function makePainters(spec, P) {
     else if (k === 'aloha') col = aloha(c);
     else if (k === 'tee' && (T.print === 'border' || T.print === 'stripes') && !arm) col = (Math.floor(c.y / (T.print === 'border' ? 0.022 : 0.04) / (H / 1.7))) % 2 ? T.col2 : T.col;
     else if (T.pattern === 'floral' && false) col = T.col;
-    let kk = bodyK(c) * fabricK(c, fab);
+    let kk = bodyK(c) * darkWeave(fabricK(c, fab), col);
     // folds: elbow crease, waist bunching, armpit drape
     const stiff = k === 'suit' || k === 'blazer' || k === 'gakuran' ? 0.6 : k === 'knit' || k === 'cardigan' ? 0.75 : 1;
     if (arm) {
@@ -337,7 +352,9 @@ export function makePainters(spec, P) {
       if (k === 'sailor') { shadeInto(o, T.collar, kk); const q = (c.y - cuffY) / (0.025 * H); if (Math.abs(q - 0.45) < 0.12 || Math.abs(q - 0.75) < 0.12) shadeInto(o, T.stripe, kk); }
       else if (k === 'cardigan' || k === 'knit') shadeInto(o, col, kk * (c.i % 2 ? 0.88 : 1));
       if (Math.abs(c.y - cuffY - 0.025 * H) < c.px * 0.6) over(o, INK, 0.3);
-      if (k === 'gakuran' && !fr && !bk && Math.abs(c.y - cuffY - 0.012 * H) < 0.004 && Math.abs(c.e) < 0.4) over(o, GOLD, 0.95);
+      if (k === 'gakuran' && (Math.sign(c.x) || 1) * c.nx > 0.45) { // two small brass buttons on the outside of each cuff
+        for (const by of [cuffY + 0.011 * H, cuffY + 0.021 * H]) { const dd = Math.hypot(c.z + 0.002 * H, c.y - by); if (dd < 0.0034 * H) { shadeInto(o, GOLD, 0.8 + 0.3 * clamp01(0.5 + (c.y - by) / (0.007 * H))); if (dd > 0.0026 * H) over(o, INK, 0.45); break; } }
+      }
     }
     if (arm) {
       // shoulder seam + sleeve seam
@@ -345,8 +362,10 @@ export function makePainters(spec, P) {
       if (k === 'suit' || k === 'blazer') { if (sleeve === 'long' && c.y < cuffY + 0.004 * H) shadeInto(o, T.shirt, bodyK(c)); if (Math.abs(c.y - cuffY - 0.004 * H) < c.px * 0.6) over(o, INK, 0.4); }
       return;
     }
-    // side seams
+    // side seams; a back yoke on shirts and blouses; the armhole seams where the sleeves are set in
     if (Math.abs(c.nx) > 0.9 && Math.abs(c.e) < 0.08) over(o, INK, 0.16);
+    if (bk && ['shirt', 'blouse', 'flannel', 'workjacket', 'aloha', 'polo'].includes(k) && Math.abs(c.y - (P.shoulderY - 0.032 * H)) < c.px * 0.6) over(o, INK, 0.22);
+    if (c.y > P.bustY && Math.abs(ax - (P.chestTopX * 1.02 - (P.shoulderY - c.y) * 0.12)) < c.px * 0.55 && Math.abs(c.nx) < 0.9 && k !== 'knit' && k !== 'tee' && k !== 'onesie') over(o, INK, 0.14);
     if (bk && ax < c.px * 0.5 && (k === 'suit' || k === 'blazer' || k === 'gakuran')) over(o, INK, 0.25);
     // ---- per garment fronts
     const yN = P.neckBase, yB = P.bustY;
@@ -380,9 +399,25 @@ export function makePainters(spec, P) {
       return;
     }
     if (k === 'gakuran') {
+      // the tunic: a black wool serge front closed edge to edge on five stamped brass buttons, darts from the pockets up
+      // to the chest, a welt pocket on the left breast, flapless hip pockets with a lip, worn shiny edges
+      // (black cloth shows its tailoring in the light: seams and lips are picked out as lit ridges beside a dark line)
       if (fr && ax < c.px * 0.6) over(o, INK, 0.7);
+      if (fr && ax < c.px * 2.2 && ax >= c.px * 0.6) scaleO(o, 1.22); // the front edge, rubbed
+      const pyH = P.pelvisY - 0.02 * H, pyC = yB + 0.024 * H;
+      if (fr && c.y > pyH + 0.004 * H && c.y < yB - 0.01 * H) { const dd = ax - 0.044 * H; if (Math.abs(dd) < c.px * 0.5) over(o, INK, 0.3); else if (dd > 0 && dd < c.px * 1.5) scaleO(o, 1.16); } // darts
+      if (fr && ax > 0.03 * H && ax < 0.07 * H) {
+        if (Math.abs(c.y - pyH) < c.px * 0.6) over(o, INK, 0.6);
+        else if (c.y > pyH && c.y < pyH + c.px * 2.4) scaleO(o, 1.3); // the pocket's lip
+      }
+      if (fr && c.x > 0.026 * H && c.x < 0.06 * H) {
+        if (Math.abs(c.y - pyC) < c.px * 0.6) over(o, INK, 0.6);
+        else if (c.y > pyC && c.y < pyC + c.px * 2.4) scaleO(o, 1.3);
+      }
+      if (bk && c.y < P.shoulderY - 0.02 * H) { const dd = ax - 0.05 * H; if (Math.abs(dd) < c.px * 0.5) over(o, INK, 0.25); else if (dd > 0 && dd < c.px * 1.5) scaleO(o, 1.14); } // side-back seams
+      if (c.y >= topHem && c.y < topHem + c.px * 2.6) scaleO(o, 1.2); // the hem, rubbed
+      if (fr && c.y > P.waistY - 0.03 * H && c.y < P.waistY + 0.01 * H) scaleO(o, 1 - 0.06 * Math.max(0, Math.sin(ax * 900 + c.y * 300)) ** 4); // the belt line bunches
       if (fr) for (let b = 0; b < 5; b++) if (button(c, o, 0, yN - 0.03 * H - b * 0.068 * H, 0.0065 * H, GOLD)) break;
-      if (fr && ax > 0.03 * H && ax < 0.07 * H && Math.abs(c.y - (P.pelvisY - 0.02 * H)) < c.px * 0.6) over(o, INK, 0.5);
       return;
     }
     if (k === 'sailor') {
@@ -537,7 +572,7 @@ export function makePainters(spec, P) {
     let col = Bt.col;
     if (skirt) col = Bt.plaid ? plaid(around(c), c.y, Bt.col, Bt.plaid, 1.2) : Bt.col;
     const fab = k === 'jeans' ? 'denim' : k === 'slacks' ? 'wool' : 'cotton';
-    let kk = bodyK(c) * fabricK(c, fab);
+    let kk = bodyK(c) * darkWeave(fabricK(c, fab), col);
     if (leg) {
       const sx = Math.sign(c.x) || 1;
       const ar = around(c);
@@ -972,17 +1007,21 @@ export function makePainters(spec, P) {
     if (spec.glasses && Math.abs(c.y - (P.eyeY + 0.02 * hu)) < c.px * 0.8 && c.nx > 0.2) over(o, spec.glasses.col, 0.9);
   }
   /** The nose's sides and underside (its front is in the face block): nostrils, wings, a warm tip. */
+  const ND = noseDims(spec, P);
   function nosePx(c, o) {
-    const nzK = P.kid ? 0.72 : P.f ? 0.84 : 1;
     if (c.ny < -0.3) {
-      shadeInto(o, skin, 0.66, 0.35);
-      const nx = (Math.abs(c.x) - 0.022 * hu * nzK) / (0.014 * hu * nzK), nz = (c.z - (P.zf + 0.018 * hu)) / (0.012 * hu);
-      if (nx * nx + nz * nz < 1) shadeInto(o, [72, 38, 36], 1);
-      else if (nx * nx + nz * nz < 1.8) { o[0] *= 0.86; o[1] *= 0.82; o[2] *= 0.82; }
+      shadeInto(o, skin, 0.7, 0.35);
+      // the nostrils: two dark ovals under the tip, set in from the wings
+      const zt = c.seg.tipZ ?? (c.seg.tipZ = c.seg.rings[2].pts.reduce((m, p) => Math.max(m, p[2]), -1)); // the tip's front
+      const nx = (Math.abs(c.x) - ND.wW * 0.46) / (ND.wW * 0.3), nz = (c.z - (zt - 0.026 * hu)) / (0.013 * hu);
+      if (nx * nx + nz * nz < 1) shadeInto(o, [78, 42, 40], 1);
+      else if (nx * nx + nz * nz < 1.8) { o[0] *= 0.88; o[1] *= 0.84; o[2] *= 0.84; }
       return;
     }
-    shadeInto(o, skin, 0.8 + 0.08 * clamp01(c.nz), 0.3); // the nose's sides sit a little in shadow (no pale wedge)
-    if (c.y < P.noseY + 0.02 * hu && Math.abs(c.x) > 0.03 * hu * nzK) { o[0] *= 0.9; o[1] *= 0.86; o[2] *= 0.86; } // the crease round the wings
+    // the sides: the same skin as the face, a little shaded (no pale wedge, no dark blade)
+    shadeInto(o, skin, 0.86 * (1 + (vnoise(c.i * 0.3, c.j * 0.3, 21) - 0.5) * 0.05) + 0.06 * clamp01(c.nz), 0.28);
+    over(o, C_210_120_110, 0.06);
+    if (c.y < ND.tipY + 0.004 * hu && Math.abs(c.x) > ND.wW * 0.6) { o[0] *= 0.92; o[1] *= 0.88; o[2] *= 0.88; } // the crease round the wings
     over(o, C_215_115_105, 0.08 * clamp01((P.noseY + 0.05 * hu - c.y) / (0.05 * hu)));
   }
 

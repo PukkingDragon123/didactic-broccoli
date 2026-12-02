@@ -78,5 +78,6 @@ export function applyFaceType(spec) {
   set('lidCrease', rr(0.6, 1.2));
   set('browGap', rr(0.85, 1.2));
   set('ink', rr(0.9, 1.2));
+  set('cheekK', rr(0.95, 1.06)); // cheekbone width (src/people/head.js)
   return F;
 }

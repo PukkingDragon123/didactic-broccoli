@@ -1,0 +1,21 @@
+{
+ "id": "salon_comb",
+ "src": "art/lowpix/world/made/salon_comb.glb",
+ "credit": {
+  "title": "Tortoiseshell cutting comb (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_comb.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 896,
+ "tex": 128,
+ "size": [
+  0.184,
+  0.052,
+  0.003
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}
