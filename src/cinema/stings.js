@@ -93,7 +93,7 @@ const CUES = {
   },
 };
 
-SOUNDS.cineSting = (a, t, o, p) => (CUES[p.kind] || CUES.reveal)(a, t, o, p);
+SOUNDS.cineSting = (a, t, o, p) => (CUES[p.kind] || CUES.reveal)(a, o, t, p); // (the cues take the output first, then the time)
 
 export function sting(kind, { vol = 1, delay = 0 } = {}) {
   try { audio.play('cineSting', { kind, vol, delay, bus: audio.music }); } catch { /* audio not ready */ }

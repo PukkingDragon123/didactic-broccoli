@@ -1,6 +1,7 @@
-// The static HTML's labels (index.html). The UI no longer draws pixel icons (owner: "no pixel-art icons" in the UI): the
-// data-icon hooks stay in the markup as harmless names and these helpers keep their old signatures, so every caller works.
-// Also: range inputs in panels get --fill (their track fills up to the thumb, src/ui/pixui.css).
+// The static HTML's labels (index.html). The pixel-art pieces of the UI are painted by src/ui/phys.js and drawn by CSS
+// (src/ui/pixui.css), so the old data-icon hooks stay in the markup as harmless names and these helpers keep their old
+// signatures, so every caller works. Also: range inputs in panels get --fill (the red fill on the tuning scale runs up to
+// the brass knob).
 
 /** (No icons any more.) Kept for callers: records the name only. */
 export function setIcon(el, name = el?.dataset?.icon) {

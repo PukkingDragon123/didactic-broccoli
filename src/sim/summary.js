@@ -35,7 +35,7 @@ export function summaryHTML(game, d) {
       ${row('people', 'Customers', d.customers)}${row('machine', 'Turns played', d.plays)}
       ${row('coin', 'Coins collected', formatYen(d.coins))}${row('sell', 'Figures sold', d.sold)}
       ${row('yen', 'Money in', formatYen(d.earned), d.earned > 0 ? 'pos' : '')}${row('wallet', 'Money out', formatYen(d.spent), d.spent > 0 ? 'neg' : '')}
-      ${row('chat', 'Complaints', d.complaints, d.complaints > 0 ? 'neg' : '')}${row('star', 'XP gained', `+${d.xp} (Lv ${d.level})`)}
+      ${row('chat', 'Complaints', d.complaints, d.complaints > 0 ? 'neg' : '')}${row('star', 'XP', `+${d.xp}, Lv ${d.level}`)}
     </div>
     <div class="ds-sec"><small>Bills due soon</small>${bills.length ? bills.map((b) => `<div class="warn">${esc(b)}</div>`).join('') : '<div>Nothing due. Nice.</div>'}</div>
     <div class="ds-sec"><small>Tomorrow - ${esc(tm ? cal.format(tm.day, true) : '')}</small><div class="${d.tomorrow?.length ? 'gold' : ''}">${esc(tomorrow)}</div>${note ? `<div>${esc(note)}</div>` : ''}</div>

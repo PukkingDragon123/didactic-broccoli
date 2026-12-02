@@ -194,13 +194,16 @@ html body #hotbar .label.show { opacity: 1; transform: none; }
 html body #hotbar.open { --ic: round(calc(74px * var(--ui-s)), var(--px)); }
 html body #hotbar.open .slots { gap: calc(var(--px) * 2); animation: px-open .3s steps(4) backwards; }
 @keyframes px-open { from { translate: 0 calc(var(--px) * 8); } }
-html body #hotbar.open .slot { height: calc(var(--ic) + var(--t1) * 1.25 + var(--px) * 2); width: round(calc(var(--ic) * 1.2), var(--px)); }
-html body #hotbar.open .slot .ico { inset: 0 0 calc(var(--t1) * 1.25 + var(--px) * 2); }
+html body #hotbar.open .slot { height: calc(var(--ic) + var(--t1) * 2.5 + var(--px) * 2); width: round(calc(var(--ic) * 1.35), var(--px)); }
+html body #hotbar.open .slot .ico { inset: 0 0 calc(var(--t1) * 2.5 + var(--px) * 2); }
 html body #hotbar.open .slot .nm {
-  display: block; position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; position: absolute; left: calc(var(--px) * -2); right: calc(var(--px) * -2); bottom: 0; height: calc(var(--t1) * 2.5);
+  overflow: hidden; white-space: normal; text-wrap: balance; text-align: center; align-content: end;
   font: var(--t1)/1.25 var(--font-ui); color: var(--fl-2); pointer-events: none; text-shadow: var(--o1);
 }
 html body #hotbar.open .slot.sel .nm { color: var(--gold); }
+/* (opened, the compartments are big enough for the slot numbers at body size) */
+html body #hotbar.open .slot .key, html body #hotbar.open .slot .count { font-size: var(--t1); text-shadow: var(--d1); }
 html body #hotbar.open .label { opacity: 0; }
 html body #hotbar .inv-h { display: none; }
 html body #hotbar.open .inv-h { display: block; font: var(--t1)/1.25 var(--font-ui); letter-spacing: 1px; color: var(--gold); text-shadow: var(--d1); animation: px-up .3s steps(4) backwards; }
@@ -264,7 +267,7 @@ html body #levelup p { margin-top: calc(var(--px) * 2); color: var(--fl-2); }
 
 html body #daysum { background: rgba(14, 10, 12, .5); perspective: 1200px; }
 html body #daysum .ds-card {
-  position: relative; width: min(calc(520px * var(--ui-s)), 92vw); max-height: calc(100vh - calc(48px * var(--ui-s))); overflow: auto;
+  position: relative; width: min(calc(580px * var(--ui-s)), 94vw); max-height: calc(100vh - calc(48px * var(--ui-s))); overflow: auto;
   padding: calc(var(--px) * 4) calc(var(--px) * 6) calc(var(--px) * 6); color: var(--ink); text-shadow: none; font: var(--t1)/1.25 var(--font-ui);
   border: calc(var(--px) * 12) solid transparent; border-radius: 0; border-image: var(--ph-cab) 12 / calc(var(--px) * 12) repeat;
   background: var(--ph-face) 0 0 / calc(var(--px) * 64) padding-box; box-shadow: none; image-rendering: pixelated; scrollbar-width: thin; scrollbar-color: var(--en-cream-sd) transparent;
@@ -277,7 +280,8 @@ html body #daysum .ds-h { border-bottom: 0; padding-bottom: calc(var(--px) * 3);
 html body #daysum .ds-h b { font: var(--t2)/1.125 var(--font-display); color: var(--en-red); text-shadow: 0 var(--k2) 0 var(--en-cream-lo); }
 html body #daysum .ds-h span, html body #daysum .ds-sec small { color: #6a5a4c; }
 html body #daysum .ds-grid { gap: calc(var(--px) * 3) calc(var(--px) * 10); margin: calc(var(--px) * 5) 0 calc(var(--px) * 4); }
-html body #daysum .ds-grid em { color: var(--ink); }
+html body #daysum .ds-grid em { color: var(--ink); white-space: nowrap; }
+html body #daysum .ds-grid span { white-space: nowrap; }
 html body #daysum .ds-grid .neg em, html body #daysum .ds-sec .warn { color: #b3262a; }
 html body #daysum .ds-grid .pos em { color: #2f7a3e; }
 html body #daysum .ds-sec { border-top: 0; padding-top: calc(var(--px) * 4); box-shadow: inset 0 var(--px) 0 var(--en-cream-lo); }

@@ -173,7 +173,6 @@ function cabinet() {
  *  top-left corner, a chip to the iron at the bottom-left, optionally a pin-line 3 texels in. Under it the side: 2 rows
  *  of the enamel's dark edge and an ink foot. Pressed (dn): the face alone, its side gone (the CSS moves the plate down
  *  2 texels, so the face has sunk into where its side was). */
-export const PLATE = { w: 16, h: 19, slice: '5 5 8 5' };
 function plate(c, { pin = false, dn = false } = {}) {
   const S = 16, D = 2, a = art(S, S + D + 1), oy = 0;
   const inF = (x, y) => roundIn(x, y, S, S, 2);
