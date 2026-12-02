@@ -122,7 +122,9 @@ export class DressingRoom {
     this.root.dataset.from = from;
     document.body.classList.add('dressing-on');
     this.layout();
-    this.covering = false; this.ready = false; this.introDone = false; this.introT = -1;
+    // the game stops drawing at once (its canvas keeps its last frame under the salon as it fades in): the salon loads
+    // with the whole frame budget to itself
+    this.covering = true; this.ready = false; this.introDone = false; this.introT = -1;
     this.openT = 0; this.frames = 0; this.time = 0; this.lastLook = null; this.pending = null;
     const st = this.stage;
     this.loadP = st.load().then(() => {
@@ -142,7 +144,7 @@ export class DressingRoom {
       this.sfx('drOpen', 0.6);
       // the sign's lettering and the posters (people rendered by the cards' renderer): a moment after the way in
       salonArt(this.previews, st.set).then((a) => { if (this.stage === st && this.isOpen) this.art = a; else a.dispose(); }).catch((e) => console.warn('salon posters', e));
-    }).catch((e) => { console.error('salon', e); this.close(); });
+    }).catch((e) => { console.error('salon', e); this.covering = false; this.close(); });
     this.last = performance.now();
     cancelAnimationFrame(this.raf);
     const loop = (now) => {
@@ -150,7 +152,7 @@ export class DressingRoom {
       this.raf = requestAnimationFrame(loop);
       const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000));
       this.last = Math.max(this.last, now);
-      this.frame(dt);
+      if (!this.paused) this.frame(dt); // (paused: the debug hold for heavy headless shots)
     };
     this.raf = requestAnimationFrame(loop);
     g.events.emit('dressing', { open: true, from });
@@ -163,8 +165,9 @@ export class DressingRoom {
     const t0 = this.introT, t1 = (this.introT += dt);
     const at = (t) => t0 < t && t1 >= t;
     if (at(0.35)) { this.caption(true); this.say(pick(this.from === 'mirror' ? LINES.mirror : LINES.hello)); }
-    if (at(1.1)) { s.goTo('work'); this.root.classList.add('ui-on'); }
+    if (at(1.1)) s.goTo('work');
     if (at(1.75)) { s.move('push'); this.sfx('drSpin', 0.6); st.spinChair(1, 1.25); st.release(2.6); st.zoomTo(TAB_BY_ID[this.tab].focus); }
+    if (at(2.1)) this.root.classList.add('ui-on');
     if (at(2.4)) this.caption(false);
     if (at(3.2)) this.endIntro();
   }
@@ -199,7 +202,7 @@ export class DressingRoom {
     const g = this.game;
     this.isOpen = false; this.closing = false; this.covering = false; this.ready = false;
     cancelAnimationFrame(this.raf);
-    clearTimeout(this.hoverTimer); clearTimeout(this.bubbleT); clearTimeout(this.toastT); clearInterval(this.typeT);
+    clearTimeout(this.hoverTimer); this.saying = null; this.toastUntil = 0;
     this.sticky = {}; this.hover = {};
     this.S.tab = this.tab;
     this.teardown();
@@ -415,7 +418,8 @@ export class DressingRoom {
     } else if (it.kind === 'cos' || it.kind === 'none') {
       act = worn ? (it.kind === 'cos' ? '<button class="sl-btn plain" data-act="off"><span>Take off</span></button>' : '<span class="sl-btn off"><span>As you are</span></span>') : `<button class="sl-btn go" data-act="wear"><span>${it.kind === 'none' ? 'Take it off' : 'Wear it'}</span></button>`;
     } else act = worn ? '<span class="sl-btn off"><span>Wearing</span></span>' : '<button class="sl-btn go" data-act="wear"><span>Keep it</span></button>';
-    const desc = c?.desc || (it.kind === 'none' ? 'Nothing at all. A bold choice.' : it.kind === 'swatch' ? 'A colour. Change it any time, no charge.' : 'Part of your everyday look. No charge.');
+    const NONE = { hat: 'Nothing on your head. Let the hair do the talking.', face: 'Nothing over your face. Just you.', bag: 'Hands free.', shoes: 'Your own sneakers from the lane. Comfortable, and paid for.' };
+    const desc = c?.desc || (it.kind === 'none' ? NONE[it.key] || 'Nothing at all.' : it.kind === 'swatch' ? 'A colour. Change it any time, no charge.' : 'Part of your everyday look. No charge.');
     el.className = `sl-detail st-${st}${this.confirm ? ' confirm' : ''}`;
     el.innerHTML = `
       <div class="sl-d-top"><b class="sl-d-name">${esc(it.name)}</b>${R ? `<span class="sl-d-rar r-${esc(c.rarity)}" style="--rc:${R.color}">${esc(R.name)}</span>` : ''}${worn ? '<span class="sl-d-on">Wearing</span>' : ''}</div>
@@ -438,8 +442,10 @@ export class DressingRoom {
     const big = bought || rarity === 'rare' || rarity === 'ultra' || rarity === 'secret';
     // her move first (snip, brush, set it straight, the reveal), then the change lands mid-move with the beat
     const st = this.stage, s = st?.stylist;
-    const move = tab.move || 'present';
-    const lead = this.introDone && s ? ({ snip: 0.95, brush: 0.85, place: 0.7, present: 0.4 }[move] ?? 0.6) : 0;
+    let move = tab.move || 'present';
+    let lead = this.introDone && s ? ({ snip: 0.95, brush: 0.85, place: 0.7, present: 0.4 }[move] ?? 0.6) : 0;
+    // a rare piece or a purchase in the chair: she gives the chair a spin first, and it lands as you come round
+    if (big && st?.mode === 'sit' && this.introDone && s) { move = 'push'; st.spinChair(1, 0.95); lead = 0.95; this.sfx('drSpin', 0.6); }
     if (s && this.introDone) { s.move(move); this.sfx(move === 'snip' ? 'drSnip' : move === 'brush' ? 'drBrush' : 'drHover', 0.7); }
     this.pending = { t: this.time + lead, rarity, sound, big, bought, tab: tab.id, item };
     this.render();
@@ -453,7 +459,7 @@ export class DressingRoom {
     if (st.mode === 'stand' && (P.tab === 'tops' || P.tab === 'bottoms' || P.tab === 'body')) st.yawVel = 9; // a twirl
     this.moment.play({ kind: P.bought ? 'don' : P.big ? 'do' : 'go', big: P.big });
     const L = P.bought ? LINES.bought : LINES[P.tab];
-    if (L && (P.bought || Math.random() < 0.7)) setTimeout(() => { if (this.isOpen && !this.closing) this.say(pick(L)); }, 650);
+    if (L && (P.bought || Math.random() < 0.7)) this.sayAt = { t: this.time + 0.65, text: pick(L) };
   }
 
   /** Click / Enter on an item. */
@@ -616,7 +622,8 @@ export class DressingRoom {
       if (t.stand && st.mode === 'sit') { st.standUp(); this.sfx('drSpin', 0.4); }
       else if (!t.stand && st.mode === 'stand') { st.sit(); }
       st.zoomTo(t.focus);
-      if (t.pose != null) { st.poseYaw = t.pose; st.poseT = 3.5; } else st.poseYaw = null;
+      // turn to show the side that matters (your back for a bag), otherwise back round to face the room
+      if (t.pose != null) { st.poseYaw = t.pose; st.poseT = 3.5; } else { st.poseYaw = st.mode === 'sit' ? 0 : REST_YAW * 0.5; st.poseT = 1.2; }
     }
     if (focus) this.scroll.querySelector('[data-uid]')?.focus({ preventScroll: true });
   }
@@ -627,27 +634,31 @@ export class DressingRoom {
     if (!el) return;
     el.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    clearTimeout(this.toastT);
-    this.toastT = setTimeout(() => el.classList.remove('on'), 2400);
+    this.toastUntil = this.time + 2.4; // (on the salon's clock)
   }
 
-  /** Haiko says a line: floating text over her head, typed out in her 8-bit voice. */
+  /** Haiko says a line: floating text over her head, typed out in her 8-bit voice (on the salon's clock). */
   say(text) {
     const s = this.stage?.stylist, el = this.sayEl;
     if (!s || !text || !el) return;
-    const span = el.querySelector('.sl-say-t');
-    span.textContent = '';
+    el.querySelector('.sl-say-t').textContent = '';
     el.classList.add('on');
     s.talking = true;
-    const onChar = talk(s.human, { vol: 0.5 });
-    let i = 0;
-    clearInterval(this.typeT);
-    this.typeT = setInterval(() => {
-      if (!this.sayEl || i >= text.length) { clearInterval(this.typeT); if (this.stage?.stylist) this.stage.stylist.talking = false; return; }
-      span.textContent += text[i]; onChar(text[i]); i++;
-    }, 38);
-    clearTimeout(this.bubbleT);
-    this.bubbleT = setTimeout(() => { this.sayEl?.classList.remove('on'); }, 1900 + text.length * 48);
+    let onChar = () => {};
+    try { onChar = talk(s.human, { vol: 0.5 }); } catch { /* audio not ready */ }
+    this.saying = { text, t0: this.time, n: 0, onChar, until: this.time + 1.9 + text.length * 0.048 };
+  }
+  stepSay() {
+    const S = this.saying, el = this.sayEl;
+    if (!S || !el) return;
+    const n = Math.min(S.text.length, Math.floor((this.time - S.t0) / 0.038) + 1);
+    if (n > S.n) {
+      const span = el.querySelector('.sl-say-t');
+      for (let i = S.n; i < n; i++) { span.textContent += S.text[i]; try { S.onChar(S.text[i]); } catch { /* audio */ } }
+      S.n = n;
+      if (n >= S.text.length && this.stage?.stylist) this.stage.stylist.talking = false;
+    }
+    if (this.time >= S.until) { el.classList.remove('on'); this.saying = null; if (this.stage?.stylist) this.stage.stylist.talking = false; }
   }
 
   /** The stylist's name card (a bizarre-manga introduction), in and out. */
@@ -659,9 +670,10 @@ export class DressingRoom {
     if (!st) return;
     this.frames = (this.frames || 0) + 1;
     this.openT += dt; this.time += dt;
-    if (this.ready && !this.closing && this.openT > 0.5) this.covering = true;
+    this.covering = !this.closing && (this.ready || this.openT < 20); // (a salon that never loads gives the screen back)
     if (this.ready && !this.introDone && this.introT >= 0) this.intro(dt);
     if (this.pending && this.time >= this.pending.t) { const P = this.pending; this.pending = null; this.land(P); }
+    if (this.sayAt && this.time >= this.sayAt.t) { const L = this.sayAt.text; this.sayAt = null; if (!this.closing) this.say(L); }
     this.pollPad(dt);
     if (st.focus !== this.zoomShown) {
       this.zoomShown = st.focus;
@@ -670,15 +682,22 @@ export class DressingRoom {
     st.frame(dt);
     this.moment?.update(dt);
     if (this.ready && !st.noRender) this.previews.frame(dt);
+    this.stepSay();
     this.placeSay();
+    if (this.toastUntil && this.time >= this.toastUntil) { this.toastUntil = 0; this.toastEl?.classList.remove('on'); }
   }
 
   placeSay() {
     const el = this.sayEl, s = this.stage?.stylist;
     if (!el?.classList.contains('on') || !s) return;
     const p = this.stage.headScreen(s.human);
-    const w = el.offsetWidth, h = el.offsetHeight, fw = this.rect?.w || innerWidth;
-    const x = Math.round(Math.max(12, Math.min(fw - w - 12, p.x - w / 2))), y = Math.round(Math.max(64, Math.min(innerHeight - h - 80, p.y - h - 8)));
+    const w = el.offsetWidth, h = el.offsetHeight, fw = this.rect?.w || innerWidth, H = innerHeight;
+    const top = (parseFloat(this.root.style.getPropertyValue('--top-h')) || 80) + 24;
+    let x, y;
+    // over her head while she's in the picture; otherwise along the bottom of the salon, like a subtitle
+    if (!p.behind && p.x > 40 && p.x < fw - 40 && p.y > top + h * 0.5 && p.y < H - 60) { x = p.x - w / 2; y = p.y - h - 8; }
+    else { x = Math.max(24, fw * 0.5 - w / 2); y = H - h - Math.max(72, H * 0.1); }
+    x = Math.round(Math.max(12, Math.min(fw - w - 12, x))); y = Math.round(Math.max(top, Math.min(H - h - 60, y)));
     el.style.transform = `translate(${x}px, ${y}px)`;
   }
 

@@ -34,7 +34,7 @@ export const FOCUS = {
 };
 export const SHOTS = {
   // the way in: from the front corner by the counter, the whole salon, the mirror glowing at the back
-  wide: { pos: [2.45, 1.72, 2.75], look: [-0.35, 1.0, -1.45], fov: 52, free: true },
+  wide: { pos: [2.05, 1.62, 2.45], look: [-0.45, 1.05, -1.35], fov: 54, free: true },
   // over the stylist's shoulder, into the mirror
   mirror: { pos: [0.62, 1.38, 0.55], look: [-0.05, 1.22, -2.3], fov: 40, free: true },
   // the waiting area (dryers and sofa), looking back toward the chair
@@ -125,7 +125,7 @@ export class Stage {
     this.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     // you: standing (a pivot on the rug you turn on) or seated (in the chair's pivot, which spins)
     this.standPivot = new THREE.Group();
-    this.standPivot.position.copy(STAND);
+    this.standPivot.position.set(STAND.x, 0, STAND.z);
     this.scene.add(this.standPivot);
     this.mode = 'sit'; // 'sit' | 'stand' | 'moving'
     this.yaw = REST_YAW; this.yawVel = 0; this.idleT = 0; this.poseYaw = null; this.poseT = 0;
@@ -187,6 +187,7 @@ export class Stage {
     } else this.placeMe();
     if (this.mode === 'sit') { h.sit(this.seat.y); h.sitK = 1; h.sitV = 0; }
     for (let i = 0; i < 3; i++) h.update(1 / 30, {});
+    this.measureSole();
     if (opts.pop) this.squash(opts.pop === 'big' ? 0.8 : 0.55);
     return h;
   }
@@ -204,7 +205,32 @@ export class Stage {
       this.standPivot.add(h.root);
       h.root.position.set(0, 0, 0); h.root.rotation.set(0, 0, 0);
       h.sit(0); h.sitK = 0; h.sitV = 0;
+      this.measureSole();
+      h.root.position.y = this.soleY;
     }
+  }
+
+  /** Standing: lift (or lower) you so your lowest point (the soles of whatever shoes, as posed now) rests exactly on
+   *  the rug's top. */
+  measureSole() {
+    const h = this.me;
+    if (!h || this.mode !== 'stand') return;
+    const y0 = h.root.position.y;
+    h.root.position.y = 0;
+    h.root.updateWorldMatrix(true, true);
+    const base = h.root.getWorldPosition(this._v).y;
+    let low = Infinity;
+    const b = new THREE.Box3();
+    h.root.traverse((o) => {
+      if (!o.isMesh || !o.visible || !o.geometry) return;
+      if (o.isSkinnedMesh) o.computeBoundingBox(); else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.isSkinnedMesh ? o.boundingBox : o.geometry.boundingBox;
+      if (!bb || bb.isEmpty()) return;
+      b.copy(bb).applyMatrix4(o.matrixWorld);
+      low = Math.min(low, b.min.y);
+    });
+    h.root.position.y = y0;
+    this.soleY = Number.isFinite(low) ? STAND.y - (low - base) : STAND.y;
   }
 
   /** Stand up out of the chair and step onto the rug (about 0.8 s). */
@@ -322,12 +348,14 @@ export class Stage {
   framingGoal() {
     const F = FOCUS[this.focus] || FOCUS.full, P = this.bodyPoints(), H = this.height;
     let c, span;
-    if (F.part === 'head') { c = this._v3.copy(P.head); c.y += 0.04 * H / 1.7; span = 0.5 * H / 1.7; }
+    if (F.part === 'head') { c = this._v3.copy(P.head); c.y += 0.0 * H / 1.7; span = 0.74 * H / 1.7; }
     else if (F.part === 'upper') { const top = P.top.y + 0.06, bot = P.hips.y - 0.12; c = this._v3.copy(P.chest); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
     else if (F.part === 'legs') { const top = P.hips.y + 0.12, bot = P.feet.y - 0.04; c = this._v3.copy(P.hips); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
     else if (F.part === 'feet') { c = this._v3.copy(P.feet); c.y += 0.1; span = 0.44; }
     else { const top = P.top.y + 0.08, bot = Math.min(P.feet.y, this.mode === 'stand' ? 0 : P.feet.y) - 0.05; c = this._v3.copy(P.hips); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
     span = Math.max(MIN_SPAN, span * this.zoomK);
+    // seated, a two-shot: the framing leans toward Haiko at your right hand, so she's in the picture with you
+    if (this.mode === 'sit' && (F.part === 'head' || F.part === 'upper')) c.x -= (F.part === 'head' ? 0.16 : 0.22) * span;
     // the direction: out toward the room (+z), orbited a little, pitched down
     const az = F.orbit, pitch = F.pitch + (this.zoomK < 0.8 ? 0 : 0);
     const dir = this._v2.set(Math.sin(az) * Math.cos(pitch), Math.sin(pitch), Math.cos(az) * Math.cos(pitch));
@@ -416,7 +444,7 @@ export class Stage {
     }
     if (h) {
       h.root.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
-      if (this.mode === 'stand') h.root.position.y = hy;
+      if (this.mode === 'stand') h.root.position.y = hy + (this.soleY ?? 0);
       h.update(Math.min(dt, 0.05), { lookAt: this.lookAtFor(h) });
     }
     this.stylist?.update(dt);

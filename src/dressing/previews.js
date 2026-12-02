@@ -51,7 +51,7 @@ export class Previews {
     const fill = new THREE.DirectionalLight(0xd8dcff, 0.6); fill.position.set(2, 0.6, 1);
     this.scene.add(key, fill);
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 20);
-    this.ink = new THREE.MeshBasicMaterial({ color: 0x2a1428 });
+    this.ink = new THREE.MeshBasicMaterial({ color: 0x5c3c6a });
     this.lights = this.scene.children.filter((o) => o.isLight).map((l) => [l, l.intensity]);
     this.entries = new Map(); // key -> { obj, pivot, c (centre), dist, human, ready, used }
     this.cards = [];

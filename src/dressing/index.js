@@ -73,9 +73,14 @@ export function installDressing(game) {
     /** Run the salon for `sec` seconds of game time right now (drawing only the last frame): headless screenshots. */
     step: (sec = 1, dt = 1 / 30) => { const r = get(); if (!r.isOpen || !r.stage) return 0; const n = Math.max(1, Math.round(sec / dt)); for (let i = 0; i < n; i++) { r.stage.noRender = i < n - 1; r.frame(dt); } r.stage.noRender = false; return r.frames; },
     frames: () => get().frames || 0,
+    /** Hold the salon's own loop (nothing redraws until step() or pause(false)): big headless screenshots. */
+    pause: (on = true) => { get().paused = !!on; return !!on; },
     scrollTo: (uid) => { const r = get(), el = r.scroll?.querySelector(`[data-uid="${CSS.escape(uid)}"]`); if (el) r.reveal(el, true); return !!el; },
   };
-  setTimeout(() => { if (window.dbg) window.dbg.dressing = D; }, 0);
+  // (window.dbg is made by src/debug.js, which may come after the plugins: hook in whenever it's there)
+  const hook = () => { if (window.dbg && window.dbg.dressing !== D) window.dbg.dressing = D; };
+  for (const ms of [0, 1000, 4000, 12000]) setTimeout(hook, ms);
+  g.events.on('dressing', hook);
   g.dressingDebug = D;
   return api;
 }

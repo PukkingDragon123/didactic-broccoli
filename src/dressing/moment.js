@@ -39,21 +39,24 @@ export class Moment {
     sty?.strike(pick(['pose_point', 'pose_cross', 'pose_lean']));
     // the lettering beside you (and on her side too for a big one)
     const K = this.kana;
-    if (kind === 'don') K.spawn({ kind: 'don', screen: [this.room.freeCentre(0.5), 0.3], dur: 1.5, size: 1.4, sound: true, text: word || undefined });
+    if (kind === 'don') {
+      K.spawn({ kind: 'don', screen: [this.room.freeCentre(this.side > 0 ? 0.84 : 0.2), 0.2], dur: 1.5, size: 0.9, sound: true, text: word || undefined });
+      K.spawn({ kind: 'go', at: me, n: 3, dur: 1.6, side: -this.side, size: 0.9, sound: false, delay: 0.1 });
+    }
     else K.spawn({ kind, at: me, n: 3, dur: 1.7, side: this.side, size: big ? 1.15 : 0.95, sound: true });
     if (big && sty) K.spawn({ kind: kind === 'go' ? 'do' : 'go', at: sty.human, n: 3, dur: 1.6, side: -this.side, size: 0.9, sound: false, delay: 0.12 });
     // the duotone: a flash, a hold, a fade
-    st.bizGoal = 0.82;
-    this.at(0.11, () => { st.bizGoal = 0.34; });
-    this.at(big ? 0.85 : 0.6, () => { st.bizGoal = 0; });
+    st.bizGoal = 0.9;
+    this.at(0.12, () => { st.bizGoal = 0.62; });
+    this.at(big ? 0.8 : 0.6, () => { st.bizGoal = 0; });
     // the snap: a low dutch close-up from the side, cut in, eased back out (not when changes come fast)
     const doSnap = snap ?? !quick;
     if (doSnap) {
       const P = st.bodyPoints(), H = st.height;
       const c = P.head.clone(); c.y -= 0.12 * H / 1.7;
-      const side = this.side, dist = big ? 1.05 : 1.25;
+      const side = this.side, dist = big ? 1.35 : 1.3;
       const pos = new THREE.Vector3(c.x + side * 0.55 * dist, c.y - 0.28, c.z + 0.85 * dist);
-      st.shot({ pos, look: c, fov: big ? 30 : 34, roll: side * 0.17 }, { cut: true });
+      st.shot({ pos, look: c, fov: 34, roll: side * 0.17 }, { cut: true });
       this.at(big ? 0.95 : 0.75, () => st.release(5.5));
     }
     return big ? 1.2 : 0.9;

@@ -147,7 +147,7 @@ export async function salonArt(previews, set) {
     const c = document.createElement('canvas'); c.width = 448; c.height = 104;
     const g = c.getContext('2d');
     pixText(g, 'Glass Slipper', 224, 14, { size: 48, fill: '#f0c85a', shadow: '#4a2346', align: 'center' });
-    pixText(g, 'BEAUTY SALON  ·  CUTS  ·  COLOUR', 224, 74, { size: 16, fill: '#f4e8cc', align: 'center' });
+    pixText(g, 'Beauty Salon  -  Est. 1958', 224, 74, { size: 16, fill: '#f4e8cc', align: 'center' });
     const t = texOf(c);
     const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 0.4, emissive: new THREE.Color(0xffffff), emissiveMap: t, emissiveIntensity: 0.18 });
     const geo = new THREE.PlaneGeometry(1.12, 1.12 * 104 / 448);
