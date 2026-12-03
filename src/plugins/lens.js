@@ -1,6 +1,7 @@
-// The lens (src/core/lens.js) driven by the game: the Settings (state.settings.dof / .motionBlur, 0..1, default on;
-// a Settings control only has to write them and call game.applySettings()), the mode (cutscenes and the title screen are
-// shot 'cine': a wider aperture and the foreground blur) and a cutscene's own focus (c.focus, metres; c.aperture).
+// The lens (src/core/lens.js) driven by the game: the Settings (state.settings.dof / .motionBlur, 0..1; never set: both
+// off in play, the owner wants a crisp view, and cutscenes and the title keep a subtle focus, CINE_DOF; a Settings
+// control only has to write them and call game.applySettings()), the mode (cutscenes and the title screen are shot
+// 'cine': a wider aperture and the foreground blur) and a cutscene's own focus (c.focus, metres; c.aperture).
 // ?nolens in the URL turns it off (crisp audits). Debug (with ?debug / ?autotest): dbg.lens.set({ dof, motionBlur, focus, mode, aperture }), dbg.lens.stats(),
 //   dbg.lens.pick(x, y)     what is under a screen point (0..1, y down): names, distance, material
 //   dbg.lens.nan()          NaN / Inf pixels in this frame's scene buffer (before any post pass) and what is under the first
@@ -10,6 +11,7 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 const _v = new THREE.Vector3();
+const CINE_DOF = 0.6; // depth of field in cutscenes and on the title screen while the Settings slider was never touched
 
 export function install(game) {
   const R = game.renderer, o = R.lensOpts;
@@ -22,8 +24,9 @@ export function install(game) {
     const g = game, s = g.state.settings || {};
     const c = g.cutscene;
     const cine = !!(c?.active || g.titleMenu);
-    o.dof = dbgSet.dof ?? (s.dof === false ? 0 : +(s.dof ?? 1));
-    o.motionBlur = dbgSet.motionBlur ?? (s.motionBlur === false ? 0 : +(s.motionBlur ?? 1));
+    // (a save that never touched the sliders: no depth of field in play and no motion blur; one that did keeps its choice)
+    o.dof = dbgSet.dof ?? (s.dof === false ? 0 : s.dof == null ? (cine ? CINE_DOF : 0) : +s.dof);
+    o.motionBlur = dbgSet.motionBlur ?? (s.motionBlur === false ? 0 : +(s.motionBlur ?? 0));
     o.mode = dbgSet.mode ?? (cine ? 'cine' : 'game');
     // a cutscene's focus: metres, or 'look' (the distance to its look point, every frame); with none set, a cutscene
     // that drives the camera focuses on what it looks at (its subject, often off the centre of the frame) at a gentler

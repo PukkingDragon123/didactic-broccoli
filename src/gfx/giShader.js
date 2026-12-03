@@ -26,6 +26,7 @@ export const GI = {
   ggPVMin: { value: v3() }, ggPVStep: { value: v3(1, 1, 1) }, ggPVRes: { value: v3(2, 2, 2) }, ggPVBias: { value: 0.25 },
   ggBoxMin: { value: v3(1e9, 1e9, 1e9) }, ggBoxMax: { value: v3(-1e9, -1e9, -1e9) },
   ggEnvBox: { value: 0 }, ggEnvPos: { value: v3() }, ggEnvMin: { value: v3() }, ggEnvMax: { value: v3() },
+  ggShadowTaps: { value: 5 }, // the soft-shadow kernel's taps (src/gfx/sunMask.js; the renderer sets the preset's)
 };
 
 const PARS = /* glsl */`

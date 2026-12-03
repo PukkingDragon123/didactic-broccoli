@@ -1,6 +1,9 @@
-// Renderer + post-processing stack with quality presets: ink outlines + screen-space god rays from the low sun,
-// GTAO, the lens (depth of field + camera motion blur, src/core/lens.js), bloom, colour grade, neutral tone mapping,
-// FXAA, then a light sharpen and dither (no banding).
+// Renderer + post-processing stack with quality presets: the scene drawn into a multisampled target (MSAA: clean
+// geometry edges, the pixel-art textures untouched), ink outlines + screen-space god rays from the low sun, GTAO, the
+// lens (depth of field + camera motion blur, src/core/lens.js; both off in play by default, skipped when off), bloom
+// (real highlights only), a photographic grade with AgX tone mapping, FXAA on Very Low only, then a light sharpen and
+// dither (no banding). Every mipmapped texture gets anisotropic filtering, nearest-magnified pixel art included
+// (installAniso: three skips it for NearestFilter, which left floors and walls a blur at grazing angles).
 // Black-frame guard: a NaN or Inf from any one material (a zero-length normal, an over-bright emissive overflowing the
 // half-float target) is caught where the frame enters the post chain (the outline pass), at the bloom's bright-pass and
 // in the grade: left alone, the bloom's blur spread it into black squares and, through its smallest mip, black flashes
@@ -19,24 +22,25 @@ import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
 import { LightPool } from '../gfx/lightPool.js';
 import { LensPass } from './lens.js';
 import '../gfx/sunMask.js'; // shared light patch at import: no sun inside Mikawa-ya, soft tinted shadows
-import '../gfx/giShader.js'; // room light patch at import: bounce light from the probe volume, box-projected reflections
+import { GI } from '../gfx/giShader.js'; // room light patch at import: bounce light from the probe volume, box-projected reflections
 import { RoomGI } from '../gfx/roomGI.js';
 
-// The look: a bright picture-book afternoon. Gentle pastel saturation, a soft contrast curve in log space (it never
-// clips the darks), and the darkest tones lifted toward a cool lilac so nothing goes pure black.
+// The look: natural and photographic. Full saturation, a gentle filmic contrast curve in log space around mid grey,
+// real blacks (no lifted shadow floor), no chromatic aberration, almost no grain, a light lens vignette; AgX tone mapping
+// (with its "punchy" look) after it, folded into the same pass.
 const GradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     uTime: { value: 0 },
-    uVignette: { value: 0.12 },
-    uGrain: { value: 0.02 },
-    uSaturation: { value: 0.86 },
-    uContrast: { value: 0.9 },
+    uVignette: { value: 0.1 },
+    uGrain: { value: 0.004 },
+    uSaturation: { value: 1.0 },
+    uContrast: { value: 1.06 },
     uWarm: { value: 0.004 },
-    // the floor the shadows are lifted to (linear, added to the darkest tones and fading out by the mid-tones)
-    uLift: { value: new THREE.Color(0.004, 0.004, 0.005) },
+    // the floor the shadows are lifted to (linear, added to the darkest tones and fading out by the mid-tones; 0: real blacks)
+    uLift: { value: new THREE.Color(0, 0, 0) },
     uFlash: { value: new THREE.Color(0, 0, 0) },
-    uAberration: { value: 0.0006 },
+    uAberration: { value: 0 },
     uExposure: { value: 1.0 },
     // eye adaptation (AdaptPass): a 1x1 texture holding the exposure factor the eye has settled on
     tAdapt: { value: null }, uAdaptOn: { value: 0 },
@@ -60,23 +64,26 @@ const GradeShader = {
       if (uWobble > 0.001) uv += vec2(sin(vUv.y * 7.0 + uTime * 1.3), cos(vUv.x * 5.0 + uTime * 0.9)) * 0.005 * uWobble;
       vec2 c = uv - 0.5;
       float r2 = dot(c, c);
-      vec2 off = c * r2 * uAberration * 8.0;
-      vec3 col;
-      col.r = texture2D(tDiffuse, uv + off).r;
-      col.g = texture2D(tDiffuse, uv).g;
-      col.b = texture2D(tDiffuse, uv - off).b;
+      vec3 col = texture2D(tDiffuse, uv).rgb;
+      if (uAberration > 0.0) { // (off by default: it smeared the frame's edges)
+        vec2 off = c * r2 * uAberration * 8.0;
+        col.r = texture2D(tDiffuse, uv + off).r;
+        col.b = texture2D(tDiffuse, uv - off).b;
+      }
       if (uDouble > 0.001) {
         vec2 d2 = vec2(sin(uTime * 0.7), cos(uTime * 0.53) * 0.35) * 0.018 * uDouble;
         col = mix(col, texture2D(tDiffuse, uv + d2).rgb, 0.42 * min(1.0, uDouble * 1.6));
       }
       if (any(isnan(col)) || any(isinf(col))) col = vec3(0.0); // (never a NaN into the frame: see the black-frame guard)
       col *= uExposure * (uAdaptOn > 0.5 ? texture2D(tAdapt, vec2(0.5)).r : 1.0);
-      // pastel: saturation down (tired: duller still)
+      // saturation (tired: duller)
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(vec3(l), col, uSaturation * (1.0 - 0.35 * uTired));
-      // soft contrast around mid grey in log space: a power curve, so the darks are eased up, never clipped to black
-      col = 0.18 * pow(max(col, vec3(0.0)) / 0.18, vec3(uContrast));
-      // the darkest tones are lifted toward a cool lilac (no crushed blacks), fading out by the mid-tones
+      // filmic contrast around mid grey in log space: a power curve on luminance (hues and saturation kept), so the darks
+      // settle into real blacks and the highlights open up before the tone curve rolls them off
+      float lc = 0.18 * pow(max(l, 1e-5) / 0.18, uContrast);
+      col *= lc / max(l, 1e-5);
+      // (a lifted shadow floor, if a scene asks for one: added to the darkest tones, fading out by the mid-tones)
       col += uLift * (0.05 / (0.05 + l));
       // a hint of warmth in the highlights
       col += vec3(uWarm, uWarm * 0.45, -uWarm * 0.3) * smoothstep(0.15, 1.2, l);
@@ -91,30 +98,39 @@ const GradeShader = {
       col += g * uGrain * (0.35 + l * 0.5);
       gl_FragColor = vec4(col, 1.0);
     #ifdef GG_OUTPUT
-      gl_FragColor = sRGBTransferOETF(vec4(ggNeutral(gl_FragColor.rgb), 1.0));
+      gl_FragColor = sRGBTransferOETF(vec4(ggAgX(gl_FragColor.rgb), 1.0));
     #endif
     }`,
 };
-// Performance: the grade also does OutputPass's work (Khronos PBR Neutral tone mapping, then the sRGB transfer), the
-// same maths in the same order, so the frame skips one full-screen pass and one half-float target round trip.
-const NEUTRAL_GLSL = /* glsl */`
-    uniform float uToneExposure;
-    vec3 ggNeutral(vec3 color) { // (three's NeutralToneMapping, tonemapping_pars_fragment)
-      const float StartCompression = 0.8 - 0.04;
-      const float Desaturation = 0.15;
-      color *= uToneExposure;
-      float x = min(color.r, min(color.g, color.b));
-      float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
-      color -= offset;
-      float peak = max(color.r, max(color.g, color.b));
-      if (peak < StartCompression) return color;
-      float d = 1. - StartCompression;
-      float newPeak = 1. - d * d / (peak + d - StartCompression);
-      color *= newPeak / peak;
-      float g = 1. - 1. / (Desaturation * (peak - newPeak) + 1.);
-      return mix(color, vec3(newPeak), g);
+// Performance: the grade also does OutputPass's work (AgX tone mapping, then the sRGB transfer), the same maths in the
+// same order, so the frame skips one full-screen pass and one half-float target round trip. AgX is three's (Filament's
+// fit of Blender's) with Blender's "punchy" look applied after its sigmoid (uAgxPower / uAgxSat): a film-like shoulder
+// that keeps hues true in the highlights (lit signs stay red, a sunlit wall doesn't clip to flat white) and real blacks.
+const AGX_GLSL = /* glsl */`
+    uniform float uToneExposure, uAgxPower, uAgxSat;
+    float ggAgxSig(float x) { float x2 = x * x, x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232; }
+    vec3 ggAgX(vec3 color) {
+      const mat3 toR2020 = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+      const mat3 fromR2020 = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+      const mat3 inset = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+      const mat3 outset = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+      const float minEv = -12.47393, maxEv = 4.026069;
+      color = inset * (toR2020 * (color * uToneExposure));
+      color = clamp((log2(max(color, vec3(1e-10))) - minEv) / (maxEv - minEv), 0.0, 1.0);
+      color = vec3(ggAgxSig(color.r), ggAgxSig(color.g), ggAgxSig(color.b));
+      // the look (Blender's Punchy: a power, then saturation round the luminance taken before it)
+      float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+      color = pow(max(color, vec3(0.0)), vec3(uAgxPower));
+      color = luma + uAgxSat * (color - luma);
+      color = fromR2020 * pow(max(outset * color, vec3(0.0)), vec3(2.2));
+      return clamp(color, 0.0, 1.0);
     }`;
-const GradeOutputShader = { ...GradeShader, defines: { GG_OUTPUT: '' }, fragmentShader: GradeShader.fragmentShader.replace('varying vec2 vUv;', 'varying vec2 vUv;' + NEUTRAL_GLSL) };
+const GradeOutputShader = {
+  ...GradeShader,
+  uniforms: { ...GradeShader.uniforms, uAgxPower: { value: 1.35 }, uAgxSat: { value: 1.4 } },
+  defines: { GG_OUTPUT: '' },
+  fragmentShader: GradeShader.fragmentShader.replace('varying vec2 vUv;', 'varying vec2 vUv;' + AGX_GLSL),
+};
 
 // Anime-style ink outlines: edges where depth jumps (silhouettes and creases), drawn on the lit image.
 const OutlineShader = {
@@ -125,7 +141,7 @@ const OutlineShader = {
     uNear: { value: 0.05 },
     uFar: { value: 120 },
     uWidth: { value: 1.0 },
-    uStrength: { value: 0.4 },
+    uStrength: { value: 0.22 }, // (thin and subtle: a contact line where things meet, not a cartoon stroke)
     uInk: { value: new THREE.Color(0x1c1016) },
     // the line is the surface's own colour darkened through a plum ink (cartoon ink: dark on dark things, a deeper shade
     // of the colour on bright ones, never a heavy black stroke across a sunny wall)
@@ -189,9 +205,11 @@ const OutlineShader = {
 
 const _sunDir = new THREE.Vector3(), _sunP = new THREE.Vector3(), _camDir = new THREE.Vector3();
 class OutlinePass extends ShaderPass {
-  constructor(camera) { super(OutlineShader); this.camera = camera; this.sun = null; }
+  constructor(camera) { super(OutlineShader); this.camera = camera; this.sun = null; this.src = null; }
   render(renderer, writeBuffer, readBuffer, dt, mask) {
     const u = this.uniforms, cam = this.camera;
+    // (with MSAA the frame enters the post chain here, from the scene's resolved multisampled target)
+    if (this.src) readBuffer = this.src;
     u.tDepth.value = readBuffer.depthTexture;
     u.uNear.value = cam.near; u.uFar.value = cam.far;
     u.uRes.value.set(readBuffer.width, readBuffer.height);
@@ -214,8 +232,9 @@ class OutlinePass extends ShaderPass {
   }
 }
 
-// Last pass, in display space: a light contrast-adaptive sharpen (FXAA softens the pixel-art textures) and a
-// triangular dither so the sky gradients and dim interiors never band.
+// Last pass, in display space: a light contrast-adaptive sharpen (uSharp 0..1: QUALITY.sharp; firmer on the presets
+// drawn below native resolution or with FXAA, a touch with MSAA) and a triangular dither so the sky gradients and dim
+// interiors never band.
 const FinishShader = {
   uniforms: { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSharp: { value: 0.28 } },
   vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -355,6 +374,28 @@ class AdaptPass extends Pass {
   dispose() { this.lum.dispose(); for (const t of this.rt) t.dispose(); this.lumQuad.dispose(); this.adaptQuad.dispose(); }
 }
 
+// Anisotropic filtering on every mipmapped 2D texture, at the preset's level (R.aniso, read when a texture is uploaded).
+// three only sets it for textures magnified with linear filtering (WebGLTextures.setTextureParameters returns early for
+// NearestFilter), so the pixel-art floors and walls (nearest magnification, mipmapped minification) never had any and
+// smeared to a blur a few metres out at grazing angles. This hooks the context: whenever a mipmapped minification filter
+// is set on a 2D texture, the anisotropy goes with it; a texture's own higher setting is kept.
+function installAniso(R) {
+  const gl = R.renderer.getContext();
+  const ext = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+  if (!ext || gl.ggAniso) return;
+  const max = gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1;
+  R.maxAniso = max;
+  const MIP = new Set([gl.LINEAR_MIPMAP_LINEAR, gl.NEAREST_MIPMAP_LINEAR, gl.LINEAR_MIPMAP_NEAREST, gl.NEAREST_MIPMAP_NEAREST]);
+  const T2D = new Set([gl.TEXTURE_2D, gl.TEXTURE_2D_ARRAY]);
+  const pi = gl.texParameteri.bind(gl), pf = gl.texParameterf.bind(gl), A = ext.TEXTURE_MAX_ANISOTROPY_EXT;
+  gl.ggAniso = true;
+  gl.texParameteri = (target, pname, param) => {
+    pi(target, pname, param);
+    if (pname === gl.TEXTURE_MIN_FILTER && T2D.has(target) && MIP.has(param) && R.aniso > 1) pf(target, A, Math.min(max, R.aniso));
+  };
+  gl.texParameterf = (target, pname, param) => pf(target, pname, pname === A ? Math.min(max, Math.max(param, R.aniso || 1)) : param);
+}
+
 export const VM_LAYER = 4;
 // the viewmodel is depth-tested as if VM_DEPTH times closer: only clip z changes (x/y, lighting and fog stay true), so it
 // sits in front of any wall the player can touch while depth ratios (ink outlines, creases) stay exactly the same
@@ -415,12 +456,16 @@ function casterState(o) {
 // lens (src/core/lens.js; none: off): dof = background blur taps (half resolution), near = foreground blur taps in
 // cutscenes (0: none), mb = motion blur taps (full resolution, 0: none), mbScale = its exposure, farPx = the widest
 // background blur (pixels at 1080 lines, cutscene aperture; play uses about 60% of it).
+// msaa: samples of the scene's multisampled target (0: none); aa: FXAA after the grade (only where there is no MSAA: it
+// smears the pixel-art textures). aniso: anisotropic filtering level (installAniso). sharp: the finishing sharpen.
+// sunR: half the width (m) of the sun's shadow box, which follows you (src/game/Lighting.js fitSunShadow).
+// shadowTaps: PCF taps of the soft shadow kernel (src/gfx/sunMask.js; three's own is 5, noisy when wide).
 export const QUALITY = {
-  verylow: { pixelRatio: 0.6, maxPx: 0.6e6, shadows: 1024, ao: false, bloom: false, aa: true, shadowType: THREE.PCFShadowMap, shadowEvery: 4, shadowMinR: 0.5, rays: 0, sharp: 0, lights: 2, view: 0.5, crowd: 0.45, lens: null, gi: { single: true, env: false, shadow: false, ms: 1.5 }, giSoft: 2, shadowSoft: 1 },
-  low: { pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: false, ms: 2 }, giSoft: 3, shadowSoft: 1.5 },
-  medium: { pixelRatio: 1.0, maxPx: 2.1e6, shadows: 2048, ao: false, aoScale: 0.5, aoSamples: 8, bloom: true, aa: true, shadowType: THREE.PCFShadowMap, shadowEvery: 2, shadowMinR: 0.15, rays: 1, sharp: 1, lights: 5, view: 0.8, crowd: 0.8, lens: { dof: 12, near: 10, mb: 7, mbScale: 0.65, farPx: 7, nearPx: 6 }, gi: { spacing: 0.7, max: 180, ms: 2 }, giSoft: 4, shadowSoft: 2 },
-  high: { pixelRatio: 1.0, shadows: 2048, ao: true, aoScale: 0.5, bloom: true, aa: true, shadowType: THREE.PCFShadowMap, shadowEvery: 2, rays: 1, sharp: 1, lights: 6, view: 1, crowd: 1, lens: { dof: 16, near: 12, mb: 9, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.6, max: 220, ms: 2 }, giSoft: 5, shadowSoft: 2.5 },
-  ultra: { pixelRatio: 1.5, shadows: 4096, ao: true, aoScale: 1, bloom: true, aa: true, shadowType: THREE.PCFShadowMap, shadowEvery: 1, rays: 1, sharp: 1, lights: 8, view: 1.2, crowd: 1, lens: { dof: 20, near: 16, mb: 12, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.5, max: 320, ms: 2 }, giSoft: 6, shadowSoft: 3 },
+  verylow: { pixelRatio: 0.6, maxPx: 0.6e6, shadows: 1024, ao: false, bloom: false, aa: true, msaa: 0, aniso: 4, shadowType: THREE.PCFShadowMap, shadowEvery: 4, shadowMinR: 0.5, rays: 0, sharp: 0.7, lights: 2, view: 0.5, crowd: 0.45, lens: null, gi: { single: true, env: false, shadow: false, ms: 1.5 }, giSoft: 2, shadowSoft: 1, sunR: 14, shadowTaps: 5 },
+  low: { pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, msaa: 0, aniso: 8, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0.6, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: false, ms: 2 }, giSoft: 3, shadowSoft: 1.5, sunR: 16, shadowTaps: 5 },
+  medium: { pixelRatio: 1.0, maxPx: 2.1e6, shadows: 2048, ao: false, aoScale: 0.5, aoSamples: 8, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, shadowMinR: 0.15, rays: 1, sharp: 0.25, lights: 5, view: 0.8, crowd: 0.8, lens: { dof: 12, near: 10, mb: 7, mbScale: 0.65, farPx: 7, nearPx: 6 }, gi: { spacing: 0.7, max: 180, ms: 2 }, giSoft: 4, shadowSoft: 1.6, sunR: 20, shadowTaps: 8 },
+  high: { pixelRatio: 1.0, shadows: 2048, ao: true, aoScale: 0.5, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, rays: 1, sharp: 0.2, lights: 6, view: 1, crowd: 1, lens: { dof: 16, near: 12, mb: 9, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.6, max: 220, ms: 2 }, giSoft: 5, shadowSoft: 1.8, sunR: 22, shadowTaps: 12 },
+  ultra: { pixelRatio: 1.5, shadows: 4096, ao: true, aoScale: 1, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 1, rays: 1, sharp: 0.15, lights: 8, view: 1.2, crowd: 1, lens: { dof: 20, near: 16, mb: 12, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.5, max: 320, ms: 2 }, giSoft: 6, shadowSoft: 2.2, sunR: 26, shadowTaps: 16 },
 };
 
 export class Renderer {
@@ -428,16 +473,19 @@ export class Renderer {
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
     const r = this.renderer;
     r.outputColorSpace = THREE.SRGBColorSpace;
-    // Khronos PBR Neutral: true hues (the lanterns stay red, the sky stays blue) and a soft shoulder for the lit signs;
-    // the grade before it sets the bright, pastel cartoon look
-    r.toneMapping = THREE.NeutralToneMapping;
-    r.toneMappingExposure = 1.2;
+    // AgX (punchy look, folded into the grade): a filmic shoulder and toe with true hues; the exposure puts the lit
+    // mid-tones where the old Neutral curve had them
+    r.toneMapping = THREE.AgXToneMapping;
+    r.toneMappingExposure = 2.1;
+    installAniso(this);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     container.appendChild(r.domElement);
     r.domElement.id = 'game-canvas';
     this.qualityName = 'high';
     this.quality = QUALITY.high;
+    this.aniso = this.quality.aniso;
+    this.bloomThreshold = 3.2; // (src/game/Lighting.js moves it with the light: see buildComposer)
     this.composer = null;
     this.scene = null;
     this.camera = null;
@@ -447,7 +495,7 @@ export class Renderer {
     this.vignette = GradeShader.uniforms.uVignette.value; // the grade's resting vignette (Held's inspect view darkens it, then returns here)
     // the lens's options (src/core/lens.js; they survive quality changes): dof / motionBlur 0..1 (Settings), mode 'game'
     // or 'cine', focus (m, null: auto-focus on the centre of the screen), aperture (null: the mode's)
-    this.lensOpts = { dof: 1, motionBlur: 1, mode: 'game', focus: null, aperture: null };
+    this.lensOpts = { dof: 0, motionBlur: 0, mode: 'game', focus: null, aperture: null };
     this.lens = null;
     this.lightPool = new LightPool(VM_LAYER);
     this.casters = []; this.prevCasters = new Set(); this.moved = []; // shadow casters seen by this frame's walk
@@ -484,15 +532,33 @@ export class Renderer {
     // attached, such as src/jojo's impact pass, are theirs to keep and re-attach)
     for (const p of this.ownPasses || []) { try { p.dispose?.(); } catch { /* already gone */ } }
     this.lens = null;
+    this.aniso = q.aniso ?? 1;
+    GI.ggShadowTaps.value = q.shadowTaps ?? 5;
     const size = new THREE.Vector2(window.innerWidth, window.innerHeight);
-    const rt = new THREE.WebGLRenderTarget(size.x * r.getPixelRatio(), size.y * r.getPixelRatio(), { type: THREE.HalfFloatType, samples: 0 });
-    rt.depthTexture = new THREE.DepthTexture(rt.width, rt.height);
-    rt.depthTexture.type = THREE.UnsignedIntType;
+    const W = Math.round(size.x * r.getPixelRatio()), H = Math.round(size.y * r.getPixelRatio());
+    // MSAA (q.msaa): the scene and the viewmodel are drawn into their own multisampled target (resolved, colour and
+    // depth, after each draw); the post chain starts from it at the outline pass and never touches multisampled buffers
+    this.sceneRT?.dispose(); this.sceneRT = null;
+    const msaa = Math.min(q.msaa || 0, r.capabilities.maxSamples || 0);
+    if (msaa > 0) {
+      this.sceneRT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: msaa });
+      this.sceneRT.depthTexture = new THREE.DepthTexture(W, H);
+      this.sceneRT.depthTexture.type = THREE.UnsignedIntType;
+    }
+    const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 0, depthBuffer: !this.sceneRT });
+    if (!this.sceneRT) {
+      rt.depthTexture = new THREE.DepthTexture(rt.width, rt.height);
+      rt.depthTexture.type = THREE.UnsignedIntType;
+    }
     const composer = new EffectComposer(r, rt);
-    composer.addPass(new RenderPass(this.scene, this.camera));
+    const scenePass = new RenderPass(this.scene, this.camera);
+    if (this.sceneRT) { const draw = scenePass.render.bind(scenePass); scenePass.render = (rr, wb, rb, dt, mask) => draw(rr, wb, this.sceneRT, dt, mask); }
+    composer.addPass(scenePass);
     this.vmPass = new ViewmodelPass(this.scene, this.camera);
+    if (this.sceneRT) { const draw = this.vmPass.render.bind(this.vmPass); this.vmPass.render = (rr, wb, rb) => draw(rr, wb, this.sceneRT); }
     composer.addPass(this.vmPass);
     this.outline = new OutlinePass(this.camera);
+    this.outline.src = this.sceneRT;
     this.outline.uniforms.uWidth.value = Math.max(1, r.getPixelRatio());
     this.outline.rays = q.rays ?? 1;
     composer.addPass(this.outline);
@@ -502,7 +568,7 @@ export class Renderer {
       // performance: AO from the depth buffer the scene pass already drew (normals rebuilt from depth) instead of
       // drawing the whole scene a second time with a normal material (that doubled the draw calls on high / ultra).
       // The composer alternates its two targets, so the depth texture is picked up each frame from the viewmodel pass.
-      gtao.setGBuffer(composer.renderTarget2.depthTexture);
+      gtao.setGBuffer((this.sceneRT || composer.renderTarget2).depthTexture);
       const gtaoRender = gtao.render.bind(gtao);
       const k = q.aoScale && q.aoScale < 1 ? q.aoScale : 1;
       // (the upsample also runs at full resolution: one pass instead of GTAOPass's copy + blend, NaN-safe, and it keeps
@@ -543,26 +609,31 @@ export class Renderer {
     }
     this.bloom = null;
     if (q.bloom) {
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.24, 0.2, 1.15);
-      // a sun glint on glass or chrome is many times brighter than a lit sign: capped before the blur, it can't bloom into
-      // a white glowy halo (owner rule); lanterns, signs and the tubes (about 1.2 to 2.2) bloom as before
+      // only real highlights bloom, and lightly: the threshold follows the light (this.bloomThreshold, set by
+      // src/game/Lighting.js: above a sunlit white wall by day, so daylight never glows into a haze; lamps, signs and the
+      // tubes against the dark at night)
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.14, 0.25, this.bloomThreshold);
+      // a sun glint on glass or chrome is many times brighter than a lit sign: capped before the blur (a little over
+      // the threshold), it can't bloom into a white glowy halo (owner rule)
       const hp = this.bloom.materialHighPassFilter, MIX = 'gl_FragColor = mix( outputColor, texel, alpha );';
       // (and the black-frame guard: a NaN / Inf texel here would be blurred over the whole screen)
-      if (hp.fragmentShader.includes(MIX)) { hp.fragmentShader = hp.fragmentShader.replace(MIX, `if ( any( isnan( texel.rgb ) ) || any( isinf( texel.rgb ) ) ) { texel = vec4( 0.0 ); v = 0.0; alpha = 0.0; }\ntexel.rgb *= min( 1.0, 2.2 / max( v, 1e-4 ) );\n${MIX}`); hp.needsUpdate = true; }
+      if (hp.fragmentShader.includes(MIX)) { hp.fragmentShader = hp.fragmentShader.replace(MIX, `if ( any( isnan( texel.rgb ) ) || any( isinf( texel.rgb ) ) ) { texel = vec4( 0.0 ); v = 0.0; alpha = 0.0; }\ntexel.rgb *= min( 1.0, ( luminosityThreshold + 1.2 ) / max( v, 1e-4 ) );\n${MIX}`); hp.needsUpdate = true; }
       composer.addPass(this.bloom);
     }
-    // (the grade folds in the output transform when it is the standard one: Neutral tone mapping to sRGB)
-    const fold = r.toneMapping === THREE.NeutralToneMapping && r.outputColorSpace === THREE.SRGBColorSpace;
+    // (the grade folds in the output transform when it is the standard one: AgX tone mapping to sRGB)
+    const fold = r.toneMapping === THREE.AgXToneMapping && r.outputColorSpace === THREE.SRGBColorSpace;
     this.grade = new ShaderPass(fold ? GradeOutputShader : GradeShader);
     this.grade.material.toneMapped = false;
     this.grade.uniforms.uAdaptOn.value = 0;
     this.gradeOutput = fold;
     composer.addPass(this.grade);
     if (!fold) composer.addPass(new OutputPass());
-    if (q.aa) composer.addPass(new FXAAPass());
+    // (FXAA only where there is no MSAA: Very Low)
+    if (q.aa && !this.sceneRT) composer.addPass(new FXAAPass());
     this.finish = null;
     if (q.sharp) {
       this.finish = new ShaderPass(FinishShader);
+      this.finish.uniforms.uSharp.value = q.sharp;
       composer.addPass(this.finish);
     }
     r.shadowMap.type = q.shadowType || THREE.PCFShadowMap;
@@ -612,6 +683,7 @@ export class Renderer {
     this.renderer.setSize(w, h);
     if (this.camera) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
     if (this.composer) this.composer.setSize(w, h);
+    if (this.sceneRT && this.composer) this.sceneRT.setSize(this.composer.renderTarget1.width, this.composer.renderTarget1.height);
     if (this.finish) { const pr = this.renderer.getPixelRatio(); this.finish.uniforms.uRes.value.set(w * pr, h * pr); }
   }
 
@@ -726,6 +798,9 @@ export class Renderer {
     this.lightPool.update(s, this.camera, dt);
     this.updateShadows();
     const gu = this.grade.uniforms, fx = this.fx;
+    // (the lens costs nothing while depth of field and motion blur are both off: its passes are skipped)
+    if (this.lens) { const o = this.lensOpts; this.lens.enabled = (o.dof ?? 0) > 0.001 || (o.motionBlur ?? 0) > 0.001; if (!this.lens.enabled) this.lens.havePrev = false; }
+    if (this.bloom) this.bloom.threshold = this.bloomThreshold;
     gu.uTime.value = time;
     gu.uToneExposure.value = this.renderer.toneMappingExposure;
     gu.uTired.value = fx.tired; gu.uLid.value = fx.lid; gu.uDouble.value = fx.double; gu.uWobble.value = fx.wobble;

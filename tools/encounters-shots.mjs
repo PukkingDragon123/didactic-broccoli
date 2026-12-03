@@ -34,7 +34,7 @@ try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = cre
 const root = resolve(import.meta.dirname, '..');
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.js'), server: { port: 0, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' });
 await server.listen();
-const url = `http://127.0.0.1:${server.httpServer.address().port}/index.html?autotest&q=medium`;
+const url = `http://127.0.0.1:${server.httpServer.address().port}/index.html?autotest&q=${process.env.ENC_Q || 'medium'}`; // ENC_Q=low: lighter, for a busy shared machine
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const pg = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 const logs = [];

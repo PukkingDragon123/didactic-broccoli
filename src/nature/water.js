@@ -32,7 +32,7 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
     uFoam: { value: new THREE.Color(foam) }, uPx: { value: px }, uWaves: { value: waves }, uCurrent: { value: current },
     ...mir.uniforms,
   };
-  m.userData.water = u;
+  m.userData.water = u; m.userData.mirrorRT = mir.target;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader

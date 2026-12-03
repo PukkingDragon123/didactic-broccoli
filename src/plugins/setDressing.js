@@ -3,7 +3,7 @@
 // through, all real models: Poly Haven CC0 furniture and props converted with lowpix (art/lowpix/world/world.json, the
 // `dc_*` items) and the existing library (Poly Haven CC0 / Sketchfab CC BY conversions and our own); credits in
 // CREDITS.md. Survey, ranking and before / after shots: shots/decor/ (tools/decor-views.mjs).
-//   outside   model-only props (src/data/props/decor.js) through the town's prop instancer, like src/plugins/worldDressing.js:
+//   outside   model-only props (src/data/props/decor.js) through the town's prop instancer (as in worldDressing.js):
 //             one InstancedMesh per model, culled to the view (src/world/propCull.js), the small things physical
 //             (src/game/PropPhysics.js); behind the near-side houses they go in the town's 'park' zone (hidden from
 //             the lane). Big things block the player. Never on a walking line, a door, a gate or a machine slot.
@@ -25,32 +25,34 @@ export const DECOR_OFF = typeof location !== 'undefined' && /[?&]nodecor\b/.test
 const P_ = { zone: 'park' }, PB = { zone: 'park', block: true };
 const OUTSIDE = [
   // ---- 1, 2. the railway underpasses (x 26..36 each side, mirrored): their mouths are lit for a few metres, then pitch
-  // black. Bicycles parked on the raised walkway behind the rail (z 11.65..12.6, y 0.2), a cable cabinet at its back
-  // wall, a cluster of meters high on the south wall (the walkers brush that wall: nothing on its floor)
+  // black. Two old bicycles parked end to end against the back of the raised walkway behind the rail (z 11.65..12.6,
+  // y 0.2; the westbound walkers keep to z < 11.9), a cable cabinet further in, a meter box high on the south wall (the
+  // eastbound walkers brush that wall: nothing on its floor)
   ...[-1, 1].flatMap((sx) => [
-    ['mamachari', sx * 27.25, 0.2, 12.14, sx * H],
-    ['bicycle', sx * 29.05, 0.2, 12.2, -sx * H + 0.05, { scale: 0.95 }],
-    ['dcx_utility_box', sx * 30.45, 0.2, 12.37, PI],
+    ['bicycle', sx * 27.4, 0.2, 12.36, sx > 0 ? PI + 0.03 : 0.03],
+    ['bicycle', sx * 29.5, 0.2, 12.37, sx > 0 ? 0.04 : PI - 0.04, { scale: 0.95 }],
+    ['dcx_utility_box', sx * 30.95, 0.2, 12.37, PI],
     ['dcx_elec_meter', sx * 27.9, 1.95, 6.64, 0],
   ]),
-  // ---- 7. the west end of the lane: an ashtray stand by the tobacco shop, a bicycle against the block wall short of the
-  // underpass, a cone at its mouth; across the road a scooter and pot plants by the house
+  // ---- 11. the west end of the lane: an ashtray stand by the tobacco shop, a bicycle against the block wall short of
+  // the underpass (clear of the mailbox), a cone at its mouth; across the road a scooter and a vegetable box by the house
   ['dcx_ashtray_stand', -21.3, 0, 5.62, 0.2, { block: true }],
-  ['mamachari', -23.2, 0, 5.78, H + 0.05, { block: true }],
+  ['mamachari', -23.95, 0, 5.78, H + 0.05, { block: true }],
   ['dcx_cone', -25.5, 0, 5.85, 0.3],
-  ['scooter', -24.35, 0, 14.3, -H + 0.12, { block: true }],
-  ['lp_plant_pot2', -25.3, 0, 14.6, 0.3, { scale: 0.8, block: true }],
+  ['scooter', -21.85, 0, 14.25, -H + 0.12, { block: true }],
   ['dcx_styro_box', -22.95, 0, 14.66, PI, { block: true }],
-  // ---- 8. the east end: pot plants and a planter in front of the bamboo fence, a cone at the underpass mouth
-  ['lp_plant_pot1', 23.45, 0, 5.62, 0.4, { scale: 0.85, block: true }],
-  ['dc_planter_wood', 24.65, 0, 5.56, 0, { block: true }],
-  ['dcx_pot_small', 24.35, 0.06, 5.56, 0.6],
-  ['dcx_pot_small', 24.95, 0.06, 5.55, -0.4],
-  ['dcx_cone', 25.5, 0, 5.85, -0.5],
-  // ---- 3. the passage (alley A2, x 9.8..11.3): a 0.9 m walk kept clear down the middle. West side (NE1, on the drain
+  // ---- 12. the east end: a pot plant and a plant bench of pots in front of the bamboo fence, a cone at the underpass
+  // mouth
+  ['lp_plant_pot1', 23.35, 0, 5.62, 0.4, { scale: 0.85, block: true }],
+  ['dcx_plant_bench', 24.45, 0, 5.48, 0, { block: true }],
+  ['dcx_pot_small', 23.95, 0.66, 5.49, 0.6],
+  ['dcx_clay_pot', 24.42, 0.66, 5.48, -0.4, { scale: 0.9 }],
+  ['dcx_cactus_pot', 24.88, 0.66, 5.47, 0.3, { scale: 0.85 }],
+  ['dcx_cone', 25.42, 0, 5.85, -0.5],
+  // ---- 6. the passage (alley A2, x 9.8..11.3): a 0.9 m walk kept clear down the middle. West side (NE1, on the drain
   // lids, y 0.012): pots, a cactus bowl, the bucket set and a broom by the twin-tub, bottle crates at the turn; east
   // side (NE2): two styrofoam vegetable boxes under the cat's window, a bucket by the AC; pot plants on the low walls
-  ['lp_plant_pot2', 10.06, 0.012, 1.0, 0.7, { ...PB, scale: 0.82 }],
+  ['lp_plant_pot2', 10.04, 0.012, 1.0, 0, { ...PB, scale: 0.68 }],
   ['dcx_clay_pot', 9.98, 0.012, 0.42, 0.3, P_],
   ['dcx_cactus_pot', 10.0, 0.012, 0.08, 1.1, P_],
   ['dc_rubber_boots', 10.0, 0.012, -0.62, H, { ...P_, scale: 0.8 }],
@@ -58,56 +60,56 @@ const OUTSIDE = [
   ['dcx_broom', 9.87, 0.012, -3.42, H + 0.08, P_],
   ['lp_crate_plastic', 10.0, 0.012, -3.95, 0.06, PB],
   ['lp_crate_plastic', 10.0, 0.276, -3.96, -0.08, P_],
-  ['dcx_styro_box', 11.14, 0, 3.0, -H, PB],
-  ['dcx_styro_box', 11.14, 0, 2.5, -H + 0.05, PB],
-  ['gg_bucket', 11.12, 0, -2.4, 0.6, PB],
+  ['dcx_styro_box', 11.07, 0, 3.0, -H, PB],
+  ['dcx_styro_box', 11.07, 0, 2.48, -H + 0.03, PB],
+  ['gg_bucket', 11.03, 0, -2.4, 0, PB],
   ['dcx_pot_small', 9.725, 1.37, 4.72, 0.2, P_],
   ['dcx_cactus_pot', 9.725, 1.37, 4.28, 0.9, { ...P_, scale: 0.7 }],
   ['dcx_clay_pot', 9.725, 1.37, 3.86, -0.3, { ...P_, scale: 0.8 }],
   ['dcx_bonsai', 9.725, 1.37, 2.0, H, { ...P_, scale: 0.55 }],
   ['dcx_pot_small', 11.375, 1.37, 4.6, 1.3, P_],
   ['dcx_clay_pot', 11.375, 1.37, 4.2, 0.4, { ...P_, scale: 0.8 }],
-  // ---- 4. the plaza by the vending machines: a bench against NE2's back-garden wall, an ashtray stand by the can
+  // ---- 7. the plaza by the vending machines: a bench against NE2's back-garden wall, an ashtray stand by the can
   // bin, a pot plant in the corner of the turn, the can recycling cage beside the machines
   ['dcx_engawabench', 14.3, 0, -3.79, PI, PB],
   ['dcx_ashtray_stand', 12.75, 0, -3.73, 0.3, PB],
   ['lp_plant_pot1', 11.78, 0, -3.8, 0.9, { ...PB, scale: 0.95 }],
-  ['recycle_cage', 16.12, 0, -6.15, -H, PB],
-  // ---- 5. the back street (z -19.95..-17.75): its middle stays clear (the villa's gate, Rohan's walk). Along the villa's
-  // wall: a plant bench with pots, two styrofoam vegetable boxes, the bins and the bags out for collection by the
-  // pole; along the park fence: bicycles at the park exit; at the dead end, cones and dumped tyres by the barricade
+  ['recycle_cage', 16.12, 0, -6.35, -H, PB],
+  // ---- 4, 5. the back street (z -19.95..-17.75): its middle stays clear (the villa's gate, Rohan's walk). Along the
+  // villa's wall: a plant bench with pots, its watering can and stool, two styrofoam vegetable boxes, the bin, a tied
+  // bundle of cardboard and the bags out for collection by the pole; along the park fence: bicycles at the park exit, a
+  // chair; at the dead end, cones, dumped tyres, a tub and a box of junk by the barricade
   ['dcx_plant_bench', 13.05, 0.012, -19.79, 0, PB],
   ['dcx_pot_small', 12.55, 0.672, -19.8, 0.4, P_],
   ['dcx_clay_pot', 12.98, 0.672, -19.79, 1.2, { ...P_, scale: 0.9 }],
   ['dcx_cactus_pot', 13.45, 0.672, -19.8, 0.2, { ...P_, scale: 0.85 }],
-  ['dc_water_jar', 11.92, 0.012, -19.69, 2.1, PB],
-  ['dcx_styro_box', 14.95, 0.012, -19.79, 0.04, PB],
-  ['dcx_styro_box', 15.42, 0.012, -19.79, -0.05, PB],
-  ['lp_bin_metal', 17.62, 0, -19.74, 0.3, PB],
-  ['dcx_trash_bag', 19.5, 0, -19.73, 0.6, P_],
-  ['dcx_trash_bag_b', 19.86, 0, -19.72, 2.4, P_],
-  ['dcx_trash_bag', 19.68, 0, -19.42, -0.8, { ...P_, scale: 0.85 }],
-  ['mamachari', 20.1, 0, -18.04, -H + 0.04, PB],
-  ['bicycle', 22.35, 0, -17.98, PI + 0.05, PB],
-  ['dcx_cone', 24.95, 0, -19.55, 0.4, P_],
-  ['dcx_cone', 24.95, 0, -18.15, -0.2, P_],
-  ['gg_tyres', 24.05, 0, -17.98, 0.3, PB],
-  ['dc_monobloc', 23.25, 0, -17.97, PI + 0.25, PB],
+  ['dc_water_jar', 11.92, 0.012, -19.66, 0.1, PB],
+  ['dcx_watering_can', 12.4, 0.012, -19.48, H + 0.1, P_],
+  ['dc_stool', 14.22, 0.012, -19.62, 0.3, PB],
+  ['dcx_styro_box', 14.95, 0.012, -19.72, 0.04, PB],
+  ['dcx_styro_box', 15.42, 0.012, -19.72, -0.05, PB],
+  ['lp_bin_metal', 18.3, 0, -19.66, 0.1, PB],
+  ['dcx_cardboard_bundle', 18.85, 0.012, -19.7, 0.05, P_],
+  ['dcx_trash_bag', 19.33, 0.012, -19.68, 0.3, P_],
+  ['dcx_trash_bag_b', 19.82, 0.012, -19.69, 0.2, P_],
+  ['mamachari', 20.15, 0, -18.12, -H + 0.02, PB],
+  ['bicycle', 22.2, 0, -18.04, PI + 0.02, PB],
+  ['dc_monobloc', 23.62, 0, -18.15, PI + 0.25, PB],
+  ['gg_tyres', 24.55, 0, -18.12, 0.3, PB],
+  ['dcx_cone', 25.3, 0, -18.2, -0.2, P_],
+  ['dcx_cone', 25.3, 0, -19.6, 0.4, P_],
   ['dc_tub_wood', 22.55, 0, -19.55, 0.4, { ...PB, scale: 0.8 }],
-  ['dcx_junk_box', 24.7, 0, -19.5, 0.15, PB],
-  // ---- 6. the vacant lot (not walkable): oil drums against the railway wall, crates, a worker's chair facing the pipes,
-  // sandbags, a dumped fridge and a box of junk at the back
+  ['dcx_junk_box', 24.62, 0, -19.5, 0.15, PB],
+  // ---- 3. the vacant lot (not walkable): oil drums against the railway wall, crates, a worker's chair facing the pipes,
+  // an old car under a cover parked across the back and a dumped fridge beside it
   ['dc_drum_blue', 25.5, 0.01, -21.2, 0.4, P_],
-  ['dc_drum_plastic', 24.88, 0.01, -21.38, -0.6, P_],
+  ['dc_drum_plastic', 24.75, 0.01, -21.38, -0.6, P_],
   ['lp_crate_plastic', 20.78, 0.01, -22.4, 0.1, P_],
   ['lp_crate_plastic', 20.78, 0.274, -22.42, -0.06, P_],
   ['lp_crate_plastic2', 21.3, 0.01, -22.5, 0.25, P_],
   ['dcx_chair_folding', 22.05, 0.01, -21.35, PI - 0.5, P_],
-  ['dcx_sandbag', 23.35, 0.01, -27.6, 0.05, P_],
-  ['dcx_sandbag', 23.65, 0.01, -27.6, -0.04, P_],
-  ['dcx_sandbag', 23.5, 0.16, -27.58, 0.1, P_],
-  ['dcx_fridge_old', 24.4, 0.01, -27.5, 0.15, P_],
-  ['lp_crate_wood', 22.62, 0.01, -27.65, 0.1, P_],
+  ['dc_covered_car', 23.7, 0.01, -26.2, H, { ...P_, shadow: true }],
+  ['dcx_fridge_old', 20.85, 0.01, -26.6, 0.2, P_],
 ];
 
 // ------------------------------------------------------------------ inside
@@ -117,9 +119,9 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const B_ = { block: true };
 const INSIDE = {
   // ---- 10. Ramen Yamada (src/places/ramen/Ramen.js; room x -3..3, z -2.5..2.5, the customers' side z > -0.2, the door
-  // x 1.45..2.35 in the front wall): a red waiting bench (magazines under it) and a shelf of comics along the bare front wall (a radio on top),
-  // the kitchen benches stocked (rice cooker, flask, stock pot, kettle, jars and teapot on top; crates and noodle boxes
-  // on the low shelves), a wall shelf of pickle jars over the washing-up table
+  // x 1.45..2.35 in the front wall): a red waiting bench (magazines under it) and a shelf of comics along the bare front
+  // wall (a radio on top), the kitchen benches stocked (rice cooker, flask, stock pot, kettle, jars and teapot on top;
+  // crates and noodle boxes on the low shelves), a wall shelf of pickle jars over the washing-up table
   ramen: {
     origin: V3(120, 0, -80),
     items: [
@@ -138,10 +140,10 @@ const INSIDE = {
       ['mk_jar_pickle', -2.85, 1.7, -1.38, 0.3], ['mk_jar_pickle', -2.84, 1.7, -1.18, -0.4], ['mk_jar_ramen', -2.86, 1.7, -0.98, 0], ['mk_jar_ramen', -2.85, 1.7, -0.86, 0.5], ['teapot_jp', -2.84, 1.7, -0.62, 1.2],
     ],
   },
-  // ---- 11. the annex, once it's renovated (src/growth/annex/Annex.js; x -2.45..2.45, z -2.9..2.9, six machine spots on
-  // the left and back walls, the old counter at the front right): a plant in the back corner, a broom and a dustpan by
-  // the back door, a pot plant and the fire extinguisher box by the shutter, a clock over the back spots, a radio on the
-  // counter
+  // ---- 9. the annex, once it's renovated (src/growth/annex/Annex.js; x -2.45..2.45, z -2.9..2.9, six machine spots on
+  // the left and back walls, the old counter at the front right): a plant in the back corner under an old painting, a
+  // broom and a dustpan by the back door, a pot plant and the fire extinguisher box by the shutter, a clock over the back
+  // spots, a radio on the counter
   annex: {
     origin: V3(175, 0, -70),
     when: (g) => !!g.growth?.annex?.open,
@@ -152,11 +154,12 @@ const INSIDE = {
       ['plant_pot2', -2.2, 0, 2.55, 0.5, { h: 0.55, block: true }],
       ['fire_box', -2.22, 0.95, 2.77, PI],
       ['pendulum_clock', 0.05, 1.86, -2.84, 0],
+      ['dc_frame_painting', -1.55, 1.45, -2.89, 0],
       ['radio_old', 1.32, 0.881, 2.62, PI + 0.2],
     ],
   },
 };
-// ---- 12. the Kaikan floors (src/growth/mall/; zone-local x -13..13, z -9..9; machines line the walls and the player's
+// ---- 8. the Kaikan floors (src/growth/mall/; zone-local x -13..13, z -9..9; machines line the walls and the player's
 // spots, the islands, escalators, lift and centrepiece keep their room): pot plants in the gaps between the machine
 // runs and either side of the window benches, a bin and an ashtray stand by the escalator foot, and on 1F a rest corner
 // under the display window (a bench between two plants, a bin) and plants by the info counter
@@ -207,7 +210,8 @@ function dressOutside(game) {
     if (!hasProp(id)) continue;
     if (doors.some((p) => Math.abs(p.x - x) < 0.75 && Math.abs(p.z - z) < 0.9)) { console.warn('setDressing: spot by a door skipped', id, x, z); continue; }
     town.prop(id, x, y, z, ry, { block: o.block, scale: o.scale, zone: o.zone ?? null, pad: o.pad });
-    placed.push({ where: 'outside', id, x, y, z, name: 'props:' + id });
+    const sz = propSize(id), sc = o.scale || 1;
+    placed.push({ where: 'outside', id, x, y, z, ry, hx: sz.x * sc / 2, hz: sz.z * sc / 2, name: 'props:' + id });
     if (o.shadow) shadowed.add('props:' + id);
     n++;
   }
@@ -237,7 +241,8 @@ function dressInside(game, where, spec) {
     if (!LP_WORLD[id]) continue;
     const s = scaleOf(id, o);
     L.add(id, O.x + x, O.y + y, O.z + z, { ry, s });
-    placed.push({ where, id, x: O.x + x, y: O.y + y, z: O.z + z, name: 'lp:lowpix/world/' + id });
+    const sz = LP_WORLD[id].size;
+    placed.push({ where, id, x: O.x + x, y: O.y + y, z: O.z + z, ry, hx: sz[0] * s / 2, hz: sz[2] * s / 2, name: 'lp:lowpix/world/' + id });
     if (o.block) {
       const [ex, ez] = footprint(id, s, ry, o.pad ?? 0.03);
       mine.add(pl.addObstacle(O.x + x - ex, O.x + x + ex, O.z + z - ez, O.z + z + ez, 'decor:' + where));
@@ -278,13 +283,17 @@ function audit(game) {
     return { id, x, y, z, x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, y1: y + sz.y * s };
   });
   const hit = (a, b) => a.x0 < b.x1 - tol && a.x1 > b.x0 + tol && a.z0 < b.z1 - tol && a.z1 > b.z0 + tol;
+  // the lane walkers (src/world/Pedestrians.js spawn): eastbound z 6.75..7.55 (a partner 0.62 further out), westbound
+  // z 11.0..11.9 (a partner 0.62 further in), tunnel to tunnel; 0.25 m for the body
+  const bands = [[6.75 - 0.25, 7.55 + 0.62 + 0.25], [11.0 - 0.62 - 0.25, 11.9 + 0.25]], LX = 35;
   for (const a of items) {
     for (const o of game.player.obstacles) {
+      if (a.y >= 1.0) break; // (on a wall top, hung on a wall: above the walls' and machines' footprints)
       if (mine.has(o) || !o.enabled || o.maxX - o.minX > 30 || o.maxZ - o.minZ > 30) continue;
       if (hit(a, { x0: o.minX, x1: o.maxX, z0: o.minZ, z1: o.maxZ })) out.push(`${a.id} @${a.x},${a.z} in obstacle ${o.tag || ''} [${o.minX.toFixed(2)},${o.maxX.toFixed(2)}]x[${o.minZ.toFixed(2)},${o.maxZ.toFixed(2)}]`);
     }
     for (const b of items) if (b !== a && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${a.id} @${a.x},${a.z} overlaps ${b.id} @${b.x},${b.z}`);
-    for (const l of town.lanes || []) for (const dz of [-0.62, 0, 0.62]) if (a.x1 > l.x0 && a.x0 < l.x1 && a.z0 < l.z + dz + 0.28 && a.z1 > l.z + dz - 0.28) { out.push(`${a.id} @${a.x},${a.z} on the walkers' line z ${(l.z + dz).toFixed(2)}`); break; }
+    if (a.y < 1.9) for (const [z0, z1] of bands) if (a.x1 > -LX && a.x0 < LX && a.z0 < z1 && a.z1 > z0) out.push(`${a.id} @${a.x},${a.z} in the walkers' band z ${z0.toFixed(2)}..${z1.toFixed(2)}`);
   }
   // the NPC walks (town.paths) and standing spots: 0.3 m of room round each
   const segs = Object.entries(town.paths || {}).flatMap(([k, P]) => P.slice(1).map((b, i) => [k, P[i], b]));
@@ -304,6 +313,7 @@ function audit(game) {
   const ims = [];
   game.scene.traverse((o) => { if (o.isInstancedMesh && o.geometry) ims.push(o); });
   for (const im of ims) {
+    if (/tree|sakura|foliage|grass|bush|hedge/i.test(im.name)) continue; // (a canopy's box overhangs everything under it)
     const pid = im.name.replace(/^props:/, '').replace(/[@:].*$/, ''), own = ids.has(pid) ? items.filter((a) => a.id === pid) : null;
     if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
     const base = bases.get(im), n = base ? base.length / 16 : im.count;
@@ -323,13 +333,13 @@ function audit(game) {
   return out;
 }
 
-/** Float check: a short ray down from just above each piece's base (its centre and four points round it) must meet
+/** Float check: a short ray down from just above each piece's base (its centre, four points round it, its corners) must meet
  *  something within 4 cm (the ground, a shelf, a wall top), or a ray sideways must meet a wall within 6 cm (things hung
  *  on walls). Pieces at ground level (y 0) stand on the ground. Returns one line per piece that hangs in the air. */
 function floatCheck(game, where = null) {
   const out = [], ray = new THREE.Raycaster(), V = THREE.Vector3, hits = [];
   // every culled instance back in its buffer for the check (the culler rewrites them on the next frame)
-  for (const e of game.garage?.town?.cull?.list || []) { e.im.instanceMatrix.array.set(e.base); e.im.count = e.base.length / 16; e.im.instanceMatrix.needsUpdate = true; e.im.boundingSphere = null; e.shown = null; }
+  for (const e of game.garage?.town?.cull?.list || []) { e.im.instanceMatrix.array.set(e.base); e.im.count = e.base.length / 16; e.im.visible = true; e.im.instanceMatrix.needsUpdate = true; e.im.boundingSphere = null; e.shown = null; }
   const roots = [];
   game.scene.traverseVisible((o) => { if ((o.isMesh || o.isInstancedMesh) && !o.isSkinnedMesh && o.geometry) roots.push(o); });
   const self = (h, p) => {
@@ -342,8 +352,10 @@ function floatCheck(game, where = null) {
   for (const p of placed) {
     if (where && p.where !== where) continue;
     if (p.y < 0.001) continue;
-    const r = 0.06, down = new V(0, -1, 0);
-    const pts = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].map(([dx, dz]) => new V(p.x + dx, p.y + 0.03, p.z + dz));
+    const r = 0.06, down = new V(0, -1, 0), c = Math.cos(p.ry || 0), sn = Math.sin(p.ry || 0);
+    const ax = Math.max(0, (p.hx || 0) - 0.03), az = Math.max(0, (p.hz || 0) - 0.03); // (the base's corners: a crate stacked on a crate rests on its rim)
+    const pts = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [ax, az], [-ax, az], [ax, -az], [-ax, -az]]
+      .map(([dx, dz]) => new V(p.x + dx * c + dz * sn, p.y + 0.03, p.z - dx * sn + dz * c));
     if (pts.some((o) => cast(o, down, 0.07, p))) continue;
     const side = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => cast(new V(p.x, p.y + 0.1, p.z), new V(dx, 0, dz), 0.45, p));
     if (side) continue;

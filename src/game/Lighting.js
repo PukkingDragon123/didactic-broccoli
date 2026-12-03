@@ -5,6 +5,11 @@
 // only intensities, colours and uniforms change. No light is ever added, removed or hidden at runtime, so switching
 // lamps never recompiles a shader. The per-frame part is just the dim / flicker multipliers.
 //
+// The natural look: outdoors the sky itself is the ambient light and what glossy things reflect (src/gfx/skyEnv.js,
+// re-rendered as the sky changes), with the hemisphere fill turned down (OUT_HEMI) so shade reads as shade; indoors (the
+// garage, the museum, every off-map room) the baked room probe stays the environment. The sun's shadow box follows you
+// (fitSunShadow): crisp shadows across the whole lane near you, not just around the garage.
+//
 // It also brings up the shop simulation (src/sim/: game.clock, calendar, bills, progress, sim) as soon as the world
 // exists, so every later system can rely on it.
 import * as THREE from 'three';
@@ -12,11 +17,17 @@ import { glowUniform } from '../voxel/materials.js';
 import { skyLook } from '../sim/sky.js';
 import { createSim } from '../sim/index.js';
 import { GARAGE } from '../world/Garage.js';
+import { SkyEnv } from '../gfx/skyEnv.js';
 
 const GOLDEN = new THREE.Vector3(-5.5, 5.2, 14).sub(new THREE.Vector3(0.5, 0, 0)).normalize(); // the original low sun
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _c2 = new THREE.Color();
 const MOON = new THREE.Color(0x8ea8e8);
 const ROOM_KEY = new THREE.Vector3(0.35, 1, 0.5).normalize(); // inside a room: the lamp's light on people and hands
+// outdoors: the share of the sky look's hemisphere fill that stays (the sky environment carries the rest of the sky's
+// light, from the right directions), and the sky environment's strength
+const OUT_HEMI = 0.42, OUT_ENV = 0.55;
+const SUN_DIST = 60, SUN_SNAP = 2.5; // the sun's distance from its shadow box's centre; how far you walk before the box moves
+const _f = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 
 export class Lighting {
   constructor(game) {
@@ -33,6 +44,9 @@ export class Lighting {
     this.moonDir = new THREE.Vector3(0.5, 0.6, -0.6).normalize();
     this.twinkle = 0;
     this.shaftK = 1; // god rays: 1 under the open sky, 0 in the van or an interior (update)
+    this.skyEnv = null; this.indoorEnv = null; this.forceEnv = true; // the sky's light (src/gfx/skyEnv.js), the room probe
+    this.outK = 1; // 1 out under the sky, 0 inside (eased)
+    this.box = new THREE.Vector3(NaN, 0, NaN); // the sun's shadow box centre (fitSunShadow)
     createSim(game);
   }
 
@@ -51,7 +65,7 @@ export class Lighting {
   flicker(dur = 0.6) { this.flickerT = Math.max(this.flickerT, dur); }
   dim(on, speed = 4) { this.dimTarget = on ? 1 : 0; this.dimSpeed = speed; }
   /** Recompute the time-of-day look on the next frame (after a time skip). */
-  refresh() { this.skyT = 0; }
+  refresh() { this.skyT = 0; this.forceEnv = true; }
 
   /** The time-of-day look (4 Hz). */
   updateSky() {
@@ -77,15 +91,24 @@ export class Lighting {
     g.garage.town?.applySky?.({ ...L, sunDir: this.sunDir, moonDir: this.moonDir, sunK: Math.min(1, S.sunI / 2.6), moonK: Math.min(1, L.night * 1.2), twinkle: this.twinkle, power });
     // fog, sky behind everything
     const fog = g.scene.fog;
-    if (fog) { fog.color.copy(L.fog); fog.near = 25 - 7 * L.night; fog.far = 110 - 20 * L.night; }
+    // (aerial perspective, not a milky haze: clear by day, closing in a little at dusk and night)
+    if (fog) { fog.color.copy(L.fog); fog.near = 32 - 10 * L.night; fog.far = 175 - 55 * L.night; }
     if (g.scene.background?.isColor) g.scene.background.copy(L.fog);
     // god rays from the sun only, in its colour
     const r = g.renderer;
     if (r.outline) {
       r.outline.uniforms.uShaftCol.value.copy(L.sun).lerp(_c.setRGB(1, 0.72, 0.42), 0.5);
-      this.shaftBase = 0.75 * Math.min(1, S.sunI / 2.6) * (S.sunI >= S.moonI * 4 ? 1 : 0); // (faded per frame in update)
+      this.shaftBase = 0.4 * Math.min(1, S.sunI / 2.6) * (S.sunI >= S.moonI * 4 ? 1 : 0); // (faded per frame in update; light, so they never haze the frame)
     }
     if (r.grade) r.grade.uniforms.uWarm.value = L.warm;
+    // the sky's light for the environment (a time skip re-renders it at once)
+    try {
+      this.skyEnv ||= new SkyEnv(r.renderer);
+      this.skyEnv.update(L, this.sunDir, { force: this.forceEnv, sunK: Math.min(1, S.sunI / 2.6) });
+    } catch (e) { console.warn('sky light off:', e); this.skyEnv = { update() {}, texture: null }; }
+    this.forceEnv = false;
+    // bloom: only what is brighter than a sunlit white wall by day; lamps and signs against the dark at night
+    r.bloomThreshold = 1.6 - 0.4 * L.night;
     // garage window shafts and the warm pool under the shutter only exist while the low sun shines in
     const G = g.garage;
     if (G.shaftMat) G.shaftMat.uniforms.uStrength.value = 0.13 * S.golden;
@@ -125,7 +148,13 @@ export class Lighting {
     // the sun by day, the moon by night (one shadow-casting light, so the renderer's god rays keep finding it)
     const sun = L.sun, useMoon = S.moonI > S.sunI;
     const dir = useMoon ? this.moonDir : this.sunDir;
-    sun.position.copy(this.target0).addScaledVector(dir, 16);
+    const P = g.player.pos, G = GARAGE;
+    const inG = Math.min(1, Math.max(0, Math.min(P.x - G.minX, G.maxX - P.x, P.z - G.minZ, G.maxZ + 0.6 - P.z) / 0.8));
+    const room = g.places?.current?.(), away = !!(room || g.places?.where);
+    // out under the sky (eased; at once through a door to an off-map room): not in the garage, the museum or a room
+    const out = away ? 0 : (1 - inG) * (1 - (this.museumBlend || 0));
+    this.outK = away ? 0 : this.outK + (out - this.outK) * Math.min(1, dt * 4);
+    this.fitSunShadow(sun, dir, !away);
     if (look) sun.color.copy(useMoon ? MOON : look.sun);
     const sunI = look ? (useMoon ? S.moonI : S.sunI) : this.base.sun;
     sun.intensity = sunI * (1 - this.dimLevel * 0.85) * (1 - (this.museumBlend || 0));
@@ -133,19 +162,24 @@ export class Lighting {
     // the sky's fill light (the cartoon look leans on it: the shade side of everything stays light); the garage's own
     // light switch only takes a little of it away
     const hemiI = look ? look.hi : this.base.hemi;
-    L.hemi.intensity = hemiI * (0.8 + 0.2 * lightsK) * (1 - this.dimLevel * 0.8);
+    L.hemi.intensity = hemiI * (0.8 + 0.2 * lightsK) * (1 - this.dimLevel * 0.8) * (1 + (OUT_HEMI - 1) * this.outK);
     L.desk.intensity = this.base.desk * (power ? 1 : 0) * (1 - this.dimLevel * 0.9);
     // daylight bouncing in under the shutter only when it's rolled up (warm when the sun shines in, cool skylight else)
     const bounceK = look ? Math.min(1, S.sunIn * 1.2 + 0.3 * S.day) : 1;
     L.bounce.intensity = this.base.bounce * bounceK * (1 - this.dimLevel * 0.8) * Math.max(0, g.garage.shutterOpen);
     if (look) L.bounce.color.copy(look.sun).lerp(look.hs, 1 - Math.min(1, S.sunIn * 1.5));
     // ambient reflections (the baked garage probe): dimmer at night, a little help from the room lights
-    g.scene.environmentIntensity = (look ? S.env + lightsK * 0.12 * S.night : 0.85) * (1 - this.dimLevel * 0.6);
+    // (outdoors the sky environment already carries the time of day: a fixed share of it)
+    const envIn = look ? S.env + lightsK * 0.12 * S.night : 0.85;
+    g.scene.environmentIntensity = (envIn + (OUT_ENV - envIn) * this.outK) * (1 - this.dimLevel * 0.6);
+    // the environment: the sky out in the open, the room probe (the garage's, baked at boot) indoors
+    const skyTex = this.skyEnv?.texture || null;
+    this.indoorEnv ||= g.indoorEnv || null;
+    const env = this.outK > 0.5 && skyTex ? skyTex : this.indoorEnv;
+    if (env) { if (gi) gi.baseEnv = env; if (g.scene.environment !== env) g.scene.environment = env; }
     if (g.renderer.grade) g.renderer.grade.uniforms.uExposure.value = (look ? S.exp : 1) * (1 - this.dimLevel * 0.25);
     // standing in the garage with its lights on: the fill turns into a warm room fill (mostly after dark, when the sky
     // gives little), and the baked probe, which is the lit garage itself, counts for more
-    const P = g.player.pos, G = GARAGE;
-    const inG = Math.min(1, Math.max(0, Math.min(P.x - G.minX, G.maxX - P.x, P.z - G.minZ, G.maxZ + 0.6 - P.z) / 0.8));
     const warm = inG * lightsK * (0.2 + 0.8 * S.night) * (1 - this.dimLevel);
     if (warm > 0.001) {
       L.hemi.color.lerp(_c.setHex(0xf0e4d6), warm * 0.75);
@@ -153,7 +187,6 @@ export class Lighting {
       L.hemi.intensity += (1.15 - L.hemi.intensity) * warm * 0.75;
       g.scene.environmentIntensity += 0.45 * warm;
     }
-    const room = g.places?.current?.();
     if (room) this.roomLight(room, sun, L.hemi, sunI);
     // god rays only under the open sky: they fade out while the camera sits in the van's cab (src/life/van.js inCab) or
     // you stand in an interior, where the window glass and frames have nothing to do with the sky behind them
@@ -165,6 +198,43 @@ export class Lighting {
     this.glowBoost = Math.max(0, this.glowBoost - dt * 0.3);
     glowUniform.value = 0.6 + darkness * 2.4 + this.glowBoost + Math.sin(t * 2) * 0.05;
     g.museum?.updateLighting?.(this.dimLevel);
+  }
+
+  /** The sun's shadow box. Out in the world it follows you: a box sunR metres each way (the preset's), its centre a
+   *  little ahead of where you look, moved only once you have gone SUN_SNAP metres (each move redraws the shadow map)
+   *  and snapped to whole shadow-map texels in the light's own frame, so shadow edges never crawl or shimmer as it
+   *  moves. Biases scale with the texel size (no acne, no shadows floating off their casters). In an off-map room the
+   *  sun is the room's key light from overhead and keeps its old box round the garage (the room is far from it). */
+  fitSunShadow(sun, dir, follow) {
+    const sh = sun.shadow, sc = sh.camera, R = this.game.renderer;
+    const half = follow ? (R.quality?.sunR || 20) : 9;
+    if (sc.right !== half) {
+      sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half;
+      sc.near = 1; sc.far = follow ? SUN_DIST * 2 : 40;
+      sc.updateProjectionMatrix();
+      this.box.set(NaN, 0, NaN);
+    }
+    const texel = (2 * half) / Math.max(256, sh.mapSize.x || 2048);
+    sh.normalBias = Math.max(0.02, texel * 1.4);
+    sh.bias = follow ? -0.00012 : -0.0004;
+    if (!follow) {
+      sun.target.position.copy(this.target0);
+      sun.position.copy(this.target0).addScaledVector(dir, 16);
+      return;
+    }
+    // where the box wants to be: round you, shifted a third of the way toward what you look at
+    this.game.camera.getWorldDirection(_f);
+    _f.y = 0;
+    if (_f.lengthSq() > 1e-6) _f.normalize();
+    const p = this.game.player.pos;
+    const wx = p.x + _f.x * half * 0.35, wz = p.z + _f.z * half * 0.35;
+    if (!(Math.hypot(wx - this.box.x, wz - this.box.z) < SUN_SNAP)) this.box.set(wx, 0, wz);
+    // snap the centre to the texel grid of the light's view (its right / up axes)
+    _x.crossVectors(_up, dir); if (_x.lengthSq() < 1e-6) _x.set(1, 0, 0); _x.normalize();
+    _y.crossVectors(dir, _x).normalize();
+    const c = this.box, cx = Math.round(c.dot(_x) / texel) * texel, cy = Math.round(c.dot(_y) / texel) * texel, cz = c.dot(dir);
+    sun.target.position.copy(_x).multiplyScalar(cx).addScaledVector(_y, cy).addScaledVector(dir, cz);
+    sun.position.copy(sun.target.position).addScaledVector(dir, SUN_DIST);
   }
 
   /** Inside an off-map room (src/places, src/growth) its own surfaces ignore the sun and are lit by the room's lamp (a

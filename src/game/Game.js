@@ -164,7 +164,8 @@ export class Game {
     cc.update(r, this.scene);
     hidden.forEach((o) => { o.visible = true; });
     const pm = new THREE.PMREMGenerator(r);
-    this.scene.environment = pm.fromCubemap(rt.texture).texture;
+    // (the indoor environment: src/game/Lighting.js uses it in the garage and the rooms, the sky's own light outdoors)
+    this.scene.environment = this.indoorEnv = pm.fromCubemap(rt.texture).texture;
     this.scene.environmentIntensity = 0.85;
     this.scene.remove(cc);
     rt.dispose();

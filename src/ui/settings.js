@@ -2,7 +2,7 @@
 // the left (Resume, Settings, Credits, Back to menu); Settings opens a card beside it with tabs. Rows come from
 // index.html and from several systems that add their own later (cinema, people, tutorial, the minimal HUD...): every
 // time the card opens they are sorted into the tabs by their control's id; unknown rows land under Game.
-// Added here: depth of field and motion blur (state.settings.dof / .motionBlur, read every frame by src/plugins/lens.js),
+// Added here: depth of field and motion blur (state.settings.dof / .motionBlur, off until set; read every frame by src/plugins/lens.js),
 // a value readout beside each slider, and rebindable keys (state.settings.keys, applied by game.input.setBinds).
 //   const ui = installPauseUI(game, { onResume, onCredits });
 //   ui.open(view = 'menu' | 'settings')   ui.view(v)   ui.close()
@@ -44,7 +44,7 @@ export function installPauseUI(game, { onResume, onCredits } = {}) {
     l.innerHTML = `<span class="lbl">${label}</span><input type="range" id="${id}" min="0" max="1" step="0.05" />`;
     rows.appendChild(l);
     const inp = l.querySelector('input');
-    inp.value = s[key] === false ? 0 : +(s[key] ?? 1);
+    inp.value = s[key] === false ? 0 : +(s[key] ?? 0); // (never touched: off, src/plugins/lens.js)
     inp.addEventListener('input', () => { s[key] = +inp.value; game.applySettings?.(); });
     inp.addEventListener('change', () => game.save?.());
   };

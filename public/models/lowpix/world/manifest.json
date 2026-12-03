@@ -8,14 +8,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/exterior_aircon_unit",
   "site": "Poly Haven",
-  "tris": 3000,
+  "tris": 5981,
   "tex": 512,
   "size": [
-   0.804,
+   0.801,
    0.928,
-   0.376
+   0.374
   ],
-  "bytes": 73592
+  "bytes": 205192
  },
  "anchor": {
   "id": "anchor",
@@ -28,13 +28,13 @@
   "url": "https://sketchfab.com/3d-models/old-anchor-826db1334b3243f48b39b0415ed9a0be",
   "site": "Sketchfab",
   "tris": 1172,
-  "tex": 384,
+  "tex": 512,
   "size": [
    1.311,
    1.225,
    0.151
   ],
-  "bytes": 33312
+  "bytes": 128292
  },
  "arcade_cabinet": {
   "id": "arcade_cabinet",
@@ -47,13 +47,13 @@
   "url": "https://sketchfab.com/3d-models/arcade-cabinet-b0cf90709d634eee9b104bd6cb13cb1d",
   "site": "Sketchfab",
   "tris": 2122,
-  "tex": 296,
+  "tex": 512,
   "size": [
    0.584,
    1.675,
    0.668
   ],
-  "bytes": 60736
+  "bytes": 95112
  },
  "armchair": {
   "id": "armchair",
@@ -64,14 +64,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/ArmChair_01",
   "site": "Poly Haven",
-  "tris": 2999,
+  "tris": 5625,
   "tex": 512,
   "size": [
-   0.85,
+   0.848,
    1.065,
-   0.768
+   0.766
   ],
-  "bytes": 75060
+  "bytes": 211896
  },
  "armchair_cn": {
   "id": "armchair_cn",
@@ -89,7 +89,7 @@
    1.587,
    0.789
   ],
-  "bytes": 65884
+  "bytes": 153244
  },
  "asagao_bloom": {
   "id": "asagao_bloom",
@@ -180,7 +180,7 @@
    2.625,
    1.317
   ],
-  "bytes": 84472
+  "bytes": 83148
  },
  "bamboo_fence": {
   "id": "bamboo_fence",
@@ -199,7 +199,7 @@
    1.22,
    0.236
   ],
-  "bytes": 40100
+  "bytes": 114864
  },
  "band_aid": {
   "id": "band_aid",
@@ -322,13 +322,13 @@
   "url": "https://sketchfab.com/3d-models/beach-umbrella-1014ad7c8a4c4aa8ba5e88fc6151aa4f",
   "site": "Sketchfab",
   "tris": 2997,
-  "tex": 480,
+  "tex": 512,
   "size": [
    1.546,
    1.975,
    1.779
   ],
-  "bytes": 70992
+  "bytes": 53652
  },
  "beer_bottle": {
   "id": "beer_bottle",
@@ -341,32 +341,32 @@
   "url": "https://sketchfab.com/3d-models/dusty-beer-bottle-03d9062085214988b2e984470c7c0d28",
   "site": "Sketchfab",
   "tris": 1200,
-  "tex": 288,
+  "tex": 512,
   "size": [
    0.082,
    0.25,
    0.106
   ],
-  "bytes": 28784
+  "bytes": 117636
  },
  "beer_crates": {
   "id": "beer_crates",
-  "name": "Abandoned Beer Crates & Bottles Low Poly",
+  "name": "Abandoned Beer Crates & Bottles Pack",
   "src": "sketchfab:2be722c87cfd404698506f33f575b219",
-  "title": "Abandoned Beer Crates & Bottles Low Poly",
+  "title": "Abandoned Beer Crates & Bottles Pack",
   "author": "Fevzi_Beydili",
   "authorUrl": "https://sketchfab.com/Fevzi_Beydili",
   "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/abandoned-beer-crates-bottles-low-poly-2be722c87cfd404698506f33f575b219",
+  "url": "https://sketchfab.com/3d-models/abandoned-beer-crates-bottles-pack-2be722c87cfd404698506f33f575b219",
   "site": "Sketchfab",
-  "tris": 2972,
+  "tris": 5998,
   "tex": 512,
   "size": [
-   3.817,
+   3.844,
    0.62,
-   2.284
+   2.289
   ],
-  "bytes": 160720
+  "bytes": 232284
  },
  "bench_jp": {
   "id": "bench_jp",
@@ -398,13 +398,13 @@
   "url": "https://sketchfab.com/3d-models/japan-train-station-bench-68d9b8434ee6407da1e6fda1166d3ad2",
   "site": "Sketchfab",
   "tris": 2164,
-  "tex": 400,
+  "tex": 512,
   "size": [
    1.548,
    0.8,
    0.438
   ],
-  "bytes": 28768
+  "bytes": 25520
  },
  "bento": {
   "id": "bento",
@@ -461,7 +461,7 @@
    1.05,
    0.452
   ],
-  "bytes": 92928
+  "bytes": 109204
  },
  "bin_bags": {
   "id": "bin_bags",
@@ -474,13 +474,13 @@
   "url": "https://sketchfab.com/3d-models/trash-bags-cd134204748b4e28a9e3494638cc595f",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 240,
+  "tex": 256,
   "size": [
    0.246,
    0.078,
    0.246
   ],
-  "bytes": 25176
+  "bytes": 40456
  },
  "bin_metal": {
   "id": "bin_metal",
@@ -491,14 +491,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/metal_trash_can",
   "site": "Poly Haven",
-  "tris": 2936,
+  "tris": 4048,
   "tex": 512,
   "size": [
    0.613,
    0.906,
    0.552
   ],
-  "bytes": 71712
+  "bytes": 186540
  },
  "binfill_own": {
   "id": "binfill_own",
@@ -572,7 +572,7 @@
    0.925,
    0.21
   ],
-  "bytes": 51968
+  "bytes": 64884
  },
  "bonsai": {
   "id": "bonsai",
@@ -591,7 +591,7 @@
    0.763,
    0.679
   ],
-  "bytes": 132924
+  "bytes": 485904
  },
  "books_old": {
   "id": "books_old",
@@ -640,14 +640,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/wooden_bookshelf_worn",
   "site": "Poly Haven",
-  "tris": 2845,
+  "tris": 5955,
   "tex": 512,
   "size": [
    1.375,
    2.063,
    0.582
   ],
-  "bytes": 153824
+  "bytes": 253520
  },
  "boombox": {
   "id": "boombox",
@@ -658,14 +658,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/boombox",
   "site": "Poly Haven",
-  "tris": 2997,
-  "tex": 448,
+  "tris": 5982,
+  "tex": 512,
   "size": [
-   0.728,
+   0.724,
    0.47,
-   0.187
+   0.186
   ],
-  "bytes": 65384
+  "bytes": 174004
  },
  "bowl_empty": {
   "id": "bowl_empty",
@@ -678,13 +678,13 @@
   "url": "https://sketchfab.com/3d-models/bowl-6c6d124baca54d09871af6bc77738b81",
   "site": "Sketchfab",
   "tris": 998,
-  "tex": 416,
+  "tex": 512,
   "size": [
    0.214,
    0.08,
    0.214
   ],
-  "bytes": 28568
+  "bytes": 21688
  },
  "box_cardboard": {
   "id": "box_cardboard",
@@ -696,13 +696,13 @@
   "url": "https://polyhaven.com/a/cardboard_box_01",
   "site": "Poly Haven",
   "tris": 998,
-  "tex": 560,
+  "tex": 1024,
   "size": [
    0.392,
    0.342,
    0.52
   ],
-  "bytes": 61120
+  "bytes": 402728
  },
  "breaker_lever_m": {
   "id": "breaker_lever_m",
@@ -732,14 +732,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/wooden_broom",
   "site": "Poly Haven",
-  "tris": 2999,
+  "tris": 6000,
   "tex": 512,
   "size": [
-   0.49,
+   0.489,
    1.454,
-   0.103
+   0.112
   ],
-  "bytes": 69396
+  "bytes": 217204
  },
  "broombin": {
   "id": "broombin",
@@ -788,13 +788,13 @@
   "url": "https://sketchfab.com/3d-models/metal-bucket-0a7a3ccfdb624369b54dc7e06a5f2486",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.286,
    0.287,
    0.308
   ],
-  "bytes": 25292
+  "bytes": 29272
  },
  "bucket_wood": {
   "id": "bucket_wood",
@@ -806,13 +806,13 @@
   "url": "https://polyhaven.com/a/wooden_bucket_01",
   "site": "Poly Haven",
   "tris": 999,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.349,
    0.55,
    0.342
   ],
-  "bytes": 34112
+  "bytes": 170212
  },
  "bush_sign": {
   "id": "bush_sign",
@@ -860,13 +860,13 @@
   "url": "https://polyhaven.com/a/marble_bust_01",
   "site": "Poly Haven",
   "tris": 999,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.272,
    0.515,
    0.3
   ],
-  "bytes": 30104
+  "bytes": 163196
  },
  "button_m": {
   "id": "button_m",
@@ -914,14 +914,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/chinese_cabinet",
   "site": "Poly Haven",
-  "tris": 2857,
+  "tris": 5997,
   "tex": 512,
   "size": [
-   1.262,
+   1.263,
    2.872,
    0.545
   ],
-  "bytes": 174400
+  "bytes": 258676
  },
  "cabinet_drawer": {
   "id": "cabinet_drawer",
@@ -932,14 +932,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/drawer_cabinet",
   "site": "Poly Haven",
-  "tris": 2964,
+  "tris": 5916,
   "tex": 512,
   "size": [
    1.141,
    1.881,
    0.488
   ],
-  "bytes": 144844
+  "bytes": 197288
  },
  "cabinet_vintage": {
   "id": "cabinet_vintage",
@@ -950,14 +950,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/vintage_cabinet_01",
   "site": "Poly Haven",
-  "tris": 2806,
-  "tex": 336,
+  "tris": 5243,
+  "tex": 512,
   "size": [
-   2.027,
+   2.026,
    2.235,
    0.67
   ],
-  "bytes": 118988
+  "bytes": 247564
  },
  "cactus_pot": {
   "id": "cactus_pot",
@@ -1007,13 +1007,13 @@
   "url": "https://sketchfab.com/3d-models/reception-bell-wood-shiny-copper-5d754602e590417b889e500a06b67146",
   "site": "Sketchfab",
   "tris": 997,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.119,
    0.065,
    0.119
   ],
-  "bytes": 17316
+  "bytes": 52244
  },
  "camera_retro": {
   "id": "camera_retro",
@@ -1064,13 +1064,13 @@
   "url": "https://sketchfab.com/3d-models/candy-cane-a0367b22841e45268492c4f22f263c15",
   "site": "Sketchfab",
   "tris": 3000,
-  "tex": 496,
+  "tex": 512,
   "size": [
    0.15,
    1.6,
    0.936
   ],
-  "bytes": 56900
+  "bytes": 79640
  },
  "candy_own": {
   "id": "candy_own",
@@ -1137,13 +1137,13 @@
   "url": "https://sketchfab.com/3d-models/old-paper-cardboard-boxes-72a4804f8a4d4de18e59abb60b81c54f",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 208,
+  "tex": 512,
   "size": [
    0.305,
    0.15,
    0.356
   ],
-  "bytes": 28168
+  "bytes": 137304
  },
  "cardboard_flat": {
   "id": "cardboard_flat",
@@ -1156,13 +1156,13 @@
   "url": "https://sketchfab.com/3d-models/old-paper-cardboard-boxes-72a4804f8a4d4de18e59abb60b81c54f",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 192,
+  "tex": 512,
   "size": [
    0.293,
    0.144,
    0.341
   ],
-  "bytes": 27856
+  "bytes": 136628
  },
  "cardboardmess": {
   "id": "cardboardmess",
@@ -1216,7 +1216,7 @@
    0.621,
    0.625
   ],
-  "bytes": 41592
+  "bytes": 107136
  },
  "cassette_player": {
   "id": "cassette_player",
@@ -1228,13 +1228,13 @@
   "url": "https://polyhaven.com/a/cassette_player",
   "site": "Poly Haven",
   "tris": 995,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.129,
    0.237,
    0.049
   ],
-  "bytes": 18944
+  "bytes": 43060
  },
  "cat_bed": {
   "id": "cat_bed",
@@ -1247,13 +1247,13 @@
   "url": "https://sketchfab.com/3d-models/cardboard-box-f43199f19c3142c68cc672db55d9a40d",
   "site": "Sketchfab",
   "tris": 140,
-  "tex": 256,
+  "tex": 1024,
   "size": [
    0.397,
    0.16,
    0.397
   ],
-  "bytes": 11008
+  "bytes": 520584
  },
  "cat_bowl": {
   "id": "cat_bowl",
@@ -1266,13 +1266,13 @@
   "url": "https://sketchfab.com/3d-models/pet-bowl-dbf27cb19fba4ba0850cf6076fc17ed5",
   "site": "Sketchfab",
   "tris": 828,
-  "tex": 176,
+  "tex": 256,
   "size": [
    0.225,
    0.054,
    0.225
   ],
-  "bytes": 14920
+  "bytes": 44388
  },
  "cat_cushion": {
   "id": "cat_cushion",
@@ -1285,13 +1285,13 @@
   "url": "https://sketchfab.com/3d-models/pet-bed-31fa30b8d8b34a73aac870b0c8443644",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.519,
    0.12,
    0.364
   ],
-  "bytes": 23356
+  "bytes": 105952
  },
  "cat_statue": {
   "id": "cat_statue",
@@ -1303,13 +1303,13 @@
   "url": "https://polyhaven.com/a/concrete_cat_statue",
   "site": "Poly Haven",
   "tris": 999,
-  "tex": 192,
+  "tex": 512,
   "size": [
    0.158,
    0.283,
    0.25
   ],
-  "bytes": 23072
+  "bytes": 163456
  },
  "cat_tower": {
   "id": "cat_tower",
@@ -1328,7 +1328,7 @@
    1.575,
    0.643
   ],
-  "bytes": 90612
+  "bytes": 196764
  },
  "chabudai": {
   "id": "chabudai",
@@ -1340,14 +1340,14 @@
   "license": "CC BY 4.0",
   "url": "https://sketchfab.com/3d-models/chabudai-table-176eb5a05ea948bb82cb951cb817ab8d",
   "site": "Sketchfab",
-  "tris": 19995,
-  "tex": 1024,
+  "tris": 5998,
+  "tex": 512,
   "size": [
-   1.056,
+   1.051,
    0.32,
    0.473
   ],
-  "bytes": 673528
+  "bytes": 206444
  },
  "chair_barber": {
   "id": "chair_barber",
@@ -1358,14 +1358,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/BarberShopChair_01",
   "site": "Poly Haven",
-  "tris": 2992,
-  "tex": 304,
+  "tris": 4280,
+  "tex": 512,
   "size": [
-   0.763,
+   0.757,
    1.489,
    1.328
   ],
-  "bytes": 105212
+  "bytes": 197092
  },
  "chair_folding": {
   "id": "chair_folding",
@@ -1384,7 +1384,7 @@
    0.82,
    0.433
   ],
-  "bytes": 48968
+  "bytes": 100792
  },
  "chair_green": {
   "id": "chair_green",
@@ -1395,14 +1395,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/GreenChair_01",
   "site": "Poly Haven",
-  "tris": 2998,
+  "tris": 4213,
   "tex": 512,
   "size": [
-   0.674,
+   0.673,
    1.059,
-   0.666
+   0.664
   ],
-  "bytes": 77672
+  "bytes": 210692
  },
  "chair_lounge": {
   "id": "chair_lounge",
@@ -1413,14 +1413,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/mid_century_lounge_chair",
   "site": "Poly Haven",
-  "tris": 2995,
-  "tex": 432,
+  "tris": 6000,
+  "tex": 512,
   "size": [
-   1.012,
+   1.009,
    1.169,
-   1.178
+   1.19
   ],
-  "bytes": 114008
+  "bytes": 194764
  },
  "chair_painted": {
   "id": "chair_painted",
@@ -1432,13 +1432,13 @@
   "url": "https://polyhaven.com/a/painted_wooden_chair_01",
   "site": "Poly Haven",
   "tris": 724,
-  "tex": 384,
+  "tex": 512,
   "size": [
    0.432,
    0.956,
    0.54
   ],
-  "bytes": 23516
+  "bytes": 127592
  },
  "chair_rocking": {
   "id": "chair_rocking",
@@ -1449,14 +1449,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/Rockingchair_01",
   "site": "Poly Haven",
-  "tris": 2985,
+  "tris": 6000,
   "tex": 512,
   "size": [
-   0.706,
+   0.708,
    0.995,
    0.834
   ],
-  "bytes": 78744
+  "bytes": 231844
  },
  "chair_school": {
   "id": "chair_school",
@@ -1467,14 +1467,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/SchoolChair_01",
   "site": "Poly Haven",
-  "tris": 2995,
+  "tris": 5072,
   "tex": 512,
   "size": [
-   0.568,
+   0.566,
    1.006,
-   0.679
+   0.675
   ],
-  "bytes": 66228
+  "bytes": 133796
  },
  "chair_wood": {
   "id": "chair_wood",
@@ -1485,14 +1485,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/WoodenChair_01",
   "site": "Poly Haven",
-  "tris": 3000,
-  "tex": 336,
+  "tris": 6000,
+  "tex": 512,
   "size": [
-   0.684,
+   0.689,
    2.274,
-   0.66
+   0.657
   ],
-  "bytes": 115940
+  "bytes": 228476
  },
  "chalkboard": {
   "id": "chalkboard",
@@ -1504,13 +1504,13 @@
   "url": "https://polyhaven.com/a/standing_chalkboard_01",
   "site": "Poly Haven",
   "tris": 1988,
-  "tex": 768,
+  "tex": 1024,
   "size": [
    0.92,
    1.509,
    0.759
   ],
-  "bytes": 185916
+  "bytes": 397056
  },
  "chess": {
   "id": "chess",
@@ -1528,7 +1528,7 @@
    0.112,
    0.634
   ],
-  "bytes": 57420
+  "bytes": 173980
  },
  "chochin": {
   "id": "chochin",
@@ -1541,13 +1541,13 @@
   "url": "https://sketchfab.com/3d-models/japanese-lamp-chochin-6fd5dcdb4702409a8be04e5f0fb2c316",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.258,
    0.55,
    0.254
   ],
-  "bytes": 29860
+  "bytes": 157376
  },
  "chochin2": {
   "id": "chochin2",
@@ -1560,13 +1560,13 @@
   "url": "https://sketchfab.com/3d-models/japanese-paper-lantern-4450069fee444ae0920aa5babd5d9239",
   "site": "Sketchfab",
   "tris": 996,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.298,
    0.45,
    0.298
   ],
-  "bytes": 18692
+  "bytes": 61488
  },
  "cig_butt": {
   "id": "cig_butt",
@@ -1650,14 +1650,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/vintage_grandfather_clock_01",
   "site": "Poly Haven",
-  "tris": 2999,
+  "tris": 5996,
   "tex": 512,
   "size": [
-   0.624,
+   0.626,
    2.191,
    0.427
   ],
-  "bytes": 80656
+  "bytes": 214228
  },
  "clock_mantel": {
   "id": "clock_mantel",
@@ -1743,13 +1743,13 @@
   "url": "https://sketchfab.com/3d-models/rusty-cash-box-4af08e1e8f594444ad79765332f299bb",
   "site": "Sketchfab",
   "tris": 987,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.404,
    0.126,
    0.209
   ],
-  "bytes": 19424
+  "bytes": 86372
  },
  "coinchanger": {
   "id": "coinchanger",
@@ -1853,13 +1853,13 @@
   "url": "https://sketchfab.com/3d-models/worn-traffic-cone-1cbffb4169684e5a84ba186882bd55d7",
   "site": "Sketchfab",
   "tris": 1136,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.384,
    0.7,
    0.384
   ],
-  "bytes": 27584
+  "bytes": 131320
  },
  "console_table": {
   "id": "console_table",
@@ -1925,13 +1925,13 @@
   "url": "https://polyhaven.com/a/plastic_crate_02",
   "site": "Poly Haven",
   "tris": 966,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.497,
    0.254,
    0.387
   ],
-  "bytes": 22684
+  "bytes": 146332
  },
  "crate_wood": {
   "id": "crate_wood",
@@ -1942,14 +1942,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/wooden_crate_01",
   "site": "Poly Haven",
-  "tris": 2997,
+  "tris": 5985,
   "tex": 512,
   "size": [
-   0.826,
+   0.825,
    0.35,
-   0.407
+   0.408
   ],
-  "bytes": 85852
+  "bytes": 223508
  },
  "crate_wood2": {
   "id": "crate_wood2",
@@ -1960,14 +1960,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/wooden_crate_02",
   "site": "Poly Haven",
-  "tris": 2989,
-  "tex": 400,
+  "tris": 5176,
+  "tex": 512,
   "size": [
    0.529,
    0.464,
-   1.167
+   1.166
   ],
-  "bytes": 128720
+  "bytes": 214948
  },
  "cup_noodle2": {
   "id": "cup_noodle2",
@@ -2005,7 +2005,7 @@
    0.96,
    0.632
   ],
-  "bytes": 71180
+  "bytes": 123604
  },
  "cutting_board": {
   "id": "cutting_board",
@@ -2110,13 +2110,13 @@
   "url": "https://polyhaven.com/a/dartboard",
   "site": "Poly Haven",
   "tris": 998,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.451,
    0.451,
    0.039
   ],
-  "bytes": 22592
+  "bytes": 161116
  },
  "daruma": {
   "id": "daruma",
@@ -2129,13 +2129,13 @@
   "url": "https://sketchfab.com/3d-models/daruma-doll-c812095d86b64d11b36f088131b1d2d7",
   "site": "Sketchfab",
   "tris": 998,
-  "tex": 160,
+  "tex": 256,
   "size": [
    0.155,
    0.18,
    0.159
   ],
-  "bytes": 24476
+  "bytes": 45196
  },
  "daybed": {
   "id": "daybed",
@@ -2147,31 +2147,193 @@
   "url": "https://polyhaven.com/a/vintage_day_bed",
   "site": "Poly Haven",
   "tris": 2715,
-  "tex": 496,
+  "tex": 512,
   "size": [
    1.973,
    1.127,
    0.855
   ],
-  "bytes": 103636
+  "bytes": 135328
  },
- "dc_pot_enamel": {
-  "id": "dc_pot_enamel",
-  "name": "Pot Enamel 01",
-  "src": "polyhaven:pot_enamel_01",
-  "title": "Pot Enamel 01",
-  "author": "Kuutti Siitonen",
+ "dc_bench_red": {
+  "id": "dc_bench_red",
+  "name": "Painted Wooden Bench",
+  "src": "polyhaven:painted_wooden_bench",
+  "title": "Painted Wooden Bench",
+  "author": "Kirill Sannikov",
   "license": "CC0 1.0",
-  "url": "https://polyhaven.com/a/pot_enamel_01",
+  "url": "https://polyhaven.com/a/painted_wooden_bench",
   "site": "Poly Haven",
-  "tris": 1499,
+  "tris": 630,
   "tex": 512,
   "size": [
-   0.26,
-   0.178,
-   0.181
+   1.165,
+   0.889,
+   0.496
   ],
-  "bytes": 167196
+  "bytes": 101904
+ },
+ "dc_bucket_wood2": {
+  "id": "dc_bucket_wood2",
+  "name": "Wooden Bucket 02",
+  "src": "polyhaven:wooden_bucket_02",
+  "title": "Wooden Bucket 02",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/wooden_bucket_02",
+  "site": "Poly Haven",
+  "tris": 1500,
+  "tex": 512,
+  "size": [
+   0.615,
+   0.35,
+   0.616
+  ],
+  "bytes": 199132
+ },
+ "dc_ceramic_pot": {
+  "id": "dc_ceramic_pot",
+  "name": "Ceramic Pot",
+  "src": "polyhaven:ceramic_pot",
+  "title": "Ceramic Pot",
+  "author": "Aron Łyczek",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ceramic_pot",
+  "site": "Poly Haven",
+  "tris": 1489,
+  "tex": 512,
+  "size": [
+   0.648,
+   0.372,
+   0.502
+  ],
+  "bytes": 152580
+ },
+ "dc_covered_car": {
+  "id": "dc_covered_car",
+  "name": "Covered Car",
+  "src": "polyhaven:covered_car",
+  "title": "Covered Car",
+  "author": "MP",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/covered_car",
+  "site": "Poly Haven",
+  "tris": 5993,
+  "tex": 1024,
+  "size": [
+   1.791,
+   1.411,
+   4.374
+  ],
+  "bytes": 427092
+ },
+ "dc_drum_blue": {
+  "id": "dc_drum_blue",
+  "name": "Barrel 03",
+  "src": "polyhaven:barrel_03",
+  "title": "Barrel 03",
+  "author": "Serhii Khromov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/barrel_03",
+  "site": "Poly Haven",
+  "tris": 1164,
+  "tex": 512,
+  "size": [
+   0.634,
+   0.93,
+   0.639
+  ],
+  "bytes": 161976
+ },
+ "dc_drum_plastic": {
+  "id": "dc_drum_plastic",
+  "name": "Barrel 02",
+  "src": "polyhaven:Barrel_02",
+  "title": "Barrel 02",
+  "author": "Jorge Camacho",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/Barrel_02",
+  "site": "Poly Haven",
+  "tris": 1497,
+  "tex": 512,
+  "size": [
+   0.485,
+   0.88,
+   0.481
+  ],
+  "bytes": 128416
+ },
+ "dc_frame_painting": {
+  "id": "dc_frame_painting",
+  "name": "Fancy Picture Frame 01",
+  "src": "polyhaven:fancy_picture_frame_01",
+  "title": "Fancy Picture Frame 01",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/fancy_picture_frame_01",
+  "site": "Poly Haven",
+  "tris": 798,
+  "tex": 512,
+  "size": [
+   0.603,
+   0.464,
+   0.02
+  ],
+  "bytes": 58932
+ },
+ "dc_monobloc": {
+  "id": "dc_monobloc",
+  "name": "Plastic Monobloc Chair 01",
+  "src": "polyhaven:plastic_monobloc_chair_01",
+  "title": "Plastic Monobloc Chair 01",
+  "author": "Kuutti Siitonen",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+  "site": "Poly Haven",
+  "tris": 1497,
+  "tex": 512,
+  "size": [
+   0.644,
+   0.88,
+   0.628
+  ],
+  "bytes": 142504
+ },
+ "dc_rubber_boots": {
+  "id": "dc_rubber_boots",
+  "name": "Rubber Boots",
+  "src": "polyhaven:rubber_boots",
+  "title": "Rubber Boots",
+  "author": "L",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/rubber_boots",
+  "site": "Poly Haven",
+  "tris": 1498,
+  "tex": 512,
+  "size": [
+   0.883,
+   0.373,
+   0.266
+  ],
+  "bytes": 134444
+ },
+ "dc_stool_painted": {
+  "id": "dc_stool_painted",
+  "name": "Painted Wooden Stool",
+  "src": "polyhaven:painted_wooden_stool",
+  "title": "Painted Wooden Stool",
+  "author": "Kirill Sannikov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/painted_wooden_stool",
+  "site": "Poly Haven",
+  "tris": 676,
+  "tex": 512,
+  "size": [
+   0.385,
+   0.579,
+   0.406
+  ],
+  "bytes": 156812
  },
  "desk_lamp": {
   "id": "desk_lamp",
@@ -2182,14 +2344,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/desk_lamp_arm_01",
   "site": "Poly Haven",
-  "tris": 2995,
-  "tex": 416,
+  "tris": 6000,
+  "tex": 512,
   "size": [
-   0.199,
+   0.197,
    0.879,
-   0.605
+   0.603
   ],
-  "bytes": 76676
+  "bytes": 191656
  },
  "desk_office": {
   "id": "desk_office",
@@ -2200,14 +2362,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/metal_office_desk",
   "site": "Poly Haven",
-  "tris": 2999,
+  "tris": 6000,
   "tex": 512,
   "size": [
    2,
    0.787,
    0.947
   ],
-  "bytes": 111812
+  "bytes": 196532
  },
  "desk_school": {
   "id": "desk_school",
@@ -2218,14 +2380,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/SchoolDesk_01",
   "site": "Poly Haven",
-  "tris": 2969,
+  "tris": 4159,
   "tex": 512,
   "size": [
    0.712,
    0.883,
    0.546
   ],
-  "bytes": 68424
+  "bytes": 122740
  },
  "diorama_own": {
   "id": "diorama_own",
@@ -2384,13 +2546,13 @@
   "url": "https://sketchfab.com/3d-models/drinking-fountain-796e0b2660a440e3a2e8a24c6ed0fe72",
   "site": "Sketchfab",
   "tris": 2965,
-  "tex": 328,
+  "tex": 512,
   "size": [
    0.712,
    0.975,
    0.898
   ],
-  "bytes": 67980
+  "bytes": 50584
  },
  "dustpan": {
   "id": "dustpan",
@@ -2402,13 +2564,13 @@
   "url": "https://polyhaven.com/a/dustpan",
   "site": "Poly Haven",
   "tris": 998,
-  "tex": 144,
+  "tex": 512,
   "size": [
    0.335,
    0.1,
    0.372
   ],
-  "bytes": 21592
+  "bytes": 165920
  },
  "dustpile": {
   "id": "dustpile",
@@ -2475,13 +2637,13 @@
   "url": "https://polyhaven.com/a/carved_wooden_elephant",
   "site": "Poly Haven",
   "tris": 1000,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.111,
    0.096,
    0.058
   ],
-  "bytes": 24012
+  "bytes": 67612
  },
  "engawabench": {
   "id": "engawabench",
@@ -2511,13 +2673,13 @@
   "url": "https://polyhaven.com/a/korean_fire_extinguisher_01",
   "site": "Poly Haven",
   "tris": 981,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.281,
    0.659,
    0.368
   ],
-  "bytes": 28800
+  "bytes": 114124
  },
  "extinguisher_jp": {
   "id": "extinguisher_jp",
@@ -2530,13 +2692,13 @@
   "url": "https://sketchfab.com/3d-models/fire-extinguisher-68068b0dcc9c45388f958aef24e26c92",
   "site": "Sketchfab",
   "tris": 998,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.159,
    0.5,
    0.275
   ],
-  "bytes": 27820
+  "bytes": 95704
  },
  "fan_floor": {
   "id": "fan_floor",
@@ -2548,14 +2710,14 @@
   "license": "CC BY 4.0",
   "url": "https://sketchfab.com/3d-models/electric-fan-feabb8d50d304af082461b9289289c92",
   "site": "Sketchfab",
-  "tris": 2998,
-  "tex": 448,
+  "tris": 5998,
+  "tex": 512,
   "size": [
    0.621,
    0.85,
    0.475
   ],
-  "bytes": 76904
+  "bytes": 192260
  },
  "fertiliser_bag": {
   "id": "fertiliser_bag",
@@ -2586,13 +2748,13 @@
   "url": "https://polyhaven.com/a/fire_alarm",
   "site": "Poly Haven",
   "tris": 999,
-  "tex": 128,
+  "tex": 512,
   "size": [
    0.099,
    0.144,
    0.026
   ],
-  "bytes": 24808
+  "bytes": 101232
  },
  "fire_box": {
   "id": "fire_box",
@@ -2642,13 +2804,13 @@
   "url": "https://sketchfab.com/3d-models/wooden-floor-lamp-4766a03aa796440598426f8d5e975fec",
   "site": "Sketchfab",
   "tris": 2992,
-  "tex": 496,
+  "tex": 512,
   "size": [
    0.496,
    1.55,
    0.496
   ],
-  "bytes": 61932
+  "bytes": 160064
  },
  "flower_bed": {
   "id": "flower_bed",
@@ -2661,13 +2823,13 @@
   "url": "https://sketchfab.com/3d-models/hydrangea-d2213888b4974bd8a58a8c82e70a79db",
   "site": "Sketchfab",
   "tris": 1240,
-  "tex": 416,
+  "tex": 512,
   "size": [
    0.756,
    0.52,
    0.708
   ],
-  "bytes": 55920
+  "bytes": 126308
  },
  "flyer_stack": {
   "id": "flyer_stack",
@@ -2680,13 +2842,13 @@
   "url": "https://sketchfab.com/3d-models/paper-stack-19fd6da20c0f496bafbb4c1bf3456dff",
   "site": "Sketchfab",
   "tris": 110,
-  "tex": 64,
+  "tex": 256,
   "size": [
    0.015,
    0.02,
    0.015
   ],
-  "bytes": 5440
+  "bytes": 5804
  },
  "food_anpan": {
   "id": "food_anpan",
@@ -2699,13 +2861,13 @@
   "url": "https://sketchfab.com/3d-models/bun-low-poly-game-ready-a8184583411b43d7b2ab42b625bd40dd",
   "site": "Sketchfab",
   "tris": 200,
-  "tex": 432,
+  "tex": 512,
   "size": [
    0.102,
    0.045,
    0.188
   ],
-  "bytes": 18868
+  "bytes": 111432
  },
  "food_curry": {
   "id": "food_curry",
@@ -2718,13 +2880,13 @@
   "url": "https://sketchfab.com/3d-models/curry-rice-b3430485dd474c2ba1f86222695a3396",
   "site": "Sketchfab",
   "tris": 652,
-  "tex": 352,
+  "tex": 512,
   "size": [
    0.156,
    0.05,
    0.156
   ],
-  "bytes": 21536
+  "bytes": 19536
  },
  "food_gyoza": {
   "id": "food_gyoza",
@@ -2743,7 +2905,7 @@
    0.05,
    0.48
   ],
-  "bytes": 128556
+  "bytes": 144544
  },
  "food_melonpan2": {
   "id": "food_melonpan2",
@@ -2775,13 +2937,13 @@
   "url": "https://sketchfab.com/3d-models/onigiri-2e91a361342f42fd967c91717e17ec69",
   "site": "Sketchfab",
   "tris": 1344,
-  "tex": 240,
+  "tex": 512,
   "size": [
    0.078,
    0.07,
    0.03
   ],
-  "bytes": 21936
+  "bytes": 172512
  },
  "food_purin": {
   "id": "food_purin",
@@ -2800,7 +2962,7 @@
    0.05,
    0.147
   ],
-  "bytes": 26844
+  "bytes": 58656
  },
  "food_ramen": {
   "id": "food_ramen",
@@ -2813,13 +2975,13 @@
   "url": "https://sketchfab.com/3d-models/japanese-ramen-f65a8eab51794fbc8c7941101a354a54",
   "site": "Sketchfab",
   "tris": 2500,
-  "tex": 312,
+  "tex": 512,
   "size": [
    0.226,
    0.12,
    0.223
   ],
-  "bytes": 109420
+  "bytes": 144392
  },
  "food_ramen3": {
   "id": "food_ramen3",
@@ -2851,13 +3013,13 @@
   "url": "https://sketchfab.com/3d-models/old-fridge-68d173f205344455933f861042b99fe3",
   "site": "Sketchfab",
   "tris": 2848,
-  "tex": 396,
+  "tex": 512,
   "size": [
    0.695,
    1.5,
    0.707
   ],
-  "bytes": 92248
+  "bytes": 170404
  },
  "frying_pan": {
   "id": "frying_pan",
@@ -2870,13 +3032,13 @@
   "url": "https://sketchfab.com/3d-models/old-frying-pan-dbac7c1a1a5f4b79a1cb8bdacdd42aff",
   "site": "Sketchfab",
   "tris": 1498,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.247,
    0.06,
    0.146
   ],
-  "bytes": 32800
+  "bytes": 152244
  },
  "fuji_diorama": {
   "id": "fuji_diorama",
@@ -2889,13 +3051,13 @@
   "url": "https://sketchfab.com/3d-models/mount-fuji-volcano-japan-bb83a647e5a8481d85a4bb33119d40a5",
   "site": "Sketchfab",
   "tris": 2930,
-  "tex": 304,
+  "tex": 512,
   "size": [
    4.072,
    0.92,
    3.473
   ],
-  "bytes": 110176
+  "bytes": 182136
  },
  "furin": {
   "id": "furin",
@@ -2908,13 +3070,13 @@
   "url": "https://sketchfab.com/3d-models/wind-chimes-e5667a6a6cb241b19d90fd17269d2983",
   "site": "Sketchfab",
   "tris": 992,
-  "tex": 128,
+  "tex": 512,
   "size": [
    0.138,
    0.27,
    0.128
   ],
-  "bytes": 22856
+  "bytes": 126372
  },
  "futon_set": {
   "id": "futon_set",
@@ -2964,13 +3126,13 @@
   "url": "https://sketchfab.com/3d-models/metal-gas-cylinder-8faeab51bf604cd092e827dc1eb88ff4",
   "site": "Sketchfab",
   "tris": 1312,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.233,
    1.25,
    0.233
   ],
-  "bytes": 28488
+  "bytes": 130512
  },
  "gas_stove_top": {
   "id": "gas_stove_top",
@@ -3544,13 +3706,13 @@
   "url": "https://polyhaven.com/a/grass_medium_01",
   "site": "Poly Haven",
   "tris": 2999,
-  "tex": 288,
+  "tex": 512,
   "size": [
    5.712,
    0.35,
    0.293
   ],
-  "bytes": 116952
+  "bytes": 280672
  },
  "griddle_cab": {
   "id": "griddle_cab",
@@ -3652,14 +3814,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/hand_truck",
   "site": "Poly Haven",
-  "tris": 3000,
-  "tex": 400,
+  "tris": 5923,
+  "tex": 512,
   "size": [
-   0.591,
+   0.593,
    1.403,
    0.692
   ],
-  "bytes": 63936
+  "bytes": 199948
  },
  "hang_bar": {
   "id": "hang_bar",
@@ -3783,13 +3945,13 @@
   "url": "https://sketchfab.com/3d-models/old-stone-well-a2b8df0058254881b75a791bc4f9ae4a",
   "site": "Sketchfab",
   "tris": 2929,
-  "tex": 496,
+  "tex": 512,
   "size": [
    1.598,
    1.375,
    1.598
   ],
-  "bytes": 145856
+  "bytes": 198172
  },
  "heater": {
   "id": "heater",
@@ -3802,13 +3964,13 @@
   "url": "https://sketchfab.com/3d-models/old-oil-heater-gas-stove-24-mb-a4a78d37b6ff4834a7fa6e897f2e592c",
   "site": "Sketchfab",
   "tris": 998,
-  "tex": 224,
+  "tex": 512,
   "size": [
    0.231,
    0.56,
    0.231
   ],
-  "bytes": 26696
+  "bytes": 138964
  },
  "helmet": {
   "id": "helmet",
@@ -3821,13 +3983,13 @@
   "url": "https://sketchfab.com/3d-models/construction-helmet-orange-2f9546f0aa9e4dbdade316e1b9d59f04",
   "site": "Sketchfab",
   "tris": 998,
-  "tex": 192,
+  "tex": 512,
   "size": [
    0.229,
    0.152,
    0.313
   ],
-  "bytes": 27452
+  "bytes": 139540
  },
  "hinadan_own": {
   "id": "hinadan_own",
@@ -3969,13 +4131,13 @@
   "url": "https://polyhaven.com/a/metal_jerrycan",
   "site": "Poly Haven",
   "tris": 997,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.35,
    0.455,
    0.172
   ],
-  "bytes": 28552
+  "bytes": 165648
  },
  "jerrycan_plastic": {
   "id": "jerrycan_plastic",
@@ -3987,13 +4149,13 @@
   "url": "https://polyhaven.com/a/plastic_jerrycan",
   "site": "Poly Haven",
   "tris": 993,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.272,
    0.318,
    0.346
   ],
-  "bytes": 25152
+  "bytes": 150808
  },
  "jizo_shrine": {
   "id": "jizo_shrine",
@@ -4006,13 +4168,13 @@
   "url": "https://sketchfab.com/3d-models/jizo-shrine-a5b25c6de844459ba118fe54e880fde6",
   "site": "Sketchfab",
   "tris": 2997,
-  "tex": 292,
+  "tex": 512,
   "size": [
    2.054,
    1.305,
    1.367
   ],
-  "bytes": 117004
+  "bytes": 175428
  },
  "junk_box": {
   "id": "junk_box",
@@ -4025,13 +4187,13 @@
   "url": "https://sketchfab.com/3d-models/junk-box-ab5e036dd0244ad2afbd907d4a151b23",
   "site": "Sketchfab",
   "tris": 290,
-  "tex": 368,
+  "tex": 1024,
   "size": [
    0.805,
    0.396,
    0.837
   ],
-  "bytes": 71384
+  "bytes": 323944
  },
  "junk_box_open": {
   "id": "junk_box_open",
@@ -4050,7 +4212,7 @@
    0.468,
    1.096
   ],
-  "bytes": 101548
+  "bytes": 227160
  },
  "kakigori": {
   "id": "kakigori",
@@ -4117,13 +4279,13 @@
   "url": "https://sketchfab.com/3d-models/kendama-3670748a8f5f4bdb9bb4778e964c8647",
   "site": "Sketchfab",
   "tris": 1500,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.065,
    0.18,
    0.06
   ],
-  "bytes": 35704
+  "bytes": 121832
  },
  "kettle": {
   "id": "kettle",
@@ -4136,13 +4298,13 @@
   "url": "https://sketchfab.com/3d-models/old-tea-kettle-0eb111108b4f40d9881a29d7a073c6b4",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 224,
+  "tex": 512,
   "size": [
    0.271,
    0.22,
    0.196
   ],
-  "bytes": 24436
+  "bytes": 158564
  },
  "kettle_electric": {
   "id": "kettle_electric",
@@ -4154,13 +4316,13 @@
   "url": "https://polyhaven.com/a/vintage_electric_kettle",
   "site": "Poly Haven",
   "tris": 994,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.316,
    0.305,
    0.246
   ],
-  "bytes": 26016
+  "bytes": 151000
  },
  "keychain_m": {
   "id": "keychain_m",
@@ -4266,13 +4428,13 @@
   "url": "https://sketchfab.com/3d-models/kotatsu-1e976c78d1eb4d2faa590316b0d38e24",
   "site": "Sketchfab",
   "tris": 3000,
-  "tex": 260,
+  "tex": 512,
   "size": [
    2.428,
    0.45,
    2.413
   ],
-  "bytes": 97408
+  "bytes": 199576
  },
  "kotatsu2": {
   "id": "kotatsu2",
@@ -4302,14 +4464,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/wooden_ladder",
   "site": "Poly Haven",
-  "tris": 2986,
+  "tris": 5996,
   "tex": 512,
   "size": [
    0.959,
    1.335,
    0.5
   ],
-  "bytes": 72304
+  "bytes": 216560
  },
  "ladle": {
   "id": "ladle",
@@ -4322,13 +4484,13 @@
   "url": "https://sketchfab.com/3d-models/wooden-ladle-a234707b21b340e0a544276e215e2bae",
   "site": "Sketchfab",
   "tris": 1792,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.283,
    0.248,
    0.784
   ],
-  "bytes": 31720
+  "bytes": 141568
  },
  "ladle_steel": {
   "id": "ladle_steel",
@@ -4377,14 +4539,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/caged_hanging_light",
   "site": "Poly Haven",
-  "tris": 2993,
+  "tris": 5997,
   "tex": 512,
   "size": [
-   1.163,
+   1.162,
    0.75,
-   0.309
+   0.314
   ],
-  "bytes": 82908
+  "bytes": 237360
  },
  "lamp_dome": {
   "id": "lamp_dome",
@@ -4414,14 +4576,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/mounted_fluorescent_lights",
   "site": "Poly Haven",
-  "tris": 2885,
+  "tris": 5919,
   "tex": 512,
   "size": [
-   0.914,
+   0.912,
    0.035,
-   0.647
+   0.645
   ],
-  "bytes": 58888
+  "bytes": 196008
  },
  "lamp_hanging": {
   "id": "lamp_hanging",
@@ -4432,14 +4594,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/hanging_industrial_lamp",
   "site": "Poly Haven",
-  "tris": 2994,
+  "tris": 5994,
   "tex": 512,
   "size": [
-   0.546,
+   0.55,
    1.355,
-   0.546
+   0.55
   ],
-  "bytes": 78136
+  "bytes": 230776
  },
  "lamp_oil": {
   "id": "lamp_oil",
@@ -4450,14 +4612,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/vintage_oil_lamp",
   "site": "Poly Haven",
-  "tris": 2994,
-  "tex": 256,
+  "tris": 5993,
+  "tex": 512,
   "size": [
    0.22,
    0.802,
-   0.219
+   0.22
   ],
-  "bytes": 53208
+  "bytes": 179856
  },
  "lamp_pendant": {
   "id": "lamp_pendant",
@@ -4488,13 +4650,13 @@
   "url": "https://polyhaven.com/a/industrial_pipe_lamp",
   "site": "Poly Haven",
   "tris": 996,
-  "tex": 208,
+  "tex": 512,
   "size": [
    0.182,
    0.364,
    0.262
   ],
-  "bytes": 26396
+  "bytes": 152944
  },
  "lantern": {
   "id": "lantern",
@@ -4506,13 +4668,13 @@
   "url": "https://polyhaven.com/a/Lantern_01",
   "site": "Poly Haven",
   "tris": 973,
-  "tex": 128,
+  "tex": 512,
   "size": [
    0.116,
    0.294,
    0.098
   ],
-  "bytes": 27044
+  "bytes": 162660
  },
  "lantern_paper": {
   "id": "lantern_paper",
@@ -4543,13 +4705,13 @@
   "url": "https://polyhaven.com/a/wooden_lantern_01",
   "site": "Poly Haven",
   "tris": 998,
-  "tex": 288,
+  "tex": 512,
   "size": [
    0.224,
    0.53,
    0.239
   ],
-  "bytes": 34252
+  "bytes": 150384
  },
  "laundry_basket": {
   "id": "laundry_basket",
@@ -4690,13 +4852,13 @@
   "url": "https://polyhaven.com/a/small_lpg_tank",
   "site": "Poly Haven",
   "tris": 1000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.408,
    0.642,
    0.407
   ],
-  "bytes": 30884
+  "bytes": 171708
  },
  "lucky_cat_big": {
   "id": "lucky_cat_big",
@@ -4709,13 +4871,13 @@
   "url": "https://sketchfab.com/3d-models/maneki-neko-170f632b9b294fdabc660ba91894c10a",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.375,
    0.51,
    0.432
   ],
-  "bytes": 28432
+  "bytes": 53820
  },
  "macaron_tower": {
   "id": "macaron_tower",
@@ -4734,7 +4896,7 @@
    1.3,
    1.147
   ],
-  "bytes": 88784
+  "bytes": 153272
  },
  "mahjong": {
   "id": "mahjong",
@@ -4808,7 +4970,7 @@
    1.188,
    1.954
   ],
-  "bytes": 36708
+  "bytes": 30076
  },
  "manekineko": {
   "id": "manekineko",
@@ -4821,13 +4983,13 @@
   "url": "https://sketchfab.com/3d-models/maneki-neko-170f632b9b294fdabc660ba91894c10a",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 160,
+  "tex": 256,
   "size": [
    0.14,
    0.19,
    0.161
   ],
-  "bytes": 23856
+  "bytes": 36972
  },
  "manhole": {
   "id": "manhole",
@@ -4839,13 +5001,13 @@
   "url": "https://polyhaven.com/a/water_manhole_cover",
   "site": "Poly Haven",
   "tris": 682,
-  "tex": 400,
+  "tex": 512,
   "size": [
    0.685,
    0.068,
    0.685
   ],
-  "bytes": 28260
+  "bytes": 134036
  },
  "marble_m": {
   "id": "marble_m",
@@ -4892,14 +5054,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/vintage_microwave",
   "site": "Poly Haven",
-  "tris": 3000,
-  "tex": 400,
+  "tris": 5986,
+  "tex": 512,
   "size": [
-   1.075,
+   1.074,
    0.526,
-   0.743
+   0.746
   ],
-  "bytes": 120072
+  "bytes": 167696
  },
  "milk_box": {
   "id": "milk_box",
@@ -5002,14 +5164,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/ornate_mirror_01",
   "site": "Poly Haven",
-  "tris": 2827,
-  "tex": 432,
+  "tris": 6000,
+  "tex": 512,
   "size": [
    0.487,
    0.744,
    0.026
   ],
-  "bytes": 58876
+  "bytes": 166032
  },
  "mirror_pole": {
   "id": "mirror_pole",
@@ -5040,13 +5202,13 @@
   "url": "https://sketchfab.com/3d-models/ashtray-with-cigarettes-6e9bfb5e4b1e42b791a51c40cb993306",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.182,
    0.048,
    0.23
   ],
-  "bytes": 25608
+  "bytes": 61976
  },
  "mk_cigar_box": {
   "id": "mk_cigar_box",
@@ -5065,7 +5227,7 @@
    0.06,
    0.147
   ],
-  "bytes": 41132
+  "bytes": 40052
  },
  "mk_ema": {
   "id": "mk_ema",
@@ -5078,13 +5240,13 @@
   "url": "https://sketchfab.com/3d-models/ema-wish-board-from-japan-eb5747f6a34b43b8aceb0a7473b5272d",
   "site": "Sketchfab",
   "tris": 976,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.129,
    0.135,
    0.062
   ],
-  "bytes": 27644
+  "bytes": 33120
  },
  "mk_hyotan": {
   "id": "mk_hyotan",
@@ -5097,13 +5259,13 @@
   "url": "https://sketchfab.com/3d-models/gourd-bottle-fc5c13c5194241339121d8c2e99ae1c7",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 96,
+  "tex": 256,
   "size": [
    0.105,
    0.164,
    0.067
   ],
-  "bytes": 19792
+  "bytes": 66400
  },
  "mk_ice_freezer": {
   "id": "mk_ice_freezer",
@@ -5116,13 +5278,13 @@
   "url": "https://sketchfab.com/3d-models/deep-freezer-v1-63f74a5275864eab9a51309b9c391cf4",
   "site": "Sketchfab",
   "tris": 300,
-  "tex": 280,
+  "tex": 2048,
   "size": [
    1.167,
    0.88,
    0.781
   ],
-  "bytes": 20608
+  "bytes": 154876
  },
  "mk_island": {
   "id": "mk_island",
@@ -5159,7 +5321,7 @@
    0.16,
    0.132
   ],
-  "bytes": 19080
+  "bytes": 31008
  },
  "mk_jar_ramen": {
   "id": "mk_jar_ramen",
@@ -5191,13 +5353,13 @@
   "url": "https://sketchfab.com/3d-models/kitsune-fox-shrine-statue-b51e4bb527d749c38bfb6f964b2b9ead",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.072,
    0.17,
    0.072
   ],
-  "bytes": 24760
+  "bytes": 64448
  },
  "mk_koban": {
   "id": "mk_koban",
@@ -5210,13 +5372,13 @@
   "url": "https://sketchfab.com/3d-models/low-poly-gold-coin-7a40d686492545d1a6f6bd0c487f1cb9",
   "site": "Sketchfab",
   "tris": 796,
-  "tex": 112,
+  "tex": 256,
   "size": [
    0.108,
    0.108,
    0.024
   ],
-  "bytes": 16100
+  "bytes": 52084
  },
  "mk_kumade": {
   "id": "mk_kumade",
@@ -5229,13 +5391,13 @@
   "url": "https://sketchfab.com/3d-models/kumade-xyz-speedraft-7efa84394c4c4185885be697adad932f",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 128,
+  "tex": 512,
   "size": [
    0.099,
    0.306,
    0.057
   ],
-  "bytes": 26508
+  "bytes": 71552
  },
  "mk_outbox": {
   "id": "mk_outbox",
@@ -5248,13 +5410,13 @@
   "url": "https://sketchfab.com/3d-models/wooden-crate-e12fde1101b84b6da40056336a7b309d",
   "site": "Sketchfab",
   "tris": 324,
-  "tex": 272,
+  "tex": 1024,
   "size": [
    0.329,
    0.216,
    0.644
   ],
-  "bytes": 10872
+  "bytes": 502280
  },
  "mk_peg_stand": {
   "id": "mk_peg_stand",
@@ -5267,13 +5429,13 @@
   "url": "https://sketchfab.com/3d-models/wood-display-rack-dfd6e6a1842d4e0dbbfe9316697f4f75",
   "site": "Sketchfab",
   "tris": 900,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.105,
    0.39,
    0.474
   ],
-  "bytes": 23988
+  "bytes": 167864
  },
  "mk_phone": {
   "id": "mk_phone",
@@ -5286,13 +5448,13 @@
   "url": "https://sketchfab.com/3d-models/classic-telephone-1b3929f627a141be92f0c8c16a3ba296",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 128,
+  "tex": 1024,
   "size": [
    0.141,
    0.12,
    0.067
   ],
-  "bytes": 26248
+  "bytes": 259556
  },
  "mk_ramune_tub": {
   "id": "mk_ramune_tub",
@@ -5305,13 +5467,13 @@
   "url": "https://sketchfab.com/3d-models/ice-bucket-66fd712372f14a8f8d83d4d1e4ff6dce",
   "site": "Sketchfab",
   "tris": 3000,
-  "tex": 480,
+  "tex": 1024,
   "size": [
    1.169,
    0.66,
    1.059
   ],
-  "bytes": 130204
+  "bytes": 343952
  },
  "mk_shelf": {
   "id": "mk_shelf",
@@ -5342,13 +5504,13 @@
   "url": "https://sketchfab.com/3d-models/carton-box-03-open-fb9958f7f2c74095a25589837e62aa9d",
   "site": "Sketchfab",
   "tris": 196,
-  "tex": 256,
+  "tex": 1024,
   "size": [
    0.349,
    0.38,
    0.365
   ],
-  "bytes": 16168
+  "bytes": 486968
  },
  "mk_trinket_cassette": {
   "id": "mk_trinket_cassette",
@@ -5361,13 +5523,13 @@
   "url": "https://sketchfab.com/3d-models/cassette-tapes-820777808625494581401700ccc3e7f7",
   "site": "Sketchfab",
   "tris": 1497,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.721,
    0.021,
    0.308
   ],
-  "bytes": 43312
+  "bytes": 137892
  },
  "mk_zabuton": {
   "id": "mk_zabuton",
@@ -5380,13 +5542,13 @@
   "url": "https://sketchfab.com/3d-models/zafu-and-zabuton-1e2b4dc9efe348548b681a1fe0a1343b",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 144,
+  "tex": 1024,
   "size": [
    0.249,
    0.12,
    0.301
   ],
-  "bytes": 19168
+  "bytes": 21440
  },
  "moon_rock": {
   "id": "moon_rock",
@@ -5404,7 +5566,7 @@
    0.68,
    1.002
   ],
-  "bytes": 158984
+  "bytes": 138584
  },
  "music_box": {
   "id": "music_box",
@@ -5478,7 +5640,7 @@
    0.7,
    0.424
   ],
-  "bytes": 56860
+  "bytes": 165784
  },
  "nobori_pole": {
   "id": "nobori_pole",
@@ -5515,7 +5677,7 @@
    0.336,
    0.833
   ],
-  "bytes": 28336
+  "bytes": 165200
  },
  "notebook_own": {
   "id": "notebook_own",
@@ -5598,14 +5760,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/Ottoman_01",
   "site": "Poly Haven",
-  "tris": 3000,
+  "tris": 4240,
   "tex": 512,
   "size": [
    0.885,
    0.624,
    0.621
   ],
-  "bytes": 62628
+  "bytes": 157232
  },
  "paint_tins": {
   "id": "paint_tins",
@@ -5618,13 +5780,13 @@
   "url": "https://sketchfab.com/3d-models/spray-paint-can-7223f972a1b44194abdc8f84b896086d",
   "site": "Sketchfab",
   "tris": 2998,
-  "tex": 288,
+  "tex": 512,
   "size": [
    0.532,
    0.21,
    0.718
   ],
-  "bytes": 58500
+  "bytes": 145056
  },
  "paper_crumpled": {
   "id": "paper_crumpled",
@@ -5662,7 +5824,7 @@
    0.93,
    0.727
   ],
-  "bytes": 125968
+  "bytes": 162548
  },
  "park_clock_own": {
   "id": "park_clock_own",
@@ -5699,7 +5861,7 @@
    4.75,
    0.745
   ],
-  "bytes": 52424
+  "bytes": 61664
  },
  "park_litter_own": {
   "id": "park_litter_own",
@@ -5786,13 +5948,13 @@
   "url": "https://sketchfab.com/3d-models/antique-wall-pendulum-clock-a1399c9b33554b9a9d25ec9e5fbdd5ca",
   "site": "Sketchfab",
   "tris": 998,
-  "tex": 256,
+  "tex": 1024,
   "size": [
    0.351,
    0.64,
    0.1
   ],
-  "bytes": 26120
+  "bytes": 425808
  },
  "petal_drift_own": {
   "id": "petal_drift_own",
@@ -5829,7 +5991,7 @@
    1.55,
    0.926
   ],
-  "bytes": 127380
+  "bytes": 160004
  },
  "phone_rotary": {
   "id": "phone_rotary",
@@ -5842,13 +6004,13 @@
   "url": "https://sketchfab.com/3d-models/pbr-old-rotary-phone-52fb9ffd3bc241979f7192326e52aad8",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 176,
+  "tex": 256,
   "size": [
    0.166,
    0.13,
    0.093
   ],
-  "bytes": 32700
+  "bytes": 63332
  },
  "pickle_jar": {
   "id": "pickle_jar",
@@ -5953,13 +6115,13 @@
   "url": "https://sketchfab.com/3d-models/planet-lamp-0a582da99b314741b7544798478d2978",
   "site": "Sketchfab",
   "tris": 2980,
-  "tex": 464,
+  "tex": 512,
   "size": [
    0.884,
    1.3,
    0.811
   ],
-  "bytes": 50368
+  "bytes": 93372
  },
  "plant_bench": {
   "id": "plant_bench",
@@ -5990,13 +6152,13 @@
   "url": "https://sketchfab.com/3d-models/monstera-deliciosa-potted-mid-century-plant-1ab9bf841df04c07b1819be596327629",
   "site": "Sketchfab",
   "tris": 2996,
-  "tex": 496,
+  "tex": 512,
   "size": [
    0.835,
    1.3,
    0.756
   ],
-  "bytes": 90340
+  "bytes": 184852
  },
  "plant_pot1": {
   "id": "plant_pot1",
@@ -6025,14 +6187,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/potted_plant_02",
   "site": "Poly Haven",
-  "tris": 2999,
+  "tris": 6000,
   "tex": 512,
   "size": [
    0.7,
    0.841,
-   0.659
+   0.673
   ],
-  "bytes": 102904
+  "bytes": 415860
  },
  "plant_pot4": {
   "id": "plant_pot4",
@@ -6044,13 +6206,13 @@
   "url": "https://polyhaven.com/a/potted_plant_04",
   "site": "Poly Haven",
   "tris": 1000,
-  "tex": 160,
+  "tex": 512,
   "size": [
    0.164,
    0.268,
    0.179
   ],
-  "bytes": 28724
+  "bytes": 266704
  },
  "plant_pothos": {
   "id": "plant_pothos",
@@ -6069,7 +6231,7 @@
    0.855,
    0.838
   ],
-  "bytes": 92916
+  "bytes": 139148
  },
  "planter_box": {
   "id": "planter_box",
@@ -6080,14 +6242,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/planter_box_01",
   "site": "Poly Haven",
-  "tris": 3000,
-  "tex": 272,
+  "tris": 5967,
+  "tex": 512,
   "size": [
-   0.907,
+   0.911,
    0.425,
-   0.409
+   0.412
   ],
-  "bytes": 98916
+  "bytes": 246856
  },
  "planter_clay": {
   "id": "planter_clay",
@@ -6099,13 +6261,13 @@
   "url": "https://polyhaven.com/a/planter_pot_clay",
   "site": "Poly Haven",
   "tris": 1000,
-  "tex": 176,
+  "tex": 512,
   "size": [
    0.258,
    0.222,
    0.256
   ],
-  "bytes": 23808
+  "bytes": 150464
  },
  "plastic_bag": {
   "id": "plastic_bag",
@@ -6179,7 +6341,7 @@
    1,
    0.548
   ],
-  "bytes": 41096
+  "bytes": 106720
  },
  "pot_a": {
   "id": "pot_a",
@@ -6293,7 +6455,7 @@
    1.05,
    2.717
   ],
-  "bytes": 159792
+  "bytes": 167792
  },
  "power_box": {
   "id": "power_box",
@@ -6305,13 +6467,13 @@
   "url": "https://polyhaven.com/a/power_box_01",
   "site": "Poly Haven",
   "tris": 991,
-  "tex": 416,
+  "tex": 512,
   "size": [
    0.46,
    0.503,
    0.397
   ],
-  "bytes": 34904
+  "bytes": 116880
  },
  "puff_stick_own": {
   "id": "puff_stick_own",
@@ -6377,14 +6539,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/worn_metal_rack",
   "site": "Poly Haven",
-  "tris": 2956,
+  "tris": 5706,
   "tex": 512,
   "size": [
    0.915,
    1.9,
-   0.598
+   0.6
   ],
-  "bytes": 58852
+  "bytes": 160444
  },
  "radio_old": {
   "id": "radio_old",
@@ -6403,7 +6565,7 @@
    0.2,
    0.14
   ],
-  "bytes": 61328
+  "bytes": 126752
  },
  "radio_ussr": {
   "id": "radio_ussr",
@@ -6422,7 +6584,7 @@
    0.25,
    0.098
   ],
-  "bytes": 53924
+  "bytes": 142804
  },
  "rag": {
   "id": "rag",
@@ -6527,13 +6689,13 @@
   "url": "https://sketchfab.com/3d-models/rice-sack-pot-fecf642fc5a44223afe57075b354d07e",
   "site": "Sketchfab",
   "tris": 999,
-  "tex": 192,
+  "tex": 512,
   "size": [
    0.238,
    0.368,
    0.229
   ],
-  "bytes": 19620
+  "bytes": 57156
  },
  "ricecooker_old": {
   "id": "ricecooker_old",
@@ -6552,7 +6714,7 @@
    0.25,
    0.262
   ],
-  "bytes": 51956
+  "bytes": 110396
  },
  "robot_vacuum": {
   "id": "robot_vacuum",
@@ -6565,13 +6727,13 @@
   "url": "https://sketchfab.com/3d-models/robot-vacuum-cleaner-low-poly-7230d8d80e8b4a82b4a34a5e7926d0d3",
   "site": "Sketchfab",
   "tris": 941,
-  "tex": 192,
+  "tex": 512,
   "size": [
    0.444,
    0.102,
    0.443
   ],
-  "bytes": 20096
+  "bytes": 28704
  },
  "rock_moss": {
   "id": "rock_moss",
@@ -6589,7 +6751,7 @@
    0.36,
    1.419
   ],
-  "bytes": 92692
+  "bytes": 227012
  },
  "rock_zen": {
   "id": "rock_zen",
@@ -6607,7 +6769,7 @@
    0.96,
    1.201
   ],
-  "bytes": 145452
+  "bytes": 184288
  },
  "rocket": {
   "id": "rocket",
@@ -6626,7 +6788,7 @@
    2.43,
    1.264
   ],
-  "bytes": 78160
+  "bytes": 122712
  },
  "roller_m": {
   "id": "roller_m",
@@ -6657,13 +6819,13 @@
   "url": "https://sketchfab.com/3d-models/indoor-air-conditioner-unit-d93c5557a9ba46afbb00e35f48343077",
   "site": "Sketchfab",
   "tris": 528,
-  "tex": 384,
+  "tex": 512,
   "size": [
    0.823,
    0.28,
    0.203
   ],
-  "bytes": 12860
+  "bytes": 86604
  },
  "room_bookshelf": {
   "id": "room_bookshelf",
@@ -6676,13 +6838,13 @@
   "url": "https://sketchfab.com/3d-models/lp-furniture-cube-shelf-sq-109368adc245432e93fbf8e0a2f86bda",
   "site": "Sketchfab",
   "tris": 268,
-  "tex": 336,
+  "tex": 512,
   "size": [
    0.91,
    0.91,
    0.228
   ],
-  "bytes": 20516
+  "bytes": 7156
  },
  "room_boxes": {
   "id": "room_boxes",
@@ -6695,13 +6857,13 @@
   "url": "https://sketchfab.com/3d-models/stacked-cardboard-boxes-crafted-by-jerovdl-f93cacf5a0e4444898e30b40e43ad669",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 448,
+  "tex": 512,
   "size": [
    0.553,
    0.57,
    0.485
   ],
-  "bytes": 21924
+  "bytes": 22208
  },
  "room_chair": {
   "id": "room_chair",
@@ -6714,13 +6876,13 @@
   "url": "https://sketchfab.com/3d-models/office-swivel-chair-b416b2fa9f634fe0a881166a72d0f0d2",
   "site": "Sketchfab",
   "tris": 2990,
-  "tex": 400,
+  "tex": 512,
   "size": [
    0.571,
    0.89,
    0.547
   ],
-  "bytes": 61212
+  "bytes": 156940
  },
  "room_cupnoodle": {
   "id": "room_cupnoodle",
@@ -6752,13 +6914,13 @@
   "url": "https://sketchfab.com/3d-models/japanese-study-desk-18da6abd259441aea570168cc86bc0ef",
   "site": "Sketchfab",
   "tris": 3000,
-  "tex": 280,
+  "tex": 512,
   "size": [
    1.009,
    0.91,
    0.704
   ],
-  "bytes": 107152
+  "bytes": 180356
  },
  "room_futon": {
   "id": "room_futon",
@@ -6771,13 +6933,13 @@
   "url": "https://sketchfab.com/3d-models/japanese-futonbed-0d5590d1d2184aa98797c3d6382afd7e",
   "site": "Sketchfab",
   "tris": 2999,
-  "tex": 344,
+  "tex": 512,
   "size": [
    1.709,
    0.28,
    2.589
   ],
-  "bytes": 103228
+  "bytes": 98680
  },
  "room_kitchen": {
   "id": "room_kitchen",
@@ -6790,13 +6952,13 @@
   "url": "https://sketchfab.com/3d-models/low-poly-kitchenette-pack-b623f028d70d4a758dfa67f82d0c96fb",
   "site": "Sketchfab",
   "tris": 880,
-  "tex": 296,
+  "tex": 512,
   "size": [
    1.722,
    1.13,
    0.377
   ],
-  "bytes": 40240
+  "bytes": 32380
  },
  "room_mug": {
   "id": "room_mug",
@@ -6809,13 +6971,13 @@
   "url": "https://sketchfab.com/3d-models/coffee-mug-school-project-5f5ccee1514c440887c072fae8e0d699",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.087,
    0.092,
    0.1
   ],
-  "bytes": 18904
+  "bytes": 24740
  },
  "room_phone": {
   "id": "room_phone",
@@ -6828,13 +6990,13 @@
   "url": "https://sketchfab.com/3d-models/corded-public-phone-low-poly-63ef9397e3b9418e8abfba9cc4c470a8",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 128,
+  "tex": 512,
   "size": [
    0.489,
    0.075,
    0.155
   ],
-  "bytes": 22372
+  "bytes": 33936
  },
  "room_shoes": {
   "id": "room_shoes",
@@ -6866,13 +7028,13 @@
   "url": "https://sketchfab.com/3d-models/plastic-waste-bin-cb278948a28a440d8e26573bbc8483df",
   "site": "Sketchfab",
   "tris": 985,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.316,
    0.31,
    0.316
   ],
-  "bytes": 23288
+  "bytes": 22532
  },
  "room_tvrack": {
   "id": "room_tvrack",
@@ -6885,13 +7047,13 @@
   "url": "https://sketchfab.com/3d-models/small-tv-stand-4768d6fef8734c7aa99321f6b6b3c520",
   "site": "Sketchfab",
   "tris": 368,
-  "tex": 424,
+  "tex": 512,
   "size": [
    1.383,
    0.39,
    0.397
   ],
-  "bytes": 61072
+  "bytes": 154896
  },
  "room_zabuton": {
   "id": "room_zabuton",
@@ -6904,13 +7066,13 @@
   "url": "https://sketchfab.com/3d-models/unhyun--floor-cushion-6b0209cc65db435e921d0c10db469d52",
   "site": "Sketchfab",
   "tris": 992,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.421,
    0.09,
    0.411
   ],
-  "bytes": 20084
+  "bytes": 120596
  },
  "route_black": {
   "id": "route_black",
@@ -7055,7 +7217,7 @@
    1.9,
    1.958
   ],
-  "bytes": 352556
+  "bytes": 309428
  },
  "rv_cattail": {
   "id": "rv_cattail",
@@ -7712,13 +7874,13 @@
   "url": "https://sketchfab.com/3d-models/geta-70e95901d171405092883675660419cc",
   "site": "Sketchfab",
   "tris": 1498,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.08,
    0.048,
    0.167
   ],
-  "bytes": 34172
+  "bytes": 67988
  },
  "sat_dish": {
   "id": "sat_dish",
@@ -7754,7 +7916,7 @@
    1.603,
    0.377
   ],
-  "bytes": 40640
+  "bytes": 115832
  },
  "screw_jars": {
   "id": "screw_jars",
@@ -7767,13 +7929,13 @@
   "url": "https://sketchfab.com/3d-models/mason-jars-ca59b0f7ccd940939dac845de4ac486e",
   "site": "Sketchfab",
   "tris": 1500,
-  "tex": 208,
+  "tex": 256,
   "size": [
    0.137,
    0.144,
    0.192
   ],
-  "bytes": 31952
+  "bytes": 38644
  },
  "seed_bag": {
   "id": "seed_bag",
@@ -7860,14 +8022,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/wooden_display_shelves_01",
   "site": "Poly Haven",
-  "tris": 2924,
-  "tex": 352,
+  "tris": 3174,
+  "tex": 512,
   "size": [
    0.371,
    1.556,
    1.078
   ],
-  "bytes": 97964
+  "bytes": 177692
  },
  "shelf_long": {
   "id": "shelf_long",
@@ -7915,13 +8077,13 @@
   "url": "https://polyhaven.com/a/painted_wooden_shelves",
   "site": "Poly Haven",
   "tris": 524,
-  "tex": 352,
+  "tex": 512,
   "size": [
    0.511,
    1.125,
    0.367
   ],
-  "bytes": 20412
+  "bytes": 116076
  },
  "shelf_steel": {
   "id": "shelf_steel",
@@ -7932,14 +8094,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/steel_frame_shelves_01",
   "site": "Poly Haven",
-  "tris": 2957,
-  "tex": 368,
+  "tris": 4348,
+  "tex": 512,
   "size": [
    1.097,
    2.141,
    0.502
   ],
-  "bytes": 90940
+  "bytes": 146576
  },
  "shelf_steel2": {
   "id": "shelf_steel2",
@@ -7950,14 +8112,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/steel_frame_shelves_02",
   "site": "Poly Haven",
-  "tris": 2960,
+  "tris": 4348,
   "tex": 512,
   "size": [
    0.593,
    2.142,
    0.502
   ],
-  "bytes": 64416
+  "bytes": 138760
  },
  "shelf_wall": {
   "id": "shelf_wall",
@@ -8012,7 +8174,7 @@
    0.48,
    0.77
   ],
-  "bytes": 98320
+  "bytes": 235088
  },
  "shishi_odoshi": {
   "id": "shishi_odoshi",
@@ -8031,7 +8193,7 @@
    0.78,
    0.183
   ],
-  "bytes": 32140
+  "bytes": 149444
  },
  "shoe_rack": {
   "id": "shoe_rack",
@@ -8246,13 +8408,13 @@
   "url": "https://polyhaven.com/a/sofa_02",
   "site": "Poly Haven",
   "tris": 2728,
-  "tex": 280,
+  "tex": 512,
   "size": [
    1.807,
    0.71,
    0.818
   ],
-  "bytes": 76812
+  "bytes": 142492
  },
  "sofa_03": {
   "id": "sofa_03",
@@ -8263,14 +8425,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/sofa_03",
   "site": "Poly Haven",
-  "tris": 2999,
+  "tris": 5998,
   "tex": 512,
   "size": [
-   2.737,
+   2.731,
    1.118,
-   0.929
+   0.925
   ],
-  "bytes": 200064
+  "bytes": 228964
  },
  "sofa_retro": {
   "id": "sofa_retro",
@@ -8283,13 +8445,13 @@
   "url": "https://sketchfab.com/3d-models/game-ready-american-50s-style-retro-sofa-d2fdfa286d6c4eda9c9358c9bdb09354",
   "site": "Sketchfab",
   "tris": 2982,
-  "tex": 448,
+  "tex": 512,
   "size": [
    1.829,
    0.775,
    0.886
   ],
-  "bytes": 69612
+  "bytes": 70652
  },
  "sofa_wood": {
   "id": "sofa_wood",
@@ -8300,14 +8462,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/painted_wooden_sofa",
   "site": "Poly Haven",
-  "tris": 2995,
+  "tris": 5826,
   "tex": 512,
   "size": [
-   2.451,
+   2.452,
    1.281,
    0.787
   ],
-  "bytes": 106528
+  "bytes": 177892
  },
  "softserve_m": {
   "id": "softserve_m",
@@ -8358,13 +8520,13 @@
   "url": "https://sketchfab.com/3d-models/sponge-97aee64edf0c4521b82416f3b30c61ce",
   "site": "Sketchfab",
   "tris": 276,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.192,
    0.048,
    0.128
   ],
-  "bytes": 7260
+  "bytes": 11460
  },
  "spoon_old": {
   "id": "spoon_old",
@@ -8396,13 +8558,13 @@
   "url": "https://sketchfab.com/3d-models/spray-bottle-1611833f3eaa41bbba2b6944269429ab",
   "site": "Sketchfab",
   "tris": 992,
-  "tex": 96,
+  "tex": 256,
   "size": [
    0.069,
    0.192,
    0.053
   ],
-  "bytes": 19924
+  "bytes": 23976
  },
  "spring_horse": {
   "id": "spring_horse",
@@ -8494,7 +8656,7 @@
    1.5,
    0.644
   ],
-  "bytes": 57856
+  "bytes": 42424
  },
  "steel_table": {
   "id": "steel_table",
@@ -8562,13 +8724,13 @@
   "url": "https://sketchfab.com/3d-models/japanese-stone-lantern-e0417d1e05984727a50f9ab1451d162d",
   "site": "Sketchfab",
   "tris": 2997,
-  "tex": 400,
+  "tex": 512,
   "size": [
    0.58,
    1.325,
    0.58
   ],
-  "bytes": 56284
+  "bytes": 215036
  },
  "stool_retro": {
   "id": "stool_retro",
@@ -8599,13 +8761,13 @@
   "url": "https://polyhaven.com/a/wooden_stool_01",
   "site": "Poly Haven",
   "tris": 999,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.412,
    0.437,
    0.432
   ],
-  "bytes": 30860
+  "bytes": 184288
  },
  "stove_kettle": {
   "id": "stove_kettle",
@@ -8618,13 +8780,13 @@
   "url": "https://sketchfab.com/3d-models/gas-stove-056ccf898f9e49acb6e3e370deabf184",
   "site": "Sketchfab",
   "tris": 916,
-  "tex": 224,
+  "tex": 256,
   "size": [
    0.171,
    0.248,
    0.183
   ],
-  "bytes": 23656
+  "bytes": 56480
  },
  "street_lamp_v": {
   "id": "street_lamp_v",
@@ -8746,14 +8908,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/coffee_table_round_01",
   "site": "Poly Haven",
-  "tris": 2780,
+  "tris": 4044,
   "tex": 512,
   "size": [
-   1.304,
+   1.301,
    0.491,
-   1.303
+   1.301
   ],
-  "bytes": 77888
+  "bytes": 170644
  },
  "table_round": {
   "id": "table_round",
@@ -8764,14 +8926,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/round_wooden_table_01",
   "site": "Poly Haven",
-  "tris": 2998,
+  "tris": 5905,
   "tex": 512,
   "size": [
-   1.396,
+   1.399,
    1.005,
-   1.396
+   1.399
   ],
-  "bytes": 77520
+  "bytes": 195672
  },
  "table_side": {
   "id": "table_side",
@@ -8783,13 +8945,13 @@
   "url": "https://polyhaven.com/a/side_table_01",
   "site": "Poly Haven",
   "tris": 976,
-  "tex": 464,
+  "tex": 512,
   "size": [
    0.55,
    0.551,
    0.45
   ],
-  "bytes": 34000
+  "bytes": 161596
  },
  "table_tea_cn": {
   "id": "table_tea_cn",
@@ -8807,7 +8969,7 @@
    0.499,
    0.836
   ],
-  "bytes": 56904
+  "bytes": 115140
  },
  "table_wood": {
   "id": "table_wood",
@@ -8825,7 +8987,7 @@
    0.549,
    0.657
   ],
-  "bytes": 35604
+  "bytes": 148384
  },
  "taiyaki": {
   "id": "taiyaki",
@@ -8856,14 +9018,14 @@
   "license": "CC BY 4.0",
   "url": "https://sketchfab.com/3d-models/tansu-48bbd9962cc04725907c14a1a98fb812",
   "site": "Sketchfab",
-  "tris": 15736,
+  "tris": 6000,
   "tex": 1024,
   "size": [
    1.108,
    1,
-   0.723
+   0.721
   ],
-  "bytes": 493108
+  "bytes": 365804
  },
  "tanuki_statue": {
   "id": "tanuki_statue",
@@ -8931,14 +9093,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/tea_set_01",
   "site": "Poly Haven",
-  "tris": 2826,
-  "tex": 320,
+  "tris": 5999,
+  "tex": 512,
   "size": [
-   0.91,
+   0.926,
    0.165,
-   0.481
+   0.49
   ],
-  "bytes": 70120
+  "bytes": 236440
  },
  "teapot_enamel": {
   "id": "teapot_enamel",
@@ -9024,13 +9186,13 @@
   "url": "https://polyhaven.com/a/plastic_thermos",
   "site": "Poly Haven",
   "tris": 999,
-  "tex": 128,
+  "tex": 512,
   "size": [
    0.139,
    0.32,
    0.109
   ],
-  "bytes": 17308
+  "bytes": 100468
  },
  "ticket_machine": {
   "id": "ticket_machine",
@@ -9191,13 +9353,13 @@
   "url": "https://polyhaven.com/a/metal_tool_chest",
   "site": "Poly Haven",
   "tris": 996,
-  "tex": 480,
+  "tex": 512,
   "size": [
    0.676,
    0.652,
    0.407
   ],
-  "bytes": 39456
+  "bytes": 149880
  },
  "toolbox": {
   "id": "toolbox",
@@ -9209,13 +9371,13 @@
   "url": "https://polyhaven.com/a/metal_toolbox",
   "site": "Poly Haven",
   "tris": 996,
-  "tex": 400,
+  "tex": 512,
   "size": [
    0.457,
    0.347,
    0.31
   ],
-  "bytes": 44956
+  "bytes": 181284
  },
  "torii": {
   "id": "torii",
@@ -9234,7 +9396,7 @@
    2.32,
    3.197
   ],
-  "bytes": 33564
+  "bytes": 71516
  },
  "toy_box2": {
   "id": "toy_box2",
@@ -9266,13 +9428,13 @@
   "url": "https://sketchfab.com/3d-models/smoking-robot-1bde35f80c854c858541d090efd24bd8",
   "site": "Sketchfab",
   "tris": 2499,
-  "tex": 304,
+  "tex": 512,
   "size": [
    0.119,
    0.22,
    0.097
   ],
-  "bytes": 49360
+  "bytes": 122808
  },
  "toy_robot2": {
   "id": "toy_robot2",
@@ -9304,13 +9466,13 @@
   "url": "https://sketchfab.com/3d-models/vintage-toy-robot-93fa5726f25d412088569a82da59420d",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.105,
    0.2,
    0.097
   ],
-  "bytes": 52340
+  "bytes": 81772
  },
  "toy_train": {
   "id": "toy_train",
@@ -9323,13 +9485,13 @@
   "url": "https://sketchfab.com/3d-models/wooden-train-toy-3078ed18f3c444f3aadb9f7b48f1e1b5",
   "site": "Sketchfab",
   "tris": 1983,
-  "tex": 464,
+  "tex": 512,
   "size": [
    0.112,
    0.12,
    0.32
   ],
-  "bytes": 59432
+  "bytes": 127696
  },
  "trash_bag": {
   "id": "trash_bag",
@@ -9341,13 +9503,13 @@
   "url": "https://polyhaven.com/a/trashbag",
   "site": "Poly Haven",
   "tris": 1000,
-  "tex": 256,
+  "tex": 1024,
   "size": [
    0.426,
    0.48,
    0.385
   ],
-  "bytes": 27260
+  "bytes": 182616
  },
  "trash_bag_b": {
   "id": "trash_bag_b",
@@ -9360,13 +9522,13 @@
   "url": "https://sketchfab.com/3d-models/garbage-bag-bf200222d79d4411aade19ddf312f122",
   "site": "Sketchfab",
   "tris": 1000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.43,
    0.336,
    0.413
   ],
-  "bytes": 20596
+  "bytes": 68380
  },
  "trash_basket": {
   "id": "trash_basket",
@@ -9379,13 +9541,13 @@
   "url": "https://sketchfab.com/3d-models/um-16-3-metal-litter-bin-rgr-pluss-fd8b772552444e4e8b2afe2254f4ed20",
   "site": "Sketchfab",
   "tris": 2992,
-  "tex": 360,
+  "tex": 512,
   "size": [
    0.356,
    0.875,
    0.356
   ],
-  "bytes": 93224
+  "bytes": 94084
  },
  "trash_jp": {
   "id": "trash_jp",
@@ -9398,13 +9560,13 @@
   "url": "https://sketchfab.com/3d-models/japanese-trash-can-477e8292037043508fcfcaed32805ca8",
   "site": "Sketchfab",
   "tris": 647,
-  "tex": 320,
+  "tex": 512,
   "size": [
    0.327,
    0.9,
    0.395
   ],
-  "bytes": 18736
+  "bytes": 68356
  },
  "tubebox": {
   "id": "tubebox",
@@ -9489,13 +9651,13 @@
   "url": "https://polyhaven.com/a/old_tyre",
   "site": "Poly Haven",
   "tris": 946,
-  "tex": 352,
+  "tex": 512,
   "size": [
    0.6,
    0.6,
    0.165
   ],
-  "bytes": 33336
+  "bytes": 170496
  },
  "udon_meal": {
   "id": "udon_meal",
@@ -9533,7 +9695,7 @@
    1.5,
    5.067
   ],
-  "bytes": 129536
+  "bytes": 74808
  },
  "ukulele": {
   "id": "ukulele",
@@ -9545,13 +9707,13 @@
   "url": "https://polyhaven.com/a/Ukulele_01",
   "site": "Poly Haven",
   "tris": 1000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.178,
    0.527,
    0.05
   ],
-  "bytes": 31316
+  "bytes": 130780
  },
  "umbrella_closed": {
   "id": "umbrella_closed",
@@ -9582,13 +9744,13 @@
   "url": "https://sketchfab.com/3d-models/umbrellas-holder-with-umbrellas-c14e9d5759a74916bcc4596512cda902",
   "site": "Sketchfab",
   "tris": 2252,
-  "tex": 296,
+  "tex": 512,
   "size": [
    0.546,
    0.89,
    0.575
   ],
-  "bytes": 60432
+  "bytes": 60448
  },
  "utility_box": {
   "id": "utility_box",
@@ -9600,13 +9762,13 @@
   "url": "https://polyhaven.com/a/utility_box_01",
   "site": "Poly Haven",
   "tris": 2920,
-  "tex": 1000,
+  "tex": 1024,
   "size": [
    0.52,
    1.12,
    0.432
   ],
-  "bytes": 136688
+  "bytes": 356676
  },
  "utility_box2": {
   "id": "utility_box2",
@@ -9617,14 +9779,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/utility_box_02",
   "site": "Poly Haven",
-  "tris": 2871,
-  "tex": 336,
+  "tris": 5908,
+  "tex": 512,
   "size": [
    0.92,
    1.12,
-   0.431
+   0.432
   ],
-  "bytes": 79764
+  "bytes": 175656
  },
  "utility_sink": {
   "id": "utility_sink",
@@ -9673,13 +9835,13 @@
   "url": "https://polyhaven.com/a/brass_vase_01",
   "site": "Poly Haven",
   "tris": 994,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.228,
    0.692,
    0.228
   ],
-  "bytes": 26608
+  "bytes": 171300
  },
  "vase_ceramic": {
   "id": "vase_ceramic",
@@ -9691,13 +9853,13 @@
   "url": "https://polyhaven.com/a/antique_ceramic_vase_01",
   "site": "Poly Haven",
   "tris": 999,
-  "tex": 320,
+  "tex": 512,
   "size": [
    0.25,
    0.44,
    0.25
   ],
-  "bytes": 35564
+  "bytes": 154700
  },
  "vintage_watch": {
   "id": "vintage_watch",
@@ -9709,13 +9871,13 @@
   "url": "https://polyhaven.com/a/vintage_pocket_watch",
   "site": "Poly Haven",
   "tris": 995,
-  "tex": 128,
+  "tex": 256,
   "size": [
    0.059,
    0.077,
    0.013
   ],
-  "bytes": 18996
+  "bytes": 45864
  },
  "wagon_trolley": {
   "id": "wagon_trolley",
@@ -9765,13 +9927,13 @@
   "url": "https://sketchfab.com/3d-models/jar-shelf-373ad4d8e5bb4783b6e76dbdf7732788",
   "site": "Sketchfab",
   "tris": 1256,
-  "tex": 256,
+  "tex": 1024,
   "size": [
    0.548,
    0.56,
    0.204
   ],
-  "bytes": 30592
+  "bytes": 29740
  },
  "wash_bucket": {
   "id": "wash_bucket",
@@ -9784,13 +9946,13 @@
   "url": "https://sketchfab.com/3d-models/old-bucket-2mb-a49cf405e9f64b6682c7ae9399a65ffe",
   "site": "Sketchfab",
   "tris": 2996,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.982,
    0.42,
    0.239
   ],
-  "bytes": 61392
+  "bytes": 200868
  },
  "watchcase": {
   "id": "watchcase",
@@ -9838,13 +10000,13 @@
   "url": "https://polyhaven.com/a/watering_can_metal_01",
   "site": "Poly Haven",
   "tris": 1000,
-  "tex": 240,
+  "tex": 512,
   "size": [
    0.189,
    0.197,
    0.453
   ],
-  "bytes": 23548
+  "bytes": 169328
  },
  "wear_3d": {
   "id": "wear_3d",
@@ -9895,13 +10057,13 @@
   "url": "https://sketchfab.com/3d-models/aviator-sunglasses-00d1cb5aa82745228a3b764c97f867de",
   "site": "Sketchfab",
   "tris": 1997,
-  "tex": 128,
+  "tex": 512,
   "size": [
    0.132,
    0.05,
    0.137
   ],
-  "bytes": 33760
+  "bytes": 65148
  },
  "wear_backpack": {
   "id": "wear_backpack",
@@ -9914,13 +10076,13 @@
   "url": "https://sketchfab.com/3d-models/backpack-low-poly-d7225bdd1d6c42d992485d72438cab28",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 360,
+  "tex": 512,
   "size": [
    0.349,
    0.45,
    0.346
   ],
-  "bytes": 99884
+  "bytes": 166568
  },
  "wear_beanie": {
   "id": "wear_beanie",
@@ -9939,7 +10101,7 @@
    0.16,
    0.179
   ],
-  "bytes": 81856
+  "bytes": 223696
  },
  "wear_beanie_pom": {
   "id": "wear_beanie_pom",
@@ -9952,13 +10114,13 @@
   "url": "https://sketchfab.com/3d-models/beanie-with-pom-pom-16569f9d12da457aa20884fb8ea97080",
   "site": "Sketchfab",
   "tris": 1630,
-  "tex": 480,
+  "tex": 512,
   "size": [
    0.198,
    0.2,
    0.201
   ],
-  "bytes": 51996
+  "bytes": 160320
  },
  "wear_beret": {
   "id": "wear_beret",
@@ -9971,13 +10133,13 @@
   "url": "https://sketchfab.com/3d-models/headwear-b174a13ed4b048828919006fe489440f",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 272,
+  "tex": 512,
   "size": [
    0.121,
    0.08,
    0.162
   ],
-  "bytes": 38508
+  "bytes": 38832
  },
  "wear_boater": {
   "id": "wear_boater",
@@ -9996,7 +10158,7 @@
    0.1,
    0.524
   ],
-  "bytes": 93000
+  "bytes": 129476
  },
  "wear_boonie": {
   "id": "wear_boonie",
@@ -10009,13 +10171,13 @@
   "url": "https://sketchfab.com/3d-models/bucket-hat-68c6eda73171436b911c77f8e16bdd2d",
   "site": "Sketchfab",
   "tris": 1998,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.084,
    0.12,
    0.096
   ],
-  "bytes": 39016
+  "bytes": 188144
  },
  "wear_bow": {
   "id": "wear_bow",
@@ -10047,13 +10209,13 @@
   "url": "https://sketchfab.com/3d-models/bucket-hat-24985764343240ecbc680545c13c28d1",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.161,
    0.12,
    0.211
   ],
-  "bytes": 34556
+  "bytes": 127976
  },
  "wear_cap": {
   "id": "wear_cap",
@@ -10072,7 +10234,7 @@
    0.13,
    0.196
   ],
-  "bytes": 26012
+  "bytes": 48360
  },
  "wear_catears": {
   "id": "wear_catears",
@@ -10129,7 +10291,7 @@
    0.25,
    0.424
   ],
-  "bytes": 106916
+  "bytes": 41920
  },
  "wear_chef2": {
   "id": "wear_chef2",
@@ -10142,13 +10304,13 @@
   "url": "https://sketchfab.com/3d-models/chef-hat-cacfc7474a604ed4b0275b8a3293eff6",
   "site": "Sketchfab",
   "tris": 1999,
-  "tex": 264,
+  "tex": 512,
   "size": [
    0.287,
    0.25,
    0.311
   ],
-  "bytes": 48104
+  "bytes": 35128
  },
  "wear_cowboy": {
   "id": "wear_cowboy",
@@ -10161,13 +10323,13 @@
   "url": "https://sketchfab.com/3d-models/cowboy-hat-free-bd968c68d7b74629a7e062af0842082b",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 472,
+  "tex": 512,
   "size": [
    0.349,
    0.14,
    0.432
   ],
-  "bytes": 87572
+  "bytes": 148572
  },
  "wear_cowboy2": {
   "id": "wear_cowboy2",
@@ -10186,7 +10348,7 @@
    0.14,
    0.507
   ],
-  "bytes": 104220
+  "bytes": 176592
  },
  "wear_crown": {
   "id": "wear_crown",
@@ -10205,7 +10367,7 @@
    0.1,
    0.358
   ],
-  "bytes": 75492
+  "bytes": 172412
  },
  "wear_duck": {
   "id": "wear_duck",
@@ -10300,7 +10462,7 @@
    0.13,
    0.305
   ],
-  "bytes": 47676
+  "bytes": 91860
  },
  "wear_fedora3": {
   "id": "wear_fedora3",
@@ -10351,13 +10513,13 @@
   "url": "https://sketchfab.com/3d-models/flat-cap-651e93d7d7a64a418c03e6187b38ad7b",
   "site": "Sketchfab",
   "tris": 1999,
-  "tex": 400,
+  "tex": 512,
   "size": [
    0.16,
    0.1,
    0.184
   ],
-  "bytes": 48376
+  "bytes": 179676
  },
  "wear_flowerclip": {
   "id": "wear_flowerclip",
@@ -10389,13 +10551,13 @@
   "url": "https://sketchfab.com/3d-models/black-glasses-8425ebedb9334fc3a1e6d7a72f5612b4",
   "site": "Sketchfab",
   "tris": 1999,
-  "tex": 192,
+  "tex": 512,
   "size": [
    0.147,
    0.05,
    0.14
   ],
-  "bytes": 41156
+  "bytes": 68648
  },
  "wear_frog": {
   "id": "wear_frog",
@@ -10446,13 +10608,13 @@
   "url": "https://sketchfab.com/3d-models/steampunk-glasses-841202d9bbe440648184305d9680b108",
   "site": "Sketchfab",
   "tris": 1895,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.201,
    0.06,
    0.19
   ],
-  "bytes": 48076
+  "bytes": 181004
  },
  "wear_groucho": {
   "id": "wear_groucho",
@@ -10484,13 +10646,13 @@
   "url": "https://sketchfab.com/3d-models/hard-hat-a1328e74b0f44b4284af05eb2aa5cfb6",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 480,
+  "tex": 512,
   "size": [
    0.196,
    0.15,
    0.265
   ],
-  "bytes": 46496
+  "bytes": 122588
  },
  "wear_headphones": {
   "id": "wear_headphones",
@@ -10522,13 +10684,13 @@
   "url": "https://sketchfab.com/3d-models/heart-glasses-ef812c7e7dc14f6b8783ccb516b3495c",
   "site": "Sketchfab",
   "tris": 1999,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.159,
    0.06,
    0.157
   ],
-  "bytes": 37948
+  "bytes": 37560
  },
  "wear_kabuto": {
   "id": "wear_kabuto",
@@ -10674,13 +10836,13 @@
   "url": "https://sketchfab.com/3d-models/neckerchief-d5c94ab29a3342b1bde11702c5b8e968",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 352,
+  "tex": 512,
   "size": [
    0.158,
    0.3,
    0.225
   ],
-  "bytes": 51816
+  "bytes": 43076
  },
  "wear_nigiri2": {
   "id": "wear_nigiri2",
@@ -10940,13 +11102,13 @@
   "url": "https://sketchfab.com/3d-models/christmas-reindeer-headband-60b0f5bad10749208e9cb8e80082fbba",
   "site": "Sketchfab",
   "tris": 1998,
-  "tex": 288,
+  "tex": 512,
   "size": [
    0.289,
    0.2,
    0.014
   ],
-  "bytes": 37832
+  "bytes": 45332
  },
  "wear_round": {
   "id": "wear_round",
@@ -10959,13 +11121,13 @@
   "url": "https://sketchfab.com/3d-models/glasses-09-5d4ef7145b1b426cb129e3d661f7c2e6",
   "site": "Sketchfab",
   "tris": 1998,
-  "tex": 224,
+  "tex": 512,
   "size": [
    0.159,
    0.05,
    0.185
   ],
-  "bytes": 50352
+  "bytes": 69936
  },
  "wear_rubberchicken": {
   "id": "wear_rubberchicken",
@@ -10997,13 +11159,13 @@
   "url": "https://sketchfab.com/3d-models/old-soviet-backpack-bb89dfa7ec13478e85645497dfeafdcd",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 304,
+  "tex": 512,
   "size": [
    0.387,
    0.5,
    0.404
   ],
-  "bytes": 95044
+  "bytes": 190616
  },
  "wear_sailor": {
   "id": "wear_sailor",
@@ -11022,7 +11184,7 @@
    0.12,
    0.206
   ],
-  "bytes": 59564
+  "bytes": 85920
  },
  "wear_satchel": {
   "id": "wear_satchel",
@@ -11035,13 +11197,13 @@
   "url": "https://sketchfab.com/3d-models/a-backpack-for-an-adventure-2ad86321197a49feb54b7726743d7fd0",
   "site": "Sketchfab",
   "tris": 1532,
-  "tex": 272,
+  "tex": 512,
   "size": [
    0.433,
    0.42,
    0.384
   ],
-  "bytes": 65724
+  "bytes": 139424
  },
  "wear_shades": {
   "id": "wear_shades",
@@ -11054,13 +11216,13 @@
   "url": "https://sketchfab.com/3d-models/mustang-sunglasses-mu-1683-eeec9fbb427246959acee4e4266b0f0a",
   "site": "Sketchfab",
   "tris": 2000,
-  "tex": 256,
+  "tex": 512,
   "size": [
    0.153,
    0.05,
    0.177
   ],
-  "bytes": 43964
+  "bytes": 59112
  },
  "wear_shark": {
   "id": "wear_shark",
@@ -11111,13 +11273,13 @@
   "url": "https://sketchfab.com/3d-models/fun-cowboy-straw-hat-9748427930a246fd93d306fb73b62d73",
   "site": "Sketchfab",
   "tris": 1999,
-  "tex": 416,
+  "tex": 512,
   "size": [
    0.45,
    0.14,
    0.556
   ],
-  "bytes": 101652
+  "bytes": 194680
  },
  "wear_sweatband": {
   "id": "wear_sweatband",
@@ -11174,7 +11336,7 @@
    0.18,
    0.287
   ],
-  "bytes": 61140
+  "bytes": 143016
  },
  "wear_towel": {
   "id": "wear_towel",
@@ -11212,7 +11374,7 @@
    0.12,
    0.466
   ],
-  "bytes": 135968
+  "bytes": 192612
  },
  "wear_usagi_mask": {
   "id": "wear_usagi_mask",

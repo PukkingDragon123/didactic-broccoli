@@ -6242,15 +6242,6 @@
    "cap": 512
   },
   {
-   "id": "dc_bin_lidded",
-   "src": "polyhaven:plastic_container",
-   "ppm": 300,
-   "tris": 1500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
    "id": "dc_covered_car",
    "src": "polyhaven:covered_car",
    "ppm": 160,
@@ -6258,15 +6249,6 @@
    "style": "realistic",
    "atlas": 1024,
    "cap": 1024
-  },
-  {
-   "id": "dc_planter_wood",
-   "src": "polyhaven:planter_box_02",
-   "ppm": 256,
-   "tris": 1500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
   },
   {
    "id": "dc_bucket_wood2",
@@ -6305,33 +6287,6 @@
    "cap": 512
   },
   {
-   "id": "dc_drawers_wood",
-   "src": "polyhaven:vintage_wooden_drawer_01",
-   "ppm": 256,
-   "tris": 2500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 1024
-  },
-  {
-   "id": "dc_cabinet_white",
-   "src": "polyhaven:painted_wooden_cabinet",
-   "ppm": 256,
-   "tris": 2000,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 1024
-  },
-  {
-   "id": "dc_cabinet_blue",
-   "src": "polyhaven:painted_wooden_cabinet_02",
-   "ppm": 220,
-   "tris": 1200,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 1024
-  },
-  {
    "id": "dc_bench_red",
    "src": "polyhaven:painted_wooden_bench",
    "ppm": 256,
@@ -6350,82 +6305,10 @@
    "cap": 512
   },
   {
-   "id": "dc_table_small",
-   "src": "polyhaven:small_wooden_table_01",
-   "ppm": 256,
-   "tris": 1500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "dc_jug_floral",
-   "src": "polyhaven:jug_01",
-   "ppm": 500,
-   "tris": 1200,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "dc_suitcase",
-   "src": "polyhaven:vintage_suitcase",
-   "ppm": 300,
-   "tris": 2500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 1024
-  },
-  {
-   "id": "dc_cushions",
-   "src": "polyhaven:throw_pillows_01",
-   "ppm": 300,
-   "tris": 1500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "dc_first_aid",
-   "src": "polyhaven:medical_box",
-   "ppm": 400,
-   "tris": 1200,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "dc_frame_photo",
-   "src": "polyhaven:hanging_picture_frame_02",
-   "ppm": 400,
-   "tris": 600,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
    "id": "dc_frame_painting",
    "src": "polyhaven:fancy_picture_frame_01",
    "ppm": 400,
    "tris": 800,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "dc_wet_floor",
-   "src": "polyhaven:WetFloorSign_01",
-   "ppm": 300,
-   "tris": 300,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "dc_wicker_basket",
-   "src": "polyhaven:wicker_basket_02",
-   "ppm": 400,
-   "tris": 2000,
    "style": "realistic",
    "atlas": 1024,
    "cap": 512
