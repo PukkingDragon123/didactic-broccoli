@@ -73,8 +73,8 @@ export function blockyTubes(spec, P, J) {
     };
     const pec = P.pec ?? (!f && !kid ? 0.003 * H : 0), pecUp = P.shape?.pecUp || 0, hump = (elder ? 0.006 * H : 0) + (P.hump || 0);
     // (over a big chest the cloth hangs from the pec / bust line instead of tucking under it; a tank top clings)
-    const underY = R.find((r) => r[4] === 'under')?.[0], drape = spec.top.kind === 'tank' || spec.top.fitted ? 0.3 : 0.65;
-    const sag = underY === undefined ? 0 : (Math.max(0, pec - 0.003 * H) + (P.bust || 0) * 0.5) * drape;
+    const underY = R.find((r) => r[4] === 'under')?.[0], cling = spec.top.kind === 'tank' || spec.top.fitted;
+    const sag = underY === undefined ? 0 : Math.max(0, pec - 0.003 * H) * (cling ? 0.3 : 0.65) + (P.bust || 0) * (cling ? 0.4 : 0.75);
     const mod = (y) => (x, z) => {
       let dz = 0;
       if (pec && z > 0 && Math.abs(y - (P.bustY + 0.015 * H)) < 0.03 * H) dz += pec * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.4); // pecs

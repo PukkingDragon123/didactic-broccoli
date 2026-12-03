@@ -121,6 +121,7 @@ export class Trap {
     this.state = 'drop';
     this.shrink = 0;
     this.yaw0 = h.root.rotation.y;
+    this.s0 = h.root.scale.x || 1;
     this.done = new Promise((r) => { this.resolve = r; });
     try { audio.play('whoosh', { pos: this.at.clone().setY(2), vol: 0.8 }); } catch { /* */ }
     try { g.jojo?.kana.spawn({ kind: 'ka', at: h, n: 1, dur: 1.2, size: 0.9 }); } catch { /* */ }
@@ -133,7 +134,7 @@ export class Trap {
     if (this.state === 'free') return;
     // shrunk to fit; while the capsule falls they stand where they were hit, then on the inside of its bottom half,
     // leaning with it
-    const sc = 1 - 0.46 * this.shrink;
+    const sc = this.s0 * (1 - 0.46 * this.shrink);
     r.scale.setScalar(sc);
     const lean = this.group.rotation;
     if (this.state === 'drop') { r.position.copy(this.at); r.rotation.set(0, this.yaw0, 0); }
@@ -191,10 +192,19 @@ export class Trap {
     try { g.effects.sparks({ pos: this.at.clone().setY(1.2), count: 14, colors: [0xffffff, 0xffe070], size: 0.05 }); } catch { /* */ }
   }
 
+  /** Gone without opening (the person was taken off the street): the shell vanishes, the person is left alone. */
+  abandon() {
+    this.state = 'free';
+    const r = this.h.root;
+    if (r.parent) { r.scale.setScalar(this.s0); r.rotation.set(0, this.yaw0, 0); r.position.y = 0; }
+    this.group.removeFromParent();
+    this.resolve(this);
+  }
+
   free() {
     const g = this.game, h = this.h;
     this.state = 'free';
-    h.root.scale.setScalar(1);
+    h.root.scale.setScalar(this.s0);
     h.root.rotation.set(0, this.yaw0, 0);
     h.root.position.copy(this.at);
     h.clearGesture?.(); h.gesture?.('sigh');
@@ -371,6 +381,7 @@ export class StandSys {
     const g = this.game;
     if (t) t.trapped = true;
     const tr = new Trap(this, h, { onOpen: (x) => { if (t) t.trapped = false; t?.onOpen?.(x); } });
+    if (t?.alive) tr.alive = () => t.alive() !== false;
     tr.lines = t?.lines ? [...t.lines] : ['Let me OUT!', 'Hey! HEY!', 'What IS this thing?!'];
     this.traps.push(tr);
     this.cool = TRAP_COOL;
@@ -441,7 +452,12 @@ export class StandSys {
         if (shot.t > 4.9) this.drop(shot);
       }
     }
-    for (const tr of this.traps.slice()) { tr.update(dt); if (tr.state === 'free') this.traps = this.traps.filter((x) => x !== tr); }
+    for (const tr of this.traps.slice()) {
+      // whoever was inside left the scene (their encounter was cut short): the shell just goes, nobody's touched
+      if (tr.alive && !tr.alive() && tr.state !== 'free') tr.abandon();
+      else tr.update(dt);
+      if (tr.state === 'free') this.traps = this.traps.filter((x) => x !== tr);
+    }
     if (!this.world) return;
     // summoned while it's in your hand (and you're not in a chat or a cutscene)
     const scene = (g.cutscene?.active && !this.showInCine) || g.talk?.active || g.pc?.active;

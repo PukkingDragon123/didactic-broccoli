@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import './looks.js';
 import { audio } from '../core/audio.js';
 import { formatYen } from '../core/util.js';
+import { rollCapsule } from '../game/economy.js';
+import { SERIES } from '../data/series/index.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -27,7 +29,7 @@ function trappable(E, P, kind, lines) {
   T.opened = new Promise((r) => { res = r; });
   const t = S.addTarget({
     h: P.h, kind, lines,
-    alive: () => P.alive && !P.away,
+    alive: () => P.alive && !E.aborted && (!P.away || T.trapped),
     onTrap: (tr) => {
       T.trapped = true; T.tr = tr;
       // whatever they were doing stops; an answer still waiting on them goes unanswered
@@ -38,6 +40,8 @@ function trappable(E, P, kind, lines) {
     onOpen: (tr) => { T.open = true; res(tr); },
   });
   T.stop = () => S.removeTarget(t);
+  // the stage ending (however it ends) drops the target
+  E.until(() => false, Infinity, true).catch(() => T.stop());
   return T;
 }
 
@@ -56,8 +60,11 @@ async function afterTrap(E, P, { officerChance = 0.6, line = '...Okay, okay. I\'
       await P.say(pick(['...Yes, officer.', 'It was a GIANT CAPSULE, officer.', 'Fine. Fine!']));
       cop.look?.('player');
       await cop.say(pick(['Thank you for your... help.', 'Whatever that was. Thanks.']), { gesture: 'bow' });
+      // off to the koban: he walks them out at his side
+      P.clearGesture(); P.look(null);
       P.stayBy(cop, 0.7);
-      cop.leave().catch(() => {});
+      await cop.leave().catch(() => {});
+      P.stayBy(null);
       await P.leave().catch(() => {});
       return 'officer';
     }
@@ -190,9 +197,11 @@ const SCALPERS = {
       const n = Math.max(4, Math.min(10, bought));
       for (let k = 0; k < n; k++) {
         try {
-          const sid = pick(E.series());
-          const v = new THREE.Vector3(rnd(-1.5, 1.5), rnd(2, 3.5), rnd(-1.5, 1.5));
-          g.items.spawnCapsule({ series: sid }, tr.at.clone().setY(0.9), v);
+          const ss = E.series(), sid = ss.length ? pick(ss) : pick(SERIES).id;
+          const roll = rollCapsule(sid, Math.random);
+          const data = { series: sid, key: roll.key, finish: roll.finish, rarity: roll.rarity, ...(roll.variant ? { variant: roll.variant } : {}) };
+          const v = new THREE.Vector3(rnd(-1.8, 1.8), rnd(2, 3.5), rnd(-1.8, 1.8));
+          g.items.spawnCapsule(data, tr.at.clone().add(new THREE.Vector3(rnd(-0.3, 0.3), 0.9, rnd(-0.3, 0.3))), v);
         } catch { /* */ }
       }
       E.sfx('confetti', tr.at.clone().setY(1));
@@ -247,7 +256,7 @@ const PUNKS = {
     let kid = null;
     if (shop) {
       await boss.walkTo(E.spot('shopFront') || E.player, { speed: 1.2, near: 0.8, timeout: 25 });
-      for (const p of gang) { p.gesture('squat'); p.face('player'); }
+      gang.forEach((p, k) => { p.gesture(k === 0 ? 'arms_crossed' : 'pockets'); p.face('player'); });
       gang[1]?.cig();
       await boss.say('This is the Kurogane gang\'s spot now. Your customers can go round.');
     } else {

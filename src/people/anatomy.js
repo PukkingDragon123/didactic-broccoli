@@ -551,7 +551,9 @@ export function skirtTube(spec, P) {
   ]);
   // (a body type keeps the skirt as clear of its belly / hips as it sits on the average body: bodyTypes.js keepClear)
   const tbP = rowsOf(P), tbA = P.avg ? rowsOf(P.avg) : tbP, tb = (y) => (y > hem ? keepClear(P, y, tbP(y), -0.004 * H, tbA(y)) : tbP(y));
-  const ys = uniq([hem - 0.002 * H, (hem + yh) / 2, yh, yt]);
+  // (a type's belly: one more ring where it is fullest, so the waistband rides over it instead of cutting under)
+  const bellyRing = P.avg && (P.belly > P.avg.belly + 0.002 * H || P.bellyW) && P.pelvisY > yh + 0.01 * H && P.pelvisY < yt - 0.006 * H ? [P.pelvisY] : [];
+  const ys = uniq([hem - 0.002 * H, (hem + yh) / 2, yh, ...bellyRing, yt]);
   return vtube({ part: 'skirt', mat: 'acc', N, box: pleats ? null : 0.5, lodMinN: 99, double: 0, dens: 0.95, meta: { hem, yt, pleats }, partAt: (c) => (c.y > yh + 0.004 * H ? 'skirtUp' : 'skirt') }, ys, (y) => {
     const [hx, hzF, hzB] = tb(y);
     const pk = pleats ? clamp((yh - y) / (yh - hem), 0, 1) : 0;
