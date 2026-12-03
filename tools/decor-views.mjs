@@ -5,6 +5,7 @@
 //   -> shots/decor/<tag>/<view>.png and shots/decor/<tag>/times.json          (wrap it in tools/slot.sh)
 //   --extra '&nodecor': appended to the page URL (the set dressing left out, for before shots and perf A/B)
 //   --eval file.js: also evaluates that script (an expression) once after boot and writes its result to <tag>/eval.txt
+//   --wait ms: how long each view waits for its lazily loaded models before the light probes (default 2500)
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const flag = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const Q = flag('q', 'medium'), TAG = flag('tag', 'now'), EXTRA = flag('extra', ''), FRAMES = +flag('frames', 6), HOUR = +flag('hour', 13);
+const Q = flag('q', 'medium'), TAG = flag('tag', 'now'), EXTRA = flag('extra', ''), FRAMES = +flag('frames', 6), HOUR = +flag('hour', 13), WAIT = +flag('wait', 2500);
 const [W, H] = flag('size', '1280x720').split('x').map(Number);
 const P = Math.PI;
 
@@ -46,6 +47,7 @@ const VIEWS = {
   annex_b: `dbg.growth.own("annex"); dbg.growth.annex(5); dbg.growth.go("annex"); game.player.yaw += P;`,
   mall1: `dbg.growth.own("annex", "mall"); dbg.growth.go("mall1");`,
   mall1_b: `dbg.growth.own("annex", "mall"); dbg.growth.go("mall1"); game.player.yaw += P * 0.75;`,
+  mall1_c: `dbg.growth.own("annex", "mall"); dbg.growth.go("mall1", -2.6, 3.6, 2.42, -0.1);`,
   mall2: `dbg.growth.own("annex", "mall", "mall2"); dbg.growth.go("mall2");`,
   mall3: `dbg.growth.own("annex", "mall", "mall2", "mall3"); dbg.growth.go("mall3");`,
   mall4: `dbg.growth.own("annex", "mall", "mall2", "mall3", "mall4"); dbg.growth.go("mall4");`,
@@ -92,7 +94,7 @@ try {
         for (let i = 0; i < 2; i++) { g.update(1 / 30); R.render(1 / 30, g.time); }
       }, { setup, hour: HOUR });
       // models load lazily: give them a moment, then the room light probes in fenced chunks
-      await pg.waitForTimeout(2500);
+      await pg.waitForTimeout(WAIT);
       for (let k = 0; k < 400; k++) {
         const more = await pg.evaluate(() => { const R = window.__game.renderer, gl = R.renderer.getContext(); const m = R.gi?.finish?.(6); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!m; });
         if (!more) break;

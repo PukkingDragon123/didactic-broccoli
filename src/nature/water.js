@@ -47,9 +47,14 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
         uniform vec3 uShallow, uDeepC, uFoam, uSkyUp, uSkyHor, uSunDir, uSunCol;
         ${GLSL}`)
       .replace('#include <map_fragment>', `
-        vec2 wTx = floor(vWw.xz * uPx);
-        vec2 wq = (wTx + 0.5) / uPx;
-        float wD = wBayer(wTx) - 0.5;
+        // the texel grid coarsens by powers of two with distance, so a water texel is never finer than the screen's
+        // pixels (no moire stripes far off), and the dither mixes an ordered and a scattered pattern (no regular grid)
+        vec2 wFw = fwidth(vWw.xz);
+        float wLod = exp2(clamp(ceil(log2(max(max(wFw.x, wFw.y) * uPx * 1.25, 1.0))), 0.0, 4.0));
+        float wPx = uPx / wLod;
+        vec2 wTx = floor(vWw.xz * wPx);
+        vec2 wq = (wTx + 0.5) / wPx;
+        float wD = (wBayer(wTx) - 0.5) * 0.45 + (wHash(wTx * 0.37 + wLod) - 0.5) * 0.55;
         vec2 wf = wq - uFlow * uTime;
         float wFl = length(uFlow);
         vec2 wDir = wFl > 0.001 ? uFlow / wFl : vec2(0.0, 1.0);
@@ -84,16 +89,20 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
         {
           vec3 wV = normalize(vWw - cameraPosition);
           float wCv = clamp(-wV.y, 0.0, 1.0);
-          float wFr = 0.1 + 0.72 * pow(1.0 - wCv, 2.6) + wBand * 0.06;
-          wFr = floor(wFr * 6.0 + wD + 0.5) / 6.0;
-          vec3 wSky = mix(uSkyHor, uSkyUp, clamp(wCv * 2.2, 0.0, 1.0)) * (1.0 - 0.45 * uNight);
+          // the body: water lets little light back (most of what you see is the mirror), darkest down the middle
+          outgoingLight *= mix(0.85, 0.5, wDp);
+          float wFr = 0.08 + 0.7 * pow(1.0 - wCv, 2.8) + wBand * 0.06;
+          wFr = floor(wFr * 7.0 + wD + 0.5) / 7.0;
+          vec3 wSky = mix(uSkyHor, uSkyUp, clamp(wCv * 2.2, 0.0, 1.0)) * (0.85 - 0.4 * uNight);
           if (uReflOn > 0.5) {
             // the real riverside mirrored (a low-res pixel mirror pass), its texels shifted by the ripples
-            vec2 wRu = vWr.xy / vWr.w + vec2((wBand - 0.5) * 0.012 + wSt * 0.004, (wn * 0.5) * 0.006);
+            // (broken up more on the current's streaks and the crests: the mirror shivers where the water moves)
+            vec2 wRu = vWr.xy / vWr.w + vec2((wBand - 0.5) * 0.014 + (wSt + wCr) * 0.008, (wn * 0.5) * 0.007);
             vec4 wRc = texture2D(uRefl, wRu);
-            // posterised a little with the water's dither (pixel art, never a smooth mirror), the sky where it is empty
-            vec3 wRp = floor(wRc.rgb * 14.0 + wD * 0.8 + 0.5) / 14.0;
-            wSky = mix(wSky, wRp, step(0.02, wRc.a));
+            // posterised with the water's dither in a perceptual ramp (pixel art, never a smooth mirror; no crushed
+            // darks), the sky where the mirror is empty
+            vec3 wRs = floor(sqrt(max(wRc.rgb, 0.0)) * 18.0 + wD * 0.8 + 0.5) / 18.0;
+            wSky = mix(wSky, wRs * wRs, step(0.02, wRc.a));
           } else {
             float wBank = floor(clamp(1.0 - vWd * 2.2, 0.0, 1.0) * 3.0 + wD + 0.5) / 3.0; // (the banks mirrored dark)
             wSky = mix(wSky, wSky * vec3(0.32, 0.38, 0.3), wBank * 0.85);
@@ -107,7 +116,7 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'nature-water2';
+  m.customProgramCacheKey = () => 'nature-water3';
   return m;
 }
 

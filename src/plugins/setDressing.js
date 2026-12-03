@@ -29,17 +29,16 @@ const OUTSIDE = [
   // y 0.2; the westbound walkers keep to z < 11.9), a cable cabinet further in, a meter box high on the south wall (the
   // eastbound walkers brush that wall: nothing on its floor)
   ...[-1, 1].flatMap((sx) => [
-    ['bicycle', sx * 27.4, 0.2, 12.36, sx > 0 ? PI + 0.03 : 0.03],
-    ['bicycle', sx * 29.5, 0.2, 12.37, sx > 0 ? 0.04 : PI - 0.04, { scale: 0.95 }],
+    ['bicycle', sx * 27.4, 0.2, 12.375, sx > 0 ? PI : 0, { scale: 0.97 }],
+    ['bicycle', sx * 29.5, 0.2, 12.375, sx > 0 ? 0 : PI, { scale: 0.95 }],
     ['dcx_utility_box', sx * 30.95, 0.2, 12.37, PI],
     ['dcx_elec_meter', sx * 27.9, 1.95, 6.64, 0],
   ]),
   // ---- 11. the west end of the lane: an ashtray stand by the tobacco shop, a bicycle against the block wall short of
-  // the underpass (clear of the mailbox), a cone at its mouth; across the road a scooter and a vegetable box by the house
+  // the underpass (clear of the mailbox), a cone at its mouth; across the road a vegetable box by the house
   ['dcx_ashtray_stand', -21.3, 0, 5.62, 0.2, { block: true }],
   ['mamachari', -23.95, 0, 5.78, H + 0.05, { block: true }],
   ['dcx_cone', -25.5, 0, 5.85, 0.3],
-  ['scooter', -21.85, 0, 14.25, -H + 0.12, { block: true }],
   ['dcx_styro_box', -22.95, 0, 14.66, PI, { block: true }],
   // ---- 12. the east end: a pot plant and a plant bench of pots in front of the bamboo fence, a cone at the underpass
   // mouth
@@ -48,7 +47,7 @@ const OUTSIDE = [
   ['dcx_pot_small', 23.95, 0.66, 5.49, 0.6],
   ['dcx_clay_pot', 24.42, 0.66, 5.48, -0.4, { scale: 0.9 }],
   ['dcx_cactus_pot', 24.88, 0.66, 5.47, 0.3, { scale: 0.85 }],
-  ['dcx_cone', 25.42, 0, 5.85, -0.5],
+  ['dcx_cone', 25.42, 0, 5.85, 0],
   // ---- 6. the passage (alley A2, x 9.8..11.3): a 0.9 m walk kept clear down the middle. West side (NE1, on the drain
   // lids, y 0.012): pots, a cactus bowl, the bucket set and a broom by the twin-tub, bottle crates at the turn; east
   // side (NE2): two styrofoam vegetable boxes under the cat's window, a bucket by the AC; pot plants on the low walls
@@ -84,22 +83,22 @@ const OUTSIDE = [
   ['dcx_clay_pot', 12.98, 0.672, -19.79, 1.2, { ...P_, scale: 0.9 }],
   ['dcx_cactus_pot', 13.45, 0.672, -19.8, 0.2, { ...P_, scale: 0.85 }],
   ['dc_water_jar', 11.92, 0.012, -19.66, 0.1, PB],
-  ['dcx_watering_can', 12.4, 0.012, -19.48, H + 0.1, P_],
+  ['dcx_watering_can', 12.55, 0.012, -19.47, H + 0.1, P_],
   ['dc_stool', 14.22, 0.012, -19.62, 0.3, PB],
   ['dcx_styro_box', 14.95, 0.012, -19.72, 0.04, PB],
   ['dcx_styro_box', 15.42, 0.012, -19.72, -0.05, PB],
   ['lp_bin_metal', 18.3, 0, -19.66, 0.1, PB],
   ['dcx_cardboard_bundle', 18.85, 0.012, -19.7, 0.05, P_],
-  ['dcx_trash_bag', 19.33, 0.012, -19.68, 0.3, P_],
-  ['dcx_trash_bag_b', 19.82, 0.012, -19.69, 0.2, P_],
+  ['dcx_trash_bag', 19.3, 0.012, -19.68, 0.3, P_],
+  ['dcx_trash_bag_b', 19.8, 0.012, -19.69, 0, P_],
   ['mamachari', 20.15, 0, -18.12, -H + 0.02, PB],
   ['bicycle', 22.2, 0, -18.04, PI + 0.02, PB],
   ['dc_monobloc', 23.62, 0, -18.15, PI + 0.25, PB],
-  ['gg_tyres', 24.55, 0, -18.12, 0.3, PB],
-  ['dcx_cone', 25.3, 0, -18.2, -0.2, P_],
-  ['dcx_cone', 25.3, 0, -19.6, 0.4, P_],
+  ['gg_tyres', 24.55, 0, -18.25, 0, PB],
+  ['dcx_cone', 25.22, 0, -18.2, 0, P_],
+  ['dcx_cone', 25.22, 0, -19.6, 0, P_],
   ['dc_tub_wood', 22.55, 0, -19.55, 0.4, { ...PB, scale: 0.8 }],
-  ['dcx_junk_box', 24.62, 0, -19.5, 0.15, PB],
+  ['dcx_junk_box', 24.55, 0, -19.5, 0.15, PB],
   // ---- 3. the vacant lot (not walkable): oil drums against the railway wall, crates, a worker's chair facing the pipes,
   // an old car under a cover parked across the back and a dumped fridge beside it
   ['dc_drum_blue', 25.5, 0.01, -21.2, 0.4, P_],
@@ -313,7 +312,7 @@ function audit(game) {
   const ims = [];
   game.scene.traverse((o) => { if (o.isInstancedMesh && o.geometry) ims.push(o); });
   for (const im of ims) {
-    if (/tree|sakura|foliage|grass|bush|hedge/i.test(im.name)) continue; // (a canopy's box overhangs everything under it)
+    if (/tree|sakura|foliage|grass|bush|hedge|utility_pole/i.test(im.name)) continue; // (a canopy's or a crossarm's box overhangs what is under it)
     const pid = im.name.replace(/^props:/, '').replace(/[@:].*$/, ''), own = ids.has(pid) ? items.filter((a) => a.id === pid) : null;
     if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
     const base = bases.get(im), n = base ? base.length / 16 : im.count;
@@ -339,7 +338,8 @@ function audit(game) {
 function floatCheck(game, where = null) {
   const out = [], ray = new THREE.Raycaster(), V = THREE.Vector3, hits = [];
   // every culled instance back in its buffer for the check (the culler rewrites them on the next frame)
-  for (const e of game.garage?.town?.cull?.list || []) { e.im.instanceMatrix.array.set(e.base); e.im.count = e.base.length / 16; e.im.visible = true; e.im.instanceMatrix.needsUpdate = true; e.im.boundingSphere = null; e.shown = null; }
+  // (and the bounding sphere round all of them again, as the town's flush left it: the renderer's own frustum test uses it)
+  for (const e of game.garage?.town?.cull?.list || []) { e.im.instanceMatrix.array.set(e.base); e.im.count = e.base.length / 16; e.im.visible = true; e.im.instanceMatrix.needsUpdate = true; e.im.computeBoundingSphere(); e.shown = null; }
   const roots = [];
   game.scene.traverseVisible((o) => { if ((o.isMesh || o.isInstancedMesh) && !o.isSkinnedMesh && o.geometry) roots.push(o); });
   const self = (h, p) => {
