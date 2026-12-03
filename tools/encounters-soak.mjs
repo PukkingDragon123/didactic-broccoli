@@ -96,7 +96,11 @@ const driverAll = (FROM) => {
       const P = st?.people.find((x) => x.p === q.who);
       if (!P) { R.qObj++; continue; }
       R.q++;
-      if (!g.bubbles.list.some((b) => b.target === P.h && !b.closing && !b.dead && b.t < b.life)) { R.qMiss++; if (R.qMissList.length < 20) R.qMissList.push(R.cur); }
+      if (!g.bubbles.list.some((b) => b.target === P.h && !b.closing && !b.dead && b.t < b.life)) {
+        R.qMiss++;
+        const b = P.line?.line;
+        if (R.qMissList.length < 20) R.qMissList.push([R.cur, (P.lineText || '(never spoke)').slice(0, 24), b ? [b.life === Infinity ? 'held' : +(b.life - b.t).toFixed(1), b.closing, !!b.dead] : null, +q.list.t.toFixed(1)]);
+      }
     }
   };
   let running = false, t0 = 0;
@@ -181,7 +185,7 @@ if (RATES) {
       `  start-to-start (outside time): mean ${m(mean)} min, median ${gaps.length ? m(gaps[gaps.length >> 1]) : '-'}, shortest ${gaps.length ? m(gaps[0]) : '-'}, longest ${gaps.length ? m(gaps[gaps.length - 1]) : '-'}; finished ${st.done}, aborted ${st.aborted}, errors ${st.errors}`,
       `ambient: out on the lane ${m(am.outT || 0)} min, with somebody within 8 m ${m(am.nearT || 0)} min; interactions ${amb} (${kinds.map((k) => `${k} ${am[k] || 0}`).join(', ')}) + greeting lines ${r.greet.lines} (aware.js; ${r.greet.all} greetings incl. silent nods)`,
       `  -> one every ${all ? ((am.nearT || 0) / all).toFixed(0) : '-'} s with people near (${amb ? ((am.nearT || 0) / amb).toFixed(0) : '-'} s counting ours only); lines said ${am.lines}, none twice in a game day`,
-      `passers-by during scenes (${Math.round(C.activeT || 0)} s): closest ${(C.minD ?? 0).toFixed(2)} m; seconds with someone < 1.5 m ${(C.nearT || 0).toFixed(1)}, between you and the speaker ${(C.betweenT || 0).toFixed(1)}; detours ${C.detours}, stopped to watch ${C.watchers}, eased aside ${C.eased}`,
+      `passers-by during scenes (${Math.round(C.activeT || 0)} s): closest ${(C.minD ?? 0).toFixed(2)} m; seconds with someone < 1.5 m ${(C.nearT || 0).toFixed(1)} (${(C.nearLateT || 0).toFixed(1)} after a scene's first 3 s), between you and the speaker ${(C.betweenT || 0).toFixed(1)} (${(C.betweenLateT || 0).toFixed(1)}); detours ${C.detours}, stopped to watch ${C.watchers}, eased aside ${C.eased}`,
       `by encounter: ${Object.entries(st.byId).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`,
       `console errors / warnings: ${logs.length}`, ...logs.slice(0, 12), '',
     ];
@@ -209,7 +213,8 @@ if (ALL) {
     const C = r.stats.clearance || {};
     const L = [`EVERY ENCOUNTER ONCE (from #${from}), random answers (after 7 s)`, `script errors ${r.stats.errors}, aborted ${r.stats.aborted}, spawned ${r.stats.spawned}, despawned ${r.stats.despawned}, console errors ${logs.length}${r.err ? ', DRIVER ERROR ' + r.err : ''}`,
       `open choices checked (every 0.5 s, 2 s+ open): ${r.q}; the asker's line NOT up over them: ${r.qMiss} ${JSON.stringify(r.qMissList)}; choices over a thing (no speaker): ${r.qObj}`,
-      `passers-by while a scene ran (${Math.round(C.activeT || 0)} s): closest ${(C.minD ?? 0).toFixed(2)} m; seconds with someone < 1.5 m ${(C.nearT || 0).toFixed(1)}, between you and the speaker ${(C.betweenT || 0).toFixed(1)}; (anyone at all incl. shop queue < 1.5 m ${(C.nearAnyT || 0).toFixed(1)} s); detours ${C.detours}, stopped to watch ${C.watchers}, eased aside ${C.eased}`,
+      `passers-by while a scene ran (${Math.round(C.activeT || 0)} s): closest ${(C.minD ?? 0).toFixed(2)} m; seconds with someone < 1.5 m ${(C.nearT || 0).toFixed(1)} (${(C.nearLateT || 0).toFixed(1)} after a scene's first 3 s), between you and the speaker ${(C.betweenT || 0).toFixed(1)} (${(C.betweenLateT || 0).toFixed(1)}); (anyone at all incl. shop queue < 1.5 m ${(C.nearAnyT || 0).toFixed(1)} s); detours ${C.detours}, stopped to watch ${C.watchers}, eased aside ${C.eased}`,
+      `  too close [encounter, who, state, m, s into the scene, path, wait, detouring, anchored]: ${JSON.stringify(C.nearList || [])}`, `  in between: ${JSON.stringify(C.betweenList || [])}`,
       '', ...r.res.map(([id, o, t]) => `${id.padEnd(20)} ${String(t).padStart(4)} s  ${o}`), '', ...logs.slice(0, 30)];
     mkdirSync(resolve(root, 'shots/encounters'), { recursive: true });
     writeFileSync(resolve(root, `shots/encounters/ALL${from ? '_' + from : ''}.txt`), L.join('\n') + '\n');

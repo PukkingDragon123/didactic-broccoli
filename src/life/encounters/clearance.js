@@ -24,7 +24,7 @@ export class Clearance {
     this.sys = sys;
     this.chkT = 0;
     this.on = false;
-    this.spk = []; // { x, z, ux, uz, L }
+    this.spk = []; // { ux, uz, L }: the way to each speaker from you, and how far
     this.push = new Map(); // mover -> { x, z } (a spot they're being eased towards)
     this.stats = { activeT: 0, minD: Infinity, nearT: 0, betweenT: 0, nearAnyT: 0, detours: 0, watchers: 0, eased: 0 };
   }
@@ -35,7 +35,8 @@ export class Clearance {
     let on = false;
     if (st && !st.aborted) {
       on = true;
-      for (const P of st.people) { skip.add(P.p); if (P.alive && !P.away && P.dist < NEAR) pts.push(P.pos.clone()); }
+      // (whoever's walking off, or walking with somebody who is, isn't talking to you any more)
+      for (const P of st.people) { skip.add(P.p); if (P.alive && !P.away && !P.buddy?.other?.away && !(P.moving && P.dist > 2.5) && P.dist < NEAR) pts.push(P.pos.clone()); }
     }
     if (T?.session) {
       on = true;
@@ -82,7 +83,7 @@ export class Clearance {
       const x = a.x + (bx - a.x) * i / n, z = a.z + (bz - a.z) * i / n;
       if (this.bad(x, z)) return true;
       // (a thing far from you is their own business)
-      if (things && Math.abs(x - pl.x) < 4.5 && Math.abs(z - pl.z) < 4.5 && C?.blocked?.(x, z, 0.3)) return true;
+      if (things && Math.abs(x - pl.x) < 4.5 && Math.abs(z - pl.z) < 4.5 && C?.blocked?.(x, z, 0.6)) return true;
     }
     return false;
   }
@@ -151,7 +152,7 @@ export class Clearance {
       const L = Math.hypot(q.x - r.x, q.z - r.z), n = Math.max(1, Math.ceil(L / 0.25)), Cr = this.game.crowd;
       for (let i = 1; i <= n; i++) {
         const x = r.x + (q.x - r.x) * i / n, z = r.z + (q.z - r.z) * i / n;
-        if (Math.hypot(x - pl.x, z - pl.z) < d0 || this.bad(x, z, 0, M_LANE, 0) || Cr?.blocked?.(x, z, 0.3)) return false;
+        if (Math.hypot(x - pl.x, z - pl.z) < d0 || this.bad(x, z, 0, M_LANE, 0) || Cr?.blocked?.(x, z, 0.6)) return false;
       }
       return true;
     };
@@ -200,8 +201,8 @@ export class Clearance {
     this.chkT = 0.15;
     const inShop = Math.abs(pl.x) < 4 && pl.z < 5.1 && pl.z > -5;
     const sc = !inShop && !g.places?.where && !g.cutscene?.active ? this.scene() : null;
-    this.on = !!sc;
-    if (!sc) { this.push.clear(); return; }
+    if (!sc) { this.on = false; this.onT = 0; this.push.clear(); return; }
+    this.on = true;
     this.area = this.sys.areaAt(pl) || g.areas?.lane || null;
     this.spk = [];
     for (const q of sc.pts) {
@@ -279,23 +280,20 @@ export class Clearance {
   measure(dt) {
     const S = this.stats, pl = this.game.player.pos;
     S.activeT += dt;
+    this.onT = (this.onT || 0) + dt;
+    const late = this.onT > 3; // (a scene that starts with somebody right beside you: a few seconds to step off)
     let near = false, betw = false;
+    const note = (key, o, d) => {
+      const m = o.m, L = (S[key] ||= []), who = m.id || m.kind, enc = this.sys.active?.def?.id || (this.game.talk?.session ? 'chat' : 'question');
+      if (L.length < 16 && !L.some((x) => x[0] === enc && x[1] === who)) L.push([enc, who, m.state || m.activity || '', +d.toFixed(2), +this.onT.toFixed(1), m.path.length, +(m.wait || 0).toFixed(1), !!m.encClear, !!m.a?.anchor]);
+    };
     for (const o of this.list || []) {
       const d = Math.hypot(o.r.x - pl.x, o.r.z - pl.z);
       if (d < S.minD) S.minD = d;
-      if (d < 1.5) {
-        near = true;
-        const m = o.m, L = (S.nearList ||= []);
-        if (L.length < 12 && !L.some((x) => x[0] === (m.id || m.kind))) L.push([m.id || m.kind, m.state || m.activity || '', +d.toFixed(2), m.path.length, +(m.wait || 0).toFixed(1), !!m.encClear, !!m.a?.anchor]);
-      }
-      else if (this.bad(o.r.x, o.r.z, 1.5, M_LANE, 0) === 'between') {
-        betw = true;
-        const m = o.m, L = (S.betweenList ||= []);
-        if (L.length < 12 && !L.some((x) => x[0] === (m.id || m.kind))) L.push([m.id || m.kind, m.state || m.activity || '', +d.toFixed(2), m.path.length, +(m.wait || 0).toFixed(1), !!m.encClear]);
-      }
+      if (d < 1.5) { near = true; note('nearList', o, d); } else if (this.bad(o.r.x, o.r.z, 1.5, M_LANE, 0) === 'between') { betw = true; note('betweenList', o, d); }
     }
-    if (near) S.nearT += dt;
-    if (betw) S.betweenT += dt;
+    if (near) { S.nearT += dt; if (late) S.nearLateT = (S.nearLateT || 0) + dt; }
+    if (betw) { S.betweenT += dt; if (late) S.betweenLateT = (S.betweenLateT || 0) + dt; }
     // (anyone at all, the shop's queue included, closer than 1.5 m)
     for (const p of this.game.pedestrians?.list || []) {
       if (p.encounter || !p.h.root.visible || p.talking) continue;

@@ -953,7 +953,8 @@ export function buildRoadworks(game, station) {
     const flagging = g.held.holding('rw_flag') && (g.input?.button?.(0) || truck.auto) && !g.talk?.active && !g.uiOpen && !g.cutscene?.active;
     if (truck.auto && (truck.state === 'wait' || truck.state === 'move')) { P.pos.x = Math.min(truck.x + 1.72 + 3.4, ST.BARRIER - 0.5); P.pos.z = truck.z + 1.5; P.yaw = Math.atan2(truck.x + 1.72 - P.pos.x, truck.z - P.pos.z) + PI; } // (debug / tests: walk behind it, to one side, facing it)
     // the flag up in your hand while you hold the button
-    if (flagging !== flagUp && g.held.item) { flagUp = flagging; try { g.held.startTrans(flagging ? 'rw_flagUp' : g.held.poseFor(g.held.item), 0.2); } catch { /* */ } }
+    // (held.pose stays 'long' so the hand keeps its grip on the pole: src/game/FPBody.js grips by the pose's name)
+    if (flagging !== flagUp && g.held.item) { flagUp = flagging; try { g.held.startTrans(flagging ? 'rw_flagUp' : g.held.poseFor(g.held.item), 0.2); g.held.pose = g.held.poseFor(g.held.item); } catch { /* */ } }
     if (truck.state !== 'wait' && truck.state !== 'move') return;
     if (flagging) truck.lastFlag = g.time;
     const rear = truck.x + 1.72, dx = P.pos.x - rear, dz = P.pos.z - truck.z;

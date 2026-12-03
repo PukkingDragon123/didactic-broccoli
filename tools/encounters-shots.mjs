@@ -75,7 +75,7 @@ const frame = () => {
   const pl = g.player.pos, v = new dbg.THREE.Vector3();
   const q = g.talk.quickList.find((q) => q.list.result === null && q.spk);
   let tx = 0, tz = 0, ty = 1.5, n = 0;
-  if (q) { q.spk.headPos(v); tx = v.x; tz = v.z; ty = v.y; n = 1; q.list.left = 999; q.list.time = 999; }
+  if (q) { q.spk.headPos(v); tx = v.x; tz = v.z; ty = v.y; n = 1; if (q.list.time) { q.list.left = 999; q.list.time = 999; } }
   else for (const P of (E.active?.people || [])) { const r = P.h.root.position; if (Math.hypot(r.x - pl.x, r.z - pl.z) < 9) { tx += r.x; tz += r.z; n++; } }
   if (n) {
     tx /= n; tz /= n;
