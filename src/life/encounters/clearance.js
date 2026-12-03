@@ -14,6 +14,7 @@ const AHEAD = 3.2; // how far along a walker's route to look
 const SPK = 1.05; // planning: room left round each speaker (so the street's steering never squeezes a walker in)
 const M_LANE = 0.6; // measuring: a body this close to the line between you and the speaker is in the way
 const NEAR = 8; // nobody further off than this matters
+const TURNS = [0, 0.5, -0.5, 1, -1, 1.45, -1.45]; // ways out from you to try (radians off straight back), in turn
 const V = (x, z) => new THREE.Vector3(x, 0, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const _v = new THREE.Vector3();
@@ -262,9 +263,13 @@ export class Clearance {
     // standing (or waiting) too close or in between: off to the side (no way there: eased straight back from you)
     const w = this.aside(r);
     if (!w) {
+      // straight back from you, or turned off that line when a fence or a planter is behind them
       const pl = this.game.player.pos, dx = r.x - pl.x, dz = r.z - pl.z, d = Math.hypot(dx, dz) || 1;
-      const q = V(pl.x + dx / d * 2, pl.z + dz / d * 2);
-      if (this.free(q, 0.25)) { this.push.set(m, q); this.stats.eased++; }
+      for (const a of TURNS) {
+        const c = Math.cos(a), s = Math.sin(a), ux = (dx * c - dz * s) / d, uz = (dx * s + dz * c) / d;
+        const q = V(pl.x + ux * 2, pl.z + uz * 2);
+        if (this.free(q, 0.25) && !this.bad(q.x, q.z, 1.6, LANE, 0)) { this.push.set(m, q); this.stats.eased++; break; }
+      }
       return;
     }
     if (kind === 'ped' && (m.state === 'stand' || m.state === 'meet' || m.a?.anchor)) { this.push.set(m, w); this.stats.eased++; return; }
@@ -295,7 +300,13 @@ export class Clearance {
       let mx = 0, mz = 0;
       if (d < 1.6) {
         if (d < 1e-3) { dx = 1; dz = 0; } else { dx /= d; dz /= d; }
-        const m = Math.min(1.6 - d, k); mx = dx * m; mz = dz * m;
+        const m = Math.min(1.6 - d, k);
+        // straight out from you; with a wall or a thing that way, the first turn off it that's clear
+        for (const a of TURNS) {
+          const c = Math.cos(a), s = Math.sin(a), ux = dx * c - dz * s, uz = dx * s + dz * c;
+          if (this.walkable(_v.set(r.x + ux * m, 0, r.z + uz * m)) && !this.game.crowd?.blocked?.(r.x + ux * m, r.z + uz * m, 0.2)) { r.x += ux * m; r.z += uz * m; break; }
+        }
+        continue;
       } else {
         for (const s of this.spk) {
           const ex = r.x - s.ox, ez = r.z - s.oz, t = ex * s.cux + ez * s.cuz, lat = ex * s.cuz - ez * s.cux;

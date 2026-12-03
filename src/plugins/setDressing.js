@@ -154,7 +154,7 @@ const INSIDE = {
       ['plant_pot2', -2.2, 0, 2.55, 0.5, { h: 0.55, block: true }],
       ['fire_box', -2.22, 0.95, 2.77, PI],
       ['pendulum_clock', 0.05, 1.86, -2.84, 0],
-      ['dc_frame_painting', -1.55, 1.45, -2.89, 0],
+      ['dc_frame_painting', -1.55, 1.45, -2.875, 0], // (the painted wall strips stand 1 cm off the wall: z -2.89)
       ['radio_old', 1.32, 0.881, 2.62, PI + 0.2],
     ],
   },
