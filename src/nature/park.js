@@ -101,6 +101,8 @@ const EDGE_CELLS = [[FG.mid, 3], [FG.tall, 2.6], [FG.plantain, 1], [FG.dandelion
 const CRACK_CELLS = [FG.short, FG.plantain, FG.purse, FG.clover, FG.short, FG.dandelion, FG.trefoil];
 const LOT_CELLS = [[FG.mid, 3], [FG.tall, 2.5], [FG.dry, 1.6], [FG.foxtail, 1.6], [FG.fleabane, 1.1], [FG.susuki, 0.5], [FG.purse, 0.6], [FG.dandelion, 0.5], [FG.clock, 0.4], [FG.horsetail, 0.4], [FG.plantain, 0.6]];
 
+const PUDDLES = [[21.0, -7.0, 1.0, 0.6, 0.3], [14.4, -16.3, 1.4, 0.8, -0.2], [23.4, -19.4, 1.3, 0.7, 0.1]];
+
 export function dressPark(t, P, mats) {
   const group = new THREE.Group();
   group.name = 'nature-park';
@@ -141,6 +143,11 @@ export function dressPark(t, P, mats) {
     x0: 20.4, x1: 25.95, z0: -27.9, z1: -20.1, density: 70, seed: 7, cells: LOT_CELLS, size: [0.34, 0.66],
     at: (x, z) => lotPaint(x, z)[0] * (1 - rect(x, z, 22.2, 24.6, -24.9, -22.5, 0.15)) * (1 - disc(x, z, 21.3, -24.8, 0.5, 0.1)) * (1 - disc(x, z, 25.2, -22.4, 0.45, 0.1)),
   }));
+  // nothing grows in the standing water of the rain puddles (src/world/Park.js lays them: x, z, w, d, turn)
+  for (const [px, pz, pw, pd, pr] of PUDDLES) for (const it of items) {
+    const dx = it.x - px, dz = it.z - pz, c = Math.cos(pr), s = Math.sin(pr), u = (dx * c - dz * s) / (pw * 0.5), v = (dx * s + dz * c) / (pd * 0.5);
+    if (u * u + v * v < 0.8) it.size = 0;
+  }
   group.add(makeGrass(items.filter((i) => i.size > 0), { name: 'nature-grass:park' }));
 
   // ---- shrubs: azaleas in flower and boxwood, in the corners and the back gardens (one mesh)

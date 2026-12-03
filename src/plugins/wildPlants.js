@@ -16,9 +16,9 @@ import { SPECIES, bunchGeometry, plantTexture, pickRay, pickPlant, regrow, usePi
 
 // ------------------------------------------------------------------ the carried stems (registered at import time, so saves restore)
 const INFO = {
-  cattail: ['Cattail', 'A velvet cattail from the water’s edge.', 0.3],
-  reed: ['Reed', 'A reed stalk with its feathery plume.', 0.32],
-  foxtail: ['Foxtail', 'Foxtail grass. Cats can’t resist it.', 0.24],
+  cattail: ['Cattail', 'A velvet cattail from the water’s edge.', 0.36],
+  reed: ['Reed', 'A reed stalk with its feathery plume.', 0.38],
+  foxtail: ['Foxtail', 'Foxtail grass. Cats can’t resist it.', 0.27],
   fleabane: ['Fleabane', 'Little white daisies from the verge.', 0.26],
   dandelion: ['Dandelion', 'A dandelion, picked with its stalk.', 0.22],
   dayflower: ['Dayflower', 'A dayflower. Picked, it fades by the evening.', 0.2],
@@ -43,12 +43,22 @@ function bunchMaterial() {
   mat.customProgramCacheKey = () => 'nature-plant-bunch';
   return mat;
 }
+// held upright in the right fist, leaning a little forward: the stalk passes through the fist a fifth of the way up
+// from its snapped end (GRIP_U), which sits at GRIP (anchor space, lower right); the flowers stand above it
+const UPRIGHT = new THREE.Vector3(-0.1, 1, -0.3).normalize(), GRIP = new THREE.Vector3(0.115, -0.165, -0.37), GRIP_U = 0.2;
+const HOLD_Q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), UPRIGHT);
 for (const sp of SPECIES) {
   const id = 'wild_' + sp, [name, desc, hand] = INFO[sp];
   TOOLS[id] = { name, icon: id, prop: id, desc, hand, pose: id };
   PROPS[id] = { id, mesh: () => { const m = new THREE.Mesh(bunchGeometry(sp), bunchMaterial()); m.castShadow = true; m.receiveShadow = true; return m; } };
-  // held up in the right hand by the stalk, the head at about eye level (the bunch lies along x: z turns it upright)
-  POSES[id] = { pos: new THREE.Vector3(0.11, -0.17 + 0.2 * hand, -0.36), rot: new THREE.Euler(-0.25, 0.6, Math.PI / 2 + 0.42) };
+  // the carried mesh is centred on its bounding box (makeToolMesh) and scaled to `hand`: place it so the stalk's grip
+  // point lands on GRIP
+  const g = bunchGeometry(sp);
+  if (!g.boundingBox) g.computeBoundingBox();
+  const bb = g.boundingBox, sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const k = hand / Math.max(sz.x, sz.y, sz.z, 0.01);
+  const at = new THREE.Vector3(bb.min.x + GRIP_U * sz.x - c.x, -c.y, -c.z).multiplyScalar(k).applyQuaternion(HOLD_Q);
+  POSES[id] = { pos: GRIP.clone().sub(at), rot: new THREE.Euler().setFromQuaternion(HOLD_Q) };
 }
 
 // ------------------------------------------------------------------ icons (stills while the turning model renders)
@@ -211,12 +221,25 @@ export function install(game) {
     fp.gripPose = (obj, kind, data, pose, Hd, W) => {
       if (kind === 'tool' && typeof data?.id === 'string' && data.id.startsWith('wild_')) {
         if (Hd.h !== 1) return null;
+        // a closed fist round the stalk itself (its axis, not the leaves' bounding box), GRIP_U up from the snapped
+        // end, the stalk running through it
         fp.frame(obj);
-        fp.ip(0.1, 0.5, 0.5, _c);
-        fp.barGrip(Hd, W, _c, fp.idir(1, 0, 0, _ax), [0.86, 0, 0.62, 0.45, 0, 0]);
+        const m = obj.children?.[0], B = fp.B;
+        _c.set(B.min.x + GRIP_U * (B.max.x - B.min.x), m ? m.position.y : 0, m ? m.position.z : 0).multiplyScalar(fp.IS).applyQuaternion(fp.IQ).add(fp.IP);
+        fp.barGrip(Hd, W, _c, fp.idir(1, 0, 0, _ax), [0.9, 0, 0.72, 0.55, 0, 0.12]);
         return 'stalk';
       }
       return grip(obj, kind, data, pose, Hd, W);
+    };
+    // the other hand rests at your side, out of the way, while you carry a stalk or a posy
+    const free = fp.freePose.bind(fp);
+    fp.freePose = (Hd, W) => {
+      const r = free(Hd, W), it = game.held.item;
+      if (Hd.h === 0 && it?.obj?.visible && isWild(it) && Hd.natural) {
+        W.p.lerp(Hd.natural.p, 0.9); W.q.slerp(Hd.natural.q, 0.9); W.f[0] = 0.32; W.f[2] = 0.3;
+        return r + ':rest';
+      }
+      return r;
     };
   }
   hookGrip();

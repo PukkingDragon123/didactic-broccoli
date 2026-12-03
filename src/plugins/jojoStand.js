@@ -102,7 +102,7 @@ export function install(game) {
           yield c.cam({ pos: cam, look: at, fov });
           let t = 0;
           yield c.until((dt) => stop || (t += dt) > hold);
-        }, { skippable: true, letterbox: false }).finally(() => { if (me) me.root.visible = false; S.showInCine = false; });
+        }, { skippable: false, letterbox: false }).finally(() => { if (me) me.root.visible = false; S.showInCine = false; });
         return cam.toArray();
       },
       end() { return false; },

@@ -166,10 +166,10 @@ export function naturePuddle(m) {
       .replace('#include <opaque_fragment>', `
         {
           vec2 pTx = floor(vPwW.xz * 64.0);
-          float pD = wBayer(pTx) - 0.5;
           vec3 pV = normalize(vPwW - cameraPosition);
           float pCv = clamp(-pV.y, 0.0, 1.0);
-          float pFr = floor((0.12 + 0.6 * pow(1.0 - pCv, 3.0)) * 5.0 + pD + 0.5) / 5.0;
+          // stepped by view angle, no ordered dither: on a flat puddle the 64 px/m Bayer grid read as a checkerboard
+          float pFr = floor((0.12 + 0.6 * pow(1.0 - pCv, 3.0)) * 5.0 + 0.5) / 5.0;
           vec3 pSky = mix(uSkyHor, uSkyUp, clamp(pCv * 2.2, 0.0, 1.0)) * (1.0 - 0.5 * uNight);
           // only the water in the decal (blue-ish texels) mirrors; the damp rim stays matt
           float pW = step(diffuseColor.r, diffuseColor.b + 0.02);

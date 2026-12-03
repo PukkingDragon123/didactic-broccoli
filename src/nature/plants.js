@@ -231,10 +231,10 @@ const BUILD = {
   fleabane(b, R) {
     tuft(b, R, 3, 0.2, 0.4, 0.5);
     for (let k = 0; k < 2; k++) petal(b, { base: V(0, 0.004, 0), d: dirAt(k * 3 + R.r(0, 1)), len: 0.14, w: 0.05, tilt: 0.55, cup: -0.5, tex: 'lance', part: BASAL });
-    for (let s = 0; s < 2; s++) {
-      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.05 : 0.01), la = a + R.r(-0.5, 0.5);
-      const h = [0.7, 0.6][s] + R.r(-0.05, 0.05), S = stalk(base, h, la, R.r(0.03, 0.08));
-      const o = { thr: s ? 0.45 : 0, ph: s * 2.3, stem: s };
+    for (let s = 0; s < 3; s++) {
+      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.03 + 0.02 * s : 0.01), la = a + R.r(-0.5, 0.5);
+      const h = [0.7, 0.6, 0.52][s] + R.r(-0.05, 0.05), S = stalk(base, h, la, R.r(0.03, 0.08));
+      const o = { thr: [0, 0.3, 0.6][s], ph: s * 2.3, stem: s };
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.008, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
       for (let j = 0; j < 2; j++) petal(b, { base: S.at(0.3 + j * 0.22), d: dirAt(la + j * Math.PI + R.r(-0.5, 0.5)), len: 0.09, w: 0.036, tilt: 0.55, cup: -0.3, tex: 'lance', part: LEAF, ...o });
       for (let j = 0; j < 2; j++) {
@@ -246,11 +246,14 @@ const BUILD = {
     }
   },
   dandelion(b, R) {
-    for (let k = 0; k < 6; k++) petal(b, { base: V(0, 0.004, 0), d: dirAt(k * 1.047 + R.r(-0.25, 0.25)), len: R.r(0.2, 0.27), w: 0.085, tilt: R.r(0.28, 0.5), cup: -0.4, tex: 'danLeaf', part: BASAL, thr: k < 4 ? 0 : 0.5, ph: k * 0.5 });
-    for (let s = 0; s < 2; s++) {
-      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.05 : 0.01), la = a + R.r(-0.5, 0.5);
-      const h = [0.42, 0.32][s] + R.r(-0.04, 0.04), S = stalk(base, h, la, R.r(0.03, 0.07), 0.15);
-      const o = { thr: s ? 0.5 : 0, ph: s * 2.6, stem: s }, top = S.p1;
+    // the basal rosette: toothed leaves radiating from the crown and lying on the ground (the crown sits a touch up, so
+    // a path's dirt never buries it), the flower stalks rising out of its middle
+    const n = 9, crown = V(0, 0.022, 0);
+    for (let k = 0; k < n; k++) petal(b, { base: crown, d: dirAt(k * 6.283 / n + R.r(-0.2, 0.2)), len: R.r(0.17, 0.26), w: R.r(0.07, 0.09), tilt: R.r(0.03, 0.14), cup: -0.12, tex: 'danLeaf', part: BASAL, thr: k < 6 ? 0 : 0.35, ph: k * 0.5 });
+    for (let s = 0; s < 3; s++) {
+      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(0.006 + s * 0.005).add(crown), la = a + R.r(-0.5, 0.5);
+      const h = [0.42, 0.34, 0.27][s] + R.r(-0.04, 0.04), S = stalk(base, h, la, R.r(0.03, 0.08), 0.15);
+      const o = { thr: [0, 0.3, 0.6][s], ph: s * 2.6, stem: s }, top = S.p1;
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.0085, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
       ring(b, R, { base: top, n: 9, len: 0.064, w: 0.036, tilt: 0.12, tex: 'rayY', part: BLOOM, a0: R.r(0, 1), ...o });
       ring(b, R, { base: top.clone().add(V(0, 0.005, 0)), n: 5, len: 0.044, w: 0.034, tilt: 0.75, tex: 'rayY', part: BLOOM, a0: R.r(0, 1), ...o });
@@ -261,10 +264,10 @@ const BUILD = {
   },
   dayflower(b, R) {
     tuft(b, R, 2, 0.14, 0.28, 0.4);
-    for (let s = 0; s < 2; s++) {
-      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.05 : 0.01), la = a + R.r(-0.5, 0.5);
-      const h = [0.38, 0.3][s] + R.r(-0.04, 0.04), S = stalk(base, h, la, R.r(0.06, 0.12), 0.1);
-      const o = { thr: s ? 0.45 : 0, ph: s * 2.2, stem: s }, top = S.p1, f = S.d.clone(), side = V(-f.z, 0, f.x);
+    for (let s = 0; s < 3; s++) {
+      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.03 + 0.02 * s : 0.01), la = a + R.r(-0.5, 0.5);
+      const h = [0.38, 0.3, 0.25][s] + R.r(-0.04, 0.04), S = stalk(base, h, la, R.r(0.06, 0.12), 0.1);
+      const o = { thr: [0, 0.3, 0.6][s], ph: s * 2.2, stem: s }, top = S.p1, f = S.d.clone(), side = V(-f.z, 0, f.x);
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.0075, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
       for (let j = 0; j < 2; j++) petal(b, { base: S.at(0.35 + j * 0.28), d: dirAt(la + (j ? 2.4 : -0.9) + R.r(-0.4, 0.4)), len: 0.12, w: 0.05, tilt: 0.4, cup: -0.35, tex: 'lance', part: LEAF, ...o });
       // two big blue petals held up like ears, a small white one below, yellow stamens
@@ -275,10 +278,10 @@ const BUILD = {
   },
   clover(b, R) {
     for (let k = 0; k < 5; k++) trefoil(b, R, { base: jit(R, 0.1), h: R.r(0.06, 0.16), tex: 'clovLeaf', size: 0.045, o: { part: BASAL, thr: k < 3 ? 0 : 0.3 + k * 0.1, ph: k * 0.7 } });
-    for (let s = 0; s < 2; s++) {
-      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.06 : 0.01), la = a + R.r(-0.5, 0.5);
-      const h = [0.32, 0.25][s] + R.r(-0.03, 0.03), S = stalk(base, h, la, R.r(0.02, 0.05));
-      const o = { thr: s ? 0.5 : 0, ph: s * 2.4, stem: s }, top = S.p1;
+    for (let s = 0; s < 3; s++) {
+      const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.04 + 0.025 * s : 0.01), la = a + R.r(-0.5, 0.5);
+      const h = [0.32, 0.25, 0.21][s] + R.r(-0.03, 0.03), S = stalk(base, h, la, R.r(0.02, 0.05));
+      const o = { thr: [0, 0.3, 0.6][s], ph: s * 2.4, stem: s }, top = S.p1;
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.0065, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
       cross(b, { p0: top.clone().add(V(0, -0.042, 0)), p1: top.clone().add(V(0, 0.055, 0)), w: 0.095, tex: 'clover', planes: 3, rot: R.r(0, 3), part: BLOOM, ...o });
     }
@@ -295,7 +298,7 @@ const BUILD = {
     }
   },
   speedwell(b, R) {
-    for (let k = 0; k < 6; k++) petal(b, { base: jit(R, 0.08).add(V(0, 0.004, 0)), d: dirAt(R.r(0, 6.28)), len: 0.045, w: 0.045, tilt: R.r(0.2, 0.5), tex: 'round', part: BASAL, thr: k < 4 ? 0 : 0.5, ph: k });
+    for (let k = 0; k < 6; k++) petal(b, { base: jit(R, 0.08).add(V(0, 0.016, 0)), d: dirAt(R.r(0, 6.28)), len: 0.045, w: 0.045, tilt: R.r(0.2, 0.5), tex: 'round', part: BASAL, thr: k < 4 ? 0 : 0.5, ph: k });
     tuft(b, R, 2, 0.1, 0.2, 0.3);
     for (let s = 0; s < 3; s++) {
       const base = jit(R, 0.07), la = R.r(0, 6.28), S = stalk(base, R.r(0.09, 0.15), la, R.r(0.01, 0.04));
@@ -329,7 +332,7 @@ const BUILD = {
     }
   },
   purse(b, R) {
-    for (let k = 0; k < 5; k++) petal(b, { base: V(0, 0.004, 0), d: dirAt(k * 1.25 + R.r(-0.2, 0.2)), len: R.r(0.12, 0.17), w: 0.05, tilt: 0.3, cup: -0.35, tex: 'danLeaf', part: BASAL, thr: k < 3 ? 0 : 0.4 });
+    for (let k = 0; k < 7; k++) petal(b, { base: V(0, 0.02, 0), d: dirAt(k * 0.898 + R.r(-0.2, 0.2)), len: R.r(0.12, 0.17), w: 0.05, tilt: R.r(0.04, 0.16), cup: -0.12, tex: 'danLeaf', part: BASAL, thr: k < 5 ? 0 : 0.4 });
     for (let s = 0; s < 2; s++) {
       const a = R.r(0, 6.28), base = dirAt(a).multiplyScalar(s ? 0.05 : 0.01), la = a + R.r(-0.5, 0.5);
       const h = [0.75, 0.62][s] + R.r(-0.05, 0.05), S = stalk(base, h, la, R.r(0.03, 0.07));
@@ -367,10 +370,45 @@ function rngOf(seed) {
 }
 
 const MODELS = [];
+// a flower patch is never one species alone: each carries a flowering stem of two neighbours, at their own natural
+// size, round its edge. They show by the clump's hash like its own stems, stay when the patch is picked (phase >= 100
+// marks them) and never come up with the picked bunch (no stem id).
+const COMPANION = {
+  fleabane: ['dayflower', 'dandelion'], dandelion: ['clover', 'speedwell'], dayflower: ['fleabane', 'henbit'], clover: ['dandelion', 'henbit'],
+  henbit: ['speedwell', 'dandelion'], speedwell: ['henbit', 'violet'], mockberry: ['violet', 'sorrel'], sorrel: ['speedwell', 'clover'],
+  purse: ['dandelion', 'fleabane'], violet: ['speedwell', 'sorrel'],
+};
+function companions(b, sp, R) {
+  const host = SPECIES[sp], list = COMPANION[host];
+  if (!list) return;
+  list.forEach((name, k) => {
+    const c = new Build();
+    BUILD[name](c, rngOf(377 + sp * 53 + k * 17));
+    const sc = BUNCH_SIZE[name] / BUNCH_SIZE[host], rot = R.r(0, 6.28), cr = Math.cos(rot), sr = Math.sin(rot);
+    const off = dirAt(R.r(0, 6.28) + k * 2.6).multiplyScalar(R.r(0.09, 0.15)), thr = [0.1, 0.4][k], map = new Map();
+    const keepV = (i) => c.S[i] === 0 && c.A[i * 4 + 1] !== BASAL && c.A[i * 4 + 1] !== LEAF;
+    for (let t = 0; t < c.I.length; t += 3) {
+      const tri = [c.I[t], c.I[t + 1], c.I[t + 2]];
+      if (!tri.every(keepV)) continue;
+      for (const i of tri) {
+        if (!map.has(i)) {
+          const x = c.P[i * 3] * sc, y = c.P[i * 3 + 1] * sc, z = c.P[i * 3 + 2] * sc, nx = c.N[i * 3], nz = c.N[i * 3 + 2];
+          b.P.push(x * cr - z * sr + off.x, y, x * sr + z * cr + off.z); b.N.push(nx * cr - nz * sr, c.N[i * 3 + 1], nx * sr + nz * cr);
+          b.UV.push(c.UV[i * 2], c.UV[i * 2 + 1]);
+          b.A.push(0, c.A[i * 4 + 1], Math.max(thr, c.A[i * 4 + 2]), 100 + k * 1.7 + c.A[i * 4 + 3]); b.S.push(-1);
+          map.set(i, b.P.length / 3 - 1);
+        }
+        b.I.push(map.get(i));
+      }
+    }
+  });
+}
+
 function model(sp) {
   if (MODELS[sp]) return MODELS[sp];
   const b = new Build();
   BUILD[SPECIES[sp]](b, rngOf(911 + sp * 131));
+  companions(b, sp, rngOf(53 + sp * 29));
   let H = 0;
   for (let i = 1; i < b.P.length; i += 3) H = Math.max(H, b.P[i]);
   for (let i = 0, n = b.P.length / 3; i < n; i++) b.A[i * 4] = Math.max(0, Math.min(1, b.P[i * 3 + 1] / H));
@@ -451,21 +489,23 @@ const VERT_BEGIN = /* glsl */ `
   if (part > 0.5 && part < 1.5) keep *= bloom;
   else if (part > 1.5 && part < 2.5) keep *= 1.0 - bloom;
   // picked: the first stem snaps off (a flower: all its stems, a little posy), a stub left in the clump
-  if (iData.z > 0.5 && (aPlant.z < 0.001 || iData.w > 0.5) && part > 0.5) {
+  if (iData.z > 0.5 && (aPlant.z < 0.001 || iData.w > 0.5) && part > 0.5 && aPlant.w < 50.0) {
     if (part > 3.5 && part < 4.5) { float st = 0.06 / sc; if (transformed.y > st) transformed *= vec3(st / transformed.y); }
     else keep = 0.0;
   }
   transformed *= keep * sc;
   transformed.xz = mat2(pc, -ps, ps, pc) * transformed.xz;
-  // the spring: rotate about the root towards the bend, more the higher up (a curve)
-  float bl = length(iBend.xy);
+  // the spring: the whole plant turns rigidly about its root (no stretch, no shear), at most ~38 degrees; a shudder is
+  // a quick small turn of each stem about the same root
+  vec2 bv = (iBend.xy + vec2(sin(uTime * 38.0 + aPlant.w * 5.0), cos(uTime * 33.0 + aPlant.w * 3.0)) * iBend.z * 0.14)
+    * ((part > 0.5 || iData.w < 0.5) ? 1.0 : 0.0); // (a flower's rosette stays flat on the ground)
+  float bl = length(bv);
   if (bl > 0.001) {
-    vec2 bd = iBend.xy / bl;
-    float th = asin(min(bl, 0.95)) * flex, bc = cos(th), bs = sin(th), al = dot(transformed.xz, bd);
+    vec2 bd = bv / bl;
+    float th = asin(min(bl, 0.62)), bc = cos(th), bs = sin(th), al = dot(transformed.xz, bd);
     transformed.xz += bd * (al * bc + transformed.y * bs - al);
-    transformed.y = max(-al * bs + transformed.y * bc, 0.0);
+    transformed.y = -al * bs + transformed.y * bc;
   }
-  transformed.xz += vec2(sin(uTime * 38.0 + aPlant.w * 5.0 + transformed.y * 20.0), cos(uTime * 33.0 + aPlant.w * 3.0)) * iBend.z * 0.05 * flex * sc;
   // wind, as on the cards (a little out of step stem by stem)
   float ph = dot(iLoc, uGWind) * 0.42 - uTime * 1.7 + aPlant.w * 0.35;
   float gust = 0.55 + 0.45 * sin(dot(iLoc, vec2(0.07, 0.11)) - uTime * 0.6);
@@ -700,11 +740,11 @@ function springs(game, dt, cam) {
       }
     }
     const tl = Math.hypot(tx, tz);
-    if (tl > 0.95) { tx *= 0.95 / tl; tz *= 0.95 / tl; }
+    if (tl > 0.56) { tx *= 0.56 / tl; tz *= 0.56 / tl; } // ~34 degrees: bent aside, never flattened
     r.vx += (K * (tx - r.bx) - DAMP * r.vx) * h; r.vz += (K * (tz - r.bz) - DAMP * r.vz) * h;
     r.bx += r.vx * h; r.bz += r.vz * h;
     const bl = Math.hypot(r.bx, r.bz);
-    if (bl > 1.05) { r.bx *= 1.05 / bl; r.bz *= 1.05 / bl; }
+    if (bl > 0.66) { r.bx *= 0.66 / bl; r.bz *= 0.66 / bl; }
     r.sh *= Math.exp(-3.2 * dt);
     if (!touch && bl < 0.003 && Math.abs(r.vx) + Math.abs(r.vz) < 0.02 && r.sh < 0.01) {
       r.bx = r.bz = r.vx = r.vz = r.sh = 0;

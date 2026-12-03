@@ -21,7 +21,7 @@ import { audio } from '../core/audio.js';
 import { ensureState } from '../game/stateExt.js';
 import { drawGgd, ggdWidth } from '../gfx/ggd.js';
 
-const VM_Y = -1.88; // the first-person arms' root under the camera (the shoulders sit at 1.63 m)
+const VM_Y = -1.75; // the first-person arms' root under the camera (the shoulders sit at 1.63 m: 12 cm under your eye)
 const MM = 0.01; // the Stand is modelled 210 mm tall: 2.1 m in the world
 const GIANT = 1.2; // the trap's height (m)
 const TRAP_TIME = 8;
@@ -268,9 +268,9 @@ export class StandSys {
     V.root.scale.setScalar(MM);
     ditherStand(V.root, this.U);
     V.root.traverse((o) => { if (o.isMesh) { o.visible = /^(upper|fore|flap)_/.test(o.name); o.castShadow = false; o.receiveShadow = false; } });
-    // shoulders a quarter metre under your eye and just behind it: a straight arm (barrage) lands at the screen's
-    // sides, the overhand throw sweeps up through the top right
-    V.root.position.set(0, VM_Y, 0.1);
+    // shoulders just under your eye and behind it: the barrage's punches land in from both sides toward the middle,
+    // the overhand throw sweeps through the right of the screen as it lets go
+    V.root.position.set(0, VM_Y, 0.15);
     V.root.rotation.y = Math.PI;
     V.root.visible = false;
     g.camera.add(V.root);
