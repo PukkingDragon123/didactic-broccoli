@@ -16,9 +16,9 @@ import { SPECIES, bunchGeometry, plantTexture, pickRay, pickPlant, regrow, usePi
 
 // ------------------------------------------------------------------ the carried stems (registered at import time, so saves restore)
 const INFO = {
-  cattail: ['Cattail', 'A velvet cattail from the water’s edge.', 0.36],
-  reed: ['Reed', 'A reed stalk with its feathery plume.', 0.4],
-  foxtail: ['Foxtail', 'Foxtail grass. Cats can’t resist it.', 0.3],
+  cattail: ['Cattail', 'A velvet cattail from the water’s edge.', 0.3],
+  reed: ['Reed', 'A reed stalk with its feathery plume.', 0.32],
+  foxtail: ['Foxtail', 'Foxtail grass. Cats can’t resist it.', 0.24],
   fleabane: ['Fleabane', 'Little white daisies from the verge.', 0.26],
   dandelion: ['Dandelion', 'A dandelion, picked with its stalk.', 0.22],
   dayflower: ['Dayflower', 'A dayflower. Picked, it fades by the evening.', 0.2],
@@ -35,6 +35,12 @@ function bunchMaterial() {
   if (mat) return mat;
   mat = new THREE.MeshLambertMaterial({ map: plantTexture(), alphaTest: 0.5, side: THREE.DoubleSide });
   mat.name = 'nature-plant-bunch';
+  // like the plants in the ground: both sides of a leaf lit alike, leaning toward the sky so a stalk lying on its
+  // side doesn't go black
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(normal * faceDirection + 0.7 * normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));');
+  };
+  mat.customProgramCacheKey = () => 'nature-plant-bunch';
   return mat;
 }
 for (const sp of SPECIES) {
@@ -42,7 +48,7 @@ for (const sp of SPECIES) {
   TOOLS[id] = { name, icon: id, prop: id, desc, hand, pose: id };
   PROPS[id] = { id, mesh: () => { const m = new THREE.Mesh(bunchGeometry(sp), bunchMaterial()); m.castShadow = true; m.receiveShadow = true; return m; } };
   // held up in the right hand by the stalk, the head at about eye level (the bunch lies along x: z turns it upright)
-  POSES[id] = { pos: new THREE.Vector3(0.14, -0.235 + 0.27 * hand, -0.43), rot: new THREE.Euler(-0.22, 0.55, Math.PI / 2 + 0.3) };
+  POSES[id] = { pos: new THREE.Vector3(0.1, -0.2 + 0.2 * hand, -0.36), rot: new THREE.Euler(-0.25, 0.6, Math.PI / 2 + 0.42) };
 }
 
 // ------------------------------------------------------------------ icons (stills while the turning model renders)

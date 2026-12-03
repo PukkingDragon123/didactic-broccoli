@@ -6494,15 +6494,6 @@
    "cap": 512
   },
   {
-   "id": "dc_hose",
-   "src": "polyhaven:garden_hose_wall_mounted_01",
-   "ppm": 300,
-   "tris": 1500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
    "id": "dc_planter2",
    "src": "polyhaven:planter_box_02",
    "ppm": 256,

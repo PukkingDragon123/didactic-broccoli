@@ -43,14 +43,14 @@ export const BODY_TYPES = {
   buff: {
     // broad shoulders, big arms (deltoid caps, biceps, forearms), thick traps and neck, pecs standing off a flat front,
     // lats tapering into a narrow waist, heavy thighs
-    name: 'Buff', sh: 1.2, chest: 1.3, chestD: 1.02, waist: 0.9, waistD: 1.06, hips: 0.97, hipsD: 1.0, arm: 1.7, fore: 1.0, wrist: 0.82, delt: 1.22, bicep: 1.6,
-    leg: 1.36, calf: 0.94, ankle: 0.84, neck: 1.42, trap: 1.6, pec: 4.6, pecUp: 0.45, shelf: 1, bellyK: 0.1, H: [1.0, 1.03], gait: 'swagger', foot: 1.06,
+    name: 'Buff', sh: 1.2, chest: 1.3, chestD: 1.02, waist: 1.04, waistD: 1.06, hips: 0.94, hipsD: 1.0, arm: 1.7, fore: 1.0, wrist: 0.82, delt: 1.22, bicep: 1.6,
+    leg: 1.16, calf: 0.98, ankle: 0.88, neck: 1.42, trap: 1.6, pec: 4.6, pecUp: 0.45, shelf: 1, bellyK: 0.1, H: [1.0, 1.03], gait: 'swagger', foot: 1.06,
     f: { sh: 1.12, chest: 1.12, chestD: 1.02, arm: 1.4, delt: 1.1, bicep: 0.6, neck: 1.18, trap: 1.25, pec: 1, pecUp: 0, shelf: 0, bust: 0.85, leg: 1.24, waist: 0.92 },
   },
   bigchest: {
     name: 'Big chest', // a barrel chest on men, busty on women
     m: { sh: 1.1, chest: 1.2, chestD: 1.46, waist: 1.08, waistD: 1.22, arm: 1.18, neck: 1.14, trap: 1.18, pec: 3, pecUp: 0.6, belly: 0.35, bellyHi: 0.85, shRound: 0.8 },
-    f: { chest: 1.03, chestD: 1.04, waist: 0.96, hips: 1.05, bust: 2.5, shelf: 1 },
+    f: { chest: 1.06, chestD: 1.04, waist: 0.96, hips: 1.05, bust: 3.1, bustUp: 0.3, shelf: 1 },
   },
   chubby: {
     name: 'Chubby', sh: 1.07, chest: 1.13, chestD: 1.17, waist: 1.14, waistD: 1.2, hips: 1.16, hipsD: 1.16, arm: 1.22, fore: 0.9, wrist: 0.84,
@@ -66,7 +66,7 @@ export const BODY_TYPES = {
   pear: {
     name: 'Pear',
     f: { sh: 0.88, chest: 0.9, chestD: 0.93, waist: 0.98, hips: 1.4, hipsD: 1.3, leg: 1.32, calf: 0.92, ankle: 0.88, arm: 1.0, bust: 0.85 },
-    m: { sh: 0.9, chest: 0.94, chestD: 0.96, waist: 1.12, waistD: 1.1, hips: 1.3, hipsD: 1.2, leg: 1.24, calf: 0.94, belly: 0.4, bellyHi: 0.5 },
+    m: { sh: 0.88, chest: 0.93, chestD: 0.96, waist: 1.14, waistD: 1.1, hips: 1.4, hipsD: 1.26, leg: 1.32, calf: 0.94, belly: 0.45, bellyHi: 0.5 },
   },
   stooped: {
     name: 'Stooped', sh: 0.93, chest: 0.92, chestD: 0.95, waist: 1.02, arm: 0.86, fore: 1.04, leg: 0.86, calf: 1.04, neck: 0.94, trap: 0.92,
@@ -82,7 +82,7 @@ const TEEN_F = { stooped: 'average', bigchest: 'average' };
 const YOUNG = { stooped: 'average' }; // (adults: a stoop is an old person's)
 
 const MULT = ['sh', 'chest', 'chestD', 'waist', 'waistD', 'hips', 'hipsD', 'arm', 'fore', 'wrist', 'delt', 'leg', 'calf', 'ankle', 'neck', 'trap', 'pec', 'bust', 'bellyK', 'ht', 'foot', 'pace'];
-const ADD = ['pecUp', 'shelf', 'belly', 'bellyW', 'bellyLow', 'bellyChest', 'shRound', 'jowl', 'hump', 'stoop', 'bicep'];
+const ADD = ['pecUp', 'bustUp', 'shelf', 'belly', 'bellyW', 'bellyLow', 'bellyChest', 'shRound', 'jowl', 'hump', 'stoop', 'bicep'];
 // (bellyT: where the belly's fullest line sits between belt and waist, 0.45 unless a type says lower: it hangs)
 
 /** The body type id this person really gets (sex / age fallbacks). */
@@ -120,7 +120,7 @@ export function bodyHeight(spec, r = 0.5) {
  */
 export function torsoRows(P) {
   const h = P.H, hu = P.hu, B = P.belly, b = P.bust, bw = P.bellyW || 0, S = P.shape || {};
-  const lo = S.bellyLow || 0, hi = P.bellyHi ?? 0.67, bc = S.bellyChest || 0, sr = S.shRound || 0;
+  const bu = S.bustUp || 0, lo = S.bellyLow || 0, hi = P.bellyHi ?? 0.67, bc = S.bellyChest || 0, sr = S.shRound || 0;
   const rows = [
     [P.crotchY - 0.012 * h, P.hipsX * 0.9, P.hipsZ * 0.92, -0.004 * h, 'crotch'],
     [P.hipY + 0.012 * h, P.hipsX + bw * 0.25, P.hipsZ + B * lo / 2, -0.003 * h + B * lo / 2, 'hip'],
@@ -141,7 +141,7 @@ export function torsoRows(P) {
   }
   rows.push(
     [P.bustY, P.bustX, P.chestZ + b / 2 + B * bc / 2, 0.006 * h + b / 2 + B * bc / 2, 'bust'],
-    [P.bustY + (P.shoulderY - P.bustY) * 0.6, (P.bustX + P.chestTopX * 1.04) / 2 * 1.02, P.chestZ * (0.92 + 0.03 * sr), 0.001 * h, 'upper'],
+    [P.bustY + (P.shoulderY - P.bustY) * 0.6, (P.bustX + P.chestTopX * 1.04) / 2 * 1.02, P.chestZ * (0.92 + 0.03 * sr) + b * bu / 2, 0.001 * h + b * bu / 2, 'upper'],
     [P.shoulderY, P.chestTopX * 1.04, P.chestZ * (0.8 + 0.06 * sr), -0.004 * h, 'shoulder'],
     [P.neckBase + 0.006 * h, hu * 0.3 * (P.trapK || 1), P.chestZ * (0.55 + 0.05 * sr), -0.009 * h, 'neck'],
   );
@@ -221,14 +221,19 @@ export function shapeBody(P, spec) {
     fwd = Math.max(fwd, b[2] + b[1] + (y === P.bustY ? P.pec - 0.003 * H * (P.f || P.kid ? 0 : 1) : 0) - (a[2] + a[1]));
   }
   P.fwd = Math.max(0, fwd);
-  const need = (R, shX, armX, hipX, thighX, fore, wrist) => {
+  const skirt = spec.bottom?.kind === 'skirt';
+  const need = (R, shX, armX, hipX, thighX, fore, wrist, hipsX) => {
     let s = 0;
+    if (skirt) { // (the forearm and hand past a skirt's hips and its flare)
+      const yh = P.hipY - 0.01 * P.H;
+      s = Math.max((hipsX * 1.1 + 0.008 * P.H + armX * 0.66 * fore - shX) / (P.shoulderY - yh), (hipsX * 1.18 + 0.008 * P.H + armX * 0.45 * wrist - shX) / (P.shoulderY - P.wristY));
+    }
     const lv = [[P.bustY, armX * 0.98], [P.waistY, armX * 0.76], [P.pelvisY, armX * 0.66 * fore], [P.hipY, armX * 0.5 * wrist]];
     for (const [y, aw] of lv) s = Math.max(s, (at(R, y)[0] + aw - shX) / (P.shoulderY - y));
     s = Math.max(s, (hipX + 0.004 * H + thighX * 0.92 + 0.0095 * H - shX) / (P.shoulderY - P.tipY)); // the hand past the thigh
     return Math.asin(Math.max(-1, Math.min(1, s)));
   };
-  P.armOut = Math.max(0, need(rows, P.shX, P.armX, P.hipX, P.thighX, S.fore, S.wrist) - need(baseRows, base.shX, base.armX, base.hipX, base.thighX, 1, 1));
+  P.armOut = Math.max(0, need(rows, P.shX, P.armX, P.hipX, P.thighX, S.fore, S.wrist, P.hipsX) - need(baseRows, base.shX, base.armX, base.hipX, base.thighX, 1, 1, base.hipsX));
   const wid = (R) => Math.max(...[P.bustY, P.waistY, P.pelvisY, P.hipY].map((y) => at(R, y)[0]));
   const dep = (R) => Math.max(...[P.bustY, P.waistY, P.pelvisY].map((y) => at(R, y)[1] * 2));
   P.girth = Math.max(1, Math.min(1.8, Math.max((P.shX + P.armX) / (base.shX + base.armX), wid(rows) / wid(baseRows), dep(rows) / dep(baseRows))));

@@ -1,0 +1,57 @@
+{
+ "id": "dc_rim",
+ "src": "polyhaven:rusted_wheel_rim_01",
+ "credit": {
+  "title": "Rusted Wheel Rim 01",
+  "author": "John Hutcheson",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/rusted_wheel_rim_01",
+  "site": "Poly Haven"
+ },
+ "tris": 795,
+ "tex": 512,
+ "size": [
+  0.395,
+  0.395,
+  0.149
+ ],
+ "colours": 7010,
+ "palette": {
+  "m0": [
+   "#120707",
+   "#361d18",
+   "#56392b",
+   "#ad8c6c",
+   "#e2dcd0"
+  ],
+  "m1": [
+   "#0c0606",
+   "#221512",
+   "#372821",
+   "#9a8067",
+   "#dbd7ce"
+  ],
+  "m2": [
+   "#150808",
+   "#3e2019",
+   "#63412e",
+   "#b4936f",
+   "#e4ded1"
+  ],
+  "m3": [
+   "#0f0606",
+   "#2b1915",
+   "#453025",
+   "#a48667",
+   "#dfd9ce"
+  ],
+  "m4": [
+   "#090606",
+   "#1b1312",
+   "#2b2320",
+   "#897b70",
+   "#d6d4d1"
+  ]
+ },
+ "warnings": []
+}

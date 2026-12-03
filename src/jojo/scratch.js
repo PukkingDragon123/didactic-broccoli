@@ -152,7 +152,7 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
     try { audio.play('revealRare', { vol: 0.8 }); audio.play('coinDrop', { vol: 0.6, delay: 0.3 }); } catch { /* */ }
     try { g.jojo?.kana.spawn({ kind: 'don', screen: [0.5, 0.2], n: 1, dur: 1.8, size: 1.2, sound: true }); } catch { /* */ }
     g.events?.emit('jj:scratchWon', { prize });
-    setTimeout(close, 3200);
+    setTimeout(() => { if (!open?.hold) close(); }, 3200);
   };
   const onKey = (e) => { if (e.code === 'Escape' || (won && (e.code === 'Space' || e.code === 'Enter'))) { e.preventDefault(); e.stopPropagation(); close(); } };
   cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture?.(e.pointerId); scratchAt(e); });
@@ -164,7 +164,7 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
   try { g.input.unlock(); } catch { /* */ }
   loadPixelKit().then(draw);
   draw();
-  open = { promise, close, el, reveal() { latex.forEach((L) => L.fill(0)); left.fill(0); if (!won) win(); draw(); } };
+  open = { promise, close, el, hold: false, reveal(hold = false) { open.hold = hold; latex.forEach((L) => L.fill(0)); left.fill(0); if (!won) win(); draw(); } };
   return promise;
 }
 

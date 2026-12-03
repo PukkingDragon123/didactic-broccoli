@@ -16,6 +16,7 @@ import { LpInstances } from '../kit/place.js';
 import { LP_WORLD, lpAsset } from '../kit/lowpixWorld.js';
 import { preloadAssets } from '../kit/assets.js';
 import { hasProp, maskPropMaterials, propSize } from '../world/props.js';
+import { printTexture, printUV, printRegions, printKeys } from '../gfx/printAtlas.js';
 
 const PI = Math.PI, H = PI / 2;
 export const DECOR_OFF = typeof location !== 'undefined' && /[?&]nodecor\b/.test(location.search);
@@ -29,11 +30,21 @@ const OUTSIDE = [
   // black. Two old bicycles parked end to end against the back of the raised walkway behind the rail (z 11.65..12.6,
   // y 0.2; the westbound walkers keep to z <= 11.4), a cable cabinet further in, a meter box high on the south wall (the
   // eastbound walkers brush that wall: nothing on its floor)
+  // (round 2: a shopping cart, cans and a flattened box by the mouth, newspapers tied up further in, conduit along both
+  // walls under the deck, a bulkhead lamp over the walkway and one on the south wall, a camera at the mouth)
   ...[-1, 1].flatMap((sx) => [
-    ['bicycle', sx * 27.4, 0.2, 12.375, sx > 0 ? PI : 0, { scale: 0.97 }],
-    ['bicycle', sx * 29.5, 0.2, 12.375, sx > 0 ? 0 : PI, { scale: 0.95 }],
-    ['dcx_utility_box', sx * 30.95, 0.2, 12.37, PI],
+    ['dcx_cart', sx * 26.62, 0.2, 12.42, PI],
+    ['dcx_cans', sx * 27.12, 0.2, 12.36, 0.4],
+    ['dcx_cb_flat', sx * 27.2, 0.2, 11.95, 0.2],
+    ['bicycle', sx * 28.45, 0.2, 12.375, sx > 0 ? PI : 0, { scale: 0.97 }],
+    ['bicycle', sx * 30.5, 0.2, 12.375, sx > 0 ? 0 : PI, { scale: 0.95 }],
+    ['dcx_utility_box', sx * 31.95, 0.2, 12.37, PI],
+    ['dcx_news', sx * 32.95, 0.2, 12.27, H],
     ['dcx_elec_meter', sx * 27.9, 1.95, 6.64, 0],
+    ...[0, 1, 2, 3, 4].flatMap((k) => [['dcx_conduit', sx * (26.85 + k), 2.42, 6.62, 0], ['dcx_conduit', sx * (26.85 + k), 2.38, 12.58, 0]]),
+    ['dc_wall_lamp', sx * 27.3, 1.85, 12.53, PI],
+    ['dc_wall_lamp', sx * 29.2, 1.85, 6.67, 0],
+    ['dc_cctv', sx * 26.55, 2.85, 6.88, 0],
   ]),
   // ---- 11. the west end of the lane: an ashtray stand by the tobacco shop, a bicycle against the block wall short of
   // the underpass (clear of the mailbox), a cone at its mouth; across the road a vegetable box by the house
@@ -110,6 +121,87 @@ const OUTSIDE = [
   ['dcx_chair_folding', 22.05, 0.01, -21.35, PI - 0.5, P_],
   ['dc_covered_car', 23.7, 0.01, -26.2, H, { ...P_, shadow: true }],
   ['dcx_fridge_old', 20.85, 0.01, -26.6, 0.2, P_],
+  // (round 2: two more dumped televisions, more drums, cement bags by the gate, a rusty bike against the
+  // fence, cans and a rubbish heap)
+  ['dc_tv2', 21.95, 0.01, -23.3, 0.7, P_],
+  ['dcx_tv', 20.6, 0.01, -23.6, -0.4, P_],
+  ['dc_barrel', 25.55, 0.01, -24.7, 0.2, P_],
+  ['dc_cement_bag', 20.55, 0.01, -21.25, 0.15, P_],
+  ['dc_cement_bag', 20.57, 0.19, -21.27, 0.3, P_],
+  ['lp_bicycle_old', 23.9, 0.01, -20.55, 0.03, P_],
+  ['dc_can', 21.95, 0.01, -22.35, 0.3, P_],
+  ['dc_can', 21.4, 0.01, -21.9, 1.2, P_],
+  ['dcx_rubbish', 20.7, 0.01, -25.6, 0.4, P_],
+  // ---- round 2, the lane ends. West: on the north edge of the road (the westbound walkers keep to z <= 11.4) a bicycle
+  // and a mamachari, a road-works barrier with its cones; on the south side bottle crates and a can by the ashtray
+  ['bicycle', -24.6, 0, 13.25, 0.04, { block: true }],
+  ['mamachari', -22.55, 0, 13.3, H - 0.03, { block: true }],
+  ['dcx_barricade', -19.7, 0, 12.95, 0, { block: true }],
+  ['dcx_cone', -20.6, 0, 12.6, 0.3],
+  ['dcx_cone', -18.8, 0, 12.6, -0.2],
+  ['lp_crate_plastic', -22.05, 0, 5.56, 0.04, { block: true }],
+  ['lp_crate_plastic', -22.05, 0.264, 5.57, -0.1],
+  ['lp_crate_plastic', -21.72, 0, 5.56, -0.06, { block: true }],
+  ['dc_can', -21.9, 0, 6.2, 0.5],
+  // east: an oil drum by the bamboo fence
+  ['dc_barrel', 21.3, 0, 5.75, 0.3, { block: true }],
+  // ---- round 2, the passage: more pots along the low walls
+  ['dcx_cactus_pot', 9.725, 1.37, 3.45, 0.5, { ...P_, scale: 0.75 }],
+  ['dcx_pot_small', 9.725, 1.37, 2.45, 0.9, P_],
+  ['dcx_clay_pot', 11.375, 1.37, 3.8, 1.0, { ...P_, scale: 0.85 }],
+  ['dcx_cactus_pot', 11.375, 1.37, 3.4, 0.2, { ...P_, scale: 0.7 }],
+  // ---- round 2, the plaza: a television dumped by the can cage, bottle crates by the machines, a pot by the ashtray
+  ['dc_tv2', 16.25, 0, -7.2, 0.5, P_],
+  ['lp_crate_plastic', 15.55, 0, -5.0, 0.1, PB],
+  ['lp_crate_plastic', 15.55, 0.264, -5.0, -0.15, P_],
+  ['dcx_pot_small', 12.25, 0, -3.72, 0.4, P_],
+  ['dc_can', 15.15, 0, -5.1, 0.8, P_],
+  // ---- round 2, the back street: a rusty bike and a row of planter boxes along the park fence; laundry out on a pole in
+  // the villa's garden (its ground is 0.17 up)
+  ['dcx_planter', 12.2, 0, -18.12, 0, PB],
+  ['lp_bicycle_old', 18.6, 0, -18.12, 0, PB],
+  ['dcx_planter', 15.1, 0, -18.12, 0, PB],
+  ['dcx_planter', 16.05, 0, -18.12, 0, PB],
+  ['dcx_planter', 17.0, 0, -18.12, 0, PB],
+  ['dcx_laundry_pole', 16.5, 0.17, -21.1, 0, P_],
+  ['dcx_shirt', 15.9, 1.19, -21.1, 0, { ...P_, hang: true }],
+  ['dcx_tee', 16.5, 1.29, -21.1, 0.05, { ...P_, hang: true }],
+  ['dcx_shirt', 17.1, 1.19, -21.1, -0.05, { ...P_, hang: true }],
+];
+
+// ------------------------------------------------------------------ prints on the walls
+// [sheet, key (or a key prefix: one of its baked variants), width m, x, y (bottom), z, ry (the way it faces), tilt]: the
+// game's baked real-photo prints (src/gfx/print/*.json -> public/img/print/*.webp, credited): posters, notices, tin
+// signs, stickers, a calendar. Merged per sheet (one draw call each), 5-12 mm off the wall.
+const PRINTS_TOWN = [
+  // the underpasses: the piers facing the lane (x +-25.6) and the inner walls by the mouth (south z 6.6, back z 12.6)
+  ...[-1, 1].flatMap((sx) => {
+    const px = sx * 25.594, pr = -sx * H, w = (k) => sx * (25.6 - 0.004 * k);
+    return [
+      ['lane', 'lane:travel:', 0.42, px, 1.02, 13.95, pr, 0.02], ['misc', 'shop:tin_', 0.22, px, 1.22, 14.45, pr, -0.01],
+      ['lane', 'lane:lost:cat', 0.24, w(1), 0.55, 13.55, pr, 0.03], ['shop', 'mk:card', 0.12, w(2), 1.75, 13.2, pr, 0.2],
+      ['shop', 'mk:tag', 0.1, w(2), 1.62, 13.7, pr, -0.15], ['shop', 'mk:strip', 0.3, w(1), 0.42, 14.15, pr, 0.05],
+      ['shop', 'mk:tag', 0.09, w(3), 0.95, 13.1, pr, 0.3], ['misc', 'room:kaiju', 0.36, w(1), 1.5, 14.35, pr, -0.03],
+      ['lane', 'lane:zoo:', 0.34, px, 1.2, 5.85, pr, -0.02], ['misc', 'shop:tin_', 0.2, px, 0.62, 6.15, pr, 0.01],
+      ['shop', 'mk:card', 0.11, w(2), 1.0, 5.55, pr, -0.25], ['shop', 'mk:tag', 0.1, w(2), 1.72, 6.05, pr, 0.12],
+      ['lane', 'lane:event:', 0.36, sx * 26.75, 1.25, 6.612, 0, 0.02], ['misc', 'shop:tin_', 0.2, sx * 27.25, 1.35, 6.613, 0, -0.01],
+      ['lane', 'lane:travel:', 0.36, sx * 28.7, 1.15, 6.612, 0, -0.02], ['shop', 'mk:tag', 0.1, sx * 26.4, 0.95, 6.616, 0, 0.2],
+      ['lane', 'lane:festival:', 0.34, sx * 26.95, 1.25, 12.588, PI, -0.02], ['misc', 'room:kaiju', 0.4, sx * 27.75, 1.2, 12.588, PI, 0.01],
+      ['lane', 'lane:print', 0.36, sx * 28.55, 1.35, 12.589, PI, 0.03], ['shop', 'mk:strip', 0.3, sx * 27.4, 0.75, 12.586, PI, -0.04],
+    ];
+  }),
+  // the lane ends: south walls (z 5.31) and north walls (z 14.89)
+  ['lane', 'lane:rent', 0.26, -25.25, 1.05, 5.318, 0, 0.02], ['misc', 'shop:tin_', 0.22, -22.15, 1.15, 5.318, 0, -0.01],
+  ['lane', 'lane:festival:', 0.3, -21.55, 1.0, 5.32, 0, 0.02], ['lane', 'lane:travel:', 0.36, -24.0, 1.2, 14.882, PI, -0.02],
+  ['misc', 'shop:tin_', 0.2, -21.2, 1.25, 14.882, PI, 0.01],
+  ['lane', 'lane:zoo:', 0.34, 21.3, 1.1, 5.318, 0, 0.02], ['misc', 'shop:tin_', 0.2, 20.6, 1.0, 5.318, 0, -0.01],
+  ['lane', 'lane:event:', 0.36, 21.5, 1.6, 14.882, PI, 0.01], ['misc', 'shop:tin_', 0.2, 24.6, 1.3, 14.882, PI, 0.02],
+];
+const PRINTS_PARK = [
+  // the passage walls (west face x 9.66, east face x 11.34)
+  ['misc', 'shop:tin_', 0.22, 9.662, 1.2, -1.4, H, 0.01], ['lane', 'lane:lost:cat', 0.24, 9.662, 1.15, 0.3, H, -0.02],
+  ['lane', 'lane:travel:', 0.34, 11.338, 1.15, -0.8, -H, 0.02], ['misc', 'shop:tin_', 0.2, 11.338, 1.25, 1.2, -H, -0.01],
+  ['lane', 'lane:print', 0.36, 11.338, 1.2, -3.3, -H, 0.01],
 ];
 
 // ------------------------------------------------------------------ inside
@@ -138,6 +230,22 @@ const INSIDE = {
       ['crate_plastic', -1.6, 0.18, -2.2, H - 0.08], ['box_cardboard', 1.75, 0.18, -2.2, H + 0.06, { s: 0.85 }],
       ['shelf_wall', -2.85, 1.55, -1.0, H],
       ['mk_jar_pickle', -2.85, 1.7, -1.38, 0.3], ['mk_jar_pickle', -2.84, 1.7, -1.18, -0.4], ['mk_jar_ramen', -2.86, 1.7, -0.98, 0], ['mk_jar_ramen', -2.85, 1.7, -0.86, 0.5], ['teapot_jp', -2.84, 1.7, -0.62, 1.2],
+      // (round 2) a ceiling fan over the stools, the corner television on its wall shelf, a glass-door drinks fridge in
+      // the kitchen corner, a kamidana up on the left wall, the clock
+      // over the menu, an umbrella stand inside the door, bowls stacked on the benches
+      ['dc_ceiling_fan', 0.0, 2.084, 1.2, 0.3, { hang: true }],
+      ['shelf_wall', 2.9, 1.85, 2.1, -H, { s: 0.6 }], ['tv_wood', 2.72, 1.94, 2.1, -H + 0.35],
+      ['dairycase', 2.68, 0, -1.42, -H, B_],
+      ['kamidana_own', -2.85, 2.0, 0.4, H],
+      ['dc_clock_tel', 2.95, 2.0, 0.45, -H],
+      ['umbrella_stand', 0.95, 0, 2.2, 0.3, B_],
+      ['rice_bowl2', 2.25, 0.86, -2.28, 0.2], ['rice_bowl2', 2.25, 0.94, -2.28, 0.6], ['bowl_empty', 2.55, 0.86, -2.3, 0],
+      ['pots_pans', -0.05, 1.98, -2.36, 0, { s: 0.55 }], ['ladles_wood', 2.4, 1.98, -2.36, 0.3],
+    ],
+    prints: [
+      ['misc', 'room:kaiju', 0.4, -2.958, 1.25, -0.35, H, 0.01], ['lane', 'lane:kakigori', 0.3, -2.6, 1.45, 2.458, PI, -0.02],
+      ['misc', 'shop:calendar', 0.3, 0.95, 1.45, 2.458, PI, 0.0], ['misc', 'shop:poster_showa', 0.42, -1.3, 1.35, 2.458, PI, 0.01],
+      ['misc', 'room:idol', 0.3, 2.958, 1.3, -0.55, -H, -0.02],
     ],
   },
   // ---- 9. the annex, once it's renovated (src/growth/annex/Annex.js; x -2.45..2.45, z -2.9..2.9, six machine spots on
@@ -148,15 +256,36 @@ const INSIDE = {
     origin: V3(175, 0, -70),
     when: (g) => !!g.growth?.annex?.open,
     items: [
-      ['plant_monstera', -2.02, 0, -2.48, 0.4, { s: 0.82, block: true }],
+      ['plant_monstera', -2.02, 0, -2.55, 0.4, { s: 0.82, block: true }],
       ['broom', 2.37, 0, -2.42, -H, { h: 1.3 }],
-      ['dustpan', 2.2, 0, -1.95, -H + 0.3],
+      ['dustpan', 2.3, 0, -2.0, -H + 0.3],
       ['plant_pot2', -2.2, 0, 2.55, 0.5, { h: 0.55, block: true }],
       ['fire_box', -2.22, 0.95, 2.77, PI],
       ['pendulum_clock', 0.05, 1.86, -2.84, 0],
       ['dc_frame_painting', -1.55, 1.45, -2.875, 0], // (the painted wall strips stand 1 cm off the wall: z -2.89)
       ['radio_old', 1.32, 0.881, 2.62, PI + 0.2],
+      // (round 2, the six yellow slots and the walk in front of them kept clear) a change machine between the shelf and
+      // the counter, stock boxes by the back door, a bin in the back corner, a wet-floor sign by the shutter, a ceiling
+      // fan, the AC over the shelf, a long shelf of stock over the left-wall slots, conduit round the walls, a camera
+      ['coinchanger', 2.2, 0, 1.8, -H, B_],
+      ['room_boxes', 2.15, 0, -1.5, -H + 0.1, B_],
+      ['trash_basket', -1.4, 0, -2.6, 0, B_],
+      ['dc_wet_sign', 0.75, 0, 2.55, 0.3],
+      ['dc_ceiling_fan', 0.3, 2.184, 0.2, 0, { hang: true }],
+      ['room_ac', 2.33, 2.25, 0.1, -H],
+      ['shelf_long', -2.3, 2.05, 0.0, H, { s: 0.9 }],
+      ['box_cardboard', -2.3, 2.185, -0.6, H, { s: 0.5 }], ['toy_box2', -2.3, 2.185, -0.15, H], ['mk_snack_carton', -2.3, 2.185, 0.35, H, { s: 0.6 }], ['box_cardboard', -2.3, 2.185, 0.75, H + 0.1, { s: 0.45 }],
+      ...[-1.6, -0.6, 0.4].map((x) => ['gk_conduit', x, 2.55, -2.86, 0]),
+      ...[-2.0, -1.0, 0.0, 1.0].map((z) => ['gk_conduit', -2.415, 2.55, z, H]),
+      ['dc_cctv', 2.25, 2.45, 2.55, PI + 0.6],
     ],
+    prints: [
+      ['promo', 'promo:reopen', 0.36, -0.15, 1.5, -2.876, 0, 0.01], ['promo', 'promo:secret', 0.3, 1.0, 1.25, -2.876, 0, -0.02],
+      ['promo', 'promo:glow', 0.3, -2.432, 1.35, -1.08, H, 0.02], ['promo', 'promo:space', 0.3, -2.432, 1.35, 1.05, H, -0.01],
+      ['promo', 'promo:sakura', 0.3, -2.432, 1.3, 0.0, H, 0.0], ['misc', 'shop:calendar', 0.3, 2.432, 1.35, 1.75, -H, 0.0],
+      ['misc', 'life:board', 0.5, 0.95, 1.15, 2.876, PI, 0.0], ['promo', 'promo:much', 0.3, -2.2, 1.62, 2.876, PI, 0.02],
+    ],
+    keep: [[-2.15, -0.75, -2.05, 2.05], [-1.15, 1.0, -2.9, -1.3], [1.05, 2.1, -2.9, -2.1], [-1.95, 0.62, 2.0, 2.9]],
   },
 };
 // ---- 8. the Kaikan floors (src/growth/mall/; zone-local x -13..13, z -9..9; machines line the walls and the player's
@@ -166,7 +295,7 @@ const INSIDE = {
 const mallFloor = (n) => {
   const plant = (x, z, ry) => ['plant_pot1', x, 0, z, ry, { h: 1.05, block: true }];
   const items = [
-    plant(-10.33, -8.52, 0.3), plant(-5.6, -8.52, 1.9), plant(-12.52, -5.02, 2.6),
+    plant(-12.52, -5.75, 2.6),
     ['trash_basket', -12.62, 0, -6.95, 0, B_],
   ];
   if (n === 1) {
@@ -179,9 +308,64 @@ const mallFloor = (n) => {
   } else {
     items.push(plant(-8.62, 8.5, 0.5), plant(-5.38, 8.5, 2.2), plant(5.38, 8.5, -1.1), plant(8.62, 8.5, 1.4));
   }
-  return { origin: null, zone: 'mall' + n, items };
+  // (round 2) more route machines: a back-to-back island west of the promenade (clear of the lift doors) and one east
+  // (clear of the east-wall spots), a third mid-left on 1F and 4F (where no escalator lands), capsule return bins at
+  // their ends; a change machine beside the lift; the staff counter at the front right (1F: behind the info counter) with
+  // its stool, till, back shelf, stock boxes and a hand truck; seats against the front wall upstairs, change machines by
+  // the 1F doors; a wet-floor sign, air conditioners over the back wall's machines, conduit, cameras
+  const ROUTE = ['route_red', 'route_blue', 'route_yellow', 'route_pink', 'route_green', 'route_black'];
+  const island = (cx, cz, k, c0) => Array.from({ length: k }, (_, i) => cx + (i - (k - 1) / 2) * 0.9).flatMap((x, i) => [
+    [ROUTE[(c0 + i) % 6], x, 0, cz - 0.245, PI, B_], [ROUTE[(c0 + i + 3) % 6], x, 0, cz + 0.245, 0, B_]]);
+  items.push(
+    ...island(-7.4, 0, 3, n), ['capsulereturn', -8.94, 0, 0, H, B_],
+    ...island(8.55, -0.9, 3, n + 2), ['capsulereturn', 10.12, 0, -0.9, -H, B_],
+    ['coinchanger', 6.95, 0, -0.9, -H, B_],
+    ['dc_wet_sign', 2.4, 0, 6.2, 0.4],
+    ...[-3, 6.6, 9.6].map((x) => ['room_ac', x, 2.6, -8.88, 0]),
+    ...[-12, -11, -10].map((x) => ['gk_conduit', x, 3.3, -8.97, 0]), ...[-4, -3, -2, -1, 0, 1, 2].map((x) => ['gk_conduit', x, 3.3, -8.97, 0]),
+    ['dc_cctv', -12.6, 3.2, 8.6, PI * 0.75], ['dc_cctv', 12.6, 3.2, -8.6, -PI * 0.25],
+  );
+  if (n === 1 || n === 4) items.push(...island(-4.1, -1.6, 3, n + 4), ['capsulereturn', -2.48, 0, -1.6, -H, B_]);
+  const sx = n === 1 ? 7.5 : 10.3;
+  items.push(['stool_retro', sx, 0, 7.85, 0.2, B_], ['mk_shelf', sx, 0, 8.72, PI, B_]);
+  if (n === 1) {
+    items.push(['coinchanger', -2.75, 0, 8.6, PI, B_], ['coinchanger', 2.75, 0, 8.6, PI, B_],
+      ['room_boxes', 8.75, 0, 8.65, 0.1, B_], ['hand_truck', 9.75, 0, 8.45, 0.2, B_]);
+  } else {
+    items.push(['showcase', 10.3, 0, 7.15, PI, B_], ['cash_register', 10.65, 0.96, 7.15, PI, { s: 0.55 }],
+      ['room_boxes', 11.55, 0, 8.65, -0.1, B_],
+      ['bench_station', -1.0, 0, 8.6, PI, B_], ['bench_station', 1.0, 0, 8.6, PI, B_], ['trash_basket', 0, 0, 8.65, 0, B_]);
+  }
+  // the escalators (bottom landings and their run-up, wells and top landings), the lift doors, the 1F entrance, the
+  // player's spots and the walks to them: nothing there
+  const keep = [[-10.6, -9.1, -1.2, 1.2], [-9.8, -6.1, -8.45, -6.9], [10.9, 12.45, -6.5, -2.2]];
+  if (n === 1) keep.push([3.1, 5.9, -5.6, 6.3], [-2.1, 2.1, 7.0, 9.0]);
+  if (n === 2) keep.push([3.1, 5.9, -6.3, 1.1], [-5.9, -3.1, -6.3, 4.8]);
+  if (n === 3) keep.push([-5.9, -3.1, -1.1, 6.3], [3.1, 5.9, -5.6, 6.3]);
+  if (n === 4) keep.push([3.1, 5.9, -6.3, 1.1]);
+  const prints = [
+    ['promo', 'promo:', 0.4, -12.985, 1.5, -1.45, H, 0.01], ['promo', 'promo:', 0.36, -12.985, 1.3, 1.22, H, -0.01],
+    ...[-4.5, -1.5, 1.5, 4.5, 7.5, 10.5].map((x, i) => ['promo', 'promo:', 0.3, x, 2.04, -8.985, 0, (i % 2 ? 0.02 : -0.02)]),
+    ['misc', 'shop:calendar', 0.32, n === 1 ? 6.3 : 9.2, 1.3, 8.985, PI, 0.0],
+  ];
+  return { origin: null, zone: 'mall' + n, items, keep, prints };
 };
 for (const n of [1, 2, 3, 4]) INSIDE['mall' + n] = mallFloor(n);
+// ---- flat 103's kitchen and bath (src/growth/home; zone-local: the kitchen x -2.45..0.75, z 0.25..2.79, its counter
+// from z 2.19 to the wall, the cupboards from 2.1 up; the bath x 0.85..2.48, z 0.27..2.78, the tub's front at z 1.33):
+// a spice and jar shelf on the splashback, wooden ladles hung by the stove, the clock and a calendar on the tatami
+// room's partition; in the bath a shelf of bottles and a sponge on the left wall and a basin on the floor
+INSIDE.home103 = {
+  origin: null,
+  items: [
+    ['wall_shelf_jars', -0.85, 0.9, 2.69, PI],
+    ['ladles_wood', 0.3, 1.2, 2.74, PI],
+    ['clock_wall', -1.8, 1.75, 0.28, 0],
+    ['shelf_wall', 0.92, 1.2, 1.85, H, { s: 0.5 }], ['salon_bottles', 0.92, 1.275, 1.75, H], ['sponge', 0.93, 1.275, 2.02, H + 0.3],
+    ['bucket', 1.2, 0, 1.65, 0.4],
+  ],
+  prints: [['misc', 'shop:calendar', 0.28, -1.25, 1.2, 0.262, 0, 0.0]],
+};
 
 /** Model scale for an item: opts.s, or opts.h over the model's own height. */
 function scaleOf(id, o) {
@@ -194,6 +378,53 @@ function footprint(id, s, ry, pad = 0.03) {
   const sz = LP_WORLD[id]?.size || [0.5, 0.5, 0.5];
   const hx = sz[0] * s / 2, hz = sz[2] * s / 2, c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
   return [hx * c + hz * sn + pad, hx * sn + hz * c + pad];
+}
+
+/** The prints as merged quads, one mesh per sheet. A key that isn't one of the sheet's regions is a prefix: a variant is
+ *  picked (stable: by the running count from `seed`). mat: the place's material variant (interiors). */
+function printMeshes(list, mat = (m) => m, seed = 1) {
+  const by = new Map();
+  let k = seed;
+  for (const [sheet, key0, w, x, y, z, ry = 0, tilt = 0] of list) {
+    const R = printRegions(sheet);
+    let key = key0;
+    if (!R[key]) { const ks = printKeys(sheet, key0); if (!ks.length) continue; key = ks[(k * 7 + 3) % ks.length]; }
+    k++;
+    const r = R[key];
+    if (!r) continue;
+    const age = 0.82 + ((k * 37) % 19) / 100; // (sun and damp: some a little greyer)
+    if (!by.has(sheet)) by.set(sheet, []);
+    by.get(sheet).push({ w, h: w * r[3] / r[2], x, y, z, ry, tilt, uv: printUV(sheet, key), age });
+  }
+  const out = [];
+  for (const [sheet, qs] of by) {
+    const n = qs.length, pos = new Float32Array(n * 12), nor = new Float32Array(n * 12), col = new Float32Array(n * 12), uv = new Float32Array(n * 8), idx = [];
+    qs.forEach((q, i) => {
+      const c = Math.cos(q.ry), s = Math.sin(q.ry), ct = Math.cos(q.tilt), st = Math.sin(q.tilt), [u0, v0, u1, v1] = q.uv;
+      [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]].forEach(([a, b, u, v], j) => {
+        const lx = a * q.w / 2 * ct - b * q.h / 2 * st, ly = a * q.w / 2 * st + b * q.h / 2 * ct; // (tilted in its own plane)
+        pos.set([q.x + lx * c, q.y + q.h / 2 + ly, q.z - lx * s], i * 12 + j * 3);
+        nor.set([s, 0, c], i * 12 + j * 3);
+        col.set([q.age, q.age, q.age * 0.97], i * 12 + j * 3);
+        uv.set([u, v], i * 8 + j * 2);
+      });
+      idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeBoundingSphere();
+    const m = new THREE.MeshStandardMaterial({ map: printTexture(sheet), vertexColors: true, roughness: 0.92, alphaTest: 0.5 });
+    m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4;
+    const mesh = new THREE.Mesh(g, mat(m));
+    mesh.name = 'decor:prints:' + sheet;
+    mesh.receiveShadow = true;
+    out.push(mesh);
+  }
+  return out;
 }
 
 const mine = new Set(); // the player obstacles this pass added (the audit skips them)
@@ -212,7 +443,7 @@ function dressOutside(game) {
     if (doors.some((p) => Math.abs(p.x - x) < 0.75 && Math.abs(p.z - z) < 0.9)) { console.warn('setDressing: spot by a door skipped', id, x, z); continue; }
     town.prop(id, x, y, z, ry, { block: o.block, scale: o.scale, zone: o.zone ?? null, pad: o.pad });
     const sz = propSize(id), sc = o.scale || 1;
-    placed.push({ where: 'outside', id, x, y, z, ry, hx: sz.x * sc / 2, hz: sz.z * sc / 2, name: 'props:' + id });
+    placed.push({ where: 'outside', id, x, y, z, ry, hx: sz.x * sc / 2, hz: sz.z * sc / 2, h: sz.y * sc, hang: !!o.hang, name: 'props:' + id });
     if (o.shadow) shadowed.add('props:' + id);
     n++;
   }
@@ -222,6 +453,11 @@ function dressOutside(game) {
   meshes.push(...(town.cull?.list.slice(c0) || []).map((e) => e.im));
   if (shadowed.size) town.group.traverse((m) => { if (m.isInstancedMesh && shadowed.has(m.name)) m.castShadow = true; });
   maskPropMaterials(town.group);
+  // the prints: on the town (the underpasses, the lane ends) and in the 'park' zone (the passage)
+  const park = town.group.getObjectByName('zone:park') || game.scene.getObjectByName('zone:park') || town.group;
+  for (const [list, parent] of [[PRINTS_TOWN, town.group], [PRINTS_PARK, park]]) {
+    for (const m of printMeshes(list)) { parent.add(m); meshes.push(m); }
+  }
   return n;
 }
 
@@ -245,7 +481,7 @@ function dressInside(game, where, spec) {
     const s = scaleOf(id, o);
     L.add(id, O.x + x, O.y + y, O.z + z, { ry, s });
     const sz = LP_WORLD[id].size;
-    placed.push({ where, id, x: O.x + x, y: O.y + y, z: O.z + z, ry, hx: sz[0] * s / 2, hz: sz[2] * s / 2, name: 'lp:lowpix/world/' + id });
+    placed.push({ where, id, x: O.x + x, y: O.y + y, z: O.z + z, ry, hx: sz[0] * s / 2, hz: sz[2] * s / 2, h: sz[1] * s, hang: !!o.hang, name: 'lp:lowpix/world/' + id });
     if (o.block) {
       const [ex, ez] = footprint(id, s, ry, o.pad ?? 0.03);
       mine.add(pl.addObstacle(O.x + x - ex, O.x + x + ex, O.z + z - ez, O.z + z + ez, 'decor:' + where));
@@ -254,6 +490,8 @@ function dressInside(game, where, spec) {
   }
   const before = new Set(kit.group.children);
   L.build(kit.group, { cast: false, receive: true, mat: kit.mat });
+  const pr = (spec.prints || []).map(([sh, k, w, x, y, z, ry, t]) => [sh, k, w, O.x + x, O.y + y, O.z + z, ry, t]);
+  for (const m of printMeshes(pr, kit.mat, where.length)) { m.userData.decor = where; kit.group.add(m); meshes.push(m); }
   // (the instanced meshes are added as each model loads: name them for the audits)
   const tag = () => kit.group.children.forEach((c) => { if (!before.has(c) && c.name?.startsWith('lp:') && !c.userData.decor) { c.userData.decor = where; meshes.push(c); } });
   setTimeout(tag, 3000); setTimeout(tag, 15000);
@@ -274,7 +512,7 @@ export function install(game) {
   game.events.on('place', ({ where }) => dress(where));
   dress(game.places?.where);
   // debug: what was dressed, and an overlap audit (window.dbg.decor.audit())
-  const attach = (k = 0) => { if (window.dbg) window.dbg.decor = { outside: OUTSIDE.length, inside: Object.fromEntries(Object.entries(INSIDE).map(([w, s]) => [w, s.items.length])), done, audit: () => audit(game), float: (w) => floatCheck(game, w), placed, toggle: (on) => toggle(on) }; else if (k < 50) setTimeout(() => attach(k + 1), 200); };
+  const attach = (k = 0) => { if (window.dbg) window.dbg.decor = { outside: OUTSIDE.length, inside: Object.fromEntries(Object.entries(INSIDE).map(([w, s]) => [w, s.items.length])), done, audit: () => audit(game), float: (w) => floatCheck(game, w), auditIn: (w) => auditIn(game, w), placed, toggle: (on) => toggle(on) }; else if (k < 50) setTimeout(() => attach(k + 1), 200); };
   if (typeof window !== 'undefined') attach();
 }
 
@@ -308,7 +546,7 @@ function audit(game) {
       if (mine.has(o) || !o.enabled || o.maxX - o.minX > 30 || o.maxZ - o.minZ > 30) continue;
       if (hit(a, { x0: o.minX, x1: o.maxX, z0: o.minZ, z1: o.maxZ })) out.push(`${a.id} @${a.x},${a.z} in obstacle ${o.tag || ''} [${o.minX.toFixed(2)},${o.maxX.toFixed(2)}]x[${o.minZ.toFixed(2)},${o.maxZ.toFixed(2)}]`);
     }
-    for (const b of items) if (b !== a && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${a.id} @${a.x},${a.z} overlaps ${b.id} @${b.x},${b.z}`);
+    for (const b of items) if (b !== a && !a.hang && !b.hang && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${a.id} @${a.x},${a.z} overlaps ${b.id} @${b.x},${b.z}`);
     if (a.y < 1.9) for (const [z0, z1] of bands) if (a.x1 > -LX && a.x0 < LX && a.z0 < z1 && a.z1 > z0) out.push(`${a.id} @${a.x},${a.z} in the walkers' band z ${z0.toFixed(2)}..${z1.toFixed(2)}`);
   }
   // the NPC walks (town.paths) and standing spots: 0.3 m of room round each
@@ -329,7 +567,7 @@ function audit(game) {
   const ims = [];
   game.scene.traverse((o) => { if (o.isInstancedMesh && o.geometry) ims.push(o); });
   for (const im of ims) {
-    if (/tree|sakura|foliage|grass|bush|hedge|utility_pole/i.test(im.name)) continue; // (a canopy's or a crossarm's box overhangs what is under it)
+    if (/tree|sakura|foliage|grass|bush|hedge|leaves|utility_pole/i.test(im.name)) continue; // (a canopy's or a crossarm's box overhangs what is under it)
     const pid = im.name.replace(/^props:/, '').replace(/[@:].*$/, ''), own = ids.has(pid) ? items.filter((a) => a.id === pid) : null;
     if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
     const base = bases.get(im), n = base ? base.length / 16 : im.count;
@@ -345,6 +583,50 @@ function audit(game) {
         out.push(`${a.id} @${a.x},${a.z} overlaps ${im.name} at ${((bb.min.x + bb.max.x) / 2).toFixed(2)},${((bb.min.z + bb.max.z) / 2).toFixed(2)}`);
       }
     }
+  }
+  return out;
+}
+
+/** Overlap audit of a dressed room: each piece's rotated footprint (and height) against the room's own furniture (its
+ *  meshes' instance boxes; walls, slabs and the people left out), the player obstacles this pass did not add (floor
+ *  pieces), the other pieces and the spec's keep-clear rects (floor pieces). One line per clash. */
+function auditIn(game, where) {
+  const spec = INSIDE[where], kit = placeKit(game, where), out = [], tol = 0.02;
+  if (!spec || !kit) return [`${where}: not here`];
+  const O = spec.origin || kit.origin;
+  const items = placed.filter((p) => p.where === where).map((p) => {
+    const c = Math.abs(Math.cos(p.ry || 0)), s = Math.abs(Math.sin(p.ry || 0)), ex = p.hx * c + p.hz * s, ez = p.hx * s + p.hz * c;
+    return { ...p, x0: p.x - ex, x1: p.x + ex, z0: p.z - ez, z1: p.z + ez, y1: p.y + (p.h || 0.3) };
+  });
+  const hit = (a, b) => a.x0 < b.x1 - tol && a.x1 > b.x0 + tol && a.z0 < b.z1 - tol && a.z1 > b.z0 + tol;
+  const L = (a) => `${a.id} @${(a.x - O.x).toFixed(2)},${(a.z - O.z).toFixed(2)}`;
+  kit.group.updateMatrixWorld(true);
+  const boxes = [], m4 = new THREE.Matrix4(), bb = new THREE.Box3();
+  kit.group.traverseVisible((o) => {
+    if (!(o.isMesh || o.isInstancedMesh) || !o.geometry || o.isSkinnedMesh || o.userData.decor || /^(human|crowd|npc|decor:)/i.test(o.name)) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const n = o.isInstancedMesh ? o.count : 1;
+    for (let i = 0; i < n; i++) {
+      if (o.isInstancedMesh) { o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); } else m4.copy(o.matrixWorld);
+      bb.copy(o.geometry.boundingBox).applyMatrix4(m4);
+      const dx = bb.max.x - bb.min.x, dz = bb.max.z - bb.min.z, dy = bb.max.y - bb.min.y;
+      if (dy < 0.06 || (dx > 3 && dz > 3) || (Math.min(dx, dz) < 0.4 && Math.max(dx, dz) > 2.0 && dy > 2.0)) continue;
+      if (dx * dz > 1.5 && (o.name === where || o.name === 'zone:' + where)) continue; // (the room's merged fittings)
+      boxes.push({ x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y0: bb.min.y, y1: bb.max.y, name: o.name || o.parent?.name || '?' });
+    }
+  });
+  for (const a of items) {
+    for (const b of boxes) if (hit(a, b) && a.y < b.y1 - tol && b.y0 < a.y1 - tol) out.push(`${where}: ${L(a)} overlaps ${b.name.slice(0, 30)} [${(b.x0 - O.x).toFixed(2)},${(b.x1 - O.x).toFixed(2)}]x[${(b.z0 - O.z).toFixed(2)},${(b.z1 - O.z).toFixed(2)}] y${(b.y0 - O.y).toFixed(2)}-${(b.y1 - O.y).toFixed(2)}`);
+    for (const b of items) if (b !== a && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${where}: ${L(a)} overlaps ${L(b)}`);
+    if (a.y - O.y < 0.05) {
+      for (const o of game.player.obstacles) {
+        if (mine.has(o) || !o.enabled || Math.abs((o.minX + o.maxX) / 2 - O.x) > 15 || Math.abs((o.minZ + o.maxZ) / 2 - O.z) > 15) continue;
+        const dx = o.maxX - o.minX, dz = o.maxZ - o.minZ;
+        if (Math.min(dx, dz) < 0.6 && Math.max(dx, dz) > 2.0) continue; // (a wall)
+        if (hit(a, { x0: o.minX, x1: o.maxX, z0: o.minZ, z1: o.maxZ })) out.push(`${where}: ${L(a)} in obstacle ${o.tag || ''} [${(o.minX - O.x).toFixed(2)},${(o.maxX - O.x).toFixed(2)}]x[${(o.minZ - O.z).toFixed(2)},${(o.maxZ - O.z).toFixed(2)}]`);
+      }
+    }
+    if (a.y - O.y < 0.3) for (const [x0, x1, z0, z1] of spec.keep || []) if (hit(a, { x0: O.x + x0, x1: O.x + x1, z0: O.z + z0, z1: O.z + z1 })) out.push(`${where}: ${L(a)} in the keep-clear rect ${x0},${x1} x ${z0},${z1}`);
   }
   return out;
 }
@@ -369,6 +651,11 @@ function floatCheck(game, where = null) {
   for (const p of placed) {
     if (where && p.where !== where) continue;
     if (p.y < 0.001) continue;
+    if (p.hang) { // (hung from a bar or the ceiling: something just above its top)
+      if (cast(new V(p.x, p.y + (p.h || 0.3) - 0.04, p.z), new V(0, 1, 0), 0.14, p)) continue;
+      out.push(`${p.where}: ${p.id} at ${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)} hangs from nothing`);
+      continue;
+    }
     const r = 0.06, down = new V(0, -1, 0), c = Math.cos(p.ry || 0), sn = Math.sin(p.ry || 0);
     const ax = Math.max(0, (p.hx || 0) - 0.03), az = Math.max(0, (p.hz || 0) - 0.03); // (the base's corners: a crate stacked on a crate rests on its rim)
     const pts = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [ax, az], [-ax, az], [ax, -az], [-ax, -az]]

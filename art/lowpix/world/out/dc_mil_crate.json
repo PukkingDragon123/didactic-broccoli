@@ -1,0 +1,57 @@
+{
+ "id": "dc_mil_crate",
+ "src": "polyhaven:wooden_military_crate",
+ "credit": {
+  "title": "Wooden Military Crate",
+  "author": "Prabhjinder Singh",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/wooden_military_crate",
+  "site": "Poly Haven"
+ },
+ "tris": 794,
+ "tex": 512,
+ "size": [
+  1.242,
+  0.465,
+  0.52
+ ],
+ "colours": 42612,
+ "palette": {
+  "m0": [
+   "#120302",
+   "#351209",
+   "#562b11",
+   "#d18b39",
+   "#ede0bf"
+  ],
+  "m1": [
+   "#0e0202",
+   "#2a0d07",
+   "#44200d",
+   "#ce802f",
+   "#edddbb"
+  ],
+  "m2": [
+   "#0d0303",
+   "#250f0b",
+   "#3c2114",
+   "#b77d45",
+   "#e5d9c3"
+  ],
+  "m3": [
+   "#0d0b0b",
+   "#262222",
+   "#3c3b3b",
+   "#8a8a8a",
+   "#d8d8d8"
+  ],
+  "m4": [
+   "#180603",
+   "#461e0b",
+   "#714316",
+   "#d5a548",
+   "#efe8c4"
+  ]
+ },
+ "warnings": []
+}

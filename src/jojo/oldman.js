@@ -425,8 +425,6 @@ export class ArrowSys {
 export function installOldMan(g) {
   const A = g.arrow = new ArrowSys(g);
   PIKE.game = g;
-  const SQ = g.sideQuests;
-  if (SQ && !SQ.defs.get(QUEST.id)) SQ.define(QUEST);
   // Tetsu, asked about the case (his own chat otherwise)
   if (TETSU && !TETSU._jjArrow) {
     TETSU._jjArrow = true;
@@ -443,9 +441,11 @@ export function installOldMan(g) {
       return chat ? chat.call(this, L, n, o) : null;
     };
   }
+  // the side quests and the lane come up a moment after this plugin (src/plugins/people.js)
   const addPike = () => {
-    const L = g.lane;
-    if (!L) return false;
+    const L = g.lane, SQ = g.sideQuests;
+    if (!L || !SQ) return false;
+    if (!SQ.defs.get(QUEST.id)) SQ.define(QUEST);
     if (L.byId[PIKE.id] || L.pending.includes(PIKE)) return true;
     PIKE.spot = PIKE.spots.find((s) => clearAt(g, s[0], s[1], 0.35)) || PIKE.spots[0];
     L.pending.push(PIKE);

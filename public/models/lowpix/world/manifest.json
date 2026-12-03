@@ -2155,6 +2155,24 @@
   ],
   "bytes": 135328
  },
+ "dc_barrel": {
+  "id": "dc_barrel",
+  "name": "Barrel_01",
+  "src": "polyhaven:Barrel_01",
+  "title": "Barrel_01",
+  "author": "Jorge Camacho",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/Barrel_01",
+  "site": "Poly Haven",
+  "tris": 1193,
+  "tex": 512,
+  "size": [
+   0.564,
+   0.88,
+   0.564
+  ],
+  "bytes": 156920
+ },
  "dc_bench_red": {
   "id": "dc_bench_red",
   "name": "Painted Wooden Bench",
@@ -2191,6 +2209,114 @@
   ],
   "bytes": 199132
  },
+ "dc_cabinet_painted": {
+  "id": "dc_cabinet_painted",
+  "name": "Painted Wooden Cabinet",
+  "src": "polyhaven:painted_wooden_cabinet",
+  "title": "Painted Wooden Cabinet",
+  "author": "Kirill Sannikov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/painted_wooden_cabinet",
+  "site": "Poly Haven",
+  "tris": 1999,
+  "tex": 1024,
+  "size": [
+   1.195,
+   1.182,
+   0.617
+  ],
+  "bytes": 417676
+ },
+ "dc_cage_lamp": {
+  "id": "dc_cage_lamp",
+  "name": "Industrial Caged Sconce",
+  "src": "polyhaven:industrial_caged_sconce",
+  "title": "Industrial Caged Sconce",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/industrial_caged_sconce",
+  "site": "Poly Haven",
+  "tris": 793,
+  "tex": 512,
+  "size": [
+   1.207,
+   0.913,
+   0.384
+  ],
+  "bytes": 155904
+ },
+ "dc_can": {
+  "id": "dc_can",
+  "name": "Can Rusted",
+  "src": "polyhaven:can_rusted",
+  "title": "Can Rusted",
+  "author": "Rahul Chaudhary",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/can_rusted",
+  "site": "Poly Haven",
+  "tris": 200,
+  "tex": 256,
+  "size": [
+   0.123,
+   0.151,
+   0.122
+  ],
+  "bytes": 48652
+ },
+ "dc_cctv": {
+  "id": "dc_cctv",
+  "name": "Security Camera 01",
+  "src": "polyhaven:security_camera_01",
+  "title": "Security Camera 01",
+  "author": "Alexander Otterbeck, Yann Kervran",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/security_camera_01",
+  "site": "Poly Haven",
+  "tris": 791,
+  "tex": 512,
+  "size": [
+   0.168,
+   0.286,
+   0.556
+  ],
+  "bytes": 148936
+ },
+ "dc_ceiling_fan": {
+  "id": "dc_ceiling_fan",
+  "name": "Ceiling Fan",
+  "src": "polyhaven:ceiling_fan",
+  "title": "Ceiling Fan",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ceiling_fan",
+  "site": "Poly Haven",
+  "tris": 1499,
+  "tex": 512,
+  "size": [
+   1.461,
+   0.516,
+   1.462
+  ],
+  "bytes": 140272
+ },
+ "dc_cement_bag": {
+  "id": "dc_cement_bag",
+  "name": "Cement Bag",
+  "src": "polyhaven:cement_bag",
+  "title": "Cement Bag",
+  "author": "PierreB3D",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/cement_bag",
+  "site": "Poly Haven",
+  "tris": 800,
+  "tex": 512,
+  "size": [
+   0.462,
+   0.18,
+   0.7
+  ],
+  "bytes": 136284
+ },
  "dc_ceramic_pot": {
   "id": "dc_ceramic_pot",
   "name": "Ceramic Pot",
@@ -2209,6 +2335,42 @@
   ],
   "bytes": 152580
  },
+ "dc_clock_tel": {
+  "id": "dc_clock_tel",
+  "name": "Vintage Telephone Wall Clock",
+  "src": "polyhaven:vintage_telephone_wall_clock",
+  "title": "Vintage Telephone Wall Clock",
+  "author": "Adrian C",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/vintage_telephone_wall_clock",
+  "site": "Poly Haven",
+  "tris": 988,
+  "tex": 512,
+  "size": [
+   0.335,
+   0.501,
+   0.192
+  ],
+  "bytes": 155200
+ },
+ "dc_compost": {
+  "id": "dc_compost",
+  "name": "Compost Bags",
+  "src": "polyhaven:compost_bags",
+  "title": "Compost Bags",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/compost_bags",
+  "site": "Poly Haven",
+  "tris": 1500,
+  "tex": 512,
+  "size": [
+   1.991,
+   0.768,
+   0.986
+  ],
+  "bytes": 162784
+ },
  "dc_covered_car": {
   "id": "dc_covered_car",
   "name": "Covered Car",
@@ -2226,6 +2388,24 @@
    4.374
   ],
   "bytes": 427092
+ },
+ "dc_crate3": {
+  "id": "dc_crate3",
+  "name": "Plastic Crate 03",
+  "src": "polyhaven:plastic_crate_03",
+  "title": "Plastic Crate 03",
+  "author": "Pacific Penguin",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/plastic_crate_03",
+  "site": "Poly Haven",
+  "tris": 798,
+  "tex": 512,
+  "size": [
+   0.478,
+   0.266,
+   0.258
+  ],
+  "bytes": 151484
  },
  "dc_drum_blue": {
   "id": "dc_drum_blue",
@@ -2263,6 +2443,42 @@
   ],
   "bytes": 128416
  },
+ "dc_frame2": {
+  "id": "dc_frame2",
+  "name": "Hanging Picture Frame 02",
+  "src": "polyhaven:hanging_picture_frame_02",
+  "title": "Hanging Picture Frame 02",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/hanging_picture_frame_02",
+  "site": "Poly Haven",
+  "tris": 396,
+  "tex": 512,
+  "size": [
+   0.752,
+   0.5,
+   0.034
+  ],
+  "bytes": 94028
+ },
+ "dc_frame3": {
+  "id": "dc_frame3",
+  "name": "Hanging Picture Frame 03",
+  "src": "polyhaven:hanging_picture_frame_03",
+  "title": "Hanging Picture Frame 03",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/hanging_picture_frame_03",
+  "site": "Poly Haven",
+  "tris": 398,
+  "tex": 512,
+  "size": [
+   0.377,
+   0.502,
+   0.03
+  ],
+  "bytes": 108756
+ },
  "dc_frame_painting": {
   "id": "dc_frame_painting",
   "name": "Fancy Picture Frame 01",
@@ -2280,6 +2496,60 @@
    0.02
   ],
   "bytes": 58932
+ },
+ "dc_gallon": {
+  "id": "dc_gallon",
+  "name": "Plastic Bottle Gallon",
+  "src": "polyhaven:plastic_bottle_gallon",
+  "title": "Plastic Bottle Gallon",
+  "author": "Rahul Chaudhary",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/plastic_bottle_gallon",
+  "site": "Poly Haven",
+  "tris": 400,
+  "tex": 256,
+  "size": [
+   0.168,
+   0.274,
+   0.126
+  ],
+  "bytes": 47608
+ },
+ "dc_metal_stool": {
+  "id": "dc_metal_stool",
+  "name": "Metal Stool 02",
+  "src": "polyhaven:metal_stool_02",
+  "title": "Metal Stool 02",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/metal_stool_02",
+  "site": "Poly Haven",
+  "tris": 796,
+  "tex": 512,
+  "size": [
+   0.435,
+   0.458,
+   0.464
+  ],
+  "bytes": 152452
+ },
+ "dc_mil_crate": {
+  "id": "dc_mil_crate",
+  "name": "Wooden Military Crate",
+  "src": "polyhaven:wooden_military_crate",
+  "title": "Wooden Military Crate",
+  "author": "Prabhjinder Singh",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/wooden_military_crate",
+  "site": "Poly Haven",
+  "tris": 794,
+  "tex": 512,
+  "size": [
+   1.242,
+   0.465,
+   0.52
+  ],
+  "bytes": 196092
  },
  "dc_monobloc": {
   "id": "dc_monobloc",
@@ -2299,6 +2569,60 @@
   ],
   "bytes": 142504
  },
+ "dc_planter2": {
+  "id": "dc_planter2",
+  "name": "Planter Box 02",
+  "src": "polyhaven:planter_box_02",
+  "title": "Planter Box 02",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/planter_box_02",
+  "site": "Poly Haven",
+  "tris": 1493,
+  "tex": 512,
+  "size": [
+   1.239,
+   0.453,
+   0.456
+  ],
+  "bytes": 179676
+ },
+ "dc_propane": {
+  "id": "dc_propane",
+  "name": "Propane Tank",
+  "src": "polyhaven:propane_tank",
+  "title": "Propane Tank",
+  "author": "Slinc",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/propane_tank",
+  "site": "Poly Haven",
+  "tris": 795,
+  "tex": 512,
+  "size": [
+   0.332,
+   0.554,
+   0.332
+  ],
+  "bytes": 170872
+ },
+ "dc_rim": {
+  "id": "dc_rim",
+  "name": "Rusted Wheel Rim 01",
+  "src": "polyhaven:rusted_wheel_rim_01",
+  "title": "Rusted Wheel Rim 01",
+  "author": "John Hutcheson",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/rusted_wheel_rim_01",
+  "site": "Poly Haven",
+  "tris": 795,
+  "tex": 512,
+  "size": [
+   0.395,
+   0.395,
+   0.149
+  ],
+  "bytes": 159500
+ },
  "dc_rubber_boots": {
   "id": "dc_rubber_boots",
   "name": "Rubber Boots",
@@ -2317,6 +2641,78 @@
   ],
   "bytes": 134444
  },
+ "dc_security_light": {
+  "id": "dc_security_light",
+  "name": "Security Light",
+  "src": "polyhaven:security_light",
+  "title": "Security Light",
+  "author": "Maximilian Schuster",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/security_light",
+  "site": "Poly Haven",
+  "tris": 600,
+  "tex": 512,
+  "size": [
+   0.306,
+   0.531,
+   0.381
+  ],
+  "bytes": 154844
+ },
+ "dc_seed_tray": {
+  "id": "dc_seed_tray",
+  "name": "Seedling Tray 01",
+  "src": "polyhaven:seeding_tray_01",
+  "title": "Seedling Tray 01",
+  "author": "Satyaki Mandal",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/seeding_tray_01",
+  "site": "Poly Haven",
+  "tris": 1470,
+  "tex": 512,
+  "size": [
+   0.216,
+   0.061,
+   0.216
+  ],
+  "bytes": 97764
+ },
+ "dc_shelf01": {
+  "id": "dc_shelf01",
+  "name": "Shelf 01",
+  "src": "polyhaven:Shelf_01",
+  "title": "Shelf 01",
+  "author": "Gabriel Radić",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/Shelf_01",
+  "site": "Poly Haven",
+  "tris": 182,
+  "tex": 512,
+  "size": [
+   1.003,
+   2.08,
+   0.257
+  ],
+  "bytes": 145204
+ },
+ "dc_shelf3": {
+  "id": "dc_shelf3",
+  "name": "Steel Frame Shelves 03",
+  "src": "polyhaven:steel_frame_shelves_03",
+  "title": "Steel Frame Shelves 03",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+  "site": "Poly Haven",
+  "tris": 2951,
+  "tex": 1024,
+  "size": [
+   2.351,
+   2.312,
+   0.721
+  ],
+  "bytes": 418468
+ },
  "dc_stool_painted": {
   "id": "dc_stool_painted",
   "name": "Painted Wooden Stool",
@@ -2334,6 +2730,96 @@
    0.406
   ],
   "bytes": 156812
+ },
+ "dc_storage_cart": {
+  "id": "dc_storage_cart",
+  "name": "Industrial Storage Cart",
+  "src": "polyhaven:industrial_storage_cart",
+  "title": "Industrial Storage Cart",
+  "author": "Jule Bielitz",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/industrial_storage_cart",
+  "site": "Poly Haven",
+  "tris": 1992,
+  "tex": 1024,
+  "size": [
+   1.601,
+   1.377,
+   1.1
+  ],
+  "bytes": 438292
+ },
+ "dc_tool_cart": {
+  "id": "dc_tool_cart",
+  "name": "Tool Cart",
+  "src": "polyhaven:tool_cart",
+  "title": "Tool Cart",
+  "author": "Savva Zakharov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/tool_cart",
+  "site": "Poly Haven",
+  "tris": 1974,
+  "tex": 512,
+  "size": [
+   1.272,
+   0.965,
+   0.749
+  ],
+  "bytes": 155964
+ },
+ "dc_tv2": {
+  "id": "dc_tv2",
+  "name": "Television 02",
+  "src": "polyhaven:television_02",
+  "title": "Television 02",
+  "author": "Benny Weimer",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/television_02",
+  "site": "Poly Haven",
+  "tris": 1173,
+  "tex": 512,
+  "size": [
+   0.4,
+   0.411,
+   0.35
+  ],
+  "bytes": 106320
+ },
+ "dc_wall_lamp": {
+  "id": "dc_wall_lamp",
+  "name": "Industrial Wall Lamp",
+  "src": "polyhaven:industrial_wall_lamp",
+  "title": "Industrial Wall Lamp",
+  "author": "Kuutti Siitonen",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/industrial_wall_lamp",
+  "site": "Poly Haven",
+  "tris": 999,
+  "tex": 512,
+  "size": [
+   0.276,
+   0.43,
+   0.138
+  ],
+  "bytes": 160572
+ },
+ "dc_wet_sign": {
+  "id": "dc_wet_sign",
+  "name": "Wet Floor Sign 01",
+  "src": "polyhaven:WetFloorSign_01",
+  "title": "Wet Floor Sign 01",
+  "author": "Fran Calvente",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/WetFloorSign_01",
+  "site": "Poly Haven",
+  "tris": 228,
+  "tex": 512,
+  "size": [
+   0.3,
+   0.63,
+   0.359
+  ],
+  "bytes": 23304
  },
  "desk_lamp": {
   "id": "desk_lamp",

@@ -1,0 +1,57 @@
+{
+ "id": "dc_tool_cart",
+ "src": "polyhaven:tool_cart",
+ "credit": {
+  "title": "Tool Cart",
+  "author": "Savva Zakharov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/tool_cart",
+  "site": "Poly Haven"
+ },
+ "tris": 1974,
+ "tex": 512,
+ "size": [
+  1.272,
+  0.965,
+  0.749
+ ],
+ "colours": 44047,
+ "palette": {
+  "m0": [
+   "#0e1a15",
+   "#2c4a38",
+   "#4e7658",
+   "#92af95",
+   "#dde3dc"
+  ],
+  "m1": [
+   "#0c0706",
+   "#221814",
+   "#362c23",
+   "#95866c",
+   "#dad8d0"
+  ],
+  "m2": [
+   "#0b0f0a",
+   "#252c1f",
+   "#414737",
+   "#919583",
+   "#dadad8"
+  ],
+  "m3": [
+   "#0d1510",
+   "#293c2d",
+   "#485f4a",
+   "#91a18f",
+   "#dcdedb"
+  ],
+  "m4": [
+   "#171e19",
+   "#4a574a",
+   "#838a82",
+   "#b6b6b6",
+   "#e7e7e7"
+  ]
+ },
+ "warnings": []
+}

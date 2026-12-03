@@ -1,0 +1,57 @@
+{
+ "id": "dc_propane",
+ "src": "polyhaven:propane_tank",
+ "credit": {
+  "title": "Propane Tank",
+  "author": "Slinc",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/propane_tank",
+  "site": "Poly Haven"
+ },
+ "tris": 795,
+ "tex": 512,
+ "size": [
+  0.332,
+  0.554,
+  0.332
+ ],
+ "colours": 31211,
+ "palette": {
+  "m0": [
+   "#1f0910",
+   "#591d27",
+   "#903535",
+   "#c8877a",
+   "#ebdcd4"
+  ],
+  "m1": [
+   "#140c0f",
+   "#3b282b",
+   "#5e4646",
+   "#a1918d",
+   "#dedcdb"
+  ],
+  "m2": [
+   "#1c0a10",
+   "#511f28",
+   "#823939",
+   "#bf887d",
+   "#e8dcd5"
+  ],
+  "m3": [
+   "#180a0f",
+   "#462127",
+   "#703c3c",
+   "#b38980",
+   "#e4dbd6"
+  ],
+  "m4": [
+   "#221711",
+   "#614c37",
+   "#9c8962",
+   "#c0bba5",
+   "#e9e9e2"
+  ]
+ },
+ "warnings": []
+}

@@ -1,0 +1,57 @@
+{
+ "id": "dc_gallon",
+ "src": "polyhaven:plastic_bottle_gallon",
+ "credit": {
+  "title": "Plastic Bottle Gallon",
+  "author": "Rahul Chaudhary",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/plastic_bottle_gallon",
+  "site": "Poly Haven"
+ },
+ "tris": 400,
+ "tex": 256,
+ "size": [
+  0.168,
+  0.274,
+  0.126
+ ],
+ "colours": 21853,
+ "palette": {
+  "m0": [
+   "#2d251b",
+   "#827755",
+   "#bfbda7",
+   "#d6d6cc",
+   "#f1f1ef"
+  ],
+  "m1": [
+   "#2f1b0f",
+   "#8a6130",
+   "#c6ad70",
+   "#dad4ac",
+   "#f2f2e4"
+  ],
+  "m2": [
+   "#2e2318",
+   "#86734d",
+   "#c1bb9e",
+   "#d7d7c7",
+   "#f1f1ed"
+  ],
+  "m3": [
+   "#2d1d12",
+   "#82633c",
+   "#bdac7f",
+   "#d4d1b5",
+   "#f0f0e7"
+  ],
+  "m4": [
+   "#2d2116",
+   "#836d46",
+   "#beb591",
+   "#d5d5c0",
+   "#f0f0eb"
+  ]
+ },
+ "warnings": []
+}

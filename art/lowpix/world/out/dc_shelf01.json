@@ -1,0 +1,57 @@
+{
+ "id": "dc_shelf01",
+ "src": "polyhaven:Shelf_01",
+ "credit": {
+  "title": "Shelf 01",
+  "author": "Gabriel Radić",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/Shelf_01",
+  "site": "Poly Haven"
+ },
+ "tris": 182,
+ "tex": 512,
+ "size": [
+  1.003,
+  2.08,
+  0.257
+ ],
+ "colours": 8452,
+ "palette": {
+  "m0": [
+   "#25231e",
+   "#6b6960",
+   "#aaaaa9",
+   "#cccccc",
+   "#eeeeee"
+  ],
+  "m1": [
+   "#211715",
+   "#5f4c44",
+   "#96877b",
+   "#bcb9b3",
+   "#e8e7e7"
+  ],
+  "m2": [
+   "#1e1817",
+   "#564d49",
+   "#888481",
+   "#b5b5b5",
+   "#e6e6e6"
+  ],
+  "m3": [
+   "#171111",
+   "#413835",
+   "#68625e",
+   "#a1a1a1",
+   "#e0e0e0"
+  ],
+  "m4": [
+   "#221c1b",
+   "#625a55",
+   "#9b9997",
+   "#c2c2c2",
+   "#ebebeb"
+  ]
+ },
+ "warnings": []
+}

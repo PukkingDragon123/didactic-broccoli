@@ -5,14 +5,14 @@
 // fed every 0.2 s with the plants near the camera (the cards stand in past the hand-off distance, which shrinks if a
 // preset's budget would be exceeded). Wind as on the cards; each near plant is also a spring that bends away from the
 // player, people, animals and thrown or dropped physics props, then springs back with a wobble; fast hits shudder it.
-// A plant in reach can be picked (src/plugins/wildPlants.js): one stem snaps off, the clump keeps a stub until the
+// A plant in reach can be picked (src/plugins/wildPlants.js): one stem snaps off (a flower comes up whole), the clump keeps a stub until the
 // next day.
 //
 //   SPECIES                 the species names (index = species id)
 //   pickRay(ray, far)       -> { rec, distance, point } the nearest pickable plant along a ray
 //   pickPlant(rec, day)     mark a plant picked (stub) on a day; regrow(today) lets older picks grow back
 //   usePicked(map)          the save's { id: day } of picked plants (applied as fields are indexed)
-//   bunchGeometry(sp)       a picked stem (lying along +x, base at x = 0, natural size), for the carried prop
+//   bunchGeometry(sp)       a picked stem or posy (lying along +x, base at x = 0, natural size), for the carried prop
 //   plantTexture()          the parts atlas texture
 //   setPlants3D(on)         debug: the 3D plants on / off (cards everywhere)
 //   plantStats()            debug counters
@@ -191,11 +191,11 @@ function stalk(base, h, la, lean, bow = 0.2) {
 const BUILD = {
   cattail(b, R) {
     for (let k = 0; k < 6; k++) blade(b, { base: jit(R, 0.04), ang: k * 1.05 + R.r(0, 0.6), h: R.r(0.5, 0.95), lean: R.r(0.1, 0.34), w: 0.042, tex: 'catLeaf', segs: 3, twist: R.r(-0.7, 0.7), taper: 0.25, part: BASAL, thr: k < 3 ? 0 : 0.15 + (k - 3) * 0.25, ph: k * 0.7 });
-    const H = [0.97, 0.88, 0.8];
-    for (let s = 0; s < 3; s++) {
+    const H = [0.97, 0.9, 0.83, 0.77];
+    for (let s = 0; s < 4; s++) {
       const a = R.r(0, 6.28), off = s ? R.r(0.05, 0.1) : 0.015, base = dirAt(a).multiplyScalar(off);
       const h = H[s] + R.r(-0.03, 0.03), S = stalk(base, h, a + R.r(-0.5, 0.5), R.r(0.015, 0.05) + off * 0.3, 0.45);
-      const o = { thr: [0, 0.35, 0.7][s], ph: s * 1.9 + 0.4, stem: s }, at = (y) => S.at(y / h);
+      const o = { thr: [0, 0.15, 0.4, 0.65][s], ph: s * 1.9 + 0.4, stem: s }, at = (y) => S.at(y / h);
       prism(b, { p0: base, c: at(0.4 * h), p1: at(h - 0.2), r: 0.011, sides: 3, segs: 2, tex: 'catStem', part: STEM, ...o });
       prism(b, { p0: at(h - 0.205), p1: at(h - 0.04), r: 0.025, r1: 0.022, sides: 6, segs: 1, tex: 'catHead', wrap: true, cap: 1, part: HEAD, ...o });
       cross(b, { p0: at(h - 0.045), p1: at(h - 0.045).addScaledVector(S.tg(1), 0.11), w: 0.02, tex: 'catSpike', planes: 2, rot: a, part: HEAD, ...o });
@@ -389,18 +389,21 @@ const bunches = {};
 export function bunchGeometry(name) {
   if (bunches[name]) return bunches[name];
   const sp = SPECIES.indexOf(name), M = model(sp), b = M.b, s = BUNCH_SIZE[name] ?? 0.4;
+  // the tall ones snap off half-way up the stalk, one stem; a flower comes up whole, its stems gathered at the base
+  const tall = sp < NTALL, cut = tall ? 0.42 * M.H : 0;
   const P = [], N = [], UV = [], map = new Map(), I = [];
-  const keep = (i) => b.S[i] === 0 && b.A[i * 4 + 1] !== BASAL && b.A[i * 4 + 1] !== SEED;
+  const keep = (i) => (tall ? b.S[i] === 0 : b.S[i] >= 0) && b.A[i * 4 + 1] !== BASAL && b.A[i * 4 + 1] !== SEED;
   const at = (i) => {
     if (map.has(i)) return map.get(i);
-    const x = b.P[i * 3], y = b.P[i * 3 + 1], z = b.P[i * 3 + 2];
+    const y = Math.max(b.P[i * 3 + 1], cut) - cut, gather = tall ? 1 : 0.3 + 0.7 * Math.min(1, y / (0.45 * M.H));
+    const x = b.P[i * 3] * gather, z = b.P[i * 3 + 2] * gather;
     P.push(y * s, -x * s, z * s); N.push(b.N[i * 3 + 1], -b.N[i * 3], b.N[i * 3 + 2]); UV.push(b.UV[i * 2], b.UV[i * 2 + 1]);
     map.set(i, P.length / 3 - 1);
     return P.length / 3 - 1;
   };
   for (let t = 0; t < b.I.length; t += 3) {
     const [i0, i1, i2] = [b.I[t], b.I[t + 1], b.I[t + 2]];
-    if (keep(i0) && keep(i1) && keep(i2)) I.push(at(i0), at(i1), at(i2));
+    if (keep(i0) && keep(i1) && keep(i2) && Math.max(b.P[i0 * 3 + 1], b.P[i1 * 3 + 1], b.P[i2 * 3 + 1]) > cut) I.push(at(i0), at(i1), at(i2));
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
@@ -414,7 +417,7 @@ export function bunchGeometry(name) {
 // ------------------------------------------------------------------ the instanced material
 const VERT_PARS = /* glsl */ `
 attribute vec4 iPos;   // world xyz, rotation
-attribute vec4 iData;  // size, tint, picked, -
+attribute vec4 iData;  // size, tint, picked, whole (a flower is picked whole: every stem)
 attribute vec2 iLoc;   // the card's own (field-local) x, z: the same wind and season hash as the card
 attribute vec3 iBend;  // spring bend x, z (sin of the lean), shudder
 attribute vec4 aPlant; // flex, part, stem threshold, phase
@@ -438,8 +441,8 @@ const VERT_BEGIN = /* glsl */ `
   float bloom = step(hb, uBloom), keep = step(aPlant.z, hs);
   if (part > 0.5 && part < 1.5) keep *= bloom;
   else if (part > 1.5 && part < 2.5) keep *= 1.0 - bloom;
-  // picked: the first stem snaps off, a stub left in the clump
-  if (iData.z > 0.5 && aPlant.z < 0.001 && part > 0.5) {
+  // picked: the first stem snaps off (a flower: all its stems, a little posy), a stub left in the clump
+  if (iData.z > 0.5 && (aPlant.z < 0.001 || iData.w > 0.5) && part > 0.5) {
     if (part > 3.5 && part < 4.5) { float st = 0.06 / sc; if (transformed.y > st) transformed *= vec3(st / transformed.y); }
     else keep = 0.0;
   }
@@ -620,7 +623,7 @@ function rebuild(cam) {
       const r = D.recs[i];
       r.slot = i;
       P[i * 4] = r.wx; P[i * 4 + 1] = r.wy; P[i * 4 + 2] = r.wz; P[i * 4 + 3] = r.rot;
-      Dt[i * 4] = r.size; Dt[i * 4 + 1] = r.tint; Dt[i * 4 + 2] = r.picked ? 1 : 0; Dt[i * 4 + 3] = 0;
+      Dt[i * 4] = r.size; Dt[i * 4 + 1] = r.tint; Dt[i * 4 + 2] = r.picked ? 1 : 0; Dt[i * 4 + 3] = r.sp >= NTALL ? 1 : 0;
       Lc[i * 2] = r.lx; Lc[i * 2 + 1] = r.lz;
       B[i * 3] = r.bx; B[i * 3 + 1] = r.bz; B[i * 3 + 2] = r.sh;
     }
@@ -641,7 +644,7 @@ function gatherPushers(game, cam, R) {
   pushers.length = 0;
   const cx = cam.position.x, cz = cam.position.z, near = (x, z) => (x - cx) * (x - cx) + (z - cz) * (z - cz) < R * R;
   const pl = game.player;
-  if (pl?.pos) addPusher(pl.pos.x, pl.pos.y - 0.1, pl.pos.y + 1.7, pl.pos.z, 0.3, pl.vel?.x ?? 0, pl.vel?.z ?? 0, 0, pl);
+  if (pl?.pos) addPusher(pl.pos.x, pl.pos.y - 0.1, pl.pos.y + 1.7, pl.pos.z, 0.34, pl.vel?.x ?? 0, pl.vel?.z ?? 0, 0, pl);
   const cr = game.crowd;
   if (cr) {
     for (const a of cr.agents) {
@@ -677,7 +680,7 @@ function springs(game, dt, cam) {
       if (d2 >= rr * rr) continue;
       const d = Math.sqrt(d2), k = 1 - d / rr, nx = d > 1e-3 ? dx / d : 1, nz = d > 1e-3 ? dz / d : 0;
       // pushed away from whatever is in it, and dragged a little along with it
-      tx += nx * k * 1.4 + p.vx * k * 0.06; tz += nz * k * 1.4 + p.vz * k * 0.06;
+      tx += nx * k * 2.0 + p.vx * k * 0.08; tz += nz * k * 2.0 + p.vz * k * 0.08;
       touch = true;
       if (p.sp > 2.2 && now - r.hitT > 0.35) {
         // a fast hit (something thrown): a kick and a shudder

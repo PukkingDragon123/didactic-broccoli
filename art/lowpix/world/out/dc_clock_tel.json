@@ -1,0 +1,57 @@
+{
+ "id": "dc_clock_tel",
+ "src": "polyhaven:vintage_telephone_wall_clock",
+ "credit": {
+  "title": "Vintage Telephone Wall Clock",
+  "author": "Adrian C",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/vintage_telephone_wall_clock",
+  "site": "Poly Haven"
+ },
+ "tris": 988,
+ "tex": 512,
+ "size": [
+  0.335,
+  0.501,
+  0.192
+ ],
+ "colours": 14503,
+ "palette": {
+  "m0": [
+   "#1c0406",
+   "#53120e",
+   "#86341b",
+   "#d78956",
+   "#f0dfc8"
+  ],
+  "m1": [
+   "#070605",
+   "#141310",
+   "#20201c",
+   "#7a7a76",
+   "#d2d2d2"
+  ],
+  "m2": [
+   "#4a1400",
+   "#df6100",
+   "#ffc874",
+   "#fdebae",
+   "#fefce5"
+  ],
+  "m3": [
+   "#221c17",
+   "#63584a",
+   "#9a9585",
+   "#bfbfb9",
+   "#e9e9e9"
+  ],
+  "m4": [
+   "#190708",
+   "#471a16",
+   "#733b29",
+   "#c28d68",
+   "#e9dece"
+  ]
+ },
+ "warnings": []
+}

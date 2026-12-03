@@ -2871,13 +2871,17 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Barber Shop Chair 01 by Fernando Quinn (https://polyhaven.com/a/BarberShopChair_01), CC0 1.0. Shipped as `models/lowpix/world/chair_barber.glb`
 - Barrel 02 by Jorge Camacho (https://polyhaven.com/a/Barrel_02), CC0 1.0. Shipped as `models/lowpix/world/dc_drum_plastic.glb`
 - Barrel 03 by Serhii Khromov (https://polyhaven.com/a/barrel_03), CC0 1.0. Shipped as `models/lowpix/world/dc_drum_blue.glb`
+- Barrel_01 by Jorge Camacho (https://polyhaven.com/a/Barrel_01), CC0 1.0. Shipped as `models/lowpix/world/dc_barrel.glb`
 - Boombox by Thomas Paul Mouilleron (https://polyhaven.com/a/boombox), CC0 1.0. Shipped as `models/lowpix/world/boombox.glb`
 - Brass Vase 01 by Rico Cilliers (https://polyhaven.com/a/brass_vase_01), CC0 1.0. Shipped as `models/lowpix/world/vase_brass.glb`
 - Caged Hanging Light by Ulan Cabanilla (https://polyhaven.com/a/caged_hanging_light), CC0 1.0. Shipped as `models/lowpix/world/lamp_caged.glb`
+- Can Rusted by Rahul Chaudhary (https://polyhaven.com/a/can_rusted), CC0 1.0. Shipped as `models/lowpix/world/dc_can.glb`
 - Cardboard Box 01 by Rahul Chaudhary (https://polyhaven.com/a/cardboard_box_01), CC0 1.0. Shipped as `models/lowpix/world/box_cardboard.glb`
 - Carved Wooden Elephant by Greg Zaal (https://polyhaven.com/a/carved_wooden_elephant), CC0 1.0. Shipped as `models/lowpix/world/elephant.glb`
 - Cash Register 01 by Joe Seabuhr (https://polyhaven.com/a/CashRegister_01), CC0 1.0. Shipped as `models/lowpix/world/cash_register.glb`
 - Cassette Player by Oday Abuzaeed (https://polyhaven.com/a/cassette_player), CC0 1.0. Shipped as `models/lowpix/world/cassette_player.glb`
+- Ceiling Fan by Ulan Cabanilla (https://polyhaven.com/a/ceiling_fan), CC0 1.0. Shipped as `models/lowpix/world/dc_ceiling_fan.glb`
+- Cement Bag by PierreB3D (https://polyhaven.com/a/cement_bag), CC0 1.0. Shipped as `models/lowpix/world/dc_cement_bag.glb`
 - Ceramic Pot by Aron Łyczek (https://polyhaven.com/a/ceramic_pot), CC0 1.0. Shipped as `models/lowpix/world/dc_ceramic_pot.glb`
 - Chess Set by Riley Queen (https://polyhaven.com/a/chess_set), CC0 1.0. Shipped as `models/lowpix/world/chess.glb`
 - Chinese Armchair by Kirill Sannikov (https://polyhaven.com/a/chinese_armchair), CC0 1.0. Shipped as `models/lowpix/world/armchair_cn.glb`
@@ -2886,6 +2890,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Chinese Tea Table by Kirill Sannikov (https://polyhaven.com/a/chinese_tea_table), CC0 1.0. Shipped as `models/lowpix/world/table_tea_cn.glb`
 - Classic Nightstand 01 by Kirill Sannikov (https://polyhaven.com/a/ClassicNightstand_01), CC0 1.0. Shipped as `models/lowpix/world/nightstand.glb`
 - Coffee Table Round 01 by Ulan Cabanilla (https://polyhaven.com/a/coffee_table_round_01), CC0 1.0. Shipped as `models/lowpix/world/table_coffee.glb`
+- Compost Bags by James Ray Cock (https://polyhaven.com/a/compost_bags), CC0 1.0. Shipped as `models/lowpix/world/dc_compost.glb`
 - Concrete Cat Statue by Rico Cilliers, Riley Queen (https://polyhaven.com/a/concrete_cat_statue), CC0 1.0. Shipped as `models/lowpix/world/cat_statue.glb`
 - Covered Car by MP (https://polyhaven.com/a/covered_car), CC0 1.0. Shipped as `models/lowpix/world/dc_covered_car.glb`
 - Dartboard by Satyaki Mandal (https://polyhaven.com/a/dartboard), CC0 1.0. Shipped as `models/lowpix/world/dartboard.glb`
@@ -2899,7 +2904,12 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Green Chair 01 by Kirill Sannikov (https://polyhaven.com/a/GreenChair_01), CC0 1.0. Shipped as `models/lowpix/world/chair_green.glb`
 - Hand Truck by Mutanzom3D (https://polyhaven.com/a/hand_truck), CC0 1.0. Shipped as `models/lowpix/world/hand_truck.glb`
 - Hanging Industrial Lamp by Kuutti Siitonen (https://polyhaven.com/a/hanging_industrial_lamp), CC0 1.0. Shipped as `models/lowpix/world/lamp_hanging.glb`
+- Hanging Picture Frame 02 by James Ray Cock (https://polyhaven.com/a/hanging_picture_frame_02), CC0 1.0. Shipped as `models/lowpix/world/dc_frame2.glb`
+- Hanging Picture Frame 03 by James Ray Cock (https://polyhaven.com/a/hanging_picture_frame_03), CC0 1.0. Shipped as `models/lowpix/world/dc_frame3.glb`
+- Industrial Caged Sconce by Ulan Cabanilla (https://polyhaven.com/a/industrial_caged_sconce), CC0 1.0. Shipped as `models/lowpix/world/dc_cage_lamp.glb`
 - Industrial Pipe Lamp by Mateusz Sadek (https://polyhaven.com/a/industrial_pipe_lamp), CC0 1.0. Shipped as `models/lowpix/world/lamp_pipe.glb`
+- Industrial Storage Cart by Jule Bielitz (https://polyhaven.com/a/industrial_storage_cart), CC0 1.0. Shipped as `models/lowpix/world/dc_storage_cart.glb`
+- Industrial Wall Lamp by Kuutti Siitonen (https://polyhaven.com/a/industrial_wall_lamp), CC0 1.0. Shipped as `models/lowpix/world/dc_wall_lamp.glb`
 - Korean Fire Extinguisher 01 by UM JOORIN (https://polyhaven.com/a/korean_fire_extinguisher_01), CC0 1.0. Shipped as `models/lowpix/world/extinguisher.glb`
 - Lambis Shell by Kuutti Siitonen (https://polyhaven.com/a/lambis_shell), CC0 1.0. Shipped as `models/lowpix/world/shell_giant.glb`
 - Lantern 01 by Rajil Jose Macatangay (https://polyhaven.com/a/Lantern_01), CC0 1.0. Shipped as `models/lowpix/world/lantern.glb`
@@ -2907,6 +2917,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Marble Bust 01 by Rico Cilliers (https://polyhaven.com/a/marble_bust_01), CC0 1.0. Shipped as `models/lowpix/world/bust_marble.glb`
 - Metal Jerrycan by Sean Buckley (https://polyhaven.com/a/metal_jerrycan), CC0 1.0. Shipped as `models/lowpix/world/jerrycan_metal.glb`
 - Metal Office Desk by Ulan Cabanilla (https://polyhaven.com/a/metal_office_desk), CC0 1.0. Shipped as `models/lowpix/world/desk_office.glb`
+- Metal Stool 02 by Ulan Cabanilla (https://polyhaven.com/a/metal_stool_02), CC0 1.0. Shipped as `models/lowpix/world/dc_metal_stool.glb`
 - Metal Tool Chest by Yann Kervran, John Hutcheson (https://polyhaven.com/a/metal_tool_chest), CC0 1.0. Shipped as `models/lowpix/world/tool_chest.glb`
 - Metal Toolbox by Mateusz Sadek (https://polyhaven.com/a/metal_toolbox), CC0 1.0. Shipped as `models/lowpix/world/toolbox.glb`
 - Metal Trash Can by GurJas Studios (https://polyhaven.com/a/metal_trash_can), CC0 1.0. Shipped as `models/lowpix/world/bin_metal.glb`
@@ -2917,14 +2928,18 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Ornate Mirror 01 by James Ray Cock (https://polyhaven.com/a/ornate_mirror_01), CC0 1.0. Shipped as `models/lowpix/world/mirror.glb`
 - Ottoman 01 by Caspian Fortune (https://polyhaven.com/a/Ottoman_01), CC0 1.0. Shipped as `models/lowpix/world/ottoman.glb`
 - Painted Wooden Bench by Kirill Sannikov (https://polyhaven.com/a/painted_wooden_bench), CC0 1.0. Shipped as `models/lowpix/world/dc_bench_red.glb`
+- Painted Wooden Cabinet by Kirill Sannikov (https://polyhaven.com/a/painted_wooden_cabinet), CC0 1.0. Shipped as `models/lowpix/world/dc_cabinet_painted.glb`
 - Painted Wooden Chair 01 by Kuutti Siitonen (https://polyhaven.com/a/painted_wooden_chair_01), CC0 1.0. Shipped as `models/lowpix/world/chair_painted.glb`
 - Painted Wooden Shelves by Kirill Sannikov (https://polyhaven.com/a/painted_wooden_shelves), CC0 1.0. Shipped as `models/lowpix/world/shelf_painted.glb`
 - Painted Wooden Sofa by Kirill Sannikov (https://polyhaven.com/a/painted_wooden_sofa), CC0 1.0. Shipped as `models/lowpix/world/sofa_wood.glb`
 - Painted Wooden Stool by Kirill Sannikov (https://polyhaven.com/a/painted_wooden_stool), CC0 1.0. Shipped as `models/lowpix/world/dc_stool_painted.glb`
 - Planter Box 01 by James Ray Cock (https://polyhaven.com/a/planter_box_01), CC0 1.0. Shipped as `models/lowpix/world/planter_box.glb`
+- Planter Box 02 by James Ray Cock (https://polyhaven.com/a/planter_box_02), CC0 1.0. Shipped as `models/lowpix/world/dc_planter2.glb`
 - Planter Pot Clay by Amal Kumar (https://polyhaven.com/a/planter_pot_clay), CC0 1.0. Shipped as `models/lowpix/world/planter_clay.glb`
+- Plastic Bottle Gallon by Rahul Chaudhary (https://polyhaven.com/a/plastic_bottle_gallon), CC0 1.0. Shipped as `models/lowpix/world/dc_gallon.glb`
 - Plastic Crate 01 by PierreB3D (https://polyhaven.com/a/plastic_crate_01), CC0 1.0. Shipped as `models/lowpix/world/crate_plastic.glb`
 - Plastic Crate 02 by Fabi_G (https://polyhaven.com/a/plastic_crate_02), CC0 1.0. Shipped as `models/lowpix/world/crate_plastic2.glb`
+- Plastic Crate 03 by Pacific Penguin (https://polyhaven.com/a/plastic_crate_03), CC0 1.0. Shipped as `models/lowpix/world/dc_crate3.glb`
 - Plastic Jerrycan by Ulan Cabanilla (https://polyhaven.com/a/plastic_jerrycan), CC0 1.0. Shipped as `models/lowpix/world/jerrycan_plastic.glb`
 - Plastic Monobloc Chair 01 by Kuutti Siitonen (https://polyhaven.com/a/plastic_monobloc_chair_01), CC0 1.0. Shipped as `models/lowpix/world/dc_monobloc.glb`
 - Plastic Thermos by PierreB3D (https://polyhaven.com/a/plastic_thermos), CC0 1.0. Shipped as `models/lowpix/world/thermos.glb`
@@ -2932,12 +2947,18 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Potted Plant 02 by Rico Cilliers (https://polyhaven.com/a/potted_plant_02), CC0 1.0. Shipped as `models/lowpix/world/plant_pot2.glb`
 - Potted Plant 04 by James Ray Cock (https://polyhaven.com/a/potted_plant_04), CC0 1.0. Shipped as `models/lowpix/world/plant_pot4.glb`
 - Power Box 01 by Rico Cilliers, Yann Kervran (https://polyhaven.com/a/power_box_01), CC0 1.0. Shipped as `models/lowpix/world/power_box.glb`
+- Propane Tank by Slinc (https://polyhaven.com/a/propane_tank), CC0 1.0. Shipped as `models/lowpix/world/dc_propane.glb`
 - Rock Moss Set 01 by Kless Gyzen (https://polyhaven.com/a/rock_moss_set_01), CC0 1.0. Shipped as `models/lowpix/world/rock_moss.glb`
 - Rockingchair 01 by Jorge Camacho (https://polyhaven.com/a/Rockingchair_01), CC0 1.0. Shipped as `models/lowpix/world/chair_rocking.glb`
 - Round Wooden Table 01 by Ulan Cabanilla (https://polyhaven.com/a/round_wooden_table_01), CC0 1.0. Shipped as `models/lowpix/world/table_round.glb`
 - Rubber Boots by L (https://polyhaven.com/a/rubber_boots), CC0 1.0. Shipped as `models/lowpix/world/dc_rubber_boots.glb`
+- Rusted Wheel Rim 01 by John Hutcheson (https://polyhaven.com/a/rusted_wheel_rim_01), CC0 1.0. Shipped as `models/lowpix/world/dc_rim.glb`
 - School Chair 01 by Ethan Place (https://polyhaven.com/a/SchoolChair_01), CC0 1.0. Shipped as `models/lowpix/world/chair_school.glb`
 - School Desk 01 by Ethan Place (https://polyhaven.com/a/SchoolDesk_01), CC0 1.0. Shipped as `models/lowpix/world/desk_school.glb`
+- Security Camera 01 by Alexander Otterbeck, Yann Kervran (https://polyhaven.com/a/security_camera_01), CC0 1.0. Shipped as `models/lowpix/world/dc_cctv.glb`
+- Security Light by Maximilian Schuster (https://polyhaven.com/a/security_light), CC0 1.0. Shipped as `models/lowpix/world/dc_security_light.glb`
+- Seedling Tray 01 by Satyaki Mandal (https://polyhaven.com/a/seeding_tray_01), CC0 1.0. Shipped as `models/lowpix/world/dc_seed_tray.glb`
+- Shelf 01 by Gabriel Radić (https://polyhaven.com/a/Shelf_01), CC0 1.0. Shipped as `models/lowpix/world/dc_shelf01.glb`
 - Side Table 01 by James Ray Cock (https://polyhaven.com/a/side_table_01), CC0 1.0. Shipped as `models/lowpix/world/table_side.glb`
 - Small Lpg Tank by Ulan Cabanilla (https://polyhaven.com/a/small_lpg_tank), CC0 1.0. Shipped as `models/lowpix/world/lpg_small.glb`
 - Sofa 02 by Kirill Sannikov (https://polyhaven.com/a/sofa_02), CC0 1.0. Shipped as `models/lowpix/world/sofa_02.glb`
@@ -2945,9 +2966,12 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Standing Chalkboard 01 by ParzivalCG (https://polyhaven.com/a/standing_chalkboard_01), CC0 1.0. Shipped as `models/lowpix/world/chalkboard.glb`
 - Steel Frame Shelves 01 by James Ray Cock (https://polyhaven.com/a/steel_frame_shelves_01), CC0 1.0. Shipped as `models/lowpix/world/shelf_steel.glb`
 - Steel Frame Shelves 02 by James Ray Cock (https://polyhaven.com/a/steel_frame_shelves_02), CC0 1.0. Shipped as `models/lowpix/world/shelf_steel2.glb`
+- Steel Frame Shelves 03 by Ulan Cabanilla (https://polyhaven.com/a/steel_frame_shelves_03), CC0 1.0. Shipped as `models/lowpix/world/dc_shelf3.glb`
 - Stone 01 by Dario Barresi, Rico Cilliers (https://polyhaven.com/a/stone_01), CC0 1.0. Shipped as `models/lowpix/world/rock_zen.glb`
 - Tea Set 01 by James Ray Cock, Rico Cilliers, Jurita Burger (https://polyhaven.com/a/tea_set_01), CC0 1.0. Shipped as `models/lowpix/world/tea_set.glb`
 - Television 01 by Gabriel Radić (https://polyhaven.com/a/Television_01), CC0 1.0. Shipped as `models/lowpix/world/tv_wood.glb`
+- Television 02 by Benny Weimer (https://polyhaven.com/a/television_02), CC0 1.0. Shipped as `models/lowpix/world/dc_tv2.glb`
+- Tool Cart by Savva Zakharov (https://polyhaven.com/a/tool_cart), CC0 1.0. Shipped as `models/lowpix/world/dc_tool_cart.glb`
 - Trashbag by Benny Weimer (https://polyhaven.com/a/trashbag), CC0 1.0. Shipped as `models/lowpix/world/trash_bag.glb`
 - Ukulele 01 by Joseph Burgan (https://polyhaven.com/a/Ukulele_01), CC0 1.0. Shipped as `models/lowpix/world/ukulele.glb`
 - Utility Box 01 by James Ray Cock (https://polyhaven.com/a/utility_box_01), CC0 1.0. Shipped as `models/lowpix/world/utility_box.glb`
@@ -2959,9 +2983,11 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Vintage Microwave by Adam Nekola (https://polyhaven.com/a/vintage_microwave), CC0 1.0. Shipped as `models/lowpix/world/microwave.glb`
 - Vintage Oil Lamp by Monsta3D (https://polyhaven.com/a/vintage_oil_lamp), CC0 1.0. Shipped as `models/lowpix/world/lamp_oil.glb`
 - Vintage Pocket Watch by Tal Swicegood (https://polyhaven.com/a/vintage_pocket_watch), CC0 1.0. Shipped as `models/lowpix/world/vintage_watch.glb`
+- Vintage Telephone Wall Clock by Adrian C (https://polyhaven.com/a/vintage_telephone_wall_clock), CC0 1.0. Shipped as `models/lowpix/world/dc_clock_tel.glb`
 - Wall Clock by PierreB3D (https://polyhaven.com/a/wall_clock), CC0 1.0. Shipped as `models/lowpix/world/clock_wall.glb`
 - Water Manhole Cover by Raunox (https://polyhaven.com/a/water_manhole_cover), CC0 1.0. Shipped as `models/lowpix/world/manhole.glb`
 - Watering Can Metal 01 by Charles Nderitu (https://polyhaven.com/a/watering_can_metal_01), CC0 1.0. Shipped as `models/lowpix/world/watering_can.glb`
+- Wet Floor Sign 01 by Fran Calvente (https://polyhaven.com/a/WetFloorSign_01), CC0 1.0. Shipped as `models/lowpix/world/dc_wet_sign.glb`
 - Wicker Basket 01 by Kuutti Siitonen (https://polyhaven.com/a/wicker_basket_01), CC0 1.0. Shipped as `models/lowpix/world/basket.glb`
 - Wooden Bookshelf Worn by Ulan Cabanilla (https://polyhaven.com/a/wooden_bookshelf_worn), CC0 1.0. Shipped as `models/lowpix/world/bookshelf.glb`
 - Wooden Broom by Balen (https://polyhaven.com/a/wooden_broom), CC0 1.0. Shipped as `models/lowpix/world/broom.glb`
@@ -2973,6 +2999,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Wooden Display Shelves 01 by James Ray Cock (https://polyhaven.com/a/wooden_display_shelves_01), CC0 1.0. Shipped as `models/lowpix/world/shelf_display.glb`
 - Wooden Ladder by Miroslav Turura (https://polyhaven.com/a/wooden_ladder), CC0 1.0. Shipped as `models/lowpix/world/ladder.glb`
 - Wooden Lantern 01 by James Ray Cock (https://polyhaven.com/a/wooden_lantern_01), CC0 1.0. Shipped as `models/lowpix/world/lantern_wood.glb`
+- Wooden Military Crate by Prabhjinder Singh (https://polyhaven.com/a/wooden_military_crate), CC0 1.0. Shipped as `models/lowpix/world/dc_mil_crate.glb`
 - Wooden Stool 01 by Kuutti Siitonen (https://polyhaven.com/a/wooden_stool_01), CC0 1.0. Shipped as `models/lowpix/world/stool_wood.glb`
 - Wooden Table 01 by Ethan Place (https://polyhaven.com/a/WoodenTable_01), CC0 1.0. Shipped as `models/lowpix/world/table_wood.glb`
 - Worn Metal Rack by Luca B (https://polyhaven.com/a/worn_metal_rack), CC0 1.0. Shipped as `models/lowpix/world/rack_worn.glb`

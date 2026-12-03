@@ -1,0 +1,57 @@
+{
+ "id": "dc_crate3",
+ "src": "polyhaven:plastic_crate_03",
+ "credit": {
+  "title": "Plastic Crate 03",
+  "author": "Pacific Penguin",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/plastic_crate_03",
+  "site": "Poly Haven"
+ },
+ "tris": 798,
+ "tex": 512,
+ "size": [
+  0.478,
+  0.266,
+  0.258
+ ],
+ "colours": 29824,
+ "palette": {
+  "m0": [
+   "#200a0f",
+   "#5c2325",
+   "#94493f",
+   "#c59886",
+   "#eae0d8"
+  ],
+  "m1": [
+   "#240a10",
+   "#692125",
+   "#aa493d",
+   "#cf9c88",
+   "#ede2d9"
+  ],
+  "m2": [
+   "#221113",
+   "#633636",
+   "#9f6b60",
+   "#c2aea3",
+   "#e9e6e2"
+  ],
+  "m3": [
+   "#200d11",
+   "#5c2b2d",
+   "#94584e",
+   "#c0a194",
+   "#e9e2dd"
+  ],
+  "m4": [
+   "#1e0b0f",
+   "#582327",
+   "#8d4840",
+   "#c19686",
+   "#e9dfd8"
+  ]
+ },
+ "warnings": []
+}

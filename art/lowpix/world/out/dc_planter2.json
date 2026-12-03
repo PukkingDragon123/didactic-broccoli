@@ -1,0 +1,57 @@
+{
+ "id": "dc_planter2",
+ "src": "polyhaven:planter_box_02",
+ "credit": {
+  "title": "Planter Box 02",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/planter_box_02",
+  "site": "Poly Haven"
+ },
+ "tris": 1493,
+ "tex": 512,
+ "size": [
+  1.239,
+  0.453,
+  0.456
+ ],
+ "colours": 9949,
+ "palette": {
+  "m0": [
+   "#0c0605",
+   "#221611",
+   "#362a1e",
+   "#9d8961",
+   "#dcdacc"
+  ],
+  "m1": [
+   "#050404",
+   "#0f0c0c",
+   "#181615",
+   "#757472",
+   "#d1d1d1"
+  ],
+  "m2": [
+   "#090706",
+   "#1a1613",
+   "#2a2622",
+   "#847f76",
+   "#d4d4d3"
+  ],
+  "m3": [
+   "#140c0a",
+   "#39291f",
+   "#5c4b37",
+   "#a89b7c",
+   "#e0dfd5"
+  ],
+  "m4": [
+   "#0d0705",
+   "#261911",
+   "#3d2f1f",
+   "#a48f5f",
+   "#dfdccc"
+  ]
+ },
+ "warnings": []
+}

@@ -59,7 +59,9 @@ export function install(game) {
       },
       ticket() { H.giveTicket(); return H.s.ticket; },
       scratch() { return H.scratch(); },
-      reveal() { scratchOpen()?.reveal(); return !!scratchOpen(); },
+      /** Scratch the whole card at once (hold: keep it up until close()). */
+      reveal(hold = false) { scratchOpen()?.reveal(hold); return !!scratchOpen(); },
+      close() { scratchOpen()?.close(); },
       state() { return JSON.parse(JSON.stringify({ s: H.s, heroes: H.heroes.map((h) => h.id), ken: H.ken ? [H.ken.present, H.ken.pos.toArray().map((v) => +v.toFixed(2))] : null })); },
     };
   };

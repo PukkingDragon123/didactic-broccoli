@@ -1177,6 +1177,7 @@ export function makePainters(spec, P) {
       if (c.kind === 'side') kk *= 1 - 0.06 * c.e * c.e;
       shadeInto(o, col, kk);
       if (p === 'skirtUp' && c.rt < 0.018 * H && c.kind === 'side') { shadeInto(o, col, kk * 0.92); if (Math.abs(c.rt - 0.018 * H) < c.px) over(o, INK, 0.4); }
+      if (p === 'skirtUp' && c.rt < 0.018 * H && c.ny > 0.3) scaleO(o, 0.62); // (a waistband turned up under a belly: in the top's shadow)
       if (c.kind === 'side' && c.rb < c.px * 1.2 && p === 'skirt') over(o, INK, 0.3);
       if (apron && p === 'skirtUp' && front(c)) apronBib(c, o);
       return;

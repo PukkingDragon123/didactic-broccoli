@@ -1,0 +1,57 @@
+{
+ "id": "dc_shelf3",
+ "src": "polyhaven:steel_frame_shelves_03",
+ "credit": {
+  "title": "Steel Frame Shelves 03",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+  "site": "Poly Haven"
+ },
+ "tris": 2951,
+ "tex": 1024,
+ "size": [
+  2.351,
+  2.312,
+  0.721
+ ],
+ "colours": 13271,
+ "palette": {
+  "m0": [
+   "#080707",
+   "#171515",
+   "#252525",
+   "#7c7c7c",
+   "#d3d3d3"
+  ],
+  "m1": [
+   "#1d0e0c",
+   "#553527",
+   "#886546",
+   "#bcab8b",
+   "#e7e5da"
+  ],
+  "m2": [
+   "#170806",
+   "#422215",
+   "#6b4527",
+   "#bf9c64",
+   "#e8e2cd"
+  ],
+  "m3": [
+   "#140706",
+   "#3a1c12",
+   "#5e3b22",
+   "#bc945c",
+   "#e7e0cb"
+  ],
+  "m4": [
+   "#180a08",
+   "#46271c",
+   "#714e32",
+   "#ba9f74",
+   "#e6e2d2"
+  ]
+ },
+ "warnings": []
+}

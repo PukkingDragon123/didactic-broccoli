@@ -1,0 +1,57 @@
+{
+ "id": "dc_security_light",
+ "src": "polyhaven:security_light",
+ "credit": {
+  "title": "Security Light",
+  "author": "Maximilian Schuster",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/security_light",
+  "site": "Poly Haven"
+ },
+ "tris": 600,
+ "tex": 512,
+ "size": [
+  0.306,
+  0.531,
+  0.381
+ ],
+ "colours": 11671,
+ "palette": {
+  "m0": [
+   "#0b0706",
+   "#201912",
+   "#332d20",
+   "#968f68",
+   "#dadacf"
+  ],
+  "m1": [
+   "#16191c",
+   "#454c50",
+   "#797e7f",
+   "#b0b0b0",
+   "#e5e5e5"
+  ],
+  "m2": [
+   "#100f0d",
+   "#2f2e2a",
+   "#4b4b49",
+   "#929292",
+   "#dbdbdb"
+  ],
+  "m3": [
+   "#171d15",
+   "#495441",
+   "#7e8673",
+   "#b2b3af",
+   "#e5e5e5"
+  ],
+  "m4": [
+   "#1d2819",
+   "#5f7250",
+   "#a4ad96",
+   "#c9cbc3",
+   "#ededec"
+  ]
+ },
+ "warnings": []
+}

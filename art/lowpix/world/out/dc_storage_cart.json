@@ -1,0 +1,57 @@
+{
+ "id": "dc_storage_cart",
+ "src": "polyhaven:industrial_storage_cart",
+ "credit": {
+  "title": "Industrial Storage Cart",
+  "author": "Jule Bielitz",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/industrial_storage_cart",
+  "site": "Poly Haven"
+ },
+ "tris": 1992,
+ "tex": 1024,
+ "size": [
+  1.601,
+  1.377,
+  1.1
+ ],
+ "colours": 22312,
+ "palette": {
+  "m0": [
+   "#0f0d0a",
+   "#2b281f",
+   "#454436",
+   "#939383",
+   "#d9d9d7"
+  ],
+  "m1": [
+   "#110b08",
+   "#30261a",
+   "#4d442f",
+   "#a19b75",
+   "#deded3"
+  ],
+  "m2": [
+   "#0b1009",
+   "#25301e",
+   "#424c36",
+   "#939b7f",
+   "#dbdcd6"
+  ],
+  "m3": [
+   "#140f0e",
+   "#39312e",
+   "#5b5551",
+   "#9a9a99",
+   "#dddddd"
+  ],
+  "m4": [
+   "#100f09",
+   "#2e2d1d",
+   "#464934",
+   "#99997e",
+   "#dbdbd6"
+  ]
+ },
+ "warnings": []
+}

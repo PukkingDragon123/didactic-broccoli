@@ -440,14 +440,13 @@ export class HarvestSys {
 /** Put Ken on the lane, define the quest, hook the ticket. */
 export function installHarvest(g) {
   const H = g.harvest = new HarvestSys(g);
-  const SQ = g.sideQuests;
-  if (SQ && !SQ.defs.get(QUEST.id)) SQ.define(QUEST);
   const st = QUEST.steps[0];
   st.text = `Find Ken-chan's 5 lost Harvests (${Math.min(5, H.s.found.length)}/5)`;
-  // the lane comes up a moment after the plugins: add him once it's there
+  // the side quests and the lane come up a moment after this plugin (src/plugins/people.js): add both once they're there
   const addKen = () => {
-    const L = g.lane;
-    if (!L) return false;
+    const L = g.lane, SQ = g.sideQuests;
+    if (!L || !SQ) return false;
+    if (!SQ.defs.get(QUEST.id)) SQ.define(QUEST);
     if (L.byId[KEN.id] || L.pending.includes(KEN)) return true;
     const sp = KEN.spots.find((s) => clearAt(g, s[0], s[1], 0.35)) || KEN.spots[0];
     KEN.spot = sp;

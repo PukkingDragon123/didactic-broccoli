@@ -42,6 +42,8 @@ export class Swarm {
     } else {
       const a = Math.random() * Math.PI * 2, r = rnd(this.radius[0], this.radius[1]);
       b.t = { wall: false, x: A.pos.x + Math.cos(a) * r, z: A.pos.z + Math.sin(a) * r };
+      // never behind the wall (inside the house front): kept on the pavement side of it
+      if (W) { const k = W.axis === 'z' ? 'z' : 'x'; b.t[k] = W.at + W.n * Math.max(0.04, (b.t[k] - W.at) * W.n); }
     }
   }
 
@@ -56,7 +58,7 @@ export class Swarm {
     const W = A.wall, F = this.meshes.length;
     for (const m of this.meshes) m.count = 0;
     for (const b of this.bugs) {
-      if (!b.placed) { const a = Math.random() * 6.28, r = rnd(0.3, 1.2); b.p.set(A.pos.x + Math.cos(a) * r, 0, A.pos.z + Math.sin(a) * r); b.placed = true; }
+      if (!b.placed) { const a = Math.random() * 6.28, r = rnd(0.3, 1.2); b.p.set(A.pos.x + Math.cos(a) * r, 0, A.pos.z + Math.sin(a) * r); if (W) { const k = W.axis === 'z' ? 'z' : 'x'; b.p[k] = W.at + W.n * Math.max(0.04, (b.p[k] - W.at) * W.n); } b.placed = true; }
       // the boy walked off: the stragglers catch up at a run
       const far = !b.wall && Math.hypot(b.p.x - A.pos.x, b.p.z - A.pos.z) > this.radius[1] + 1.2;
       if (far) { b.wall = false; b.p.y = 0; b.t = null; b.wait = 0; }

@@ -1,0 +1,57 @@
+{
+ "id": "dc_metal_stool",
+ "src": "polyhaven:metal_stool_02",
+ "credit": {
+  "title": "Metal Stool 02",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/metal_stool_02",
+  "site": "Poly Haven"
+ },
+ "tris": 796,
+ "tex": 512,
+ "size": [
+  0.435,
+  0.458,
+  0.464
+ ],
+ "colours": 45381,
+ "palette": {
+  "m0": [
+   "#140b09",
+   "#39261e",
+   "#5b4735",
+   "#a9987a",
+   "#e0ded4"
+  ],
+  "m1": [
+   "#060709",
+   "#13171b",
+   "#21282b",
+   "#738487",
+   "#d2d5d5"
+  ],
+  "m2": [
+   "#1e120e",
+   "#553e2e",
+   "#897252",
+   "#b9b096",
+   "#e6e6de"
+  ],
+  "m3": [
+   "#1a0d0a",
+   "#4a2f20",
+   "#775a39",
+   "#b9a77d",
+   "#e6e4d5"
+  ],
+  "m4": [
+   "#0d0909",
+   "#241e1b",
+   "#3a3530",
+   "#8b8880",
+   "#d7d7d7"
+  ]
+ },
+ "warnings": []
+}
