@@ -7,7 +7,7 @@
 //   treeInstances(kind, parent, list, o)    lowpix trees (art/lowpix/world_arch/_src/trees.py: the wood) + their
 //       crowns in the nature kit's fluffy leaf cards (src/nature/trees.js: Hoot Hollow's canopies over the clumps of
 //       src/data/treeCrowns.json, seasonal, near / far detail by distance), instanced: list = [{ x, y, z, ry, s }],
-//       o = { cast, lod (0: near + far by distance / 1: far only), fog }; kinds keyaki | sakura | pine | kaki.
+//       o = { cast, lod (0: near + far by distance / 1: far only), fog }; kinds keyaki | sakura | pine | kaki | yanagi (weeping willow, on the sakura wood).
 //       Returns the meshes added, or null if the wood model is not loaded (the caller draws its fallback).
 //   new Leaves()                            a batch of world-space sprigs for one area (one draw call):
 //       leaves.bush(m4, c, r, o)            a leaf mass (ellipsoid c = [x,y,z], r = [rx,ry,rz]) in the frame m4
@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import { leafTexture, patchCard, cellUV, CELLS } from '../voxel/cards.js';
 import { archInstances } from './archModels.js';
-import { crownInstances } from '../nature/trees.js';
+import { crownInstances, WOOD } from '../nature/trees.js';
 
 // ------------------------------------------------------------------ material
 const WIND = { value: 0 };
@@ -183,7 +183,7 @@ function scatterCrown(out, clumps, o, m4 = null) {
 // ------------------------------------------------------------------ trees
 export function treeInstances(kind, parent, list, { cast = false, lod = 0, fog = 1 } = {}) {
   if (!list.length) return [];
-  const wood = archInstances('tree_' + kind, parent, list, { cast });
+  const wood = archInstances('tree_' + (WOOD[kind] ?? kind), parent, list, { cast });
   if (!wood) return null;
   void fog;
   return [...wood, ...crownInstances(kind, parent, list, { cast, lod })];

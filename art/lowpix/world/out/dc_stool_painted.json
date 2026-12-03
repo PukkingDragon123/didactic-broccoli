@@ -1,0 +1,57 @@
+{
+ "id": "dc_stool_painted",
+ "src": "polyhaven:painted_wooden_stool",
+ "credit": {
+  "title": "Painted Wooden Stool",
+  "author": "Kirill Sannikov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/painted_wooden_stool",
+  "site": "Poly Haven"
+ },
+ "tris": 676,
+ "tex": 512,
+ "size": [
+  0.385,
+  0.579,
+  0.406
+ ],
+ "colours": 29068,
+ "palette": {
+  "m0": [
+   "#241c19",
+   "#675a50",
+   "#a09a90",
+   "#c3c2bf",
+   "#eaeaea"
+  ],
+  "m1": [
+   "#1c0e0d",
+   "#50332a",
+   "#81614b",
+   "#b7a68f",
+   "#e5e3db"
+  ],
+  "m2": [
+   "#130f0d",
+   "#38312b",
+   "#59544b",
+   "#9b9994",
+   "#dcdcdc"
+  ],
+  "m3": [
+   "#160c0b",
+   "#3f2b24",
+   "#655040",
+   "#aa9b85",
+   "#e1dfd8"
+  ],
+  "m4": [
+   "#1c1714",
+   "#504841",
+   "#807b72",
+   "#afafae",
+   "#e4e4e4"
+  ]
+ },
+ "warnings": []
+}

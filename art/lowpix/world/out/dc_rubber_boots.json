@@ -1,0 +1,57 @@
+{
+ "id": "dc_rubber_boots",
+ "src": "polyhaven:rubber_boots",
+ "credit": {
+  "title": "Rubber Boots",
+  "author": "L",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/rubber_boots",
+  "site": "Poly Haven"
+ },
+ "tris": 1498,
+ "tex": 512,
+ "size": [
+  0.883,
+  0.373,
+  0.266
+ ],
+ "colours": 7875,
+ "palette": {
+  "m0": [
+   "#070e0c",
+   "#182820",
+   "#2a4031",
+   "#739978",
+   "#d2dbd2"
+  ],
+  "m1": [
+   "#1e1513",
+   "#56463c",
+   "#897b6a",
+   "#b5b2a9",
+   "#e5e5e4"
+  ],
+  "m2": [
+   "#020b0a",
+   "#082119",
+   "#0f3522",
+   "#3cb966",
+   "#bfe7c5"
+  ],
+  "m3": [
+   "#080606",
+   "#161412",
+   "#232220",
+   "#7a7a7a",
+   "#d3d3d3"
+  ],
+  "m4": [
+   "#110c0b",
+   "#322922",
+   "#50483d",
+   "#9a9587",
+   "#dbdbd9"
+  ]
+ },
+ "warnings": []
+}

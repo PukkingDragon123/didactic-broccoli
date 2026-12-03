@@ -1,0 +1,57 @@
+{
+ "id": "dc_bench_red",
+ "src": "polyhaven:painted_wooden_bench",
+ "credit": {
+  "title": "Painted Wooden Bench",
+  "author": "Kirill Sannikov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/painted_wooden_bench",
+  "site": "Poly Haven"
+ },
+ "tris": 630,
+ "tex": 512,
+ "size": [
+  1.165,
+  0.889,
+  0.496
+ ],
+ "colours": 33074,
+ "palette": {
+  "m0": [
+   "#1b0b0b",
+   "#4e2b23",
+   "#7d553f",
+   "#b9a083",
+   "#e6e2d7"
+  ],
+  "m1": [
+   "#0b0505",
+   "#201210",
+   "#34241d",
+   "#9c7d61",
+   "#dcd6cc"
+  ],
+  "m2": [
+   "#150709",
+   "#3c1818",
+   "#60342b",
+   "#b5846b",
+   "#e4dacf"
+  ],
+  "m3": [
+   "#140509",
+   "#3b1215",
+   "#5f2621",
+   "#be735b",
+   "#e7d6ca"
+  ],
+  "m4": [
+   "#0f0507",
+   "#2a1212",
+   "#442720",
+   "#aa795e",
+   "#e1d7cb"
+  ]
+ },
+ "warnings": []
+}

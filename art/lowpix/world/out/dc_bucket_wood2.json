@@ -1,0 +1,57 @@
+{
+ "id": "dc_bucket_wood2",
+ "src": "polyhaven:wooden_bucket_02",
+ "credit": {
+  "title": "Wooden Bucket 02",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/wooden_bucket_02",
+  "site": "Poly Haven"
+ },
+ "tris": 1500,
+ "tex": 512,
+ "size": [
+  0.615,
+  0.35,
+  0.616
+ ],
+ "colours": 16401,
+ "palette": {
+  "m0": [
+   "#0d0404",
+   "#26120c",
+   "#3d2616",
+   "#b4874a",
+   "#e4dcc5"
+  ],
+  "m1": [
+   "#160706",
+   "#411e14",
+   "#683f25",
+   "#bf9561",
+   "#e8e0cc"
+  ],
+  "m2": [
+   "#120c0c",
+   "#332825",
+   "#524842",
+   "#99938c",
+   "#dbdbdb"
+  ],
+  "m3": [
+   "#130706",
+   "#371d14",
+   "#583b24",
+   "#b69560",
+   "#e5dfcc"
+  ],
+  "m4": [
+   "#080202",
+   "#180a05",
+   "#26160a",
+   "#b28036",
+   "#e7dcba"
+  ]
+ },
+ "warnings": []
+}

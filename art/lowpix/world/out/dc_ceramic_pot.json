@@ -1,0 +1,57 @@
+{
+ "id": "dc_ceramic_pot",
+ "src": "polyhaven:ceramic_pot",
+ "credit": {
+  "title": "Ceramic Pot",
+  "author": "Aron Łyczek",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ceramic_pot",
+  "site": "Poly Haven"
+ },
+ "tris": 1489,
+ "tex": 512,
+ "size": [
+  0.648,
+  0.372,
+  0.502
+ ],
+ "colours": 116775,
+ "palette": {
+  "m0": [
+   "#0b0806",
+   "#201914",
+   "#332d24",
+   "#908871",
+   "#d8d7d2"
+  ],
+  "m1": [
+   "#190c06",
+   "#492d15",
+   "#755827",
+   "#c5b165",
+   "#eae9cd"
+  ],
+  "m2": [
+   "#18130e",
+   "#463f2b",
+   "#706c4d",
+   "#acac92",
+   "#e2e2dc"
+  ],
+  "m3": [
+   "#211510",
+   "#604832",
+   "#9a835a",
+   "#c0ba9e",
+   "#e9e8e0"
+  ],
+  "m4": [
+   "#120906",
+   "#332013",
+   "#523e23",
+   "#b39d60",
+   "#e4e1cc"
+  ]
+ },
+ "warnings": []
+}

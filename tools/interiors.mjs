@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const flag = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const QS = flag('q', 'high').split(','), TAG = flag('tag', 'now'), FRAMES = +flag('frames', 6);
+const QS = flag('q', 'high').split(','), TAG = flag('tag', 'now'), FRAMES = +flag('frames', 6), EXTRA = flag('extra', ''); // --extra '&nodecor': appended to the URL
 const [W, H] = flag('size', '960x540').split('x').map(Number);
 
 // each view: [hour, setup]; zone-local coordinates for the flats (dbg.growth.go)
@@ -50,7 +50,7 @@ try {
       pg = await ctx.newPage();
       pg.on('console', (m) => { const t = m.text(); if ((m.type() === 'error' || /GL_INVALID|WebGL: |room light/.test(t)) && !/GPU stall|willReadFrequently/.test(t)) errors.push(`[${m.type()}] ${t}`); });
       pg.on('pageerror', (e) => errors.push(`[pageerror] ${e.stack || e.message}`));
-      await pg.goto(`http://127.0.0.1:${server.httpServer.address().port}/index.html?autotest&q=${q}`, { waitUntil: 'load', timeout: 240000 });
+      await pg.goto(`http://127.0.0.1:${server.httpServer.address().port}/index.html?autotest&q=${q}${EXTRA}`, { waitUntil: 'load', timeout: 240000 });
       await pg.waitForFunction(() => window.__ready === true, null, { timeout: 300000 });
     } else await pg.evaluate((qq) => { window.__game.renderer.setQuality(qq); }, q);
     const dir = resolve(root, 'shots/render', TAG, q);

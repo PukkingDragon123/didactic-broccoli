@@ -38,13 +38,15 @@ export const LEAF = {
   keyakiAutumn: 20, sakuraAutumn: 21, kakiAutumn: 22, kuromatsuOld: 23,
   keyakiSpring: 24, sakuraBlossom: 25, kakiSpring: 26, kuromatsuCandles: 27,
   keyakiWinter: 28, sakuraWinter: 29, kakiWinter: 30, kuromatsuWinter: 31,
+  // column 4 (cells 32 + row): the weeping willow by the river, its four season rows 4-7
+  yanagi: 36, yanagiAutumn: 37, yanagiSpring: 38, yanagiWinter: 39,
 };
-const COLS = 4, ROWS = 8, TW = 1024, TH = 2048;
+const COLS = 4, ROWS = 8, TW = 1280, TH = 2048, ACOLS = 5; // (cell ids index 4 columns; the sheet has a fifth)
 
 /** uv rect [u0, v0, u1, v1] of a cell (v up), inset by `inset` of the cell on every side */
 export function leafRect(cell, inset = 0) {
   const i = typeof cell === 'number' ? cell : LEAF[cell];
-  const c = i % COLS, r = Math.floor(i / COLS), su = 1 / COLS, sv = 1 / ROWS;
+  const c = i >= 32 ? 4 : i % COLS, r = i >= 32 ? i - 32 : Math.floor(i / COLS), su = 1 / ACOLS, sv = 1 / ROWS;
   const eu = 0.5 / TW + inset * su, ev = 0.5 / TH + inset * sv;
   return [c * su + eu, 1 - (r + 1) * sv + ev, (c + 1) * su - eu, 1 - r * sv - ev];
 }
@@ -118,6 +120,9 @@ export function leafMaterial(kind = 'evergreen') {
           vec2 lfP = floor(gl_FragCoord.xy);
           float lfB = fract(dot(lfP, vec2(0.5, 0.25)) + 0.125 * mod(lfP.x, 2.0));
           if (vLfCam < uNearFade + lfB * 0.4) discard;
+          // cards seen edge-on (from below, from the side) thin out in the same dither instead of showing as streaks
+          vec3 lfF = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+          if (abs(dot(lfF, normalize(vViewPosition))) < 0.16 + lfB * 0.16) discard;
         }`)
       // keep the far mips as full as the near ones: boost alpha by the mip level the texel lands on
       .replace('#include <alphatest_fragment>', `
@@ -269,10 +274,17 @@ export function canopyBuilder(puffs, o, mb = new MeshBuilder()) {
       const p = v3(pf.x + d.x * pf.r * depth, pf.y + d.y * pf.r * depth * ys, pf.z + d.z * pf.r * depth);
       if (o.floor !== undefined && p.y < o.floor + o.size * 0.3) p.y = o.floor + o.size * 0.3 + rng.range(0, 0.1);
       if (inside(p, pf)) continue;
-      const nrm = d.clone().add(v3(rng.range(-0.75, 0.75), rng.range(-0.5, 0.75), rng.range(-0.75, 0.75))).normalize();
+      let nrm, spin = rng.range(0, Math.PI * 2);
+      if (o.pads) {
+        // cloud-pruned pads: upright needle tufts standing round the pad's rim and over its top, a flat underside
+        if (d.y < -0.25) continue;
+        const hz = Math.hypot(d.x, d.z) > 0.2 ? v3(d.x, 0, d.z).normalize() : unit().setY(0).normalize();
+        nrm = hz.add(v3(rng.range(-0.3, 0.3), rng.range(0.05, 0.4), rng.range(-0.3, 0.3))).normalize();
+        spin = rng.range(-0.3, 0.3);
+      } else nrm = d.clone().add(v3(rng.range(-0.75, 0.75), rng.range(-0.5, 0.75), rng.range(-0.75, 0.75))).normalize();
       const sz = o.size * rng.range(0.7, 1.3), asp = rng.range(0.85, 1.18);
       const b = rng.range(0.9, 1.1), h = rng.range(-0.05, 0.05);
-      leafCard(mb, p, nrm, rng.range(0, Math.PI * 2), sz * asp, sz / asp, leafRect(cell()), c, sy, shade, [tint[0] * b * (1 + h), tint[1] * b, tint[2] * b * (1 - h)], wind, rng.chance(0.5), rng.next());
+      leafCard(mb, p, nrm, spin, sz * asp, sz / asp, leafRect(cell()), c, sy, shade, [tint[0] * b * (1 + h), tint[1] * b, tint[2] * b * (1 - h)], wind, rng.chance(0.5), rng.next());
     }
     // sprigs poking out past the clump along its biggest lobes: short chains of smaller cards
     if (o.sprigs !== false) for (const l of lobes) {
@@ -291,6 +303,28 @@ export function canopyBuilder(puffs, o, mb = new MeshBuilder()) {
       }
     }
     if (o.core !== false) hull(mb, pf, leafRect(o.cells[0]), c, sy, dark * 0.95, wind, rng.next());
+    // a weeping crown: curtains of hanging strands from the clump's sides and underside down toward the ground,
+    // two rings deep, chains of upright cards (the strands hang in the cell), swinging most at their tips
+    if (o.weep) {
+      const Wp = o.weep, hang = (q, top) => wind(q, !top);
+      for (const [k, kr, kn] of [[0.95, 1.0, 1], [0.6, 0.62, 0.4]]) {
+        const ring = Math.max(4, Math.round((2 * Math.PI * pf.r * kr * Wp.n * kn) / Wp.w));
+        for (let i = 0; i < ring; i++) {
+          if (rng.chance(0.18)) continue; // gaps in the curtain: the light comes through
+          const a = ((i + rng.range(-0.4, 0.4)) / ring) * Math.PI * 2, rr = pf.r * k * rng.range(0.85, 1.05);
+          let x = pf.x + Math.cos(a) * rr, z = pf.z + Math.sin(a) * rr, y = pf.y - pf.r * ys * rng.range(-0.5, 0.2);
+          // a ragged hem: some strands short, some sweeping nearly to the ground
+          const drop = Math.max(Wp.h * 0.8, (y - Wp.floor) * rng.range(0.3, 0.95));
+          const m = Math.max(1, Math.round(drop / (Wp.h * 0.8)));
+          const nrm = v3(Math.cos(a), rng.range(-0.04, 0.1), Math.sin(a)).normalize();
+          for (let j = 0; j < m; j++) {
+            const hh = Wp.h * rng.range(0.9, 1.12), ww = Wp.w * rng.range(0.8, 1.2), b = rng.range(0.92, 1.08);
+            leafCard(mb, v3(x, y - hh / 2, z), nrm, rng.range(-0.05, 0.05), ww, hh, leafRect(cell()), c, sy, shade, [tint[0] * b, tint[1] * b, tint[2] * b], hang, rng.chance(0.5), rng.next());
+            y -= hh * 0.8; x += Math.cos(a) * 0.04; z += Math.sin(a) * 0.04;
+          }
+        }
+      }
+    }
   }
   return mb;
 }

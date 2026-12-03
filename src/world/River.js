@@ -48,7 +48,7 @@ import { lpModel, LpInstances } from '../kit/place.js';
 import { kitMat, lathe } from '../people/wornKit.js';
 import { archPlace, archReady } from './archModels.js';
 import { hasHD, hdMap } from '../gfx/hdtex.js';
-import { riverGround, riverGrass, riverWater, pondWater } from '../nature/river.js';
+import { riverGround, riverGrass, riverWater, pondWater, wetBank } from '../nature/river.js';
 
 export const R = {
   XP: -37.05, XK: -36.6, XDE: -45.2, XDW: -48.6, XS: -53.6, YK: -2.0, XR: -57.3, XR2: -69.0, YW: -2.55, XS2: -72.4, XT2: -77.4,
@@ -377,6 +377,7 @@ export function buildRiver(game) {
   // ---------------- water: the river (scrolled along the flow) and the pond
   // (the nature kit's pixel water, src/nature/water.js: flow, depth tint, the sky mirrored, shore foam, sun glints)
   const waterM = riverWater();
+  wetBank(m.kenchi, R.YW); // (the revetments darken toward the waterline; world-space, so the lane's kenchi is untouched)
   {
     // columns across the river (depth: 0 at each revetment, deepest mid-channel), rows only at the ends
     const xs = [R.XR - 0.2, R.XR - 0.9, R.XR - 1.8, R.XR - 3.0, (R.XR + R.XR2) / 2, R.XR2 + 3.0, R.XR2 + 1.8, R.XR2 + 0.9, R.XR2 + 0.2];
@@ -512,13 +513,17 @@ export function buildRiver(game) {
   rocks.build(deep); rocksV.build(view);
 
   // ---------------- trees: sakura along the levee, pines and zelkovas round the shrine, the grove, the far bank
-  const trees = { keyaki: [[], []], sakura: [[], []], pine: [[], []] };
+  const trees = { keyaki: [[], []], sakura: [[], []], pine: [[], []], yanagi: [[], []] };
   const tree = (kind, x, z, s = 1, ry = rr() * 6.28) => trees[kind][inView(x, z) ? 0 : 1].push({ x, y: groundAt(x, z) - 0.05, z, ry, s });
   for (const z of [-17, -9.5, -2, 15.5, 23, 30.5, 38.5, 46, -25, -32]) tree('sakura', -49.3 + (rr() - 0.5) * 0.4, z, 0.78 + rr() * 0.2);
   tree('pine', -44.3, -11.8, 1.15); tree('pine', -37.9, -15.6, 1.05); tree('pine', -44.4, -0.8, 0.9); tree('pine', -37.6, 2.0, 0.85);
   tree('keyaki', -38.4, -9.4, 0.95); tree('keyaki', -43.9, -17.6, 1.05);
   tree('keyaki', -44.0, 16.2, 0.9); tree('sakura', -38.6, 17.0, 0.85); tree('sakura', -38.9, 29.0, 0.8); tree('pine', -41.2, 35.9, 1.0); tree('keyaki', -38.4, 24.0, 0.75);
   tree('pine', -55.8, -14, 0.8); tree('pine', -56.0, 30, 0.75); tree('sakura', -55.6, 8.5, 0.7);
+  // (nature kit) weeping willows leaning over the water on both floodplains, and more pine and zelkova in the grove
+  for (const [z, s] of [[-30, 0.95], [-10.5, 1.0], [2.6, 0.9], [19.5, 1.05], [25.6, 0.85], [44, 1.0], [58, 0.9]]) tree('yanagi', -56.75, z, s, (z * 2.3 + 1) % 6.28); // (explicit turns: rr()'s sequence stays as it was)
+  for (const [z, s] of [[-37, 1.0], [-17, 0.9], [5, 1.05], [21.5, 0.95], [38, 1.0], [55, 0.9]]) tree('yanagi', -69.7, z, s, (z * 1.9 + 4) % 6.28);
+  tree('pine', -44.5, 29.8, 0.85, 2.1); tree('keyaki', -37.3, 31.6, 0.75, 0.7);
   // the closures: thick stands of trees across both ends of the walkable part
   for (const [z, d] of [[-22.5, -1], [40.5, 1]]) for (let x = -38.5; x > -57; x -= 2.6 + rr() * 1.5) { if (x < -44.6 && x > -49.0) continue; // (the levee path runs on through)
     tree(rr() < 0.5 ? 'keyaki' : 'pine', x, z + d * rr() * 3, 0.8 + rr() * 0.35); if (rr() < 0.6) tree('pine', x - 1.2, z + d * (2.5 + rr() * 3), 0.7 + rr() * 0.3); }

@@ -250,6 +250,16 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   const vz = ST.SHED.z0 - vsz.z / 2 - 0.02;
   S.vending = [V(54.15, vz), V(55.17, vz)];
   for (const p of S.vending) t.single('vending', p.x, 0, p.z, Math.PI, { block: true }, deep);
+  { // their lit drinks panels, prints and click boxes: the lane's vending system builds them once it's up
+    let done = false;
+    const MENU = [{ menu: 'coffee', name: 'Coffee & Tea', jp: 'コーヒー・お茶' }, { menu: 'soda', name: 'Soda & Sports', jp: 'ジュース' }];
+    game.constructor.updaters?.push((gm) => {
+      const vd = gm.places?.vending;
+      if (done || !vd?.build) return;
+      done = true;
+      S.vending.forEach((p, i) => vd.build({ id: 'stn' + i, x: p.x, z: p.z, rot: Math.PI, ...MENU[i % 2] }));
+    });
+  }
   // the taxi on the rank by the kerb, waiting
   S.taxi = V(55.9, 12.42); // (first in the queue: the second is in src/world/stationDress.js)
   const taxi = parkedCar('taxi_sedan', deep, { x: S.taxi.x, z: S.taxi.z, ry: -Math.PI / 2, plate: { town: '杜王', cls: '500', kana: 'あ', num: '24-61', bg: '#1d5a35', ink: '#f2f0e6', rim: '#0f3a20', hi: '#3a7a52' }, cast: false });

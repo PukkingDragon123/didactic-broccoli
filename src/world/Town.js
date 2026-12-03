@@ -66,6 +66,7 @@ import { assetNow } from '../kit/assets.js';
 import { LP_HOUSES, archAsset } from '../kit/lowpixArch.js';
 import { treeInstances, foliageTick, Leaves, potGeometry } from './foliage.js';
 import { naturePuddle } from '../nature/water.js';
+import { laneWeeds } from '../nature/lane.js';
 import { trainCars } from './trainModel.js';
 import { buildMachineModel } from './machineModels.js';
 import { bannerTexture } from '../gfx/banner.js';
@@ -1277,6 +1278,8 @@ export class Town {
     const c = [[0, 0.1 * s, 0, 0.2 * s, 0.12 * s, 0.17 * s]];
     if (k > 0.4) c.push([Math.cos(ry) * 0.16 * s, 0.08 * s, -Math.sin(ry) * 0.12 * s, 0.13 * s, 0.09 * s, 0.12 * s]);
     into.bush(this.B.top, null, null, { clumps: c, kind: 'weeds', mix: ['grass', 0.45], size: 0.3 * Math.max(0.7, s), density: 1.6, seed: x * 5 + z * 3 });
+    const p = new THREE.Vector3(x, y, z); if (this.B?.top) p.applyMatrix4(this.B.top);
+    if (into === this.leaves) (this._natWeeds ||= []).push([p.x, p.y, p.z, s]); // (and the nature kit's pixel grass round it: flushTrees)
   }
 
   /** A trimmed hedge (kaname with a few azaleas) in a concrete kerb: 2 m x 0.6 m x 1 m at s = 1, along local x; the
@@ -1695,6 +1698,8 @@ export class Town {
       const L = list.filter((t) => t.kind === kind);
       if (L.length && !treeInstances(kind, this.group, L, { cast: true })) for (const t of L) this.prop(kind === 'pine' ? 'pine_tree' : 'keyaki_tree', t.x, 0, t.z, t.ry, { scale: t.s });
     }
+    if (this._natWeeds?.length) this.group.add(laneWeeds(this._natWeeds)); // (the verges' pixel grass, src/nature/lane.js)
+    this._natWeeds = [];
   }
 
   // ---------------------------------------------------------------- street dressing

@@ -1,15 +1,18 @@
 // Water for the nature kit (ported from Hoot Hollow's pond shader, src/world/terrain.ts there): pixel-snapped to a
-// world grid (64 px/m, so it reads as crisp pixel art at any distance, never a soft blur), wave bands from crossing
-// wave trains and a drifting noise carried along the flow, ripple crests in light streaks, a stepped depth tint (aDepth
-// 0 at the shore: clear and brown over the stones; 1: deep green), a foam line lapping at the shore, the real sky
-// mirrored at glancing angles (the dome's colours, src/nature/env.js) with the banks and their trees darkening it near
-// the edges, and single-pixel sun glints where the sun would be reflected. Lit like everything else (a patched
-// MeshStandardMaterial: sun, shadows, fog), so it goes gold at dusk and dark blue at night by itself.
+// world grid (24 px/m: chunky, crisp pixel art at any distance, never a soft blur), wave bands from crossing wave
+// trains and a drifting noise carried along the flow, the current drawn out in long streaks, ripple crests in broken
+// patches, ripple lines running along the shore, a stepped depth tint (aDepth 0 at the shore: clear and brown over the
+// stones; 1: dark green down the middle), a foam line lapping at the shore, and single-texel sun glints on the crests.
+// At q >= medium the real riverside is mirrored in it (src/nature/mirror.js: a low-res pixel mirror pass, shifted by
+// the ripples); below that, the sky's own colours with the banks darkening it near the edges. Lit like everything else
+// (a patched MeshStandardMaterial: sun, shadows, fog), so it goes gold at dusk and dark blue at night by itself.
 //
-//   natureWater({ flow: [x, z] m/s, shallow, deep, foam, px, waves }) -> material (the mesh needs an aDepth attribute)
+//   natureWater({ flow: [x, z] m/s, shallow, deep, foam, px, waves, current, reach }) -> material (mesh: aDepth)
+//   wetBank(material, y, band)  the revetment darkening toward the waterline (world-space, ragged, lapping)
 //   naturePuddle(material)   the same sky in a rain puddle (alpha-cut decal), with rain rings while it rains
 import * as THREE from 'three';
 import { NATURE } from './env.js';
+import { mirrorFor } from './mirror.js';
 
 const GLSL = /* glsl */ `
 float wHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -19,25 +22,28 @@ float wB2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float wBayer(vec2 p) { return wB2(0.5 * p) * 0.25 + wB2(p); }
 `;
 
-export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a46', foam = '#d6e0d8', px = 64, waves = 1 } = {}) {
+export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a46', foam = '#d6e0d8', px = 24, waves = 1, current = 0, reach = 45 } = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0, envMapIntensity: 0.2 });
   m.name = 'nature-water';
+  const mir = mirrorFor(m, { reach });
   const u = {
     uTime: NATURE.uTime, uSkyUp: NATURE.uSkyUp, uSkyHor: NATURE.uSkyHor, uNight: NATURE.uNight, uSunDir: NATURE.uSunDir, uSunCol: NATURE.uSunCol, uWet: NATURE.uWet,
     uFlow: { value: new THREE.Vector2(flow[0], flow[1]) }, uShallow: { value: new THREE.Color(shallow) }, uDeepC: { value: new THREE.Color(deep) },
-    uFoam: { value: new THREE.Color(foam) }, uPx: { value: px }, uWaves: { value: waves },
+    uFoam: { value: new THREE.Color(foam) }, uPx: { value: px }, uWaves: { value: waves }, uCurrent: { value: current },
+    ...mir.uniforms,
   };
   m.userData.water = u;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aDepth;\nvarying float vWd;\nvarying vec3 vWw;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWd = aDepth;\nvWw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nattribute float aDepth;\nuniform mat4 uReflMat;\nvarying float vWd;\nvarying vec3 vWw;\nvarying vec4 vWr;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWd = aDepth;\nvWw = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWr = uReflMat * vec4(vWw, 1.0);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying float vWd; varying vec3 vWw;
-        uniform float uTime, uNight, uPx, uWaves, uWet;
+        varying float vWd; varying vec3 vWw; varying vec4 vWr;
+        uniform float uTime, uNight, uPx, uWaves, uWet, uCurrent, uReflOn;
         uniform vec2 uFlow;
+        uniform sampler2D uRefl;
         uniform vec3 uShallow, uDeepC, uFoam, uSkyUp, uSkyHor, uSunDir, uSunCol;
         ${GLSL}`)
       .replace('#include <map_fragment>', `
@@ -45,21 +51,32 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
         vec2 wq = (wTx + 0.5) / uPx;
         float wD = wBayer(wTx) - 0.5;
         vec2 wf = wq - uFlow * uTime;
+        float wFl = length(uFlow);
+        vec2 wDir = wFl > 0.001 ? uFlow / wFl : vec2(0.0, 1.0);
+        float wAl = dot(wf, wDir), wAc = dot(wf, vec2(-wDir.y, wDir.x));
         // wave bands: two trains crossing and a drifting noise, carried along the flow
-        float wn = sin(wf.x * 3.1 + uTime * 0.7 * uWaves) * sin(wf.y * 4.3 - uTime * 0.5 * uWaves) * 0.6
-          + 0.4 * sin((wf.x + wf.y) * 6.0 + uTime * 1.1 * uWaves) + (wNoise(wf * 1.6) - 0.5) * 0.9;
+        float wn = sin(wf.x * 2.2 + uTime * 0.7 * uWaves) * sin(wf.y * 3.0 - uTime * 0.5 * uWaves) * 0.55
+          + 0.35 * sin((wf.x + wf.y) * 4.4 + uTime * 1.1 * uWaves) + (wNoise(wf * 1.2) - 0.5) * 0.9;
         float wBand = floor((wn * 0.3 + 0.5) * 4.0 + wD * 0.6) / 4.0;
-        float wDp = floor(clamp(vWd, 0.0, 1.0) * 4.0 + wD + 0.5) / 4.0;
-        vec3 wc = mix(uShallow, uDeepC, wDp) * (0.91 + wBand * 0.14);
-        // ripple crests: short light streaks across the flow
-        float wCr = step(0.9, fract(dot(wf, vec2(0.45, 1.7)) * 1.4 + wNoise(wf * vec2(2.2, 0.8)) * 1.8))
-          * step(0.52, wNoise(wf * 0.7 + vec2(uTime * 0.05, 3.0)) + wD * 0.1); // (in broken patches, never a regular grid)
+        // depth: stepped, clear and brown over the stones at the edge, dark green-black down the middle
+        float wDp = floor(clamp(vWd, 0.0, 1.0) * 5.0 + wD * 0.9 + 0.5) / 5.0;
+        vec3 wc = mix(uShallow, uDeepC, wDp * wDp * (3.0 - 2.0 * wDp)) * (0.9 + wBand * 0.16);
+        // the current: long streaks drawn out along the flow and carried by it (only in running water)
+        float wSt = step(0.66, wNoise(vec2(wAc * 2.4, wAl * 0.32)) + wD * 0.14) * uCurrent * clamp(vWd * 4.0, 0.0, 1.0);
+        wc = mix(wc, wc * 1.2 + 0.012, wSt);
+        // ripple crests in broken patches
+        float wCr = step(0.9, fract(dot(wf, vec2(0.45, 1.7)) * 1.1 + wNoise(wf * vec2(1.8, 0.7)) * 1.8))
+          * step(0.52, wNoise(wf * 0.6 + vec2(uTime * 0.05, 3.0)) + wD * 0.1);
         wc = mix(wc, wc * 1.25 + 0.02, wCr * 0.4 * clamp(vWd * 3.0, 0.0, 1.0));
+        // ripple lines running along the shore and out from it
+        float wSh = clamp(1.0 - vWd * 5.0, 0.0, 1.0);
+        float wRl = step(0.84, fract(vWd * 16.0 - uTime * 0.5 + wNoise(wq * 1.3) * 0.8)) * wSh * step(0.06, vWd);
+        wc = mix(wc, wc * 1.3 + 0.03, wRl * 0.55);
         // rain: rings opening on the surface
         if (uWet > 0.01) { vec2 rc = floor(wq * 3.0); float rt = fract(uTime * 0.8 + wHash(rc) * 7.0); float rr = length(fract(wq * 3.0) - 0.5 - (wHash(rc + 3.1) - 0.5) * 0.4);
           wc = mix(wc, wc * 1.35, step(abs(rr - rt * 0.45), 0.025) * (1.0 - rt) * uWet); }
         // foam lapping at the shore
-        float wFm = step(vWd, 0.035 + 0.03 * sin(uTime * 1.3 + wq.x * 2.7 + wq.y * 1.9) + wD * 0.02);
+        float wFm = step(vWd, 0.03 + 0.025 * sin(uTime * 1.3 + wq.x * 2.7 + wq.y * 1.9) + wD * 0.02);
         wc = mix(wc, uFoam, wFm * 0.55);
         diffuseColor.rgb = wc;
       `)
@@ -67,21 +84,59 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
         {
           vec3 wV = normalize(vWw - cameraPosition);
           float wCv = clamp(-wV.y, 0.0, 1.0);
-          float wFr = 0.06 + 0.62 * pow(1.0 - wCv, 3.0) + wBand * 0.06;
+          float wFr = 0.1 + 0.72 * pow(1.0 - wCv, 2.6) + wBand * 0.06;
           wFr = floor(wFr * 6.0 + wD + 0.5) / 6.0;
-          vec3 wSky = mix(uSkyHor, uSkyUp, clamp(wCv * 2.2, 0.0, 1.0));
-          float wBank = floor(clamp(1.0 - vWd * 2.2, 0.0, 1.0) * 3.0 + wD + 0.5) / 3.0; // the banks mirrored dark
-          wSky = mix(wSky, wSky * vec3(0.32, 0.38, 0.3), wBank * 0.85);
-          outgoingLight = mix(outgoingLight, wSky * (1.0 - 0.45 * uNight), wFr * (1.0 - wFm * 0.6));
-          // sun glints: single texels where the sun would be mirrored
+          vec3 wSky = mix(uSkyHor, uSkyUp, clamp(wCv * 2.2, 0.0, 1.0)) * (1.0 - 0.45 * uNight);
+          if (uReflOn > 0.5) {
+            // the real riverside mirrored (a low-res pixel mirror pass), its texels shifted by the ripples
+            vec2 wRu = vWr.xy / vWr.w + vec2((wBand - 0.5) * 0.012 + wSt * 0.004, (wn * 0.5) * 0.006);
+            vec4 wRc = texture2D(uRefl, wRu);
+            // posterised a little with the water's dither (pixel art, never a smooth mirror), the sky where it is empty
+            vec3 wRp = floor(wRc.rgb * 14.0 + wD * 0.8 + 0.5) / 14.0;
+            wSky = mix(wSky, wRp, step(0.02, wRc.a));
+          } else {
+            float wBank = floor(clamp(1.0 - vWd * 2.2, 0.0, 1.0) * 3.0 + wD + 0.5) / 3.0; // (the banks mirrored dark)
+            wSky = mix(wSky, wSky * vec3(0.32, 0.38, 0.3), wBank * 0.85);
+          }
+          outgoingLight = mix(outgoingLight, wSky, wFr * (1.0 - wFm * 0.6) * (1.0 - wRl * 0.3));
+          // sun glints: single texels flashing on the crests and streaks on the sun's side
           vec3 wR = reflect(wV, vec3(0.0, 1.0, 0.0));
-          float wSa = pow(max(dot(wR, uSunDir), 0.0), 40.0);
-          float wSp = step(0.996 - wSa * 0.03, wHash(wTx * 0.731 + floor(uTime * 2.5) * 7.13)) * step(0.08, wSa) * max(wCr, step(0.5, wSa));
-          outgoingLight += wSp * uSunCol * (0.35 + 1.1 * wSa) * (1.0 - uNight);
+          float wSa = pow(max(dot(wR, uSunDir), 0.0), 10.0);
+          float wSp = step(0.985 - wSa * 0.08, wHash(wTx * 0.731 + floor(uTime * 3.0) * 7.13)) * step(0.04, wSa) * max(max(wCr, wSt), step(0.6, wSa));
+          outgoingLight += wSp * uSunCol * (0.5 + 1.4 * wSa) * (1.0 - uNight);
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'nature-water';
+  m.customProgramCacheKey = () => 'nature-water2';
+  return m;
+}
+
+/** The revetment's wet band: the stones darken and green toward the waterline with a ragged, dithered edge that
+ *  rises and falls a little as the water laps (world-space; only below y + band, so the lane's walls are untouched). */
+export function wetBank(m, y, band = 0.5) {
+  const base = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    base?.call(m, sh, r);
+    Object.assign(sh.uniforms, { uTime: NATURE.uTime, uWbY: { value: y }, uWbB: { value: band } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWbW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWbW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vWbW; uniform float uTime, uWbY, uWbB;
+        ${GLSL}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        if (vWbW.y < uWbY + uWbB) {
+          vec2 wbT = floor(vec2(vWbW.x + vWbW.z, vWbW.y) * 64.0);
+          float wbD = wBayer(wbT) - 0.5;
+          float wbL = uWbY + 0.06 + 0.035 * sin(uTime * 1.1 + vWbW.z * 0.9) + (wNoise(vec2(vWbW.z * 3.0, 0.0)) - 0.5) * 0.08;
+          float wbK = clamp(1.0 - (vWbW.y - wbL) / uWbB, 0.0, 1.0);
+          float wbS = floor(wbK * 3.0 + wbD * 0.9 + 0.5) / 3.0;
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.68, 0.6), wbS);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.95, 0.75), step(vWbW.y, wbL) * 0.6);
+        }`);
+  };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|nature-wetbank';
+  m.needsUpdate = true;
   return m;
 }
 

@@ -105,8 +105,8 @@ export class Ambient {
     this.cool = { remark: 6, weather: 25, shop: 15, favour: 50, follow: 20, event: 0, aside: 20, pace: 12 };
     this.followers = [];
     this.favour = null;
-    // outT / nearT: real seconds out on the lane / with somebody within 8 m (soak rates)
-    this.stats = { remarks: 0, stares: 0, blocks: 0, follows: 0, favours: 0, favoursDone: 0, weather: 0, shop: 0, events: 0, asides: 0, lines: 0, outT: 0, nearT: 0 };
+    // outT / nearT / nearFreeT: real seconds out on the lane / with somebody within 8 m / that, outside an encounter (soak rates)
+    this.stats = { remarks: 0, stares: 0, blocks: 0, follows: 0, favours: 0, favoursDone: 0, weather: 0, shop: 0, events: 0, asides: 0, lines: 0, outT: 0, nearT: 0, nearFreeT: 0 };
     this.said = new Set(); this.saidDay = -1; // lines said today (no line twice in a game day)
     this.accT = 0;
     const ev = game.events;
@@ -177,7 +177,7 @@ export class Ambient {
     if (!out) { if (this.followers.length) this.endFollow(); return; }
     const L0 = this.people();
     this.stats.outT += acc;
-    if (L0.some((p) => Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) < 8)) this.stats.nearT += acc;
+    if (L0.some((p) => Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) < 8)) { this.stats.nearT += acc; if (!this.sys.active) this.stats.nearFreeT += acc; }
     const enc = !!this.sys.active;
     // staring at someone close, or standing in their way
     const cam = g.camera;

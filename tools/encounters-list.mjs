@@ -58,8 +58,8 @@ lines.push('='.repeat(118), 'AMBIENT: PEOPLE ON THE STREET TALKING TO YOU (src/l
   '  - a favour: somebody waves you over (the time, directions, the bus, the bathhouse, the post, a straight collar...),',
   '    a floating reply, thanks, a little XP',
   '  - you play your own machine or restock one with people watching: they comment',
-  '  - plus the street\'s own greetings by the hour (src/people/aware.js). With people near, about one of these every 40-60 s',
-  '    (Normal); no line is said twice in a game day.',
+  '  - with people near, one of the lines above about every 40-60 s at Normal (they share one gap, so they never bunch up);',
+  '    no line is said twice in a game day. On top of that, the street\'s own hellos and nods by the hour (src/people/aware.js).',
   '');
 mkdirSync('shots/encounters', { recursive: true });
 writeFileSync('shots/encounters/LIST.txt', lines.join('\n') + '\n');

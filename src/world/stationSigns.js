@@ -507,10 +507,11 @@ export function excavatorDecal(o = {}) {
 }
 /** Its model plate further back on the flank (over the old maker's number): TS25 in orange on black vinyl, 2.5t. */
 export function excavatorPlate(o = {}) {
-  return signPlane(0.3, 0.16, 256, (g, W, H) => {
+  return signPlane(0.3, 0.22, 256, (g, W, H) => {
     rect(g, 0, 0, W, H, '#1c1a18'); rect(g, 0, 0, W, 1, '#34302a');
-    drawGgd(g, 'TS25', 5, 5, { s: 1, col: '#f2b13a' });
-    txt(g, '2.5t', 5, 25, { s: 1, col: '#f2ead8' });
+    drawGgd(g, 'TS25', 5, 6, { s: 1, col: '#f2b13a' });
+    txt(g, '2.5t', 5, 28, { s: 1, col: '#f2ead8' });
+    rect(g, 5, H - 9, W - 10, 2, '#c8302a');
     const r = rng(173);
     for (let i = 0; i < 12; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * H); rect(g, x, y, 1 + Math.floor(r() * 2), 1, r() < 0.6 ? '#c8642a' : '#5a5650'); }
     for (const [x, y] of [[0, H - 2], [W - 3, 0]]) rect(g, x, y, 3, 2, '#c8642a');

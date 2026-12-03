@@ -2,7 +2,8 @@
 // lowpix wood, art/lowpix/world_arch/_src/trees.py) becomes a set of puffs under Hoot Hollow-style leaf cards (fluffy,
 // lobed, sprigs poking out, bent normals, a leafy inner hull), in the species' own hand-pixelled cells, turning with
 // the seasons. Two levels of detail per kind: near (full cards and sprigs) and far (fewer, bigger cards, no sprigs);
-// every tree instance moves between them by its distance from the camera (natureLod, a few times a second).
+// every tree instance moves between them by its distance from the camera (a few times a second), and crowns past
+// the fog are not drawn at all.
 //
 //   crownGeometry(kind, lod)              -> BufferGeometry | null (cached; model units = metres at s = 1)
 //   crownInstances(kind, parent, list, o) -> [near?, far] InstancedMeshes (o: { cast, lod: 1 = far only })
@@ -16,25 +17,34 @@ const LOOK = {
   keyaki: { cell: LEAF.keyaki, size: 0.68, cover: 2.6, dark: 0.55, tint: [1, 1, 0.98] },
   sakura: { cell: LEAF.sakura, size: 0.56, cover: 3.1, dark: 0.55, tint: [1, 1, 1] },
   kaki: { cell: LEAF.kaki, size: 0.6, cover: 2.6, dark: 0.55, tint: [1, 1, 1] },
-  pine: { cell: LEAF.kuromatsu, size: 0.62, cover: 2.8, dark: 0.5, tint: [1, 1, 1] },
+  // black pine: flat cloud-pruned pads of upright needle tufts with sky between the tiers
+  pine: { cell: LEAF.kuromatsu, size: 0.36, cover: 2.0, dark: 0.68, tint: [1.08, 1.12, 1], pads: true },
+  // weeping willow (on the sakura's wood: a short stout trunk, wide limbs): a light dome with curtains of strands
+  yanagi: { cell: LEAF.yanagi, size: 0.6, cover: 1.1, dark: 0.7, tint: [1.1, 1.12, 0.95], crown: 'sakura', weep: { w: 0.62, h: 1.05, n: 0.8, floor: 0.75 } },
 };
+/** the lowpix wood each kind stands on (a kind without its own wood borrows one) */
+export const WOOD = { yanagi: 'sakura' };
 
 const GEO = new Map();
 export function crownGeometry(kind, lod = 0) {
   const key = kind + ':' + lod;
   if (GEO.has(key)) return GEO.get(key);
-  const c = CROWNS[kind], L = LOOK[kind];
+  const L = LOOK[kind], c = L && CROWNS[L.crown ?? kind];
   if (!c || !L) return null;
   const puffs = c.clumps.map(([x, y, z, rx, ry, rz]) => {
     const r = (rx + rz) / 2;
-    // the pine's pads: flat, but thick enough to read as a tuft of needles from below
-    return { x, y, z, r, sy: kind === 'pine' ? Math.max(0.5, ry / r) : ry / r };
+    // the pine's pads: flat discs, a little smaller than the wood's clumps so sky shows between the tiers; the
+    // willow's dome sits a little higher and narrower (the curtains make the width)
+    if (L.pads) return { x, y: y + 0.05, z, r: r * 0.86, sy: 0.3 };
+    if (L.weep) return { x: x * 0.85, y: y + 0.35, z: z * 0.85, r: r * 0.8, sy: ry / r };
+    return { x, y, z, r, sy: ry / r };
   });
   const far = lod > 0;
   const g = canopy(puffs, {
     seed: kind.length * 31 + 7, cells: [L.cell], size: L.size * (far ? 1.75 : 1), cover: L.cover * (far ? 0.42 : 1),
-    depthDark: L.dark, tint: L.tint, sprigs: !far, core: false, sway: 0.02, flutter: kind === 'pine' ? 0.4 : 1,
-    floor: kind === 'pine' ? undefined : Math.min(...c.clumps.map((k) => k[1] - k[4] * 0.6)),
+    depthDark: L.dark, tint: L.tint, sprigs: !far && !L.pads, core: false, sway: 0.02, flutter: L.pads ? 0.4 : L.weep ? 1.6 : 1,
+    floor: L.pads ? undefined : Math.min(...c.clumps.map((k) => k[1] - k[4] * 0.6)), pads: L.pads,
+    weep: L.weep && (far ? { ...L.weep, w: L.weep.w * 1.6, h: L.weep.h * 1.5, n: 0.7 } : L.weep),
   });
   GEO.set(key, g);
   return g;
@@ -45,6 +55,8 @@ const SETS = [];
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 /** how far (m) a crown stays at full detail, by quality preset */
 const NEAR = { verylow: 14, low: 20, medium: 30, high: 42, ultra: 56 };
+/** past this (m) a crown is not drawn at all: the scene's fog has swallowed it (Game.js: fog 25 .. 110 m) */
+const CULL = 118;
 
 function makeIM(kind, lod, list, cast) {
   const geo = crownGeometry(kind, lod);
@@ -93,12 +105,13 @@ onNature((game, dt, cam) => {
     let changed = S.dirty;
     for (let i = 0; i < S.mats.length; i++) {
       _w.setFromMatrixPosition(S.mats[i]).applyMatrix4(S.parent.matrixWorld);
-      const a = _w.distanceTo(cam.position) - 5 * S.sc[i] < nearD ? 1 : 0;
+      const d = _w.distanceTo(cam.position) - 5 * S.sc[i];
+      const a = d < nearD ? 1 : d < CULL ? 0 : 2; // (2: past the fog, not drawn at all)
       if (a !== S.assign[i]) { S.assign[i] = a; changed = true; }
     }
     if (!changed) continue;
     let ni = 0, fi = 0;
-    for (let i = 0; i < S.mats.length; i++) if (S.assign[i]) S.near.setMatrixAt(ni++, S.mats[i]); else S.far.setMatrixAt(fi++, S.mats[i]);
+    for (let i = 0; i < S.mats.length; i++) if (S.assign[i] === 1) S.near.setMatrixAt(ni++, S.mats[i]); else if (S.assign[i] === 0) S.far.setMatrixAt(fi++, S.mats[i]);
     S.near.count = ni; S.far.count = fi;
     S.near.instanceMatrix.needsUpdate = true; S.far.instanceMatrix.needsUpdate = true;
     S.near.visible = ni > 0; S.far.visible = fi > 0;

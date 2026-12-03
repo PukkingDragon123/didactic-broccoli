@@ -1,0 +1,57 @@
+{
+ "id": "dc_covered_car",
+ "src": "polyhaven:covered_car",
+ "credit": {
+  "title": "Covered Car",
+  "author": "MP",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/covered_car",
+  "site": "Poly Haven"
+ },
+ "tris": 5993,
+ "tex": 1024,
+ "size": [
+  1.791,
+  1.411,
+  4.374
+ ],
+ "colours": 25559,
+ "palette": {
+  "m0": [
+   "#08090a",
+   "#181b1c",
+   "#2b2c2c",
+   "#808080",
+   "#d5d5d5"
+  ],
+  "m1": [
+   "#1e1210",
+   "#563d35",
+   "#89705e",
+   "#b7ada0",
+   "#e6e4e1"
+  ],
+  "m2": [
+   "#0e0b0a",
+   "#27231f",
+   "#3e3c37",
+   "#8a8a88",
+   "#d8d8d8"
+  ],
+  "m3": [
+   "#140809",
+   "#3a1e1a",
+   "#5d3c2f",
+   "#af8d71",
+   "#e2dcd2"
+  ],
+  "m4": [
+   "#140e0e",
+   "#3a302d",
+   "#5c544f",
+   "#9c9a97",
+   "#dddddd"
+  ]
+ },
+ "warnings": []
+}

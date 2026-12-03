@@ -72,7 +72,7 @@ export function buildExcavator(x, z, ry = 0) {
     d.position.set(0.806 * side, 1.12, -1.56); d.rotation.y = side * Math.PI / 2;
     root.add(d);
     const p = excavatorPlate(); // (over the source's own model number)
-    p.position.set(0.806 * side, 0.86, -1.8); p.rotation.y = side * Math.PI / 2;
+    p.position.set(0.806 * side, 0.82, -1.79); p.rotation.y = side * Math.PI / 2;
     root.add(p);
   }
   const apply = () => { boom.rotation.x = cur.b; stick.rotation.x = cur.s; };

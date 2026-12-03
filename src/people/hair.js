@@ -211,10 +211,10 @@ export function hairSegments(spec, P, J) {
       // sinks into the slicked shell over the crown. Sections: [z past the hairline, top, underside, half width] (metres
       // for a 1.8 m man, scaled by the head unit)
       const zf = head.at(0, P.hairY, 0)[2], u = hu / 0.2535, y0 = P.hairY;
-      const R = [[-0.16, 0.012, 0.01, 0.001], [-0.15, 0.035, -0.01, 0.03], [-0.11, 0.058, -0.015, 0.05], [-0.06, 0.078, -0.02, 0.066], [-0.02, 0.09, -0.02, 0.079], [0.012, 0.097, -0.004, 0.08],
-        [0.032, 0.099, 0.01, 0.076], [0.046, 0.095, 0.022, 0.069], [0.056, 0.086, 0.034, 0.058], [0.062, 0.074, 0.046, 0.042], [0.065, 0.064, 0.056, 0.02], [0.0655, 0.0605, 0.0595, 0.001]]; // (closed to a point)
+      const R = [[-0.16, 0.011, 0.011, 0], [-0.15, 0.035, -0.01, 0.03], [-0.11, 0.058, -0.015, 0.05], [-0.06, 0.078, -0.02, 0.066], [-0.02, 0.09, -0.02, 0.079], [0.012, 0.097, -0.004, 0.08],
+        [0.032, 0.099, 0.01, 0.076], [0.046, 0.095, 0.022, 0.069], [0.056, 0.086, 0.034, 0.058], [0.062, 0.074, 0.046, 0.042], [0.065, 0.064, 0.056, 0.02], [0.0655, 0.06, 0.06, 0]]; // (both ends closed to a point: zero rings, skipped as degenerate)
       // (the section is a crest: full width at its base, narrowing over the top, so from the front it's a rounded wave, not a loaf)
-      const path = R.map(([z, top, bot, hx]) => { const hz = (top - bot) / 2 * u; return { c: [0, y0 + (top + bot) / 2 * u, zf + z * u], s: { hx: hx * u, hzF: hz, hzB: hz, p: 2.6, pB: 3.2, mod: (x, zz) => [zz > 0 ? -x * 0.3 * (zz / hz) ** 1.6 : 0, 0] }, w: W1('head') }; });
+      const path = R.map(([z, top, bot, hx]) => { const hz = (top - bot) / 2 * u; return { c: [0, y0 + (top + bot) / 2 * u, zf + z * u], s: { hx: hx * u, hzF: hz, hzB: hz, p: 2.6, pB: 3.2, mod: (x, zz) => [zz > 0 && hz > 0 ? -x * 0.3 * (zz / hz) ** 1.6 : 0, 0] }, w: W1('head') }; });
       S.push(ptubeH({ part: 'quiff', mat: 'hair', N: 12, lodMinN: 12, dens: 1.0, meta: { kind: 'quiff', seed, regent: true } }, path, [0, 1, 0]));
     } else if (st === 'pompadour') {
       // a towering roll of hair over the brow, combed up and jutting forward like a ship's prow (a loft across the head)

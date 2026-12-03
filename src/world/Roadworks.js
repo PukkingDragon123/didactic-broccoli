@@ -397,15 +397,15 @@ export function buildRoadworks(game, station) {
   // folding chair, the kettle and mugs on a shelf, the fan, helmets on the coat rail's hooks, the schedule on the wall;
   // the company's board over the door outside
   {
-    const F = 0.321, DESK = F + 0.72, SHELF = 1.72;
-    lp('room_desk', 41.55, F, 0.91, { ry: 0 }, siteDeep);
-    lp('phone_rotary', 41.2, DESK, 0.86, { ry: 0.35 }, siteDeep);
-    lp('room_mug', 41.86, DESK, 1.02, { ry: 1.2 }, siteDeep);
-    lp('chair_folding', 41.48, F, 1.62, { ry: PI - 0.25 }, siteDeep);
+    const F = 0.321, DESK = F + 0.74, SHELF = 1.72;
+    lp('desk_office', 41.735, F, 1.36, { ry: -PI / 2, size: [1.6, 0.74, 0.76], fit: 'stretch' }, siteDeep); // (the grey steel desk, along the right wall)
+    lp('phone_rotary', 41.72, DESK, 0.84, { ry: -PI / 2 + 0.35 }, siteDeep);
+    lp('room_mug', 41.6, DESK, 1.48, { ry: 1.2 }, siteDeep);
+    lp('chair_folding', 40.98, F, 1.52, { ry: PI / 2 - 0.2 }, siteDeep);
     lp('shelf_wall', 41.995, SHELF, 1.62, { ry: -PI / 2 }, siteDeep);
     lp('kettle_electric', 41.98, SHELF + 0.15, 1.92, { ry: -PI / 2 }, siteDeep);
     for (const [z, ry] of [[1.5, 0.4], [1.38, -0.9]]) lp('room_mug', 41.99, SHELF + 0.15, z, { ry }, siteDeep);
-    lp('fan_floor', 41.72, F, 2.4, { ry: -2.2 }, siteDeep);
+    lp('fan_floor', 40.86, F, 2.34, { ry: -PI / 2 - 0.6 }, siteDeep);
     for (const [x, ry] of [[38.868, 0.12], [39.14, -0.1]]) lp('helmet', x, 1.872, 2.6, { ry }, siteDeep);
     const cal = SG.wallCalendar(); cal.position.set(41.3, 1.66, 0.5575); siteDeep.add(cal);
     const sch = SG.scheduleBoard(); sch.position.set(38.7395, 1.66, 1.62); sch.rotation.y = PI / 2; siteDeep.add(sch);

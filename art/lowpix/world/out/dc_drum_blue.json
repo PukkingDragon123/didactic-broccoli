@@ -1,0 +1,57 @@
+{
+ "id": "dc_drum_blue",
+ "src": "polyhaven:barrel_03",
+ "credit": {
+  "title": "Barrel 03",
+  "author": "Serhii Khromov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/barrel_03",
+  "site": "Poly Haven"
+ },
+ "tris": 1164,
+ "tex": 512,
+ "size": [
+  0.634,
+  0.93,
+  0.639
+ ],
+ "colours": 23623,
+ "palette": {
+  "m0": [
+   "#0b0c14",
+   "#22293a",
+   "#3d4b5d",
+   "#8398a5",
+   "#d8dddf"
+  ],
+  "m1": [
+   "#0a0c19",
+   "#222d48",
+   "#3d5673",
+   "#81a1b5",
+   "#d7e2e5"
+  ],
+  "m2": [
+   "#161825",
+   "#48526a",
+   "#8593a3",
+   "#b9c0c5",
+   "#e9eaea"
+  ],
+  "m3": [
+   "#0a0c16",
+   "#222a40",
+   "#3c4f66",
+   "#819cac",
+   "#d7dfe2"
+  ],
+  "m4": [
+   "#0e0e13",
+   "#2c2f38",
+   "#4d5259",
+   "#95989a",
+   "#dddddd"
+  ]
+ },
+ "warnings": []
+}

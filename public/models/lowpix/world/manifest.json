@@ -2155,6 +2155,24 @@
   ],
   "bytes": 103636
  },
+ "dc_pot_enamel": {
+  "id": "dc_pot_enamel",
+  "name": "Pot Enamel 01",
+  "src": "polyhaven:pot_enamel_01",
+  "title": "Pot Enamel 01",
+  "author": "Kuutti Siitonen",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/pot_enamel_01",
+  "site": "Poly Haven",
+  "tris": 1499,
+  "tex": 512,
+  "size": [
+   0.26,
+   0.178,
+   0.181
+  ],
+  "bytes": 167196
+ },
  "desk_lamp": {
   "id": "desk_lamp",
   "name": "Desk Lamp Arm 01",

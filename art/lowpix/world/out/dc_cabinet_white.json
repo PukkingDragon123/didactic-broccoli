@@ -1,0 +1,57 @@
+{
+ "id": "dc_cabinet_white",
+ "src": "polyhaven:painted_wooden_cabinet",
+ "credit": {
+  "title": "Painted Wooden Cabinet",
+  "author": "Kirill Sannikov",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/painted_wooden_cabinet",
+  "site": "Poly Haven"
+ },
+ "tris": 1999,
+ "tex": 1024,
+ "size": [
+  1.195,
+  1.182,
+  0.617
+ ],
+ "colours": 44794,
+ "palette": {
+  "m0": [
+   "#060403",
+   "#110d0b",
+   "#1b1713",
+   "#827965",
+   "#d4d3cd"
+  ],
+  "m1": [
+   "#0c0605",
+   "#221611",
+   "#37291e",
+   "#9f8660",
+   "#ddd9cc"
+  ],
+  "m2": [
+   "#191512",
+   "#484239",
+   "#736f65",
+   "#a8a8a5",
+   "#e2e2e2"
+  ],
+  "m3": [
+   "#160a09",
+   "#40251c",
+   "#674833",
+   "#b39975",
+   "#e4dfd3"
+  ],
+  "m4": [
+   "#2b251e",
+   "#7b7460",
+   "#bcbbb1",
+   "#d5d5d2",
+   "#f0f0f0"
+  ]
+ },
+ "warnings": []
+}

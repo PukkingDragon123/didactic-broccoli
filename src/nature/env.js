@@ -32,6 +32,7 @@ export const NATURE = {
   /** 0..1 how many wildflowers are in bloom; 0..1 fallen leaves in the short grass */
   uBloom: { value: 1 },
   uLitter: { value: 0 },
+  uPetal: { value: 0 }, // (cherry petals falling: the end of the sakura's bloom)
   /** grass colour for the season (fresh in spring, straw in winter) */
   uGTint: { value: new THREE.Color(1, 1, 1) },
 };
@@ -45,6 +46,8 @@ const PHENO = {
   // the persimmons hang on into the new year, then the birds have them: bare until the leaves come in April
   kaki: [[20, 3], [40, 4], [78, 4], [96, 2], [128, 2], [145, 0], [285, 0], [304, 1], [334, 1], [348, 3]],
   pine: [[45, 3], [62, 0], [96, 0], [106, 2], [134, 2], [150, 0], [292, 0], [306, 1], [330, 1], [346, 3]],
+  // the willow is the first green of the year by the river (lime with catkins in March) and the last to yellow
+  yanagi: [[44, 3], [62, 2], [112, 2], [130, 0], [304, 0], [322, 1], [342, 1], [356, 3]],
 };
 export function seasonRows(kind, doy) {
   const K = PHENO[kind];
@@ -107,6 +110,7 @@ export function natureTick(game, dt) {
     const d = state.doy;
     NATURE.uBloom.value = d < 70 ? 0.1 : d < 100 ? 0.1 + (d - 70) / 30 * 0.9 : d < 280 ? 1 : d < 320 ? 1 - (d - 280) / 40 * 0.8 : 0.2;
     NATURE.uLitter.value = d > 300 && d < 350 ? Math.sin((d - 300) / 50 * Math.PI) : d >= 350 || d < 40 ? 0.25 : 0;
+    NATURE.uPetal.value = d > 86 && d < 122 ? Math.sin((d - 86) / 36 * Math.PI) : 0;
     _c.setRGB(1, 1, 1);
     if (d >= 330 || d < 60) _c.setRGB(1.12, 1.0, 0.7); // winter: korai-shiba goes straw
     else if (d < 100) _c.lerpColors(new THREE.Color(1.12, 1.0, 0.7), new THREE.Color(1, 1.04, 0.9), (d - 60) / 40);

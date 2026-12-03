@@ -2920,6 +2920,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Plastic Crate 02 by Fabi_G (https://polyhaven.com/a/plastic_crate_02), CC0 1.0. Shipped as `models/lowpix/world/crate_plastic2.glb`
 - Plastic Jerrycan by Ulan Cabanilla (https://polyhaven.com/a/plastic_jerrycan), CC0 1.0. Shipped as `models/lowpix/world/jerrycan_plastic.glb`
 - Plastic Thermos by PierreB3D (https://polyhaven.com/a/plastic_thermos), CC0 1.0. Shipped as `models/lowpix/world/thermos.glb`
+- Pot Enamel 01 by Kuutti Siitonen (https://polyhaven.com/a/pot_enamel_01), CC0 1.0. Shipped as `models/lowpix/world/dc_pot_enamel.glb`
 - Potted Plant 01 by Rico Cilliers (https://polyhaven.com/a/potted_plant_01), CC0 1.0. Shipped as `models/lowpix/world/plant_pot1.glb`
 - Potted Plant 02 by Rico Cilliers (https://polyhaven.com/a/potted_plant_02), CC0 1.0. Shipped as `models/lowpix/world/plant_pot2.glb`
 - Potted Plant 04 by James Ray Cock (https://polyhaven.com/a/potted_plant_04), CC0 1.0. Shipped as `models/lowpix/world/plant_pot4.glb`
@@ -3114,7 +3115,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Japanese Pudding by Citrus (https://sketchfab.com/3d-models/japanese-pudding-2fe0451867b5422980b02064ed3efdb0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/food_purin.glb`
 - Japanese rabit Mask 07 by Delzaar Studio (https://sketchfab.com/3d-models/japanese-rabit-mask-07-7ef13932521b49d9b7e79544b9b98bd5), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_usagi_mask.glb`
 - Japanese Ramen by Senkinsky (https://sketchfab.com/3d-models/japanese-ramen-f65a8eab51794fbc8c7941101a354a54), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/food_ramen.glb`
-- Japanese shrine - Bridge by Levi Walker (https://sketchfab.com/3d-models/japanese-shrine-bridge-9438c757827c4f2e9652c15e7f601d96), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_bridge.glb` (converted to lowpix; the red repainted as worn vermilion lacquer)
+- Japanese shrine - Bridge by Levi Walker (https://sketchfab.com/3d-models/japanese-shrine-bridge-9438c757827c4f2e9652c15e7f601d96), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_bridge.glb`
 - Japanese snack Dango handpainted by Bunkichi80 (https://sketchfab.com/3d-models/japanese-snack-dango-handpainted-69adfebb75c3409c99e4d3a914b27764), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/dango.glb`
 - Japanese Stone Lantern by Sahir Virmani (https://sketchfab.com/3d-models/japanese-stone-lantern-e0417d1e05984727a50f9ab1451d162d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_lantern.glb`
 - Japanese Stone Lantern by Sahir Virmani (https://sketchfab.com/3d-models/japanese-stone-lantern-e0417d1e05984727a50f9ab1451d162d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/stone_lantern.glb`

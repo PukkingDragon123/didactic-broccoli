@@ -5,7 +5,7 @@
 // (wildflowers go over and seed, leaves gather in the lawn in late autumn, korai-shiba goes straw in winter) and is
 // lit by the game's own lights (a patched MeshLambertMaterial: sun shadows, the sky's hemisphere light, fog).
 // Quality: the chunks hold a shuffled full-density field; each preset draws a share of it (q=verylow none) out to its
-// own distance, where the blades sink into the ground instead of popping.
+// own distance, thinning chunk by chunk with distance, where the blades sink into the ground instead of popping.
 //
 //   makeGrass(items, o) -> Group     items: [{ x, y, z, rot, size, cell, tint }], o: { chunk (m), name }
 //   scatterGrass(o) -> items         fill an area: { x0, x1, z0, z1, density (clumps/m2), at(x, z) -> weight 0..1 |
@@ -204,9 +204,11 @@ onNature((game, dt, cam) => {
     for (const m of f.children) {
       const g = m.geometry, s = g.boundingSphere;
       _c.copy(s.center).applyMatrix4(m.matrixWorld);
-      const near = share > 0 && _c.distanceTo(cam.position) < far + s.radius;
+      const d = _c.distanceTo(cam.position), near = share > 0 && d < far + s.radius;
       m.visible = near;
-      if (near) g.instanceCount = Math.max(1, Math.round(m.userData.full * share));
+      // thinner with distance (the blades sink there anyway): full within 40% of the reach, down to 40% at its end
+      const dk = Math.max(0.4, 1 - Math.max(0, d - s.radius * 0.5 - far * 0.4) / (far * 0.6) * 0.6);
+      if (near) g.instanceCount = Math.max(1, Math.round(m.userData.full * share * dk));
     }
   }
 });

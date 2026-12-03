@@ -1,0 +1,57 @@
+{
+ "id": "dc_bin_lidded",
+ "src": "polyhaven:plastic_container",
+ "credit": {
+  "title": "Plastic Container",
+  "author": "PierreB3D",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/plastic_container",
+  "site": "Poly Haven"
+ },
+ "tris": 1446,
+ "tex": 512,
+ "size": [
+  0.889,
+  0.43,
+  0.628
+ ],
+ "colours": 4874,
+ "palette": {
+  "m0": [
+   "#0c0b09",
+   "#21211e",
+   "#353534",
+   "#868686",
+   "#d7d7d7"
+  ],
+  "m1": [
+   "#250b13",
+   "#6b232f",
+   "#ac4241",
+   "#ce988c",
+   "#ede1da"
+  ],
+  "m2": [
+   "#231a11",
+   "#665537",
+   "#a29665",
+   "#c3c3a6",
+   "#eaeae3"
+  ],
+  "m3": [
+   "#230c13",
+   "#662831",
+   "#a44b49",
+   "#c89c92",
+   "#ebe1dc"
+  ],
+  "m4": [
+   "#281a0e",
+   "#755a2f",
+   "#b5a25c",
+   "#cfcda1",
+   "#eeeee1"
+  ]
+ },
+ "warnings": []
+}

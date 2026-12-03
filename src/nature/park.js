@@ -1,8 +1,9 @@
 // The children's park, the villa's front garden and the vacant lot in the nature kit (src/world/Park.js calls these):
-// the park's masa-do keeps its worn paths and play areas, and the quiet edges turn to lawn with the lane's weeds in
-// flower (korai-shiba, clover, dandelions, fleabane, speedwell, henbit, violets), fallen leaves and moss gathering in
-// the shady corner under the keyaki, ferns at the wall's foot, azalea and boxwood shrubs in the corners and the back
-// gardens, tall weeds along the fences. The vacant lot goes to seed: foxtail, silver grass, fleabane over bare earth.
+// the park is a lush lawn (layered like Hoot Hollow's glade: korai-shiba and taller tufts, clover, dandelions,
+// fleabane, speedwell, henbit, violets) round masa-do play areas and trodden earth paths, weeds in the gravel's cracks,
+// tall weeds and foxtails along the fences and walls, fallen leaves and moss in the shady corner under the keyaki, ferns
+// at the wall's foot, azalea and boxwood shrubs in the corners and the back gardens. The vacant lot goes to seed:
+// foxtail, silver grass, fleabane over bare earth.
 //
 //   parkGround(material)          the park's dirt with the lawn / litter / moss mask (src/nature/ground.js)
 //   lawnGround(material)          lawn everywhere (the villa's garden, the vacant lot's weeds)
@@ -53,20 +54,28 @@ function keepOut(x, z) {
   return k;
 }
 function lawnAt(x, z) {
-  // the park's lawns: the strips along the warehouse, the south fence and the railway wall, the corner by the bars,
-  // the planting strip under the north fence, the back gardens behind it
-  let l = Math.max(
-    rect(x, z, 11.4, 13.7, -17.8, -6.3, 0.45, 1),
-    rect(x, z, 11.4, 20.3, -17.8, -16.15, 0.4, 2),
-    rect(x, z, 24.2, 25.8, -17.8, -8.9, 0.35, 3),
-    rect(x, z, 22.9, 25.8, -17.8, -15.3, 0.4, 4),
-    rect(x, z, 16.5, 22.9, -6.85, -5.75, 0.3, 5),
-    rect(x, z, 16.6, 26.2, -5.75, -3.1, 0.3, 6) * (0.75 + 0.25 * noise2(x * 0.9, z * 0.9)),
-  );
-  // threadbare where children cut the corners
-  l *= 1 - 0.85 * keepOut(x, z);
-  l *= 0.82 + 0.3 * noise2(x * 2.3 + 7, z * 2.3);
+  // the park is lawn now (the owner: lush, like Hoot Hollow's glade): everywhere inside the fences and in the back
+  // gardens, except the play areas, the benches' fronts and the trodden paths, which stay masa-do with ragged edges
+  let l = Math.max(rect(x, z, 11.45, 26.0, -17.75, -5.85, 0.3, 1), rect(x, z, 16.6, 26.2, -5.75, -3.1, 0.3, 6) * (0.75 + 0.25 * noise2(x * 0.9, z * 0.9)));
+  // threadbare where children run and cut the corners
+  l *= 1 - keepOut(x, z);
+  l *= 0.85 + 0.3 * noise2(x * 2.3 + 7, z * 2.3);
   return sat(l);
+}
+/** the trodden paths and the scuffed earth under the bars (Park.js used to lay flat dark planes there) */
+const BAR_PITS = [[20.675, -16.8], [21.625, -16.8], [22.575, -16.8]];
+function wornAt(x, z) {
+  let k = 0;
+  // the paths: worn down the middle, frayed into the lawn at the sides and ends (never a ruled strip)
+  for (const [cx, cz, w, d, r] of WORN) k = Math.max(k, orect(x, z, cx, cz, w * (0.55 + 0.4 * noise2(x * 0.9 + cx, z * 0.9)), d * 0.88, r, 0.7));
+  // under the bars: scuffed hollows where feet land, round and lopsided, spilling a little toward the park
+  for (const [cx, cz] of BAR_PITS) k = Math.max(k, disc(x, z, cx, cz + 0.08, 0.34 + 0.12 * noise2(x * 2.1 + cx, z * 2.1), 0.45, cx * 3));
+  return sat(k * (0.6 + 0.7 * noise2(x * 3.3, z * 3.3)) - 0.08);
+}
+/** the edges where the mower never goes: fence feet, the warehouse wall, the railway wall, the north fence */
+function edgeAt(x, z) {
+  return Math.max(rect(x, z, 11.45, 11.85, -17.7, -6.0, 0.15), rect(x, z, 11.5, 25.9, -17.75, -17.32, 0.15), rect(x, z, 25.5, 25.9, -17.7, -8.8, 0.15),
+    rect(x, z, 16.6, 25.9, -6.1, -5.8, 0.12), rect(x, z, 11.45, 16.55, -6.05, -5.85, 0.1) * 0.6);
 }
 const KEYAKI = [12.75, -15.9];
 function parkPaint(x, z) {
@@ -77,8 +86,8 @@ function parkPaint(x, z) {
   const litter = sat(Math.max(tree * 0.85, corners) - 0.15);
   // moss in the damp shade at the warehouse's foot and round the keyaki's roots
   const moss = sat(Math.max(rect(x, z, 11.4, 11.85, -17.8, -7.5, 0.25, 15), disc(x, z, KEYAKI[0], KEYAKI[1], 0.75, 0.3, 16), rect(x, z, 11.4, 12.2, -17.8, -17.0, 0.3, 17)) * (0.5 + 0.7 * noise2(x * 3.1, z * 3.1)));
-  // the back gardens' bare patches
-  const earth = rect(x, z, 16.6, 26.2, -5.7, -3.2, 0.3, 18) * sat((noise2(x * 0.8 + 4, z * 0.8) - 0.55) * 4);
+  // the back gardens' bare patches, the trodden paths, the scuffed pits under the bars
+  const earth = Math.max(rect(x, z, 16.6, 26.2, -5.7, -3.2, 0.3, 18) * sat((noise2(x * 0.8 + 4, z * 0.8) - 0.55) * 4), wornAt(x, z));
   return [lawn, litter, moss, earth];
 }
 let PARK_MASK = null;
@@ -87,8 +96,9 @@ export function parkGround(m) { return natureGround(m, parkMask()); }
 export function lawnGround(m) { return natureGround(m, null); }
 
 // ------------------------------------------------------------------ dressing
-const LAWN_CELLS = [[FG.short, 7], [FG.mid, 2.2], [FG.trefoil, 1.4], [FG.clover, 0.7], [FG.dandelion, 0.45], [FG.speedwell, 0.6], [FG.henbit, 0.4], [FG.sorrel, 0.35], [FG.plantain, 0.35], [FG.fleabane, 0.2], [FG.violet, 0.18], [FG.purse, 0.15]];
-const EDGE_CELLS = [[FG.mid, 4], [FG.tall, 1.5], [FG.plantain, 1], [FG.dandelion, 0.8], [FG.foxtail, 0.6], [FG.fleabane, 0.5], [FG.purse, 0.5], [FG.horsetail, 0.4], [FG.clock, 0.3]];
+const LAWN_CELLS = [[FG.short, 5], [FG.mid, 3.4], [FG.tall, 0.5], [FG.trefoil, 1.4], [FG.clover, 0.7], [FG.dandelion, 0.45], [FG.speedwell, 0.6], [FG.henbit, 0.4], [FG.sorrel, 0.35], [FG.plantain, 0.35], [FG.fleabane, 0.2], [FG.violet, 0.18], [FG.purse, 0.15]];
+const EDGE_CELLS = [[FG.mid, 3], [FG.tall, 2.6], [FG.plantain, 1], [FG.dandelion, 0.8], [FG.foxtail, 1.6], [FG.susuki, 0.3], [FG.fleabane, 0.5], [FG.purse, 0.5], [FG.horsetail, 0.4], [FG.clock, 0.3]];
+const CRACK_CELLS = [FG.short, FG.plantain, FG.purse, FG.clover, FG.short, FG.dandelion, FG.trefoil];
 const LOT_CELLS = [[FG.mid, 3], [FG.tall, 2.5], [FG.dry, 1.6], [FG.foxtail, 1.6], [FG.fleabane, 1.1], [FG.susuki, 0.5], [FG.purse, 0.6], [FG.dandelion, 0.5], [FG.clock, 0.4], [FG.horsetail, 0.4], [FG.plantain, 0.6]];
 
 export function dressPark(t, P, mats) {
@@ -97,13 +107,22 @@ export function dressPark(t, P, mats) {
   const pl = t.game.player;
   // ---- grass: the lawns, the weeds along the fences and walls, the villa's garden, the vacant lot
   const items = scatterGrass({
-    x0: 11.45, x1: 26.1, z0: -17.75, z1: -3.1, density: 64, seed: 3, cells: LAWN_CELLS, size: [0.2, 0.32],
+    x0: 11.45, x1: 26.1, z0: -17.75, z1: -3.1, density: 104, seed: 3, cells: LAWN_CELLS, size: [0.26, 0.44],
     at: (x, z) => {
+      const ko = keepOut(x, z);
+      // fence feet, wall feet and posts: tall weeds and foxtails where the mower never goes
+      const edge = edgeAt(x, z);
+      if (edge > 0.3 && ko < 0.5) return { w: 0.6 + edge * 0.4, cell: pickEdge(x, z), size: 0.36 + 0.26 * noise2(x * 5, z * 5) };
       const l = lawnAt(x, z);
-      if (l > 0.35) return l;
-      // fence feet, wall feet and posts: taller weeds where the mower never goes
-      const edge = Math.max(rect(x, z, 11.45, 11.8, -17.7, -6.0, 0.15), rect(x, z, 11.5, 25.7, -17.7, -17.35, 0.15), rect(x, z, 25.35, 25.7, -17.7, -8.8, 0.15), rect(x, z, 16.6, 22.9, -6.0, -5.75, 0.12));
-      return edge > 0.3 && keepOut(x, z) < 0.4 ? { w: edge * 0.7, cell: pickEdge(x, z), size: 0.28 + 0.14 * noise2(x * 5, z * 5) } : 0;
+      if (l > 0.35) {
+        // the lawn's layers: tall tufts drifting through it, thicker toward the quiet corners
+        const tall = noise2(x * 0.6 + 11, z * 0.6);
+        return tall > 0.64 ? { w: l, cell: noise2(x * 6, z * 6) > 0.55 ? FG.tall : undefined, size: 0.42 + 0.2 * noise2(x * 7, z * 7) } : l;
+      }
+      // the masa-do: a few weeds in the cracks and along its ragged edges, none in the sandbox or on the paths
+      if (rect(x, z, 13.2, 16.6, -10.8, -7.5, 0.05) > 0.5 || wornAt(x, z) > 0.4) return 0;
+      const rim = l > 0.05 ? 0.35 : noise2(x * 2.6, z * 2.6) > 0.72 ? 0.12 : 0.025;
+      return { w: rim, cell: CRACK_CELLS[Math.floor(noise2(x * 9.1, z * 9.1) * CRACK_CELLS.length) % CRACK_CELLS.length], size: 0.16 + 0.1 * noise2(x * 5, z * 5) };
     },
   });
   // under the keyaki: shade grass and leaves, thinner
@@ -114,12 +133,12 @@ export function dressPark(t, P, mats) {
   }
   // the villa's front garden: a kept lawn, edged
   items.push(...scatterGrass({
-    x0: 12.3, x1: 20.1, z0: -22.15, z1: -20.15, density: 56, seed: 5, cells: [[FG.short, 8], [FG.trefoil, 1], [FG.clover, 0.4], [FG.violet, 0.2]], size: [0.18, 0.26],
+    x0: 12.3, x1: 20.1, z0: -22.15, z1: -20.15, density: 80, seed: 5, cells: [[FG.short, 7], [FG.mid, 2], [FG.trefoil, 1], [FG.clover, 0.5], [FG.violet, 0.25], [FG.speedwell, 0.3]], size: [0.2, 0.32],
     at: (x, z) => rect(x, z, 12.35, 20.05, -22.15, -20.75, 0.2, 21) * (1 - Math.max(disc(x, z, 15.25, -21.35, 0.4, 0.1), disc(x, z, 17.75, -21.35, 0.4, 0.1), disc(x, z, 12.95, -21.4, 0.3, 0.1), rect(x, z, P.gateX - 0.7, P.gateX + 0.7, -22.3, -20.0, 0.1))),
   }));
   // the vacant lot: run to seed round bare, trodden earth; nothing inside the pipes
   items.push(...scatterGrass({
-    x0: 20.4, x1: 25.95, z0: -27.9, z1: -20.1, density: 46, seed: 7, cells: LOT_CELLS, size: [0.3, 0.52],
+    x0: 20.4, x1: 25.95, z0: -27.9, z1: -20.1, density: 70, seed: 7, cells: LOT_CELLS, size: [0.34, 0.66],
     at: (x, z) => lotPaint(x, z)[0] * (1 - rect(x, z, 22.2, 24.6, -24.9, -22.5, 0.15)) * (1 - disc(x, z, 21.3, -24.8, 0.5, 0.1)) * (1 - disc(x, z, 25.2, -22.4, 0.45, 0.1)),
   }));
   group.add(makeGrass(items.filter((i) => i.size > 0), { name: 'nature-grass:park' }));
@@ -175,7 +194,7 @@ export function dressPark(t, P, mats) {
   return group;
 }
 function pickEdge(x, z) {
-  const k = noise2(x * 7.3, z * 7.3) * 10.6;
+  const k = noise2(x * 7.3, z * 7.3) * EDGE_CELLS.reduce((a, c) => a + c[1], 0);
   let acc = 0;
   for (const [c, w] of EDGE_CELLS) if ((acc += w) >= k) return c;
   return FG.mid;

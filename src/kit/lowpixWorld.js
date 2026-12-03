@@ -120,6 +120,7 @@ export const LP_WORLD = {
   dartboard: { size: [0.451, 0.451, 0.039], credit: "Dartboard by Satyaki Mandal (CC0 1.0)" },
   daruma: { size: [0.155, 0.18, 0.159], credit: "Daruma Doll by KillTheSaint (CC BY 4.0)" },
   daybed: { size: [1.973, 1.127, 0.855], credit: "Vintage Day Bed by Aron Łyczek (CC0 1.0)" },
+  dc_pot_enamel: { size: [0.26, 0.178, 0.181], credit: "Pot Enamel 01 by Kuutti Siitonen (CC0 1.0)" },
   desk_lamp: { size: [0.199, 0.879, 0.605], credit: "Desk Lamp Arm 01 by Yann Kervran, Kuutti Siitonen (CC0 1.0)" },
   desk_office: { size: [2, 0.787, 0.947], credit: "Metal Office Desk by Ulan Cabanilla (CC0 1.0)" },
   desk_school: { size: [0.712, 0.883, 0.546], credit: "School Desk 01 by Ethan Place (CC0 1.0)" },

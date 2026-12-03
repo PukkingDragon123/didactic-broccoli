@@ -1,0 +1,57 @@
+{
+ "id": "dc_monobloc",
+ "src": "polyhaven:plastic_monobloc_chair_01",
+ "credit": {
+  "title": "Plastic Monobloc Chair 01",
+  "author": "Kuutti Siitonen",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+  "site": "Poly Haven"
+ },
+ "tris": 1497,
+ "tex": 512,
+ "size": [
+  0.644,
+  0.88,
+  0.628
+ ],
+ "colours": 12187,
+ "palette": {
+  "m0": [
+   "#1b1716",
+   "#4f4944",
+   "#7d7b78",
+   "#b0b0b0",
+   "#e4e4e4"
+  ],
+  "m1": [
+   "#2f2c26",
+   "#878578",
+   "#d5d5d4",
+   "#e6e6e6",
+   "#f6f6f6"
+  ],
+  "m2": [
+   "#28211f",
+   "#736863",
+   "#b4b2b0",
+   "#d1d1d1",
+   "#f0f0f0"
+  ],
+  "m3": [
+   "#281e1b",
+   "#746356",
+   "#b1aaa0",
+   "#ceccc9",
+   "#eeeeee"
+  ],
+  "m4": [
+   "#231a16",
+   "#645445",
+   "#9c917e",
+   "#c0beb5",
+   "#e9e9e7"
+  ]
+ },
+ "warnings": []
+}

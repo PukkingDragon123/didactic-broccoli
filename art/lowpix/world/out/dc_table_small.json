@@ -1,0 +1,57 @@
+{
+ "id": "dc_table_small",
+ "src": "polyhaven:small_wooden_table_01",
+ "credit": {
+  "title": "Small Wooden Table 01",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/small_wooden_table_01",
+  "site": "Poly Haven"
+ },
+ "tris": 1488,
+ "tex": 512,
+ "size": [
+  0.916,
+  0.533,
+  0.44
+ ],
+ "colours": 4778,
+ "palette": {
+  "m0": [
+   "#160b09",
+   "#3f291d",
+   "#654e34",
+   "#b19f77",
+   "#e3e1d3"
+  ],
+  "m1": [
+   "#150a07",
+   "#3d2618",
+   "#62492c",
+   "#b59f6c",
+   "#e5e2d0"
+  ],
+  "m2": [
+   "#0f0705",
+   "#2a1a0f",
+   "#44321c",
+   "#b09755",
+   "#e3e0c8"
+  ],
+  "m3": [
+   "#120906",
+   "#352114",
+   "#553f25",
+   "#b39b63",
+   "#e4e1cd"
+  ],
+  "m4": [
+   "#120a09",
+   "#34241c",
+   "#544332",
+   "#a59677",
+   "#dfddd4"
+  ]
+ },
+ "warnings": []
+}

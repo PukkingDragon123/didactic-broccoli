@@ -1,0 +1,57 @@
+{
+ "id": "dc_drum_plastic",
+ "src": "polyhaven:Barrel_02",
+ "credit": {
+  "title": "Barrel 02",
+  "author": "Jorge Camacho",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/Barrel_02",
+  "site": "Poly Haven"
+ },
+ "tris": 1497,
+ "tex": 512,
+ "size": [
+  0.485,
+  0.88,
+  0.481
+ ],
+ "colours": 11370,
+ "palette": {
+  "m0": [
+   "#06070d",
+   "#141925",
+   "#232f3c",
+   "#688a9d",
+   "#cfdadc"
+  ],
+  "m1": [
+   "#000721",
+   "#022661",
+   "#075a9d",
+   "#3dbff1",
+   "#c0f2f9"
+  ],
+  "m2": [
+   "#1c1718",
+   "#4f4849",
+   "#7e7e7e",
+   "#b2b2b2",
+   "#e5e5e5"
+  ],
+  "m3": [
+   "#060505",
+   "#121010",
+   "#1c1c1c",
+   "#777777",
+   "#d2d2d2"
+  ],
+  "m4": [
+   "#050717",
+   "#122044",
+   "#21436d",
+   "#5b9dc6",
+   "#cae3ea"
+  ]
+ },
+ "warnings": []
+}

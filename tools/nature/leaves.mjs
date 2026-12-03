@@ -12,7 +12,7 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const CELL = 256, COLS = 4, ROWS = 8, W = CELL * COLS, H = CELL * ROWS;
+const CELL = 256, COLS = 4, ROWS = 8, W = CELL * (COLS + 1), H = CELL * ROWS; // (a fifth column: cells 32 + row)
 const img = new Uint8ClampedArray(W * H * 4);
 
 let seed = 1;
@@ -128,7 +128,7 @@ function blossom(cx, cy, r, petals, eye, shade = 0) {
 
 // ------------------------------------------------------------------ cluster painters
 function cellBox(i) {
-  const c = i % COLS, r = Math.floor(i / COLS);
+  const c = i >= 32 ? 4 : i % COLS, r = i >= 32 ? i - 32 : Math.floor(i / COLS);
   return { x0: c * CELL + 2, y0: r * CELL + 2, x1: (c + 1) * CELL - 2, y1: (r + 1) * CELL - 2, cx: c * CELL + CELL / 2, cy: r * CELL + CELL / 2 };
 }
 
@@ -410,6 +410,10 @@ const J = {
   kuroDeep: ramp('#06140e', '#0a2014', '#102e1a', '#163e22', '#1e502a', '#2c6436', '#46804a'),
   candle: ramp('#4a3a20', '#7a6440', '#a88e62', '#cfb88a', '#eadcb4', '#fbf2d8'),
   twigDark: ramp('#1c1410', '#2e221a', '#443428', '#5c4a3a', '#76624e'),
+  yanagi: ramp('#16301a', '#224622', '#30602a', '#427a34', '#5a9640', '#7cb052', '#a6cc74'),
+  yanagiAutumn: ramp('#3a3612', '#56501a', '#746c22', '#94882c', '#b4a43a', '#d2c050', '#ecdc7c'),
+  yanagiFresh: ramp('#2e4814', '#42621a', '#5a7e20', '#749c28', '#90b834', '#b0d24c', '#d6ec84'),
+  yanagiTwig: ramp('#3a3418', '#545026', '#706a34', '#8c8444', '#a89e58'),
   twigGrey: ramp('#22201c', '#363230', '#4c4844', '#66605a', '#827a70'),
 };
 const hash1 = (k, salt = 0) => { let h = Math.imul(k + 1, 2654435761) ^ Math.imul(salt + 7, 40503); h = Math.imul(h ^ (h >>> 15), 2246822519); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
@@ -603,6 +607,43 @@ seed = 2401; kuromatsu(27, J.kuro, { tip: (x, y, a) => {
   line(x, y, x + Math.cos(ca) * (L + 3), y + Math.sin(ca) * (L + 3), pick(J.candle, 0.95), 1);
 } });
 seed = 2401; kuromatsu(31, J.kuroDeep);
+
+// yanagi (weeping willow): long whip-thin strands hanging from the top of the cell, swaying a little, narrow lance
+// leaves along them pointing down and out; back strands deeper; autumn yellow, spring lime with catkins, winter the
+// bare golden-green whips
+function willow(i, rp, o = {}) {
+  const b = cellBox(i);
+  clip = b;
+  const strands = [];
+  for (let k = 0; k < 13; k++) {
+    const x0 = b.x0 + 10 + k * ((b.x1 - b.x0 - 20) / 12) + range(-6, 6), y0 = b.y0 + range(2, 14);
+    strands.push({ x0, y0, len: range(150, 236), amp: range(-12, 12), ph: range(0, 3), z: rnd() });
+  }
+  strands.sort((p, q) => p.z - q.z);
+  for (const st of strands) {
+    const pts = [];
+    const n = Math.round(st.len / 3);
+    for (let j = 0; j <= n; j++) {
+      const t = j / n, y = st.y0 + st.len * t, x = st.x0 + Math.sin(t * Math.PI * 0.9 + st.ph) * st.amp * t + st.amp * 0.3 * t * t;
+      pts.push([x, Math.min(y, b.y1 - 2)]);
+    }
+    const tc = pick(o.twig ?? J.yanagiTwig, 0.2 + st.z * 0.5);
+    for (let j = 1; j < pts.length; j++) line(pts[j - 1][0], pts[j - 1][1], pts[j][0], pts[j][1], tc, 1);
+    if (o.bare) { if (st.z > 0.5) for (let j = 1; j < pts.length; j += 2) put(Math.floor(pts[j][0]) + 1, Math.floor(pts[j][1]), pick(o.twig ?? J.yanagiTwig, 0.85)); continue; }
+    for (let j = 2; j < pts.length - 1; j += 2) {
+      const [x, y] = pts[j], t = j / pts.length, side = j % 4 ? 1 : -1;
+      const ang = Math.PI / 2 + side * range(0.35, 0.75);
+      const len = range(13, 19) * (1 - t * 0.25);
+      leaf({ x, y, ang, len, wid: len * 0.28, shape: lance, ramp: rp, tone: 0.18 + st.z * 0.62 + (side > 0 ? 0.06 : 0), vein: false });
+      if (o.catkin && hash1(j, st.x0) < 0.08) { for (let q = 0; q < 6; q++) put(Math.floor(x) - 1, Math.floor(y) + q, pick(J.yanagiAutumn, 0.75 + (q % 2) * 0.15)); }
+    }
+  }
+  clip = { x0: 0, y0: 0, x1: W, y1: H };
+}
+seed = 2501; willow(36, J.yanagi);
+seed = 2501; willow(37, J.yanagiAutumn);
+seed = 2501; willow(38, J.yanagiFresh, { catkin: true });
+seed = 2501; willow(39, J.yanagi, { bare: true });
 
 // ------------------------------------------------------------------ bleed colour into the transparent texels (clean mips)
 for (let pass = 0; pass < 6; pass++) {

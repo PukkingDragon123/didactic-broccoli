@@ -41,7 +41,7 @@ export function buildPark(t) {
   // (the lawns, fallen leaves and moss are painted into the masa-do by the nature kit: src/nature/park.js)
   // worn paths: entrance → swings, entrance → exit (darker, compacted)
   const worn = mats.worn;
-  for (const [x, z, w, d, r] of [[14.2, -6.9, 1.1, 3.6, 0.9], [17.3, -9.6, 1.0, 5.2, 0.45], [18.3, -15.6, 1.1, 3.8, 0.05]]) B.plane(worn, w, d, x, 0.004, z, { ry: r });
+  void worn; // (the trodden paths are painted into the ground by the nature kit now, ragged: src/nature/park.js wornAt)
   B.plane(t.decal('chalk', 64, 64), 2.2, 2.2, 18.9, 0.006, -7.75, { unit: true, ry: 0.15, tint: 0xe8e4dc });
   t.puddle(21.0, -7.0, 1.0, 0.6, 0.3);
   t.puddle(14.4, -16.3, 1.4, 0.8, -0.2);
@@ -262,7 +262,7 @@ function playground(t, mats) {
     const xs = [20.2, 21.15, 22.1, 23.05], z = -16.8;
     for (const x of xs) { if (!lp) { B.box(m.metal, 0.07, 1.42, 0.07, x, 0, z, { tint: 0xd8382e }); B.box(m.metal, 0.09, 0.05, 0.09, x, 1.42, z, { tint: 0xf4f0e6 }); } pl.addObstacle(x - 0.08, x + 0.08, z - 0.08, z + 0.08); }
     if (!lp) [0.85, 1.05, 1.25].forEach((y, i) => B.box(m.metal, xs[i + 1] - xs[i], 0.035, 0.035, (xs[i] + xs[i + 1]) / 2, y, z, { tint: 0xc8ccd0 }));
-    for (let i = 0; i < 3; i++) B.plane(mats.worn, 0.7, 0.9, (xs[i] + xs[i + 1]) / 2, 0.004, z, {});
+    // (the scuffed earth under the bars: painted into the ground by the nature kit, src/nature/park.js)
   }
   // spring rider panda
   t.prop('spring_panda', 14.6, 0, -6.8, 0.5, { block: true, pad: 0 });
