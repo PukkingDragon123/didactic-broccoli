@@ -15,7 +15,7 @@
 //   (a cutscene), and Okubo drops by the station square some evenings after.
 // Open: the barricades, the fence, the trench and the site go; the trench is patched, the yard is a little car park,
 // the square comes to life (src/world/Station.js setOpen). Saved: game.state.roadworks (ensureState).
-//   buildRoadworks(game, station) -> { update(dt), open(why), state, crew, phase(), pay(v), ... }
+//   buildRoadworks(game, station) -> { update(dt), isOpen, open(why), state, crew, phase(), pay(v), ... }
 import * as THREE from 'three';
 import { ST } from './stationLayout.js';
 import { lpModel } from '../kit/place.js';
@@ -36,6 +36,7 @@ import { canMesh, holdIn, free } from '../npc/streetProps.js';
 import { crowdOf } from '../people/crowd.js';
 import { getItem } from '../data/series/index.js';
 import * as SG from './stationSigns.js';
+import { hdMap } from '../gfx/hdtex.js';
 
 const PI = Math.PI;
 const V = (x, z, y = 0) => new THREE.Vector3(x, y, z);
@@ -78,22 +79,28 @@ function keys(list, u) {
   const mix = (x, y) => x.map((v, j) => v + (y[j] - v) * k);
   return { R: mix(a[1], b[1]), L: mix(a[2], b[2]), sp: a[3] + (b[3] - a[3]) * k, cy: a[4] + (b[4] - a[4]) * k };
 }
-const DIG = [ // [u, R (lower hand on the shaft), L (top of the handle), spine bend, chest twist]
-  [0.0, [-0.04, -0.2, 0.34], [0.1, 0.02, 0.2], 0.3, 0],
-  [0.3, [-0.03, -0.4, 0.5], [0.08, -0.14, 0.34], 0.62, 0],
-  [0.45, [-0.03, -0.38, 0.48], [0.1, -0.12, 0.3], 0.6, 0],
-  [0.65, [-0.06, -0.08, 0.4], [0.12, 0.12, 0.2], 0.28, 0.1],
-  [0.8, [0.1, -0.02, 0.42], [0.22, 0.14, 0.16], 0.2, 0.55],
-  [1.0, [-0.04, -0.2, 0.34], [0.1, 0.02, 0.2], 0.3, 0],
+// The shovel stroke: [u, L (the lower hand, forward on the shaft), the shaft's direction (blade to grip, chest space),
+// spine bend, chest twist]. The right hand holds the grip 0.45 m up the shaft from the left, so both stay on it; the
+// shovel itself is placed from the left hand along the same direction (placeTools).
+const DIG = [
+  [0.0, [0.0, -0.28, 0.42], [-0.3, 0.62, -0.72], 0.3, 0], // ready
+  [0.3, [0.0, -0.42, 0.5], [-0.22, 0.8, -0.56], 0.55, 0], // in
+  [0.45, [0.0, -0.36, 0.46], [-0.3, 0.5, -0.81], 0.5, 0], // lever
+  [0.65, [0.02, -0.12, 0.44], [-0.45, 0.4, -0.8], 0.3, 0.1], // lift
+  [0.8, [0.2, 0.0, 0.46], [-0.6, 0.35, -0.72], 0.2, 0.5], // throw over the left
+  [1.0, [0.0, -0.28, 0.42], [-0.3, 0.62, -0.72], 0.3, 0],
 ];
+const GRIP = 0.45; // m from the lower hand to the grip
 Object.assign(EXTRA_POSES, {
   // a shovel: push in, lever, lift and throw the spoil over the left shoulder, back
   rw_dig(t, h, g) {
     const { m } = frame(h);
     const K = keys(DIG, (t % 2.6) / 2.6);
+    const L = K.R, d = K.L, n = Math.hypot(d[0], d[1], d[2]) || 1; // (keys() names the two columns R and L)
     g.hands = { R: null, L: null };
-    g.R = arm(m(K.R[0]), m(K.R[1]), m(K.R[2]), -1, -0.4, -0.5, 0.2, 0, 0.3);
-    g.L = arm(m(K.L[0]), m(K.L[1]), m(K.L[2]), 1, -0.6, -0.4, 0.2, 0, -0.3);
+    g.L = arm(m(L[0]), m(L[1]), m(L[2]), 1, -0.6, -0.4, 0.2, 0, -0.3);
+    g.R = arm(m(L[0] + d[0] / n * GRIP), m(L[1] + d[1] / n * GRIP), m(L[2] + d[2] / n * GRIP), -1, -0.4, -0.5, 0.2, 0, 0.3);
+    h.rwShaft = [d[0] / n, d[1] / n, d[2] / n, K.sp * 1.4, K.cy]; // (placeTools: the shovel along it)
     g.spine[0] = K.sp; g.chest[0] = K.sp * 0.4; g.chest[1] = K.cy; g.head[0] = 0.25 - K.sp * 0.2; g.head[1] = K.cy * 0.4;
     g.hips[2] = -m(0.03) * K.sp;
     g.eyes = [0, 1.2];
@@ -208,10 +215,11 @@ const HUT_FLOOR = 0.33, SEAT_Y = 0.508, PIT_Y = -0.9;
 const GONE = V(62.0, -9.2);
 // the little graph the crew walk on inside the closed site (straight lines between these)
 const NODES = {
-  hub: V(LX, 5.3), sw: V(LX, 6.42), nw: V(LX, 12.2), se: V(48.62, 6.43), ne: V(48.62, 12.2), pit: V(48.45, 8.0), // (nw-ne: over the plates)
+  hub: V(LX, 5.3), nw: V(LX, 12.2), se: V(48.62, 6.43), ne: V(48.62, 12.2), pit: V(48.45, 8.0), // (nw-ne: over the plates)
   ys: V(43.9, 3.38), yw: V(40.85, 3.38), hut: V(39.65, 3.5), o1: V(44.5, 4.6), o2: V(59.4, 4.4), o3: V(61.8, 2.0), gone: GONE.clone(),
 };
-const EDGES = [['hub', 'sw'], ['sw', 'nw'], ['sw', 'se'], ['se', 'ne'], ['ne', 'nw'], ['se', 'pit'], ['hub', 'ys'], ['ys', 'yw'], ['yw', 'hut'], ['hub', 'o1'], ['o1', 'o2'], ['o2', 'o3'], ['o3', 'gone']];
+// (Gen's post blocks the strip's south end: the way round to it is over the plates, from nw)
+const EDGES = [['hub', 'se'], ['se', 'ne'], ['ne', 'nw'], ['se', 'pit'], ['hub', 'ys'], ['ys', 'yw'], ['yw', 'hut'], ['hub', 'o1'], ['o1', 'o2'], ['o2', 'o3'], ['o3', 'gone']];
 const ADJ = {};
 for (const [a, b] of EDGES) { (ADJ[a] ||= []).push(b); (ADJ[b] ||= []).push(a); }
 function nearestNode(p) {
@@ -327,7 +335,15 @@ export function buildRoadworks(game, station) {
     wall(0.1, TR.z1 - TR.z0, TR.x1 + 0.05, (TR.z0 + TR.z1) / 2);
     B.build(site);
   }
-  for (const z of [10.45, 11.95]) { const p = lp('rw_plate', (TR.x0 + TR.x1) / 2, 0.001, z, { ry: PI / 2 }); p.scale.set(1, 1, 1.2); }
+  // two steel road plates (敷鉄板) over the finished end, laid a little askew, their edges proud of the road
+  {
+    const steel = t.S('concrete', 4, { roughness: 0.5, metalness: 0.35, name: 'rw_plate_steel', color: 0x8a8278 });
+    steel.map = hdMap('steel'); steel.needsUpdate = true;
+    const B = t.batch();
+    B.box(steel, 3.66, 0.022, 1.49, (TR.x0 + TR.x1) / 2 + 0.03, 0, 10.455, { uv: [0.3, 0.7] });
+    B.box(steel, 3.66, 0.022, 1.49, (TR.x0 + TR.x1) / 2 - 0.04, 0.001, 11.955, { ry: 0.012, uv: [1.1, 0.2], tint: 0xe8e0d8 });
+    B.build(site);
+  }
   lp('ladder', TR.x1 - 0.3, PIT_Y, 8.0, { ry: PI / 2 }); // the way down
   // the new main going in: pipe sections down in the pit, the next ones waiting by the excavator
   for (const [x, y, z, s, ry] of [[46.95, PIT_Y, 7.2, 0.42, 0], [45.3, PIT_Y, 9.05, 0.42, 0.04], [52.8, 0, 12.65, 0.42, 0], [52.8, 0.43, 12.65, 0.42, 0.02]]) {
@@ -359,7 +375,7 @@ export function buildRoadworks(game, station) {
   const closed = SG.roadClosed();
   closed.position.set(BX - 0.03, 1.55, 14.3); closed.rotation.y = -PI / 2; site.add(closed);
   // cones round the open end of the trench and along the plates
-  for (const [x, z] of [[44.95, 9.98], [47.65, 9.98], [48.3, 6.98], [44.3, 18.7], [44.3, 13.65]]) lp('cone', x, 0.02 * (z < 12 && z > 9), z, { ry: rnd(0, PI) }, site); // (two stand on the plates)
+  const cones = [[44.95, 9.98], [47.65, 9.98], [48.3, 6.98], [44.3, 18.7], [44.3, 13.65]].map(([x, z]) => lp('cone', x, 0.02 * (z < 12 && z > 9), z, { ry: rnd(0, PI) }, site)); // (two stand on the plates)
   // the excavator by the trench (bucket toward it), the generator in the yard, sandbags by the pipes
   lp('rw_excavator', 51.5, 0, 9.6, { ry: 0, cast: true }, site);
   lp('rw_generator', 43.3, 0, 1.55, { ry: PI / 2 }, site);
@@ -396,17 +412,19 @@ export function buildRoadworks(game, station) {
   g.interaction.add(tubeHit, {
     reach: 2.2,
     hint: () => (tubeObj.visible ? { key: 'LMB', text: 'Pick up the drawing tube', sub: '大久保組 Okubo Construction · "WATER MAIN, SHEETS 1-14"' } : null),
-    use: () => {
-      if (!tubeObj.visible) return false;
-      if (!g.held.giveTool('rw_tube')) { g.monologue?.say('My hands are full.', { force: true }); return false; }
-      tubeObj.visible = false;
-      sfx('pickup', { vol: 0.6 });
-      g.sideQuests?.refresh?.();
-      return false;
-    },
+    use: () => { takeTube(); return false; },
     noHighlight: true,
   });
   tubeHit.userData.disabled = true;
+  function takeTube() {
+    if (!tubeObj.visible) return false;
+    if (!g.held.giveTool('rw_tube')) { g.monologue?.say('My hands are full.', { force: true }); return false; }
+    tubeObj.visible = false; tubeHit.userData.disabled = true;
+    sfx('pickup', { vol: 0.6 });
+    g.monologue?.say(pick(['A black tube. "Okubo Construction". That\'s his.', 'Water board drawings. Somebody\'s going to be in trouble.']), { force: true });
+    g.sideQuests?.refresh?.();
+    return true;
+  }
 
   // ---------------- bounds while it's shut: the barricade line, the yard's front, the fence's posts
   const obs = [], cols = [];
@@ -455,13 +473,14 @@ export function buildRoadworks(game, station) {
   function placeTools(dt) {
     // the shovel: in both hands while digging, hanging from the right hand on the move, leaning on the hut otherwise
     const kh = KEN.n.h, digging = KEN.gest === 'rw_dig' && KEN.n.present;
-    if (digging && kh.b?.handR) {
-      kh.b.handR.getWorldPosition(_a); kh.b.handL.getWorldPosition(_b);
-      _ax.subVectors(_b, _a).normalize();
-      if (_ax.y < 0.2) { _ax.y = 0.2; _ax.normalize(); }
+    if (digging && kh.b?.handL && kh.rwShaft) {
+      // along the stroke's shaft direction (chest space -> the body's bend and twist -> its yaw), from the lower hand
+      const [dx, dy, dz, bend, twist] = kh.rwShaft;
+      _ax.set(dx, dy, dz).applyAxisAngle(UP, twist).applyAxisAngle(_b.set(1, 0, 0), bend).applyAxisAngle(UP, KEN.n.yaw).normalize();
+      kh.b.handL.getWorldPosition(_a);
       _q2.setFromAxisAngle(UP, KEN.n.yaw); _q.setFromUnitVectors(UP, _ax).multiply(_q2);
       shovel.quaternion.copy(_q);
-      shovel.position.copy(_b).addScaledVector(_ax, -0.93);
+      shovel.position.copy(_a).addScaledVector(_ax, -0.47);
     } else if (KEN.prop === 'shovel' && kh.b?.handR && KEN.n.present) {
       kh.b.handR.getWorldPosition(_a);
       shovel.quaternion.setFromAxisAngle(UP, KEN.n.yaw);
@@ -480,6 +499,12 @@ export function buildRoadworks(game, station) {
       flag.position.copy(_a).addScaledVector(_ax, -0.1);
     }
     flag.visible = GEN.prop === 'flag' && GEN.n.present; // (otherwise it's in the hut / gone home with him)
+    // a cone carried off by its top (the pack-up), hanging upright under the right fist
+    for (const c of crew) {
+      if (!c.cone || !c.n.present || !c.n.h.b?.handR) continue;
+      c.n.h.b.handR.getWorldPosition(_a);
+      c.cone.position.set(_a.x, _a.y - 0.66, _a.z); c.cone.rotation.set(0, c.n.yaw, 0.06);
+    }
     // the breaker judders while Yasu runs it
     const run = YAS.gest === 'rw_hammer' && YAS.hammering && YAS.n.present;
     breaker.position.set(BREAKER.x, run ? Math.abs(Math.sin(g.time * 71)) * 0.012 : 0, BREAKER.z);
@@ -625,8 +650,9 @@ export function buildRoadworks(game, station) {
   // ---------------- someone comes over to the barrier to talk (Okubo, or Kenta for his step)
   function* callOver(c, then) {
     const n = c.n;
-    const z = clamp(P.pos.z + (c === KEN ? 1.1 : 0), R0 + 0.6, R1 - 0.45);
-    yield* goTo(c, V(LX, z), -PI / 2);
+    const z = clamp(P.pos.z + (c === KEN ? 1.1 : 0), 7.0, R1 - 0.45);
+    yield* goTo(c, NODES.nw.clone(), PI);
+    yield* walk(c, [V(LX, z)], -PI / 2);
     n.look = 'player'; setG(c, null);
     then?.(c);
     let away = 0, tt = 0;
@@ -924,7 +950,8 @@ export function buildRoadworks(game, station) {
     if (!truck.g) return;
     truck.driver?.update?.(Math.min(dt, 0.05), { speed: 0 });
     truck.lineT -= dt;
-    const flagging = g.held.holding('rw_flag') && g.input?.button?.(0) && !g.talk?.active && !g.uiOpen && !g.cutscene?.active;
+    const flagging = g.held.holding('rw_flag') && (g.input?.button?.(0) || truck.auto) && !g.talk?.active && !g.uiOpen && !g.cutscene?.active;
+    if (truck.auto && (truck.state === 'wait' || truck.state === 'move')) { P.pos.x = Math.min(truck.x + 1.72 + 3.4, ST.BARRIER - 0.5); P.pos.z = truck.z + 1.5; } // (debug / tests: walk behind it, to one side)
     // the flag up in your hand while you hold the button
     if (flagging !== flagUp && g.held.item) { flagUp = flagging; try { g.held.startTrans(flagging ? 'rw_flagUp' : g.held.poseFor(g.held.item), 0.2); } catch { /* */ } }
     if (truck.state !== 'wait' && truck.state !== 'move') return;
@@ -1003,20 +1030,23 @@ export function buildRoadworks(game, station) {
       // everyone up on the road, the boss at the barrier
       tp(O, 44.05, 9.6, -PI / 2); tp(GEN, 44.0, 6.9, -PI / 2); tp(KEN, 46.9, 6.45, PI / 2); tp(YAS, 48.4, 7.6, -PI / 2);
       for (const c of crew) { c.prop = null; setG(c, null); }
+      // Kenta and Yasu take the two cones off the plates
+      KEN.cone = cones[1]; YAS.cone = cones[0]; setG(KEN, 'rw_carry'); setG(YAS, 'rw_carry');
       yield cs.cam({ pos: V(40.6, 12.5, 1.75), look: V(46.5, 8.2, 0.9), dur: 0 });
       yield cs.fade(0, 0.6);
       O.n.say('Right! Pack it up! Plates first!', { style: 'shout' }); setG(O, 'shout');
       yield cs.wait(1.6);
-      setG(GEN, 'yep'); setG(KEN, 'yep'); setG(YAS, 'stretch');
+      setG(GEN, 'yep');
       KEN.n.walk([V(47.9, 6.45), V(47.9, 12.95)], { speed: 1.3 }); YAS.n.walk([V(48.6, 12.9), V(45.5, 13.0)], { speed: 1.1 });
       GEN.n.walk([V(44.0, 9.0), V(44.0, 12.6)], { speed: 0.9 });
       yield cs.cam({ pos: V(41.2, 13.2, 2.2), look: V(48.0, 9.0, 0.6), dur: 3.2 });
-      setG(GEN, 'reach_low'); setG(KEN, 'reach_low');
+      setG(GEN, 'reach_low');
       yield cs.wait(0.8);
       sfx('rwClank', { pos: V(46, 11, 0.2), vol: 0.8 });
       O.n.say('Gen, the lamps. Yasu, sweep up behind the plates.');
       yield cs.wait(2.2);
       yield cs.fade(1, 0.8);
+      KEN.cone = YAS.cone = null;
       openNow('quest');
       yield cs.say('Two hours later.', 1.0);
       cs.hideSay();
@@ -1151,11 +1181,11 @@ export function buildRoadworks(game, station) {
 
   const api = {
     root, view, deep, crew, byId, state: st, phase, update, truck,
-    get open() { return !!st.open; },
+    get isOpen() { return !!st.open; },
     open: (why = 'debug') => openNow(why),
     pay: (v = PRICE) => { if (st.open) return false; st.paid = true; st.paidDay = day(); st.paidAmt = v; return true; },
     packUp: () => { st.regular = true; packUp(); },
-    spawnTruck, removeTruck, callOver: (id) => callOverNow(byId[id] || O), chat: (id) => chat(byId[id] || O),
+    spawnTruck, removeTruck, takeTube, tube: tubeObj, callOver: (id) => callOverNow(byId[id] || O), chat: (id) => chat(byId[id] || O),
     barrierStop,
     blocks: () => (st.open ? null : 'The road to the station is still dug up'),
   };

@@ -64,6 +64,7 @@ export const TETSU_QUEST = {
     { text: 'Give it to Tetsu', sub: 'Hold the figure and talk to him in the underpass', talk: 'tetsu' },
   ],
   reward: { text: 'The west underpass is free for good', fn: (g) => { punkState(g).done = true; } },
+  onStart: (g) => { g.lane?.mem.meet('tetsu'); }, // (he told you his name with the favour)
   onComplete: (g) => { g.lane?.mem.rel('tetsu', 2); g.events.emit('riverOpen', { by: 'tetsu' }); },
 };
 

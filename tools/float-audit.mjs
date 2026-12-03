@@ -25,8 +25,12 @@ const SETUPS = {
   garage: 'dbg.shopOpen?.(); game.gachaDebug?.setup?.();',
   // the riverside shrine past the west underpass (src/world/River.js): stand in it so its far part is shown
   river: 'dbg.river.go("torii"); dbg.river.river.update(0, game.camera);',
+  // the station square past the east underpass (src/world/Station.js) with the roadworks (src/world/Roadworks.js; the
+  // crew gone home with their tools, so nothing is in a hand), then with the road open
+  station: 'dbg.station.time(20.5); dbg.station.go("barrier"); dbg.station.station.update(0, game.camera);',
+  station_open: 'dbg.roadworks.open(); dbg.station.go("wide"); dbg.station.station.update(0, game.camera);',
 };
-const WARM = { river: 8000 };
+const WARM = { river: 8000, station: 15000, station_open: 5000 };
 const out = [];
 try {
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });

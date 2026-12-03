@@ -31,6 +31,7 @@ const driver = (DAYS) => {
   dbg.shopOpen(); dbg.time(7); dbg.view(0, 9.5, -1.5, 0);
   E.autoAnswer(true);
   g.clock.speed = 4;
+  g.render = () => { g.camera.updateMatrixWorld(); }; // nothing to look at: no drawing (less memory and CPU on a shared machine)
   const pts = [[0, 9.5], [-12, 10.5], [14, 8.5], [22, 7.5], [-22, 11], [6, 12.5], [-6, 8], [10.55, 0.5], [16, -10], [20, -14], [13.5, -7], [18.3, -18.8], [24, -9]];
   const S = window.__soak = { t: 0, walls: 0, wallList: [], overlap: 0, overlapList: [], stuck: 0, stuckList: [], moves: 0, err: null, start: g.clock.day, peopleMax: 0, encPeopleMax: 0, followMax: 0 };
   const last = new Map();
@@ -52,7 +53,11 @@ const driver = (DAYS) => {
         if (!p.encounter && p.state !== 'enc_follow') continue;
         if (p.encounter) n++; else f++;
         const r = p.h.root.position, id = p.encounter?.def?.id || 'follow';
-        if (!A.walkable(r)) { S.walls++; if (S.wallList.length < 25) S.wallList.push([id, +r.x.toFixed(2), +r.z.toFixed(2), p.state]); }
+        if (!A.walkable(r)) {
+          // brushing a wall (centre within the 0.25 m feet margin) vs. through it (centre beyond the wall line)
+          if (A.inside?.(r)) { S.brush = (S.brush || 0) + 1; if ((S.brushList ||= []).length < 12) S.brushList.push([id, +r.x.toFixed(2), +r.z.toFixed(2)]); }
+          else { S.walls++; if (S.wallList.length < 25) S.wallList.push([id, +r.x.toFixed(2), +r.z.toFixed(2), p.state]); }
+        }
         const d = Math.hypot(pl.x - r.x, pl.z - r.z);
         if (d < 0.32) { S.overlap++; if (S.overlapList.length < 10) S.overlapList.push([id, +d.toFixed(2)]); }
         const Lp = last.get(p) || { x: r.x, z: r.z, t: 0 };
@@ -73,6 +78,7 @@ const driverAll = (FROM) => {
   const g = window.__game, E = g.encounters;
   dbg.shopOpen();
   E.autoAnswer(true);
+  g.render = () => { g.camera.updateMatrixWorld(); };
   const ids = E.list().map((d) => d.id).slice(FROM);
   const HOURS = { drunk_salaryman: 22, fortune_teller: 20.5, fire_watch: 21, paper_boy: 6, radio_exercise: 6.6, takuhatsu: 8, kamishibai: 15.5, got_a_light: 19, pickpocket: 17.5 };
   const R = window.__all = { i: 0, ids, res: [], err: null, t: 0, cur: null, done: false, cuts: 0 };
@@ -96,7 +102,7 @@ const driverAll = (FROM) => {
   }, 15);
 };
 
-let out = null;
+let out = null, crash = null;
 if (ALL) {
   try {
     await pg.goto(url, { waitUntil: 'load', timeout: 120000 });
@@ -127,25 +133,27 @@ try {
   const t0 = Date.now();
   for (;;) {
     await pg.waitForTimeout(30000);
-    const s = await pg.evaluate(() => { const S = window.__soak, st = dbg.encounters.stats(); return { day: S.day, hour: S.hour, why: window.__game.clock.pauseReason(), nights: S.nights || 0, done: !!S.done, err: S.err, walls: S.walls, overlap: S.overlap, stuck: S.stuck, staged: st.staged, ok: st.done, aborted: st.aborted, errors: st.errors }; });
+    const s = await pg.evaluate(() => { const S = window.__soak, st = dbg.encounters.stats(); return { day: S.day, hour: S.hour, why: window.__game.clock.pauseReason(), nights: S.nights || 0, done: !!S.done, err: S.err, walls: S.walls, overlap: S.overlap, stuck: S.stuck, staged: st.staged, ok: st.done, aborted: st.aborted, errors: st.errors, people: window.__game.pedestrians.list.length, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) }; });
     console.log(`[${Math.round((Date.now() - t0) / 1000)}s]`, JSON.stringify(s));
+    // keep the latest full picture, so a crash still leaves a report
+    out = await pg.evaluate(() => ({ soak: (({ iv, ...r }) => r)(window.__soak), stats: dbg.encounters.stats(), log: dbg.encounters.log(), list: dbg.encounters.defs().map((d) => [d.id, d.n]) }));
     if (s.done || s.err || Date.now() - t0 > timeoutMin * 60000) break;
   }
-  out = await pg.evaluate(() => ({ soak: (({ iv, ...r }) => r)(window.__soak), stats: dbg.encounters.stats(), log: dbg.encounters.log(), list: dbg.encounters.defs().map((d) => [d.id, d.n]) }));
-} catch (e) { console.error('ERROR', e.message); }
+} catch (e) { console.error('ERROR', e.message); crash = e.message; }
 finally {
   if (out) {
     const S = out.soak, st = out.stats;
     const L = [
-      `ENCOUNTER SOAK: ${days} in-game days at 4x clock, random answers, player moved every ~50 game s (lane / passage / park / back street)`,
-      `result: ${S.done ? 'completed' : 'stopped early'}${S.err ? ' ERROR ' + S.err : ''}`,
+      `ENCOUNTER SOAK: ${days} in-game days at 4x clock (the closing card answered "Call it a day"), random answers, player moved every ~50 game s (lane / passage / park / back street)`,
+      `result: ${S.done ? 'completed' : 'stopped early'}${S.err ? ' ERROR ' + S.err : ''}${crash ? ' (browser: ' + crash + ')' : ''}; reached day ${S.day} ${S.hour}h`,
       `staged ${st.staged}, finished ${st.done}, aborted ${st.aborted}, script errors ${st.errors}, slapped ${st.slapped}`,
       `people spawned ${st.spawned}, despawned ${st.despawned}, handed to the street (customers) ${st.spawned - st.despawned}; most at once in one encounter ${S.encPeopleMax}; most kids tagging along ${S.followMax}; whole street max ${S.peopleMax}`,
-      `off walkable ground (through a wall): ${S.walls} ${JSON.stringify(S.wallList)}`,
+      `through a wall or fence (centre beyond it), checks every 2 s: ${S.walls} ${JSON.stringify(S.wallList)}`,
+      `brushing a wall (centre inside the 0.25 m feet margin): ${S.brush || 0} ${JSON.stringify(S.brushList || [])}`,
       `inside the player (< 0.32 m): ${S.overlap} ${JSON.stringify(S.overlapList)}`,
       `stuck (a path, no movement for 14 s): ${S.stuck} ${JSON.stringify(S.stuckList)}`,
       `console errors / warnings: ${logs.length}`,
-      '', 'encounters per day, by area:', ...Object.entries(st.byDay).map(([d, a]) => `  day ${d}: ${Object.entries(a).map(([k, v]) => `${k} ${v}`).join(', ')}`),
+      '', 'encounters per day, by area / part of it:', ...Object.entries(st.byDay).map(([d, a]) => `  day ${d}: ${Object.entries(a).map(([k, v]) => `${k} ${v}`).join(', ')}`),
       '', 'by encounter:', '  ' + Object.entries(st.byId).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', '),
       '', 'why none could start (1.25 s checks):', '  ' + JSON.stringify(st.why),
       '', 'ambient:', '  ' + JSON.stringify(st.ambient),

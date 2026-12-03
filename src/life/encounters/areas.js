@@ -12,6 +12,7 @@
 //     walk(from, to) -> [Vector3 | {x, z}]   waypoints from `from` to `to` that keep off walls (default: a straight line)
 //     exits?: [Vector3 | {x, z}]           where people walk off to (default: spawn points)
 //     walkable?(pos) -> bool                stricter than contains: where feet may be (the soak test's wall check)
+//     inside?(pos) -> bool                  looser: a centre still this side of every wall (brushing one is fine)
 //   }
 // Layout of the lane area (world metres, see src/world/Town.js and src/world/Park.js): the lane x∈[-28.5, 28.5],
 // z∈[5.55, 14.7]; the A2 passage x∈[9.8, 11.3] down to z=-4.93; the park's entrance plaza x∈[11.3, 16.6],
@@ -59,6 +60,21 @@ export function laneWalkable(p) {
   if (Math.abs(p.x) <= 36 && p.z > 6.6 && p.z < 12.6) return true; // in the underpasses (the spawn ends)
   return false;
 }
+/** The region nearest to a point that's in none of them (a seam, an underpass end, a doorway). */
+export function nearestRegion(p) {
+  let best = 'lane', bd = Infinity;
+  for (const k of ORDER) {
+    const r = P[k], dx = Math.max(r.x0 - p.x, 0, p.x - r.x1), dz = Math.max(r.z0 - p.z, 0, p.z - r.z1), d = dx * dx + dz * dz;
+    if (d < bd) { bd = d; best = k; }
+  }
+  return best;
+}
+/** Inside the lane area at all (a body brushing a wall still counts; a centre beyond a wall or fence doesn't). */
+export function laneInside(p) {
+  if (regionOf(p)) return true;
+  for (const r of SEAMS) if (inR(r, p.x, p.z)) return true;
+  return Math.abs(p.x) <= 36 && p.z > 6.6 && p.z < 12.6;
+}
 /** Pull a point inside a region (padded). */
 export function clampTo(region, p) {
   const r = P[region], [a, b] = PAD[region] || [0.25, 0.25];
@@ -69,7 +85,7 @@ export function clampTo(region, p) {
 
 /** Waypoints from a to b through the regions between them (the passage and the park are a chain off the lane). */
 export function laneWalk(a, b) {
-  const ra = regionOf(a) || (Math.abs(a.x) > 28 ? 'lane' : 'lane'), rb = regionOf(b) || 'lane';
+  const ra = regionOf(a) || nearestRegion(a), rb = regionOf(b) || nearestRegion(b);
   const ia = ORDER.indexOf(ra), ib = ORDER.indexOf(rb);
   const out = [];
   if (ia === ib) { out.push(V(b.x, b.z)); return out; }
@@ -77,7 +93,13 @@ export function laneWalk(a, b) {
   for (let i = ia; i !== ib; i += step) {
     const key = step > 0 ? `${ORDER[i]}>${ORDER[i + 1]}` : `${ORDER[i - 1]}>${ORDER[i]}`;
     const [p0, p1] = LINKS[key];
-    if (step > 0) out.push(p0.clone(), p1.clone()); else out.push(p1.clone(), p0.clone());
+    const [u, w] = step > 0 ? [p0, p1] : [p1, p0];
+    // already in the doorway (past its near end): don't step back out to it first
+    if (i === ia) {
+      const dx = w.x - u.x, dz = w.z - u.z, t = ((a.x - u.x) * dx + (a.z - u.z) * dz) / (dx * dx + dz * dz);
+      if (t > 0.05 && t < 1) { out.push(w.clone()); continue; }
+    }
+    out.push(u.clone(), w.clone());
   }
   out.push(V(b.x, b.z));
   return out;
@@ -112,6 +134,7 @@ export function installLaneArea(game) {
     id: 'lane', name: 'the lane', regions: P,
     contains(p) { return !!regionOf(p); },
     walkable: laneWalkable,
+    inside: laneInside,
     region: regionOf,
     spots,
     exits,

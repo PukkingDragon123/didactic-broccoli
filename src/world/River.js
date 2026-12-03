@@ -130,10 +130,13 @@ export function buildRiver(game) {
 
   // ---------------- the valley: one ground strip across (inner land, bank, floodplain | far floodplain, bank, top)
   {
-    const xsA = [R.XK, -38.5, -41, -43, R.XDE, -46.9, R.XDW, -49.85, -51.1, -52.35, R.XS, -55.4, R.XR];
+    // (columns and rows at the pond's edges: the inner land is cut open there for the water)
+    const xsA = [R.XK, -38.5, R.PX1, -41, -43, R.PX0, R.XDE, -46.9, R.XDW, -49.85, -51.1, -52.35, R.XS, -55.4, R.XR];
     const xsB = [R.XR2, -70.7, R.XS2, -73.65, -74.9, -76.15, R.XT2, -79.5, -83, -88];
-    const zs = []; for (let z = ZA; z <= ZB + 0.01; z += 2) zs.push(z);
+    const zs0 = []; for (let z = ZA; z <= ZB + 0.01; z += 2) zs0.push(z);
+    const pond = (x, z) => x > R.PX0 && x < R.PX1 && z > R.PZ0 && z < R.PZ1;
     for (const xs of [xsA, xsB]) {
+      const zs = xs === xsA ? [...zs0, R.PZ0, R.PZ1].sort((a, b) => a - b) : zs0;
       const pos = [], uv = [], col = [], idx = [];
       // across-the-slope distance for the v of the UVs (no stretching on the bank)
       const acc = [0]; for (let i = 1; i < xs.length; i++) acc.push(acc[i - 1] + Math.hypot(xs[i] - xs[i - 1], profile(xs[i]) - profile(xs[i - 1])));
@@ -152,6 +155,7 @@ export function buildRiver(game) {
       const W = xs.length;
       for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < W - 1; i++) {
         const a = j * W + i, b = a + 1, c = a + W, d = c + 1;
+        if (pond((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2)) continue;
         idx.push(a, b, c, b, d, c); // (x falls along each row: this winding faces up)
       }
       const g = new THREE.BufferGeometry();
@@ -213,6 +217,9 @@ export function buildRiver(game) {
       BB.box(m.found, 0.36, 0.1, z1 - z0, x + (ry < 0 ? 0.18 : -0.18), R.YK - 0.1, (z0 + z1) / 2, { tint: 0xa8a49a });
     }
   }
+  // the haiden's stone plinth (kidan), faced in fine granite: the imported hall's own plinth texture is too coarse at
+  // the offering box (measured: x SX ± 1.894, z HALLF - 0.117 .. - 3.459, top 0.725; this sits 1 cm proud of it)
+  BD.box(paving, 3.808, 0.733, 3.362, R.SX, 0, R.HALLF - 1.788, { uv: [0.37, 0.21], tint: 0xd6d0c4 });
   B.build(view); BD.build(deep);
 
   // ---------------- water: the river (scrolled along the flow) and the pond
@@ -228,7 +235,7 @@ export function buildRiver(game) {
   // the pond's dark bed edge: a sunken rim so the water sits in the ground, not on it
   {
     const PB = t.batch();
-    for (const [w, d, x, z] of [[R.PX1 - R.PX0 + 0.3, 0.2, (R.PX0 + R.PX1) / 2, R.PZ0 - 0.05], [R.PX1 - R.PX0 + 0.3, 0.2, (R.PX0 + R.PX1) / 2, R.PZ1 + 0.05], [0.2, R.PZ1 - R.PZ0, R.PX0 - 0.05, (R.PZ0 + R.PZ1) / 2], [0.2, R.PZ1 - R.PZ0, R.PX1 + 0.05, (R.PZ0 + R.PZ1) / 2]]) PB.box(m.found, w, 0.1, d, x, -0.08, z, { tint: 0x8a867c });
+    for (const [w, d, x, z] of [[R.PX1 - R.PX0 + 0.3, 0.2, (R.PX0 + R.PX1) / 2, R.PZ0 - 0.05], [R.PX1 - R.PX0 + 0.3, 0.2, (R.PX0 + R.PX1) / 2, R.PZ1 + 0.05], [0.2, R.PZ1 - R.PZ0, R.PX0 - 0.05, (R.PZ0 + R.PZ1) / 2], [0.2, R.PZ1 - R.PZ0, R.PX1 + 0.05, (R.PZ0 + R.PZ1) / 2]]) PB.box(m.found, w, 0.23, d, x, -0.2, z, { tint: 0x8a867c });
     PB.build(deep);
   }
 

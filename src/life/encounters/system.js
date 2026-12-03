@@ -253,7 +253,9 @@ export class Encounters {
     S.staged++;
     S.byId[def.id] = (S.byId[def.id] || 0) + 1;
     S.byArea[area.id] = (S.byArea[area.id] || 0) + 1;
-    (S.byDay[day] ||= {})[area.id] = ((S.byDay[day] || {})[area.id] || 0) + 1;
+    // per day, by area and the part of it you were in (lane / passage / park / back street...)
+    const reg = area.region?.(g.player.pos), where = reg && reg !== area.id ? `${area.id}/${reg}` : area.id;
+    (S.byDay[day] ||= {})[where] = (S.byDay[day][where] || 0) + 1;
     this.s.last[def.id] = g.clock?.stamp ?? 0;
     this.s.n[def.id] = (this.s.n[def.id] || 0) + 1;
     this.s.recent.push(def.id); if (this.s.recent.length > 4) this.s.recent.shift();
@@ -589,6 +591,14 @@ export class Stage {
       const pt = typeof sp === 'function' ? sp.call(this.area, pl, { minD, maxD }) : Array.isArray(sp) ? this.offScreen(sp) : null;
       where = pt ? V(pt.x ?? pt.pos?.x, pt.z ?? pt.pos?.z) : V(pl.x > 0 ? -31 : 31, 9.2);
     }
+    // a point given beside somebody else (a companion) that's in a wall: the nearest free spot round it
+    const W = this.area?.walkable;
+    if (W && !W.call(this.area, where)) {
+      search: for (const rr of [0.4, 0.8, 1.2]) for (let i = 0; i < 8; i++) {
+        const q = V(where.x + Math.cos(i * Math.PI / 4) * rr, where.z + Math.sin(i * Math.PI / 4) * rr);
+        if (W.call(this.area, q)) { where = q; break search; }
+      }
+    }
     const r = p.h.root;
     r.position.set(where.x, 0, where.z);
     r.rotation.y = Math.atan2(pl.x - where.x, pl.z - where.z);
@@ -606,12 +616,16 @@ export class Stage {
   /** A point near you (for staging people right beside you: tests, the contact sheet). */
   nearPoint(d = 5) {
     const g = this.game, pl = g.player.pos, dir = g.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
-    for (const a of [0.35, -0.35, 0.7, -0.7, 0, 1.1, -1.1]) {
-      const c = Math.cos(a), s = Math.sin(a);
-      const q = V(pl.x + (dir.x * c - dir.z * s) * d, pl.z + (dir.x * s + dir.z * c) * d);
-      if (this.area?.contains?.(q) && !g.crowd?.blocked?.(q.x, q.z, 0.3)) return q;
+    const ok = (q) => (this.area?.walkable ? this.area.walkable(q) : this.area?.contains?.(q) ?? true) && !g.crowd?.blocked?.(q.x, q.z, 0.3);
+    // in front of you, then to the sides, then closer, then behind: never inside a wall (null: the usual spawn)
+    for (const k of [1, 0.7, 0.45]) {
+      for (const a of [0.35, -0.35, 0.7, -0.7, 0, 1.1, -1.1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+        const c = Math.cos(a), s = Math.sin(a);
+        const q = V(pl.x + (dir.x * c - dir.z * s) * d * k, pl.z + (dir.x * s + dir.z * c) * d * k);
+        if (ok(q)) return q;
+      }
     }
-    return V(pl.x + dir.x * d, pl.z + dir.z * d);
+    return null;
   }
   offScreen(list) {
     const g = this.game, pl = g.player.pos;
@@ -676,16 +690,26 @@ export class Person {
   tick(dt) {
     const p = this.p;
     if (!this.alive) return;
+    // the street's steering can shove somebody sideways in a tight gap: never let a centre cross a wall or fence
+    const In = this.stage.area?.inside, r0 = this.h.root.position;
+    if (In) {
+      if (In.call(this.stage.area, r0)) (this.lastIn ||= new THREE.Vector3()).set(r0.x, 0, r0.z);
+      else if (this.lastIn && Math.hypot(r0.x - this.lastIn.x, r0.z - this.lastIn.z) < 1.5) { r0.x = this.lastIn.x; r0.z = this.lastIn.z; }
+    }
     // a companion keeps to their side while they walk
     const B = this.buddy;
     if (B && !this.away && !p.talking && B.other.alive && (B.t -= dt) <= 0) {
       B.t = 0.3;
       const o = B.other, r = o.pos, yaw = o.h.root.rotation.y;
       const tx = r.x - Math.cos(yaw) * B.side - Math.sin(yaw) * 0.2, tz = r.z + Math.sin(yaw) * B.side - Math.cos(yaw) * 0.2;
-      const q = V(tx, tz), A = this.stage.area;
-      if (A?.walkable && !A.walkable(q)) { q.x = r.x - Math.sin(yaw) * 0.8; q.z = r.z - Math.cos(yaw) * 0.8; }
+      const q = V(tx, tz), A = this.stage.area, reg = A?.region?.(r);
+      // their side, else a step behind them, else just toward them: never over a wall or fence from where they are
+      const good = (v) => (!A?.walkable || A.walkable(v)) && (!A?.region || A.region(v) === reg);
+      if (!good(q)) { q.x = r.x - Math.sin(yaw) * 0.8; q.z = r.z - Math.cos(yaw) * 0.8; }
+      if (!good(q)) { const dx = this.pos.x - r.x, dz = this.pos.z - r.z, l = Math.hypot(dx, dz) || 1; q.x = r.x + dx / l * 0.7; q.z = r.z + dz / l * 0.7; }
+      if (!good(q)) { q.x = r.x; q.z = r.z; }
       const d = Math.hypot(q.x - this.pos.x, q.z - this.pos.z);
-      if (o.moving || d > 0.9) { p.path = d > 0.35 ? [q] : []; p.goSpeed = Math.max(0.7, (o.p.goSpeed || o.p.speed) * (d > 1.2 ? 1.25 : 1)); }
+      if (o.moving || d > 0.9) { p.path = d > 0.35 ? this.stage.route(this.pos.clone(), q) : []; p.goSpeed = Math.max(0.7, (o.p.goSpeed || o.p.speed) * (d > 1.2 ? 1.25 : 1)); }
       if (!o.moving && d < 0.9) { p.path = []; this.faceAt = this.faceAt || 'player'; }
     }
     // a slap (or anything) sent them off the street's way: walk off our way instead (never through walls)
@@ -727,6 +751,11 @@ export class Person {
     return !!ok && this.alive;
   }
   /** Where to stand to talk to you: dist m from you, toward them, on free walkable ground. */
+  /** Is q in the same part of the area as you (no fence or wall between)? */
+  sameSide(q) {
+    const A = this.stage.area, rp = A?.region?.(this.game.player.pos);
+    return !rp || A.region(q) === rp;
+  }
   standPoint(dist) {
     const st = this.stage, g = this.game, pl = g.player.pos, A = st.area;
     let dx = this.pos.x - pl.x, dz = this.pos.z - pl.z;
@@ -735,6 +764,7 @@ export class Person {
       const c = Math.cos(a), s = Math.sin(a);
       const q = V(pl.x + (dx * c - dz * s) * dist, pl.z + (dx * s + dz * c) * dist);
       if (A?.walkable ? !A.walkable(q) : A?.contains && !A.contains(q)) continue;
+      if (!this.sameSide(q)) continue; // not across a fence from you
       if (g.crowd?.blocked?.(q.x, q.z, 0.26)) continue;
       const o = g.crowd?.occupied?.(q.x, q.z, 0.4, this.p.a);
       if (o && o !== g.crowd.playerAgent && !(this.buddy && o === this.buddy.other.p.a)) continue;
@@ -753,7 +783,7 @@ export class Person {
       const d = this.dist;
       if (d > giveUp && t > 6) return 'timeout';
       if (call && !called && d < 8 && onScreen(g.camera, this.pos.x, this.pos.z)) { called = true; this.say(call, { wait: false, gesture: 'wave' }); }
-      if (d < dist + 0.4) {
+      if (d < dist + 0.4 && this.sameSide(this.pos)) {
         p.path = []; this.faceAt = 'player'; this.look('player');
         return true;
       }

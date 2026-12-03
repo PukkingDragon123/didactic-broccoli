@@ -44,7 +44,7 @@ export function install(game) {
     g.events.on('growth', (e) => {
       if (e?.id !== 'mall') return;
       station.setOwned(!!g.growth.has('mall'));
-      if (g.growth.has('mall') && !rw.open) rw.open('owned');
+      if (g.growth.has('mall') && !rw.isOpen) rw.open('owned');
     });
   }
 
@@ -64,7 +64,7 @@ export function install(game) {
   }
 
   // ---------------------------------------------------------------- the encounter area
-  const open = () => !!rw?.open;
+  const open = () => !!rw?.isOpen;
   const SP = station.spots;
   g.areas ||= {};
   g.areas.station = {
@@ -123,7 +123,7 @@ export function install(game) {
     if (inPlace) return;
     station.update(dt, g.camera);
     rw?.update(dt);
-    if (!firstVisit && rw?.open && P.pos.x > 44.5) {
+    if (!firstVisit && rw?.isOpen && P.pos.x > 44.5) {
       firstVisit = true;
       if (!st.visited) { st.visited = true; setTimeout(() => g.monologue?.say(pick(['So that\'s what the station looks like without a trench in front of it.', 'The Kaikan. Four floors, and nobody in them.']), { force: true }), 700); }
     }
@@ -133,8 +133,8 @@ export function install(game) {
   // [x, z, the way you face (0: +z, π/2: +x)]
   const PLACES = {
     tunnel: [36.6, 9.6, Math.PI / 2], barrier: [42.6, 9.3, Math.PI / 2 + 0.08], pit: [43.15, 8.4, Math.PI / 2 + 0.25], yard: [41.6, 8.2, Math.PI - 0.25],
-    wide: [37.9, 17.6, 2.3], plaza: [42.5, 16.4, Math.PI / 2 + 0.3], gate: [40.2, 15.2, -0.15], kaikan: [52.0, 9.8, Math.PI], door: [52.0, 4.6, Math.PI],
-    end: [62.0, 11.0, -Math.PI / 2], shed: [55.0, 15.0, 0.3], truck: [14.5, 9.4, Math.PI / 2], tube: [-13.6, 13.2, -Math.PI / 2 - 0.4], lane: [24.0, 9.6, Math.PI / 2],
+    wide: [41.4, 14.2, 2.45], plaza: [42.5, 16.4, Math.PI / 2 + 0.3], gate: [40.2, 15.2, -0.15], kaikan: [52.0, 9.8, Math.PI], door: [52.0, 4.6, Math.PI],
+    end: [62.0, 11.0, -Math.PI / 2], shed: [55.0, 15.0, 0.3], truck: [14.5, 9.4, Math.PI / 2], tube: [-13.75, 12.45, -0.72], lane: [24.0, 9.6, Math.PI / 2],
   };
   const slotsLoading = () => {
     let n = 0;
@@ -178,6 +178,9 @@ export function install(game) {
     crew: () => rw.crew.map((c) => ({ id: c.id, present: c.n.present, x: +c.n.pos.x.toFixed(2), z: +c.n.pos.z.toFixed(2), y: +c.n.pos.y.toFixed(2), gest: c.gest, where: c.where, phase: c.phase })),
     truck: () => ({ state: rw.truck.state, x: rw.truck.x }),
     spawnTruck: () => { rw.spawnTruck(); return rw.truck.state; },
+    /** Walk the truck in for the test (you, flag up, behind it). */
+    flagTruck: (on = true) => { rw.truck.auto = on; return rw.truck.state; },
+    takeTube: () => rw.takeTube(),
     chat: (id = 'rw_okubo') => rw.chat(id),
     callOver: (id = 'rw_okubo') => rw.callOver(id),
     barrier: () => rw.barrierStop(),
@@ -220,7 +223,7 @@ const ENCOUNTERS = [
   {
     id: 'stn_tourist_way', area: 'station', weight: 3, cooldown: 72,
     info: { who: 'A tourist with a printed map, looking for capsule toys', when: 'Daytime, once the road is open', choices: ['Follow me.', 'Through the underpass, on the left.', 'Never heard of it.'], result: 'a customer for the shop' },
-    when: (g, E) => !E.night && !!g.roadworks?.open,
+    when: (g, E) => !E.night && !!g.roadworks?.isOpen,
     run: async (E) => {
       const p = await E.person({ preset: 'tourist', at: 'lineMap' });
       if (!p) return;
@@ -262,7 +265,7 @@ const ENCOUNTERS = [
   {
     id: 'stn_works_grumble', area: 'station', weight: 3, cooldown: 48,
     info: { who: 'A grandma who wants to get to the station', when: 'While the road is dug up', choices: ['They say three weeks.', 'I\'m working on it.'], result: 'gossip' },
-    when: (g, E) => !E.night && !g.roadworks?.open,
+    when: (g, E) => !E.night && !g.roadworks?.isOpen,
     run: async (E) => {
       const p = await E.person({ preset: 'grandma', at: 'tunnel' });
       if (!p) return;

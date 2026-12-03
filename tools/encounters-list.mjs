@@ -45,6 +45,17 @@ for (const [title, list] of groups) {
   }
   lines.push('');
 }
+lines.push('='.repeat(118), 'AMBIENT: PEOPLE ON THE STREET TALKING TO YOU (src/life/encounters/ambient.js, no staging, same setting)', '='.repeat(118),
+  '  - stare at someone close for a couple of seconds: they ask what you want (by age: kids, young, adults, the old)',
+  '  - stand in someone\'s way: "Do you mind?"',
+  '  - carry something (a capsule, a figure, a broom, a drink, food, a box...): a passer-by remarks on it',
+  '  - walk the lane with a figure in your hand: up to two kids tag along asking about it, then go (some go and buy one)',
+  '  - a few words in passing about the shop, your grandfather, the lane; the weather (heat, drizzle, wind, cold); the',
+  '    shop seen from the lane (open, busy, closed, a machine sold out)',
+  '  - a favour: somebody waves you over (the time, directions, the bus, the bathhouse, the post, a straight collar...),',
+  '    a floating reply, thanks, a little XP',
+  '  - you play your own machine or restock one with people watching: they comment',
+  '');
 mkdirSync('shots/encounters', { recursive: true });
 writeFileSync('shots/encounters/LIST.txt', lines.join('\n') + '\n');
 console.log(`LIST.txt: ${main.length} encounters, ${fu.length} follow-ups`);
