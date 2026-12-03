@@ -393,10 +393,19 @@ export function bunchGeometry(name) {
   const tall = sp < NTALL, cut = tall ? 0.42 * M.H : 0;
   const P = [], N = [], UV = [], map = new Map(), I = [];
   const keep = (i) => (tall ? b.S[i] === 0 : b.S[i] >= 0) && b.A[i * 4 + 1] !== BASAL && b.A[i * 4 + 1] !== SEED;
+  // a picked flower's heads read a little bigger in the hand (each stem's flowers grown about their middle)
+  const isHead = (i) => !tall && (b.A[i * 4 + 1] === BLOOM || b.A[i * 4 + 1] === HEAD), mid = new Map();
+  for (let i = 0; i < b.S.length; i++) {
+    if (!isHead(i) || !keep(i)) continue;
+    const c = mid.get(b.S[i]) || mid.set(b.S[i], [0, 0, 0, 0]).get(b.S[i]);
+    c[0] += b.P[i * 3]; c[1] += b.P[i * 3 + 1]; c[2] += b.P[i * 3 + 2]; c[3]++;
+  }
   const at = (i) => {
     if (map.has(i)) return map.get(i);
-    const y = Math.max(b.P[i * 3 + 1], cut) - cut, gather = tall ? 1 : 0.3 + 0.7 * Math.min(1, y / (0.45 * M.H));
-    const x = b.P[i * 3] * gather, z = b.P[i * 3 + 2] * gather;
+    let x0 = b.P[i * 3], y0 = b.P[i * 3 + 1], z0 = b.P[i * 3 + 2];
+    if (isHead(i)) { const c = mid.get(b.S[i]), k = 1.45; x0 = c[0] / c[3] + (x0 - c[0] / c[3]) * k; y0 = c[1] / c[3] + (y0 - c[1] / c[3]) * k; z0 = c[2] / c[3] + (z0 - c[2] / c[3]) * k; }
+    const y = Math.max(y0, cut) - cut, gather = tall ? 1 : 0.3 + 0.7 * Math.min(1, y / (0.45 * M.H));
+    const x = x0 * gather, z = z0 * gather;
     P.push(y * s, -x * s, z * s); N.push(b.N[i * 3 + 1], -b.N[i * 3], b.N[i * 3 + 2]); UV.push(b.UV[i * 2], b.UV[i * 2 + 1]);
     map.set(i, P.length / 3 - 1);
     return P.length / 3 - 1;

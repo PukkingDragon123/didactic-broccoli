@@ -44,6 +44,8 @@ export default {
   dcx_rubbish: M('rubbishpile'),
   dcx_tv: M('tv_wood'),
   dcx_bucket: M('bucket'),
+  dcx_fluoro: M('gk_fluoro'),
+  dcx_manhole: M('manhole'),
   // ---------------------------------------------------------------- new for this pass (Poly Haven CC0, lowpix)
   dc_drum_blue: M('dc_drum_blue'),
   dc_drum_plastic: M('dc_drum_plastic'),
@@ -59,4 +61,11 @@ export default {
   dc_barrel: M('dc_barrel'),
   dc_can: M('dc_can'),
   dc_cement_bag: M('dc_cement_bag'),
+  dc_mil_crate: M('dc_mil_crate'),
+  dc_propane: M('dc_propane'),
+  dc_rim: M('dc_rim'),
+  dc_gallon: M('dc_gallon'),
+  dc_planter2: M('dc_planter2'),
+  dc_seed_tray: M('dc_seed_tray'),
+  dc_metal_stool: M('dc_metal_stool'),
 };

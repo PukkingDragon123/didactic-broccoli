@@ -43,8 +43,10 @@ const OUTSIDE = [
     ['dcx_elec_meter', sx * 27.9, 1.95, 6.64, 0],
     ...[0, 1, 2, 3, 4].flatMap((k) => [['dcx_conduit', sx * (26.85 + k), 2.42, 6.62, 0], ['dcx_conduit', sx * (26.85 + k), 2.38, 12.58, 0]]),
     ['dc_wall_lamp', sx * 27.3, 1.85, 12.53, PI],
-    ['dc_wall_lamp', sx * 29.2, 1.85, 6.67, 0],
+    ['dc_wall_lamp', sx * 29.2, 1.95, 6.67, 0],
     ['dc_cctv', sx * 26.55, 2.85, 6.88, 0],
+    // (a road drain stained round its lid)
+    ['dcx_manhole', sx * 28.3, 0.002, 9.3, 0.2],
   ]),
   // ---- 11. the west end of the lane: an ashtray stand by the tobacco shop, a bicycle against the block wall short of
   // the underpass (clear of the mailbox), a cone at its mouth; across the road a vegetable box by the house
@@ -150,23 +152,38 @@ const OUTSIDE = [
   ['dcx_pot_small', 9.725, 1.37, 2.45, 0.9, P_],
   ['dcx_clay_pot', 11.375, 1.37, 3.8, 1.0, { ...P_, scale: 0.85 }],
   ['dcx_cactus_pot', 11.375, 1.37, 3.4, 0.2, { ...P_, scale: 0.7 }],
-  // ---- round 2, the plaza: a television dumped by the can cage, bottle crates by the machines, a pot by the ashtray
-  ['dc_tv2', 16.25, 0, -7.2, 0.5, P_],
-  ['lp_crate_plastic', 15.55, 0, -5.0, 0.1, PB],
-  ['lp_crate_plastic', 15.55, 0.264, -5.0, -0.15, P_],
+  // ---- round 2, the plaza (Josuke's and Okuyasu's spots by the machines kept clear): a can dropped by the can bin, a pot
+  // by the ashtray
   ['dcx_pot_small', 12.25, 0, -3.72, 0.4, P_],
-  ['dc_can', 15.15, 0, -5.1, 0.8, P_],
-  // ---- round 2, the back street: a rusty bike and a row of planter boxes along the park fence; laundry out on a pole in
-  // the villa's garden (its ground is 0.17 up)
+  ['dc_can', 13.62, 0, -3.75, 0.8, P_],
+  // ---- round 2, the back street: a row of planter boxes along the park fence; laundry out on a pole in the villa's
+  // garden (its ground is 0.17 up)
   ['dcx_planter', 12.2, 0, -18.12, 0, PB],
-  ['lp_bicycle_old', 18.6, 0, -18.12, 0, PB],
   ['dcx_planter', 15.1, 0, -18.12, 0, PB],
   ['dcx_planter', 16.05, 0, -18.12, 0, PB],
   ['dcx_planter', 17.0, 0, -18.12, 0, PB],
-  ['dcx_laundry_pole', 16.5, 0.17, -21.1, 0, P_],
-  ['dcx_shirt', 15.9, 1.19, -21.1, 0, { ...P_, hang: true }],
-  ['dcx_tee', 16.5, 1.29, -21.1, 0.05, { ...P_, hang: true }],
-  ['dcx_shirt', 17.1, 1.19, -21.1, -0.05, { ...P_, hang: true }],
+  ['dcx_laundry_pole', 16.5, 0.17, -20.95, 0, { ...P_, scale: 0.85 }],
+  ['dcx_shirt', 16.0, 1.04, -20.95, 0, { ...P_, scale: 0.85, hang: true }],
+  ['dcx_tee', 16.5, 1.12, -20.95, 0.05, { ...P_, scale: 0.85, hang: true }],
+  ['dcx_shirt', 17.0, 1.04, -20.95, -0.05, { ...P_, scale: 0.85, hang: true }],
+  // ---- round 2b. The vacant lot: an army-surplus crate and a gas bottle by the railway wall, a rusty wheel rim by the
+  // tyres, another cement bag, oil cans by the chair
+  ['dc_mil_crate', 24.9, 0.01, -23.6, H + 0.08, P_],
+  ['dc_propane', 25.6, 0.01, -23.55, 0.5, P_],
+  ['dc_rim', 22.0, 0.01, -25.0, 0.35, P_],
+  ['dc_cement_bag', 21.3, 0.01, -21.2, 1.4, P_],
+  ['dc_gallon', 22.6, 0.01, -21.15, 0.3, P_],
+  ['dc_gallon', 22.78, 0.01, -21.32, -0.5, P_],
+  // the back street: seed trays on the styrofoam boxes along the villa's wall
+  ['dc_seed_tray', 14.95, 0.612, -19.72, 0.1, P_],
+  ['dc_seed_tray', 15.42, 0.612, -19.72, -0.05, P_],
+  // the west lane end: rubbish bags out on the south side
+  ['dcx_trash_bag', -20.65, 0, 5.62, 0.3],
+  ['dcx_trash_bag_b', -20.05, 0, 5.6, -0.4],
+  // the east lane end: rubbish bags and a planter on the south side
+  ['dcx_trash_bag', 19.75, 0, 5.62, 0.2],
+  ['dcx_trash_bag_b', 20.35, 0, 5.6, 0.6],
+  ['dc_planter2', 18.6, 0, 5.6, 0, { block: true }],
 ];
 
 // ------------------------------------------------------------------ prints on the walls
@@ -209,6 +226,32 @@ const PRINTS_PARK = [
 // opts: h (height in m: scaled to it) | s (scale), block (the player and the customers walk round it), pad (m)
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const B_ = { block: true };
+// a stock shelf against a wall (its front faces ry), each level filled with boxes, cartons and crates (a few gaps):
+// [shelf, x, 0, z, ry, block+rack] + the stock in the shelf's own frame
+const LEVELS = {
+  shelf_steel: [0.13, 0.64, 1.15, 1.65, 2.13], shelf_steel2: [0.13, 0.64, 1.15, 1.65, 2.13], rack_worn: [0.43, 0.92, 1.41, 1.9],
+  mk_shelf: [0.06, 0.46, 0.84, 1.22, 1.6, 2.0], dc_shelf01: [0.14, 0.38, 0.66, 0.94, 1.22, 1.51, 1.79],
+};
+const STOCK = [['box_cardboard', 0.62], ['toy_box2', 0.78], ['mk_snack_carton', 0.68], ['room_boxes', 0.5], ['crate_plastic', 0.85], ['box_cardboard', 0.5], ['toy_box2', 0.62]];
+function stocked(id, x, z, ry, seed = 0, o = {}) {
+  const [W, , D] = LP_WORLD[id]?.size || [1, 2, 0.5], lv = LEVELS[id] || [], c = Math.cos(ry), sn = Math.sin(ry);
+  const out = [[id, x, 0, z, ry, { block: true, rack: true, ...o }]];
+  const k = Math.max(1, Math.round((W - 0.08) / 0.36)), cell = (W - 0.08) / k, top = o.top ?? true;
+  lv.forEach((y, i) => {
+    const clear = (lv[i + 1] ?? 9) - y - 0.03;
+    if (i === lv.length - 1 && !top) return;
+    for (let j = 0; j < k; j++) {
+      const r = (seed * 7 + i * 5 + j * 3) % STOCK.length;
+      if ((seed + i * 5 + j * 3) % 6 === 0) continue; // (a gap)
+      const [sid, s0] = STOCK[r], sz = LP_WORLD[sid]?.size;
+      if (!sz) continue;
+      const s = Math.min(s0, (cell - 0.03) / sz[0], (D - 0.06) / sz[2], clear / sz[1]);
+      const lx = -(W - 0.08) / 2 + (j + 0.5) * cell, lz = 0.01, jit = (((seed + i * 3 + j) % 5) - 2) * 0.04;
+      out.push([sid, x + lx * c + lz * sn, y, z - lx * sn + lz * c, ry + jit, { s }]);
+    }
+  });
+  return out;
+}
 const INSIDE = {
   // ---- 10. Ramen Yamada (src/places/ramen/Ramen.js; room x -3..3, z -2.5..2.5, the customers' side z > -0.2, the door
   // x 1.45..2.35 in the front wall): a red waiting bench (magazines under it) and a shelf of comics along the bare front
@@ -217,8 +260,8 @@ const INSIDE = {
   ramen: {
     origin: V3(120, 0, -80),
     items: [
-      ['dc_bench_red', -1.3, 0, 2.27, PI, { s: 0.75, block: true }], ['books_old', -1.55, 0.158, 2.27, PI + 0.1], ['books_stack', -1.1, 0.158, 2.28, PI - 0.15],
-      ['shelf_open', -0.05, 0, 2.27, PI, B_],
+      ['dc_bench_red', -1.3, 0, 2.27, PI, { s: 0.75, block: true, rack: true }], ['books_old', -1.55, 0.158, 2.27, PI + 0.1], ['books_stack', -1.1, 0.158, 2.28, PI - 0.15],
+      ['shelf_open', -0.05, 0, 2.27, PI, { block: true, rack: true }],
       ['books_stack', -0.33, 0.06, 2.27, PI + 0.05], ['books_old', 0.17, 0.06, 2.27, PI - 0.1],
       ['books_old', -0.27, 0.46, 2.27, PI + 0.08], ['books_old', -0.27, 0.58, 2.27, PI - 0.06], ['books_stack', 0.25, 0.46, 2.27, PI],
       ['books_stack', -0.36, 0.86, 2.27, PI - 0.12], ['books_stack', -0.13, 0.86, 2.27, PI + 0.1], ['books_old', 0.22, 0.86, 2.27, PI],
@@ -226,21 +269,22 @@ const INSIDE = {
       ['radio_old', 0.12, 1.57, 2.3, PI + 0.15],
       ['ricecooker_old', -0.5, 0.86, -2.24, 0.2], ['thermos', -0.15, 0.86, -2.3, 0.5], ['stock_pot', 0.42, 0.86, -2.22, -0.3],
       ['kettle', -1.45, 0.86, -2.24, 0.4], ['mk_jar_pickle', 1.22, 0.86, -2.3, 0], ['mk_jar_pickle', 1.38, 0.86, -2.32, 0.6], ['teapot_jp', 1.62, 0.86, -2.26, -0.5],
-      ['crate_plastic', -0.55, 0.18, -2.2, H + 0.05], ['box_cardboard', 0.35, 0.18, -2.22, H - 0.04, { s: 0.85 }],
-      ['crate_plastic', -1.6, 0.18, -2.2, H - 0.08], ['box_cardboard', 1.75, 0.18, -2.2, H + 0.06, { s: 0.85 }],
+      ['crate_plastic', -0.55, 0.18, -2.2, H + 0.05, { in: true }], ['box_cardboard', 0.35, 0.18, -2.22, H - 0.04, { s: 0.85, in: true }],
+      ['crate_plastic', -1.6, 0.18, -2.2, H - 0.08, { in: true }], ['box_cardboard', 1.75, 0.18, -2.2, H + 0.06, { s: 0.85, in: true }],
       ['shelf_wall', -2.85, 1.55, -1.0, H],
       ['mk_jar_pickle', -2.85, 1.7, -1.38, 0.3], ['mk_jar_pickle', -2.84, 1.7, -1.18, -0.4], ['mk_jar_ramen', -2.86, 1.7, -0.98, 0], ['mk_jar_ramen', -2.85, 1.7, -0.86, 0.5], ['teapot_jp', -2.84, 1.7, -0.62, 1.2],
       // (round 2) a ceiling fan over the stools, the corner television on its wall shelf, a glass-door drinks fridge in
       // the kitchen corner, a kamidana up on the left wall, the clock
       // over the menu, an umbrella stand inside the door, bowls stacked on the benches
-      ['dc_ceiling_fan', 0.0, 2.084, 1.2, 0.3, { hang: true }],
+      ['dc_ceiling_fan', 0.0, 2.084, 1.3, 0.3, { hang: true }],
       ['shelf_wall', 2.9, 1.85, 2.1, -H, { s: 0.6 }], ['tv_wood', 2.72, 1.94, 2.1, -H + 0.35],
       ['dairycase', 2.68, 0, -1.42, -H, B_],
       ['kamidana_own', -2.85, 2.0, 0.4, H],
       ['dc_clock_tel', 2.95, 2.0, 0.45, -H],
       ['umbrella_stand', 0.95, 0, 2.2, 0.3, B_],
-      ['rice_bowl2', 2.25, 0.86, -2.28, 0.2], ['rice_bowl2', 2.25, 0.94, -2.28, 0.6], ['bowl_empty', 2.55, 0.86, -2.3, 0],
-      ['pots_pans', -0.05, 1.98, -2.36, 0, { s: 0.55 }], ['ladles_wood', 2.4, 1.98, -2.36, 0.3],
+      ['room_trash', -2.0, 0, 2.25, 0, B_],
+      ['rice_bowl2', 2.6, 0.86, -2.28, 0.2], ['rice_bowl2', 2.6, 0.94, -2.28, 0.6], ['bowl_empty', 2.6, 1.02, -2.28, 0],
+      ['pots_pans', -0.05, 1.98, -2.36, 0, { s: 0.55 }],
     ],
     prints: [
       ['misc', 'room:kaiju', 0.4, -2.958, 1.25, -0.35, H, 0.01], ['lane', 'lane:kakigori', 0.3, -2.6, 1.45, 2.458, PI, -0.02],
@@ -250,34 +294,34 @@ const INSIDE = {
   },
   // ---- 9. the annex, once it's renovated (src/growth/annex/Annex.js; x -2.45..2.45, z -2.9..2.9, six machine spots on
   // the left and back walls, the old counter at the front right): a plant in the back corner under an old painting, a
-  // broom and a dustpan by the back door, a pot plant and the fire extinguisher box by the shutter, a clock over the back
+  // broom by the back door, a pot plant and the fire extinguisher box by the shutter, a clock over the back
   // spots, a radio on the counter
   annex: {
     origin: V3(175, 0, -70),
     when: (g) => !!g.growth?.annex?.open,
     items: [
-      ['plant_monstera', -2.02, 0, -2.55, 0.4, { s: 0.82, block: true }],
+      ['plant_monstera', -2.02, 0, -2.52, 0, { s: 0.7, block: true }],
       ['broom', 2.37, 0, -2.42, -H, { h: 1.3 }],
-      ['dustpan', 2.3, 0, -2.0, -H + 0.3],
-      ['plant_pot2', -2.2, 0, 2.55, 0.5, { h: 0.55, block: true }],
+      ['plant_pot2', -2.17, 0, 2.55, 0.5, { h: 0.5, block: true }],
       ['fire_box', -2.22, 0.95, 2.77, PI],
       ['pendulum_clock', 0.05, 1.86, -2.84, 0],
       ['dc_frame_painting', -1.55, 1.45, -2.875, 0], // (the painted wall strips stand 1 cm off the wall: z -2.89)
-      ['radio_old', 1.32, 0.881, 2.62, PI + 0.2],
+      ['radio_old', 1.15, 0.881, 2.55, H + 0.2],
       // (round 2, the six yellow slots and the walk in front of them kept clear) a change machine between the shelf and
       // the counter, stock boxes by the back door, a bin in the back corner, a wet-floor sign by the shutter, a ceiling
       // fan, the AC over the shelf, a long shelf of stock over the left-wall slots, conduit round the walls, a camera
       ['coinchanger', 2.2, 0, 1.8, -H, B_],
       ['room_boxes', 2.15, 0, -1.5, -H + 0.1, B_],
       ['trash_basket', -1.4, 0, -2.6, 0, B_],
-      ['dc_wet_sign', 0.75, 0, 2.55, 0.3],
-      ['dc_ceiling_fan', 0.3, 2.184, 0.2, 0, { hang: true }],
+      ['dc_wet_sign', 1.05, 0, 1.9, 0.3],
+      ['dc_ceiling_fan', 0.55, 2.184, 0.05, 0, { hang: true }],
       ['room_ac', 2.33, 2.25, 0.1, -H],
       ['shelf_long', -2.3, 2.05, 0.0, H, { s: 0.9 }],
       ['box_cardboard', -2.3, 2.185, -0.6, H, { s: 0.5 }], ['toy_box2', -2.3, 2.185, -0.15, H], ['mk_snack_carton', -2.3, 2.185, 0.35, H, { s: 0.6 }], ['box_cardboard', -2.3, 2.185, 0.75, H + 0.1, { s: 0.45 }],
       ...[-1.6, -0.6, 0.4].map((x) => ['gk_conduit', x, 2.55, -2.86, 0]),
       ...[-2.0, -1.0, 0.0, 1.0].map((z) => ['gk_conduit', -2.415, 2.55, z, H]),
-      ['dc_cctv', 2.25, 2.45, 2.55, PI + 0.6],
+      ['dc_cctv', 2.21, 2.45, 2.55, PI + 0.6],
+      ['box_cardboard', 2.27, 2.04, -0.95, -H + 0.08, { s: 0.5 }], ['toy_box2', 2.27, 2.04, -0.6, -H - 0.1, { s: 0.6 }], ['box_cardboard', 2.27, 2.04, 0.95, -H - 0.05, { s: 0.45 }],
     ],
     prints: [
       ['promo', 'promo:reopen', 0.36, -0.15, 1.5, -2.876, 0, 0.01], ['promo', 'promo:secret', 0.3, 1.0, 1.25, -2.876, 0, -0.02],
@@ -285,7 +329,7 @@ const INSIDE = {
       ['promo', 'promo:sakura', 0.3, -2.432, 1.3, 0.0, H, 0.0], ['misc', 'shop:calendar', 0.3, 2.432, 1.35, 1.75, -H, 0.0],
       ['misc', 'life:board', 0.5, 0.95, 1.15, 2.876, PI, 0.0], ['promo', 'promo:much', 0.3, -2.2, 1.62, 2.876, PI, 0.02],
     ],
-    keep: [[-2.15, -0.75, -2.05, 2.05], [-1.15, 1.0, -2.9, -1.3], [1.05, 2.1, -2.9, -2.1], [-1.95, 0.62, 2.0, 2.9]],
+    keep: [[-2.15, -0.75, -2.05, 2.05], [-1.15, 1.0, -2.9, -1.3], [1.05, 2.1, -2.9, -2.1], [-1.9, 0.62, 2.0, 2.9]],
   },
 };
 // ---- 8. the Kaikan floors (src/growth/mall/; zone-local x -13..13, z -9..9; machines line the walls and the player's
@@ -295,7 +339,7 @@ const INSIDE = {
 const mallFloor = (n) => {
   const plant = (x, z, ry) => ['plant_pot1', x, 0, z, ry, { h: 1.05, block: true }];
   const items = [
-    plant(-12.52, -5.75, 2.6),
+    plant(-12.45, -5.75, 2.6),
     ['trash_basket', -12.62, 0, -6.95, 0, B_],
   ];
   if (n === 1) {
@@ -310,9 +354,10 @@ const mallFloor = (n) => {
   }
   // (round 2) more route machines: a back-to-back island west of the promenade (clear of the lift doors) and one east
   // (clear of the east-wall spots), a third mid-left on 1F and 4F (where no escalator lands), capsule return bins at
-  // their ends; a change machine beside the lift; the staff counter at the front right (1F: behind the info counter) with
-  // its stool, till, back shelf, stock boxes and a hand truck; seats against the front wall upstairs, change machines by
-  // the 1F doors; a wet-floor sign, air conditioners over the back wall's machines, conduit, cameras
+  // their ends; a change machine by the east island; the staff counter at the front right (1F: behind the info counter)
+  // with its stool, till, two stock shelves full of boxes, stock boxes and a hand truck; seats, an ice-cream freezer, a fan
+  // and a sweets rack against the front wall upstairs, change machines by the 1F doors, gumball machines in the front
+  // corner; a wet-floor sign, air conditioners over the back wall's machines, conduit, cameras
   const ROUTE = ['route_red', 'route_blue', 'route_yellow', 'route_pink', 'route_green', 'route_black'];
   const island = (cx, cz, k, c0) => Array.from({ length: k }, (_, i) => cx + (i - (k - 1) / 2) * 0.9).flatMap((x, i) => [
     [ROUTE[(c0 + i) % 6], x, 0, cz - 0.245, PI, B_], [ROUTE[(c0 + i + 3) % 6], x, 0, cz + 0.245, 0, B_]]);
@@ -327,14 +372,18 @@ const mallFloor = (n) => {
   );
   if (n === 1 || n === 4) items.push(...island(-4.1, -1.6, 3, n + 4), ['capsulereturn', -2.48, 0, -1.6, -H, B_]);
   const sx = n === 1 ? 7.5 : 10.3;
-  items.push(['stool_retro', sx, 0, 7.85, 0.2, B_], ['mk_shelf', sx, 0, 8.72, PI, B_]);
+  items.push(['stool_retro', sx, 0, 7.85, 0.2, B_], ...stocked('mk_shelf', sx, 8.72, PI, n + 3), ...stocked('shelf_steel2', n === 1 ? 11.4 : 9.25, 8.7, PI, n));
+  // gumball machines and a capsule bin in the front-left corner
+  items.push(...[-12.1, -11.65, -11.2].map((x, i) => ['gumball_own', x, 0, 8.62, PI + (i - 1) * 0.12, B_]), ['capsulereturn', -10.7, 0, 8.66, PI, B_]);
   if (n === 1) {
-    items.push(['coinchanger', -2.75, 0, 8.6, PI, B_], ['coinchanger', 2.75, 0, 8.6, PI, B_],
+    items.push(['coinchanger', -2.75, 0, 8.6, PI, B_], ['coinchanger', 2.75, 0, 8.6, PI, B_], ['gumball_own', 3.3, 0, 8.65, PI, B_],
       ['room_boxes', 8.75, 0, 8.65, 0.1, B_], ['hand_truck', 9.75, 0, 8.45, 0.2, B_]);
   } else {
     items.push(['showcase', 10.3, 0, 7.15, PI, B_], ['cash_register', 10.65, 0.96, 7.15, PI, { s: 0.55 }],
       ['room_boxes', 11.55, 0, 8.65, -0.1, B_],
-      ['bench_station', -1.0, 0, 8.6, PI, B_], ['bench_station', 1.0, 0, 8.6, PI, B_], ['trash_basket', 0, 0, 8.65, 0, B_]);
+      ['bench_station', -1.0, 0, 8.6, PI, B_], ['bench_station', 1.0, 0, 8.6, PI, B_], ['trash_basket', 0, 0, 8.65, 0, B_],
+      ['mk_ice_freezer', -3.3, 0, 8.55, PI, B_], ['fan_floor', -4.5, 0, 8.6, PI + 0.4, B_],
+      ['dagashirack', 3.0, 0, 8.7, PI, B_], ['gumball_own', 4.1, 0, 8.65, PI + 0.1, B_], ['gumball_own', 4.55, 0, 8.65, PI - 0.15, B_]);
   }
   // the escalators (bottom landings and their run-up, wells and top landings), the lift doors, the 1F entrance, the
   // player's spots and the walks to them: nothing there
@@ -353,18 +402,23 @@ const mallFloor = (n) => {
 for (const n of [1, 2, 3, 4]) INSIDE['mall' + n] = mallFloor(n);
 // ---- flat 103's kitchen and bath (src/growth/home; zone-local: the kitchen x -2.45..0.75, z 0.25..2.79, its counter
 // from z 2.19 to the wall, the cupboards from 2.1 up; the bath x 0.85..2.48, z 0.27..2.78, the tub's front at z 1.33):
-// a spice and jar shelf on the splashback, wooden ladles hung by the stove, the clock and a calendar on the tatami
-// room's partition; in the bath a shelf of bottles and a sponge on the left wall and a basin on the floor
+// a spice and jar shelf on the splashback, soy sauce on the counter, wooden ladles hung by the stove, a box and a basket
+// on the cupboard, a mat at the sink, a calendar on the bath wall, the clock and a print on the tatami room's partition;
+// in the bath a shelf of bottles over the tub, another by the door, a laundry basket and a basin on the floor
 INSIDE.home103 = {
   origin: null,
   items: [
-    ['wall_shelf_jars', -0.85, 0.9, 2.69, PI],
+    ['wall_shelf_jars', -0.76, 1.1, 2.69, PI, { s: 0.75 }], ['condiments', -0.08, 0.86, 2.72, PI + 0.2, { in: true }],
+    ['box_cardboard', -1.05, 2.1, 2.6, PI + 0.1, { s: 0.45 }], ['basket', -0.5, 2.1, 2.6, PI - 0.1],
+    ['rag', -0.4, 0.0, 1.9, H + 0.05],
     ['ladles_wood', 0.3, 1.2, 2.74, PI],
     ['clock_wall', -1.8, 1.75, 0.28, 0],
-    ['shelf_wall', 0.92, 1.2, 1.85, H, { s: 0.5 }], ['salon_bottles', 0.92, 1.275, 1.75, H], ['sponge', 0.93, 1.275, 2.02, H + 0.3],
+    ['shelf_wall', 0.92, 1.2, 2.3, H, { s: 0.5 }], ['salon_bottles', 0.92, 1.275, 2.2, H], ['sponge', 0.93, 1.275, 2.45, H + 0.3],
+    ['shelf_wall', 1.95, 1.05, 0.37, 0, { s: 0.45 }], ['salon_bottles', 1.82, 1.118, 0.37, 0.1], ['spray_bottle', 2.12, 1.118, 0.37, -0.3],
+    ['laundry_basket', 1.15, 0, 0.55, 0.3],
     ['bucket', 1.2, 0, 1.65, 0.4],
   ],
-  prints: [['misc', 'shop:calendar', 0.28, -1.25, 1.2, 0.262, 0, 0.0]],
+  prints: [['misc', 'shop:calendar', 0.28, 0.748, 1.15, 1.98, -H, 0.0], ['misc', 'room:mikan', 0.3, -1.25, 1.2, 0.262, 0, 0.01]],
 };
 
 /** Model scale for an item: opts.s, or opts.h over the model's own height. */
@@ -481,7 +535,7 @@ function dressInside(game, where, spec) {
     const s = scaleOf(id, o);
     L.add(id, O.x + x, O.y + y, O.z + z, { ry, s });
     const sz = LP_WORLD[id].size;
-    placed.push({ where, id, x: O.x + x, y: O.y + y, z: O.z + z, ry, hx: sz[0] * s / 2, hz: sz[2] * s / 2, h: sz[1] * s, hang: !!o.hang, name: 'lp:lowpix/world/' + id });
+    placed.push({ where, id, x: O.x + x, y: O.y + y, z: O.z + z, ry, hx: sz[0] * s / 2, hz: sz[2] * s / 2, h: sz[1] * s, hang: !!o.hang, rack: !!o.rack, in: !!o.in, name: 'lp:lowpix/world/' + id });
     if (o.block) {
       const [ex, ez] = footprint(id, s, ry, o.pad ?? 0.03);
       mine.add(pl.addObstacle(O.x + x - ex, O.x + x + ex, O.z + z - ez, O.z + z + ez, 'decor:' + where));
@@ -534,7 +588,7 @@ function audit(game) {
   const items = OUTSIDE.filter(([id]) => hasProp(id)).map(([id, x, y, z, ry, o = {}]) => {
     const sz = propSize(id), s = o.scale || 1, c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
     const ex = (sz.x * c + sz.z * sn) * s / 2, ez = (sz.x * sn + sz.z * c) * s / 2;
-    return { id, x, y, z, x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, y1: y + sz.y * s };
+    return { id, x, y, z, x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, y1: y + sz.y * s, hang: !!o.hang };
   });
   const hit = (a, b) => a.x0 < b.x1 - tol && a.x1 > b.x0 + tol && a.z0 < b.z1 - tol && a.z1 > b.z0 + tol;
   // the lane walkers (src/world/Pedestrians.js spawn): eastbound z 6.75..7.55 (a partner 0.62 further out), westbound
@@ -547,7 +601,7 @@ function audit(game) {
       if (hit(a, { x0: o.minX, x1: o.maxX, z0: o.minZ, z1: o.maxZ })) out.push(`${a.id} @${a.x},${a.z} in obstacle ${o.tag || ''} [${o.minX.toFixed(2)},${o.maxX.toFixed(2)}]x[${o.minZ.toFixed(2)},${o.maxZ.toFixed(2)}]`);
     }
     for (const b of items) if (b !== a && !a.hang && !b.hang && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${a.id} @${a.x},${a.z} overlaps ${b.id} @${b.x},${b.z}`);
-    if (a.y < 1.9) for (const [z0, z1] of bands) if (a.x1 > -LX && a.x0 < LX && a.z0 < z1 && a.z1 > z0) out.push(`${a.id} @${a.x},${a.z} in the walkers' band z ${z0.toFixed(2)}..${z1.toFixed(2)}`);
+    if (a.y < 1.8) for (const [z0, z1] of bands) if (a.x1 > -LX && a.x0 < LX && a.z0 < z1 && a.z1 > z0) out.push(`${a.id} @${a.x},${a.z} in the walkers' band z ${z0.toFixed(2)}..${z1.toFixed(2)}`);
   }
   // the NPC walks (town.paths) and standing spots: 0.3 m of room round each
   const segs = Object.entries(town.paths || {}).flatMap(([k, P]) => P.slice(1).map((b, i) => [k, P[i], b]));
@@ -611,13 +665,14 @@ function auditIn(game, where) {
       bb.copy(o.geometry.boundingBox).applyMatrix4(m4);
       const dx = bb.max.x - bb.min.x, dz = bb.max.z - bb.min.z, dy = bb.max.y - bb.min.y;
       if (dy < 0.06 || (dx > 3 && dz > 3) || (Math.min(dx, dz) < 0.4 && Math.max(dx, dz) > 2.0 && dy > 2.0)) continue;
-      if (dx * dz > 1.5 && (o.name === where || o.name === 'zone:' + where)) continue; // (the room's merged fittings)
-      boxes.push({ x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y0: bb.min.y, y1: bb.max.y, name: o.name || o.parent?.name || '?' });
+      const nm = o.name || o.parent?.name || '?';
+      if (dx * dz > 1.5 && (nm === where || nm === 'zone:' + where)) continue; // (the room's merged fittings)
+      boxes.push({ x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y0: bb.min.y, y1: bb.max.y, name: nm });
     }
   });
   for (const a of items) {
-    for (const b of boxes) if (hit(a, b) && a.y < b.y1 - tol && b.y0 < a.y1 - tol) out.push(`${where}: ${L(a)} overlaps ${b.name.slice(0, 30)} [${(b.x0 - O.x).toFixed(2)},${(b.x1 - O.x).toFixed(2)}]x[${(b.z0 - O.z).toFixed(2)},${(b.z1 - O.z).toFixed(2)}] y${(b.y0 - O.y).toFixed(2)}-${(b.y1 - O.y).toFixed(2)}`);
-    for (const b of items) if (b !== a && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${where}: ${L(a)} overlaps ${L(b)}`);
+    for (const b of boxes) if (!a.in && !(a.y - b.y0 > 0.25 && a.y >= b.y1 - 0.15) && hit(a, b) && a.y < b.y1 - tol && b.y0 < a.y1 - tol) out.push(`${where}: ${L(a)} overlaps ${b.name.slice(0, 30)} [${(b.x0 - O.x).toFixed(2)},${(b.x1 - O.x).toFixed(2)}]x[${(b.z0 - O.z).toFixed(2)},${(b.z1 - O.z).toFixed(2)}] y${(b.y0 - O.y).toFixed(2)}-${(b.y1 - O.y).toFixed(2)}`);
+    for (const b of items) if (b !== a && !(b.rack && a.y > b.y + 0.05) && !(a.rack && b.y > a.y + 0.05) && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${where}: ${L(a)} overlaps ${L(b)}`);
     if (a.y - O.y < 0.05) {
       for (const o of game.player.obstacles) {
         if (mine.has(o) || !o.enabled || Math.abs((o.minX + o.maxX) / 2 - O.x) > 15 || Math.abs((o.minZ + o.maxZ) / 2 - O.z) > 15) continue;

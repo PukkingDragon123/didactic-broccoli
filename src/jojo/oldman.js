@@ -376,7 +376,7 @@ export class ArrowSys {
     yield c.wait(0.34);
     sting('impact');
     try { J?.impact.frame({ at: [0.5, 0.45], palette: ['violet', 'violet'], dur: 0.7, lines: 'side' }); } catch { /* */ }
-    try { g.effects.sparks({ pos: chest, count: 36, colors: [0xffffff, 0xd8b0ff, 0xffe070], size: 0.06, star: true }); g.effects.flash?.({ pos: chest }); } catch { /* */ }
+    try { g.effects.sparks({ pos: chest, count: 36, colors: [0xffffff, 0xd8b0ff, 0xffe070], size: 0.06, star: true }); } catch { /* */ }
     yield c.flash(null, 0.6);
     // 4. ゴゴゴ: the Stand comes out behind you
     J?.kana.spawn({ kind: 'go', screen: [0.16, 0.3], n: 4, dur: 4.2, side: -1, size: 1.2 });

@@ -37,7 +37,7 @@ export function install(game) {
         return { step: SQ.stepIndex(AQ), data: SQ.data(AQ) };
       },
       /** The whole awakening: the Arrow cutscene at the riverside shrine, the Stand card, the Stand in your hands. */
-      awaken() { return A.cutscene(); },
+      awaken() { const h = g.clock?.hours ?? 12; if (h < 17 || h > 19.6) g.debug.time?.(18.1); return A.cutscene(); },
       /** Just the card (with the real portrait). */
       async card() {
         const a = await loadJojo('stand');
