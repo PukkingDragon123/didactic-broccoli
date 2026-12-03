@@ -224,7 +224,7 @@ const BUILD = {
       const o = { thr: [0, 0.35, 0.7][s], ph: s * 2.1 + 0.6, stem: s };
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.0065, sides: 3, segs: 3, tex: 'stem', part: STEM, ...o });
       const tg = S.tg(1), hc = S.p1.clone().addScaledVector(tg, 0.09), he = hc.clone().addScaledVector(S.d, 0.06).add(V(0, -0.035, 0));
-      cross(b, { p0: S.p1, c: hc, p1: he, w: 0.062, tex: 'foxHead', planes: 2, segs: 2, rot: la, part: HEAD, ...o });
+      cross(b, { p0: S.p1, c: hc, p1: he, w: 0.07, tex: 'foxHead', planes: 3, segs: 2, rot: la, wf: (t) => 0.75 + 0.25 * Math.sin(t * Math.PI), part: HEAD, ...o });
       blade(b, { base: S.at(0.3), ang: la + Math.PI + R.r(-0.8, 0.8), h: 0.12, lean: 0.16, w: 0.026, tex: 'blade', segs: 2, droop: 0.3, part: LEAF, ...o });
     }
   },
@@ -240,8 +240,8 @@ const BUILD = {
       for (let j = 0; j < 2; j++) {
         const hd = S.p1.clone().add(dirAt(la + j * 2.6 + R.r(-0.4, 0.4)).multiplyScalar(R.r(0.035, 0.06))).add(V(0, R.r(0.0, 0.04), 0));
         cross(b, { p0: S.at(0.93), p1: hd, w: 0.009, tex: 'stem', planes: 2, rot: R.r(0, 3), part: STEM, ...o });
-        ring(b, R, { base: hd, n: 7, len: 0.042, w: 0.02, tilt: 0.14, tex: 'rayW', part: BLOOM, a0: R.r(0, 1), ...o });
-        face(b, { c: hd.clone().add(V(0, 0.005, 0)), nrm: UP, size: 0.03, tex: 'fleaCentre', part: BLOOM, ...o });
+        ring(b, R, { base: hd, n: 7, len: 0.052, w: 0.024, tilt: 0.14, tex: 'rayW', part: BLOOM, a0: R.r(0, 1), ...o });
+        face(b, { c: hd.clone().add(V(0, 0.005, 0)), nrm: UP, size: 0.036, tex: 'fleaCentre', part: BLOOM, ...o });
       }
     }
   },
@@ -252,11 +252,11 @@ const BUILD = {
       const h = [0.42, 0.32][s] + R.r(-0.04, 0.04), S = stalk(base, h, la, R.r(0.03, 0.07), 0.15);
       const o = { thr: s ? 0.5 : 0, ph: s * 2.6, stem: s }, top = S.p1;
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.0085, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
-      ring(b, R, { base: top, n: 9, len: 0.05, w: 0.03, tilt: 0.12, tex: 'rayY', part: BLOOM, a0: R.r(0, 1), ...o });
-      ring(b, R, { base: top.clone().add(V(0, 0.004, 0)), n: 5, len: 0.034, w: 0.028, tilt: 0.75, tex: 'rayY', part: BLOOM, a0: R.r(0, 1), ...o });
-      face(b, { c: top.clone().add(V(0, 0.012, 0)), nrm: UP, size: 0.045, tex: 'danCentre', part: BLOOM, ...o });
+      ring(b, R, { base: top, n: 9, len: 0.064, w: 0.036, tilt: 0.12, tex: 'rayY', part: BLOOM, a0: R.r(0, 1), ...o });
+      ring(b, R, { base: top.clone().add(V(0, 0.005, 0)), n: 5, len: 0.044, w: 0.034, tilt: 0.75, tex: 'rayY', part: BLOOM, a0: R.r(0, 1), ...o });
+      face(b, { c: top.clone().add(V(0, 0.014, 0)), nrm: UP, size: 0.055, tex: 'danCentre', part: BLOOM, ...o });
       // gone to seed: the clock
-      cross(b, { p0: top.clone().add(V(0, -0.045, 0)), p1: top.clone().add(V(0, 0.05, 0)), w: 0.095, tex: 'clover', planes: 3, part: SEED, ...o });
+      cross(b, { p0: top.clone().add(V(0, -0.055, 0)), p1: top.clone().add(V(0, 0.06, 0)), w: 0.115, tex: 'clover', planes: 3, part: SEED, ...o });
     }
   },
   dayflower(b, R) {
@@ -268,9 +268,9 @@ const BUILD = {
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.0075, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
       for (let j = 0; j < 2; j++) petal(b, { base: S.at(0.35 + j * 0.28), d: dirAt(la + (j ? 2.4 : -0.9) + R.r(-0.4, 0.4)), len: 0.12, w: 0.05, tilt: 0.4, cup: -0.35, tex: 'lance', part: LEAF, ...o });
       // two big blue petals held up like ears, a small white one below, yellow stamens
-      for (const sg of [-1, 1]) petalV(b, { base: top, dir: f.clone().multiplyScalar(0.35).addScaledVector(side, sg * 0.6).addScaledVector(UP, 0.75), nrm: f.clone().addScaledVector(UP, 0.3).normalize(), len: 0.052, w: 0.056, tex: 'blue', part: BLOOM, ...o });
-      petalV(b, { base: top, dir: f.clone().multiplyScalar(0.7).addScaledVector(UP, -0.45), nrm: f.clone().addScaledVector(UP, 0.6).normalize(), len: 0.03, w: 0.03, tex: 'blueLow', part: BLOOM, ...o });
-      face(b, { c: top.clone().addScaledVector(f, 0.012).add(V(0, 0.01, 0)), nrm: f.clone().addScaledVector(UP, 0.8).normalize(), size: 0.02, tex: 'centre', part: BLOOM, ...o });
+      for (const sg of [-1, 1]) petalV(b, { base: top, dir: f.clone().multiplyScalar(0.35).addScaledVector(side, sg * 0.6).addScaledVector(UP, 0.75), nrm: f.clone().addScaledVector(UP, 0.3).normalize(), len: 0.066, w: 0.07, tex: 'blue', part: BLOOM, ...o });
+      petalV(b, { base: top, dir: f.clone().multiplyScalar(0.7).addScaledVector(UP, -0.45), nrm: f.clone().addScaledVector(UP, 0.6).normalize(), len: 0.038, w: 0.038, tex: 'blueLow', part: BLOOM, ...o });
+      face(b, { c: top.clone().addScaledVector(f, 0.012).add(V(0, 0.01, 0)), nrm: f.clone().addScaledVector(UP, 0.8).normalize(), size: 0.026, tex: 'centre', part: BLOOM, ...o });
     }
   },
   clover(b, R) {
@@ -280,7 +280,7 @@ const BUILD = {
       const h = [0.32, 0.25][s] + R.r(-0.03, 0.03), S = stalk(base, h, la, R.r(0.02, 0.05));
       const o = { thr: s ? 0.5 : 0, ph: s * 2.4, stem: s }, top = S.p1;
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.0065, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
-      cross(b, { p0: top.clone().add(V(0, -0.035, 0)), p1: top.clone().add(V(0, 0.045, 0)), w: 0.078, tex: 'clover', planes: 3, rot: R.r(0, 3), part: BLOOM, ...o });
+      cross(b, { p0: top.clone().add(V(0, -0.042, 0)), p1: top.clone().add(V(0, 0.055, 0)), w: 0.095, tex: 'clover', planes: 3, rot: R.r(0, 3), part: BLOOM, ...o });
     }
   },
   henbit(b, R) {
@@ -291,7 +291,7 @@ const BUILD = {
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.007, sides: 3, segs: 2, tex: 'stem', part: STEM, ...o });
       for (let j = 0; j < 2; j++) for (const sg of [0, Math.PI]) petal(b, { base: S.at(0.38 + j * 0.3), d: dirAt(r0 + j * 1.57 + sg), len: 0.05, w: 0.055, tilt: 0.12, cup: 0.25, tex: 'round', part: LEAF, ...o });
       for (const sg of [0, Math.PI]) petal(b, { base: S.at(0.96), d: dirAt(r0 + 0.8 + sg), len: 0.045, w: 0.05, tilt: 0.2, cup: 0.3, tex: 'round', part: LEAF, ...o });
-      for (let k = 0; k < 4; k++) petal(b, { base: top.clone().add(V(0, 0.004, 0)), d: dirAt(r0 + k * 1.57 + 0.4), len: 0.06, w: 0.036, tilt: 0.9, tex: 'pink', part: BLOOM, ...o });
+      for (let k = 0; k < 4; k++) petal(b, { base: top.clone().add(V(0, 0.004, 0)), d: dirAt(r0 + k * 1.57 + 0.4), len: 0.074, w: 0.044, tilt: 0.9, tex: 'pink', part: BLOOM, ...o });
     }
   },
   speedwell(b, R) {
@@ -301,7 +301,7 @@ const BUILD = {
       const base = jit(R, 0.07), la = R.r(0, 6.28), S = stalk(base, R.r(0.09, 0.15), la, R.r(0.01, 0.04));
       const o = { thr: [0, 0.3, 0.6][s], ph: s * 1.3, stem: s };
       cross(b, { p0: S.p0, p1: S.p1, w: 0.008, tex: 'stem', planes: 2, rot: la, part: STEM, ...o });
-      face(b, { c: S.p1.clone().add(V(0, 0.01, 0)), nrm: S.d.clone().multiplyScalar(0.6).addScaledVector(UP, 0.8).normalize(), size: 0.042, tex: 'speed', part: BLOOM, ...o });
+      face(b, { c: S.p1.clone().add(V(0, 0.01, 0)), nrm: S.d.clone().multiplyScalar(0.6).addScaledVector(UP, 0.8).normalize(), size: 0.055, tex: 'speed', part: BLOOM, ...o });
     }
   },
   mockberry(b, R) {
@@ -309,13 +309,13 @@ const BUILD = {
     {
       const S = stalk(V(0.01, 0, 0), 0.12, R.r(0, 6.28), 0.03), o = { thr: 0, ph: 0.5, stem: 0 };
       cross(b, { p0: S.p0, c: S.c, p1: S.p1, w: 0.008, tex: 'stem', planes: 2, segs: 2, part: STEM, ...o });
-      ring(b, R, { base: S.p1, n: 5, len: 0.027, w: 0.03, tilt: 0.2, tex: 'yellow', part: BLOOM, ...o });
-      face(b, { c: S.p1.clone().add(V(0, 0.004, 0)), nrm: UP, size: 0.02, tex: 'centre', part: BLOOM, ...o });
+      ring(b, R, { base: S.p1, n: 5, len: 0.034, w: 0.038, tilt: 0.2, tex: 'yellow', part: BLOOM, ...o });
+      face(b, { c: S.p1.clone().add(V(0, 0.004, 0)), nrm: UP, size: 0.026, tex: 'centre', part: BLOOM, ...o });
     }
     {
       const la = R.r(0, 6.28), S = stalk(dirAt(la).multiplyScalar(0.04), 0.06, la, 0.05, 0.6), o = { thr: 0.3, ph: 1.7, stem: 1 };
       cross(b, { p0: S.p0, c: S.c, p1: S.p1, w: 0.008, tex: 'stem', planes: 2, segs: 2, part: STEM, ...o });
-      cross(b, { p0: S.p1.clone().add(V(0, -0.012, 0)), p1: S.p1.clone().add(V(0, 0.03, 0)), w: 0.04, tex: 'berry', planes: 2, rot: la, part: BLOOM, ...o });
+      cross(b, { p0: S.p1.clone().add(V(0, -0.012, 0)), p1: S.p1.clone().add(V(0, 0.03, 0)), w: 0.05, tex: 'berry', planes: 2, rot: la, part: BLOOM, ...o });
       face(b, { c: S.p1.clone().add(V(0, 0.026, 0)), nrm: UP, size: 0.03, tex: 'sepal', part: BLOOM, ...o });
     }
   },
@@ -324,8 +324,8 @@ const BUILD = {
     for (let s = 0; s < 2; s++) {
       const S = stalk(jit(R, 0.05), [0.2, 0.16][s], R.r(0, 6.28), R.r(0.01, 0.04)), o = { thr: s ? 0.5 : 0, ph: s * 2, stem: s };
       cross(b, { p0: S.p0, c: S.c, p1: S.p1, w: 0.008, tex: 'stem', planes: 2, segs: 2, part: STEM, ...o });
-      ring(b, R, { base: S.p1, n: 5, len: 0.026, w: 0.026, tilt: 0.55, tex: 'yellow', part: BLOOM, ...o });
-      face(b, { c: S.p1.clone().add(V(0, 0.006, 0)), nrm: UP, size: 0.014, tex: 'centre', part: BLOOM, ...o });
+      ring(b, R, { base: S.p1, n: 5, len: 0.034, w: 0.034, tilt: 0.55, tex: 'yellow', part: BLOOM, ...o });
+      face(b, { c: S.p1.clone().add(V(0, 0.007, 0)), nrm: UP, size: 0.018, tex: 'centre', part: BLOOM, ...o });
     }
   },
   purse(b, R) {
@@ -336,7 +336,7 @@ const BUILD = {
       const o = { thr: s ? 0.45 : 0, ph: s * 2.5, stem: s };
       prism(b, { p0: S.p0, c: S.c, p1: S.p1, r: 0.006, sides: 3, segs: 3, tex: 'stem', part: STEM, ...o });
       for (let j = 0; j < 4; j++) petal(b, { base: S.at(0.5 + j * 0.11), d: dirAt(la + j * 2.4), len: 0.05, w: 0.042, tilt: 0.55, tex: 'pod', part: LEAF, ...o });
-      cross(b, { p0: S.p1.clone().add(V(0, -0.025, 0)), p1: S.p1.clone().add(V(0, 0.05, 0)), w: 0.06, tex: 'purse', planes: 2, rot: la, part: BLOOM, ...o });
+      cross(b, { p0: S.p1.clone().add(V(0, -0.025, 0)), p1: S.p1.clone().add(V(0, 0.05, 0)), w: 0.072, tex: 'purse', planes: 2, rot: la, part: BLOOM, ...o });
     }
   },
   violet(b, R) {
@@ -352,8 +352,8 @@ const BUILD = {
       // the face looks out sideways: two petals up, two to the sides, the lip below
       const f = d.clone().addScaledVector(UP, 0.3).normalize(), e1 = V(-d.z, 0, d.x), e2 = V().crossVectors(f, e1).normalize().negate();
       if (e2.y < 0) e2.negate();
-      for (const [ang, len] of [[1.15, 0.036], [1.99, 0.036], [0.2, 0.033], [2.94, 0.033], [-1.57, 0.044]]) {
-        petalV(b, { base: top, dir: e1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(e2, Math.sin(ang)), nrm: f, len, w: 0.034, tex: 'purple', part: BLOOM, ...o });
+      for (const [ang, len] of [[1.15, 0.045], [1.99, 0.045], [0.2, 0.042], [2.94, 0.042], [-1.57, 0.055]]) {
+        petalV(b, { base: top, dir: e1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(e2, Math.sin(ang)), nrm: f, len, w: 0.043, tex: 'purple', part: BLOOM, ...o });
       }
     }
   },
@@ -797,3 +797,19 @@ export function plantStats() {
 /** debug: the plant recs near a point */
 export function plantsNear(x, z, r) { const out = []; forNear(x, z, r, (rec) => { if (Math.hypot(rec.wx - x, rec.wz - z) < r) out.push(rec); }); return out; }
 void sceneRef;
+/** debug: each species' model as a plain mesh (in bloom), in a row along x, 1 m apart, at card size 0.6 */
+export function plantGallery() {
+  const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ map: plantTexture(), alphaTest: 0.5, side: THREE.DoubleSide });
+  SPECIES.forEach((name, sp) => {
+    const M = model(sp), g = new THREE.BufferGeometry(), A = M.b.A, I = [];
+    for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, M.g.getAttribute(k));
+    for (let t = 0; t < M.b.I.length; t += 3) if ([0, 1, 2].every((j) => A[M.b.I[t + j] * 4 + 1] !== SEED)) I.push(M.b.I[t], M.b.I[t + 1], M.b.I[t + 2]);
+    g.setIndex(I);
+    const m = new THREE.Mesh(g, mat);
+    m.name = 'plant-gallery:' + name;
+    m.scale.setScalar(0.6);
+    m.position.x = sp;
+    grp.add(m);
+  });
+  return grp;
+}

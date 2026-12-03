@@ -6312,6 +6312,258 @@
    "style": "realistic",
    "atlas": 1024,
    "cap": 512
+  },
+  {
+   "id": "dc_wet_sign",
+   "src": "polyhaven:WetFloorSign_01",
+   "ppm": 300,
+   "tris": 600,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_ceiling_fan",
+   "src": "polyhaven:ceiling_fan",
+   "ppm": 256,
+   "tris": 1500,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_wall_lamp",
+   "src": "polyhaven:industrial_wall_lamp",
+   "ppm": 300,
+   "tris": 1000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_cage_lamp",
+   "src": "polyhaven:industrial_caged_sconce",
+   "ppm": 300,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_cctv",
+   "src": "polyhaven:security_camera_01",
+   "ppm": 300,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_tv2",
+   "src": "polyhaven:television_02",
+   "ppm": 256,
+   "tris": 1200,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_barrel",
+   "src": "polyhaven:Barrel_01",
+   "ppm": 256,
+   "tris": 1200,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_can",
+   "src": "polyhaven:can_rusted",
+   "ppm": 600,
+   "tris": 200,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 256
+  },
+  {
+   "id": "dc_cement_bag",
+   "src": "polyhaven:cement_bag",
+   "ppm": 300,
+   "tris": 600,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_compost",
+   "src": "polyhaven:compost_bags",
+   "ppm": 256,
+   "tris": 1500,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_storage_cart",
+   "src": "polyhaven:industrial_storage_cart",
+   "ppm": 200,
+   "tris": 2000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 1024
+  },
+  {
+   "id": "dc_tool_cart",
+   "src": "polyhaven:tool_cart",
+   "ppm": 256,
+   "tris": 2000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_crate3",
+   "src": "polyhaven:plastic_crate_03",
+   "ppm": 300,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_propane",
+   "src": "polyhaven:propane_tank",
+   "ppm": 300,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_shelf3",
+   "src": "polyhaven:steel_frame_shelves_03",
+   "ppm": 160,
+   "tris": 3000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 1024
+  },
+  {
+   "id": "dc_frame2",
+   "src": "polyhaven:hanging_picture_frame_02",
+   "ppm": 400,
+   "tris": 400,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_frame3",
+   "src": "polyhaven:hanging_picture_frame_03",
+   "ppm": 400,
+   "tris": 400,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_clock_tel",
+   "src": "polyhaven:vintage_telephone_wall_clock",
+   "ppm": 400,
+   "tris": 1000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_rim",
+   "src": "polyhaven:rusted_wheel_rim_01",
+   "ppm": 300,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_mil_crate",
+   "src": "polyhaven:wooden_military_crate",
+   "ppm": 256,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_hose",
+   "src": "polyhaven:garden_hose_wall_mounted_01",
+   "ppm": 300,
+   "tris": 1500,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_planter2",
+   "src": "polyhaven:planter_box_02",
+   "ppm": 256,
+   "tris": 1500,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_metal_stool",
+   "src": "polyhaven:metal_stool_02",
+   "ppm": 300,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_gallon",
+   "src": "polyhaven:plastic_bottle_gallon",
+   "ppm": 400,
+   "tris": 400,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 256
+  },
+  {
+   "id": "dc_security_light",
+   "src": "polyhaven:security_light",
+   "ppm": 300,
+   "tris": 600,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_seed_tray",
+   "src": "polyhaven:seeding_tray_01",
+   "ppm": 300,
+   "tris": 1500,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "dc_cabinet_painted",
+   "src": "polyhaven:painted_wooden_cabinet",
+   "ppm": 200,
+   "tris": 2000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 1024
+  },
+  {
+   "id": "dc_shelf01",
+   "src": "polyhaven:Shelf_01",
+   "ppm": 256,
+   "tris": 1000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
   }
  ]
 }

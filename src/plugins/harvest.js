@@ -14,8 +14,10 @@ export function install(game) {
   const g = game;
   const H = installHarvest(g);
   Game.updaters.push((game, dt) => H.update(dt));
-  setTimeout(() => {
-    if (!g.debug) return;
+  // dbg (src/debug.js) is made once the whole init is done, a while after the plugins run
+  let tries = 0;
+  const attach = () => {
+    if (!g.debug) { if (++tries < 400) setTimeout(attach, 500); return; }
     g.debug.harvest = {
       /** Jump the quest: 0 = started (strays out), 1 = all five found (go tell Ken), 'done' = finished. */
       quest(step = 0) {
@@ -60,5 +62,6 @@ export function install(game) {
       reveal() { scratchOpen()?.reveal(); return !!scratchOpen(); },
       state() { return JSON.parse(JSON.stringify({ s: H.s, heroes: H.heroes.map((h) => h.id), ken: H.ken ? [H.ken.present, H.ken.pos.toArray().map((v) => +v.toFixed(2))] : null })); },
     };
-  }, 0);
+  };
+  attach();
 }

@@ -12,7 +12,7 @@ import { defineIcon } from '../gfx/icons.js';
 import { audio } from '../core/audio.js';
 import { ensureState } from '../game/stateExt.js';
 import { Game } from '../game/Game.js';
-import { SPECIES, bunchGeometry, plantTexture, pickRay, pickPlant, regrow, usePicked, setPlants3D, plantStats, speciesOf, shudder, plantsNear } from '../nature/plants.js';
+import { SPECIES, bunchGeometry, plantTexture, pickRay, pickPlant, regrow, usePicked, setPlants3D, plantStats, speciesOf, shudder, plantsNear, plantGallery } from '../nature/plants.js';
 
 // ------------------------------------------------------------------ the carried stems (registered at import time, so saves restore)
 const INFO = {
@@ -224,6 +224,7 @@ export function install(game) {
       on: (on = true) => { setPlants3D(on); return on; },
       pick: () => { game.interaction.ray.setFromCamera(new THREE.Vector2(0, 0), game.camera); const h = pickRay(game.interaction.ray.ray, 2.3); return h ? pick(h.rec) && speciesOf(h.rec) : null; },
       toss: () => toss(),
+      gallery: () => plantGallery(),
       // the plants of a species near a point, nearest first: [{ sp, x, y, z, h, drawn }]
       find: (sp, x, z, r = 6) => plantsNear(x, z, r).filter((p) => !sp || speciesOf(p) === sp).sort((a, b) => Math.hypot(a.wx - x, a.wz - z) - Math.hypot(b.wx - x, b.wz - z)).slice(0, 12).map((p) => ({ sp: speciesOf(p), x: +p.wx.toFixed(2), y: +p.wy.toFixed(2), z: +p.wz.toFixed(2), h: +p.H.toFixed(2), drawn: p.slot >= 0, picked: p.picked })),
       take: (sp, x, z) => { const p = plantsNear(x, z, 3).filter((q) => (!sp || speciesOf(q) === sp) && !q.picked).sort((a, b) => Math.hypot(a.wx - x, a.wz - z) - Math.hypot(b.wx - x, b.wz - z))[0]; return p ? pick(p) && speciesOf(p) : null; },

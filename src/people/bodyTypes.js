@@ -9,7 +9,8 @@
 //   resolveBody(spec)              the parameters for this person (sex / age aware; milder on kids)
 //   shapeBody(P, spec)             apply them to proportions (called at the end of proportions())
 //   torsoRows(P) / torsoAt(P)      the torso's authored sections: rows [y, hx, hz, cz, tag]; (y) -> [hx, hz, cz]
-//   pickBody(presetId, sex, age, r)   a seeded body for a street preset (the 1970s-80s mix)
+//   torsoFront(P, y) / keepClear(..) the torso's front at y / a garment kept as clear of the body as on the average
+//   pickBody(presetId, r)          a seeded body for a street preset (the 1970s-80s mix; null: the preset has none)
 //   bodyHeight(spec, r)            the type's height factor (seeded inside its range)
 
 // Shape parameters (all optional; multipliers default to 1, the others to 0):

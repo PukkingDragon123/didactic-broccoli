@@ -20,8 +20,10 @@ export function install(game) {
   Game.updaters.push((game, dt) => { S.update(dt); A.update(dt); });
   // after every other system has moved people this frame: whoever's trapped stays in their capsule
   setTimeout(() => Game.updaters.push(() => S.pinAll()), 0);
-  setTimeout(() => {
-    if (!g.debug) return;
+  // dbg (src/debug.js) is made once the whole init is done, a while after the plugins run
+  let tries = 0;
+  const attach = () => {
+    if (!g.debug) { if (++tries < 400) setTimeout(attach, 500); return; }
     const front = (dist) => { const P = g.player; return new THREE.Vector3(P.pos.x - Math.sin(P.yaw) * dist, 0, P.pos.z - Math.cos(P.yaw) * dist); };
     g.debug.arrow = {
       /** Jump "The Arrow" to a step (0: find the case, 1: ask Tetsu, 2: the film, 3: dusk at the shrine). */
@@ -87,5 +89,6 @@ export function install(game) {
       list() { return ENEMIES.map((d) => d.id); },
       state() { return { s: { ...S.s }, fade: +S.fade.toFixed(2), held: S.held, traps: S.traps.map((t) => t.state), targets: S.targets.size, shots: S.shots.length, cool: +S.cool.toFixed(2), heat: +S.heat.toFixed(2) }; },
     };
-  }, 0);
+  };
+  attach();
 }

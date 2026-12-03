@@ -5,7 +5,7 @@
 // knees and calves, shoes with real soles and heels, skirts. Clothes are part of the same surface: a sleeve, a shirt
 // tail or a trouser leg sits a little proud of the body (ease) and ends in a real hem lip.
 // Rest pose (metres): feet on y = 0, facing +z, +x = the character's LEFT; limbs are authored on the left and mirrored.
-import { keepClear } from './bodyTypes.js';
+import { keepClear, torsoFront } from './bodyTypes.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -550,10 +550,13 @@ export function skirtTube(spec, P) {
     [yt, Q.waistX * k1, Q.waistZ * (under ? 1.0 : 1.1) + Q.belly * 0.7, Q.waistZ * (under ? 0.95 : 1.08)],
   ]);
   // (a body type keeps the skirt as clear of its belly / hips as it sits on the average body: bodyTypes.js keepClear)
-  const tbP = rowsOf(P), tbA = P.avg ? rowsOf(P.avg) : tbP, tb = (y) => (y > hem ? keepClear(P, y, tbP(y), -0.004 * H, tbA(y)) : tbP(y));
-  // (a type's belly: one more ring where it is fullest, so the waistband rides over it instead of cutting under)
-  const bellyRing = P.avg && (P.belly > P.avg.belly + 0.002 * H || P.bellyW) && P.pelvisY > yh + 0.01 * H && P.pelvisY < yt - 0.006 * H ? [P.pelvisY] : [];
-  const ys = uniq([hem - 0.002 * H, (hem + yh) / 2, yh, ...bellyRing, yt]);
+  const tbP = rowsOf(P), tbA = P.avg ? rowsOf(P.avg) : tbP, tb0 = (y) => (y > hem ? keepClear(P, y, tbP(y), -0.004 * H, tbA(y)) : tbP(y));
+  // (a type's belly over the waistband: the skirt hangs from its fullest line instead of following it back in, so the
+  // underside of the belly never shows between the top's hem and the skirt; one more ring just under the waistband)
+  const belly = P.avg && (P.belly > P.avg.belly + 0.002 * H || P.bellyW) && yt - 0.008 * H > yh + 0.01 * H;
+  const yB = yt - 0.008 * H, fF = belly ? Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => torsoFront(P, yt - 0.03 * H * t))) + g.easeBot + 0.001 * H + 0.004 * H : 0;
+  const tb = belly ? (y) => { const r = tb0(y); return y <= yB + 1e-6 ? [r[0], Math.max(r[1], fF - 0.16 * (yB - y)), r[2]] : r; } : tb0;
+  const ys = uniq([hem - 0.002 * H, (hem + yh) / 2, yh, ...(belly ? [yB] : []), yt]);
   return vtube({ part: 'skirt', mat: 'acc', N, box: pleats ? null : 0.5, lodMinN: 99, double: 0, dens: 0.95, meta: { hem, yt, pleats }, partAt: (c) => (c.y > yh + 0.004 * H ? 'skirtUp' : 'skirt') }, ys, (y) => {
     const [hx, hzF, hzB] = tb(y);
     const pk = pleats ? clamp((yh - y) / (yh - hem), 0, 1) : 0;
