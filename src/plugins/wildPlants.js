@@ -16,8 +16,8 @@ import { SPECIES, bunchGeometry, plantTexture, pickRay, pickPlant, regrow, usePi
 
 // ------------------------------------------------------------------ the carried stems (registered at import time, so saves restore)
 const INFO = {
-  cattail: ['Cattail', 'A velvet cattail from the water’s edge.', 0.42],
-  reed: ['Reed', 'A reed stalk with its feathery plume.', 0.46],
+  cattail: ['Cattail', 'A velvet cattail from the water’s edge.', 0.36],
+  reed: ['Reed', 'A reed stalk with its feathery plume.', 0.4],
   foxtail: ['Foxtail', 'Foxtail grass. Cats can’t resist it.', 0.3],
   fleabane: ['Fleabane', 'Little white daisies from the verge.', 0.26],
   dandelion: ['Dandelion', 'A dandelion, picked with its stalk.', 0.22],
@@ -42,7 +42,7 @@ for (const sp of SPECIES) {
   TOOLS[id] = { name, icon: id, prop: id, desc, hand, pose: id };
   PROPS[id] = { id, mesh: () => { const m = new THREE.Mesh(bunchGeometry(sp), bunchMaterial()); m.castShadow = true; m.receiveShadow = true; return m; } };
   // held up in the right hand by the stalk, the head at about eye level (the bunch lies along x: z turns it upright)
-  POSES[id] = { pos: new THREE.Vector3(0.15, -0.2 + 0.3 * hand, -0.44), rot: new THREE.Euler(-0.18, 0.55, Math.PI / 2 + 0.14) };
+  POSES[id] = { pos: new THREE.Vector3(0.14, -0.235 + 0.27 * hand, -0.43), rot: new THREE.Euler(-0.22, 0.55, Math.PI / 2 + 0.3) };
 }
 
 // ------------------------------------------------------------------ icons (stills while the turning model renders)

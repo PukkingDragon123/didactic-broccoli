@@ -408,21 +408,25 @@ export class StandSys {
     if (inp.buttonDown(0) && can) { this.throwOne(Math.random() < 0.5 ? -1 : 1); this.gap = THROW_GAP; this.press = 0; }
     if (down) {
       this.press += dt;
-      if (this.press > 0.3 && can) {
-        if (!this.rushing) {
-          this.rushing = true; this.side = 1;
-          this.vm?.play('barrage', { fade: 0.08, speed: 1.4 });
-          (this.rush ||= new Rush()).spawn('GACHA GACHA GACHA!', true);
-          try { g.jojo?.kana.spawn({ kind: 'do', screen: [0.86, 0.32], n: 3, dur: 2.2, side: 1 }); } catch { /* */ }
-        }
-        this.heat += dt;
-        if ((this.gap -= dt) <= 0) { this.gap = RUSH_GAP; this.side = -this.side; this.throwOne(this.side); if (Math.random() < 0.55) this.rush.spawn('GACHA'); }
-        if (this.heat >= BARRAGE_MAX) { this.cool = BARRAGE_COOL; this.endRush(); }
-      }
+      if (this.press > 0.3 && can) this.rushTick(dt);
     } else {
       this.press = 0;
       if (this.rushing) this.endRush();
     }
+  }
+
+  /** One frame of the barrage (LMB held): GACHA GACHA GACHA!, a capsule from alternate hands every RUSH_GAP. */
+  rushTick(dt) {
+    const g = this.game;
+    if (!this.rushing) {
+      this.rushing = true; this.side = 1;
+      this.vm?.play('barrage', { fade: 0.08, speed: 1.4 });
+      (this.rush ||= new Rush()).spawn('GACHA GACHA GACHA!', true);
+      try { g.jojo?.kana.spawn({ kind: 'do', screen: [0.86, 0.32], n: 3, dur: 2.2, side: 1 }); } catch { /* */ }
+    }
+    this.heat += dt;
+    if ((this.gap -= dt) <= 0) { this.gap = RUSH_GAP; this.side = -this.side; this.throwOne(this.side); if (Math.random() < 0.55) this.rush.spawn('GACHA'); }
+    if (this.heat >= BARRAGE_MAX) { this.cool = BARRAGE_COOL; this.endRush(); }
   }
 
   endRush() {
@@ -436,6 +440,8 @@ export class StandSys {
     this.U.time.value += dt;
     if (this.cool > 0) this.cool -= dt;
     this.rush?.update(dt);
+    // (dbg.stand.barrage: the rush without a mouse)
+    if (this.debugRush > 0) { this.debugRush -= dt; if (this.summoned && this.cool <= 0) this.rushTick(dt); if (this.debugRush <= 0 && this.rushing) this.endRush(); }
     // the cats on the street (for "animals can't be caught"), looked up now and then
     if ((this.catT -= dt) <= 0) { this.catT = 2.5; this.cats = []; g.scene.traverse((o) => { if (o.userData?.catRig && o.visible) this.cats.push(o); }); }
     // the capsules in flight

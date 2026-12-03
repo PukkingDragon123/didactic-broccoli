@@ -123,6 +123,10 @@ export function makePainters(spec, P) {
   const WORK = { construction: 1, delivery: 0.7, shopkeeper: 0.45, gonta: 0.4, okuyasu: 0.25, tanuki: 0.4 }[spec.id] || (T.kind === 'workjacket' ? 0.6 : 0);
   const dash = (n) => (n & 3) < 2;
   const TORSO = { spine: 1, chestLo: 1, chestHi: 1, traps: 1, hipsUp: 1, hipsLo: 1 };
+  // body types (bodyTypes.js): a deep chest, pecs or a belly turn big torso facets to face the ground; bake in some bounce
+  // light there so they read as form, not as a dark band. A belly that outgrew the jacket pulls it at the buttons.
+  const A0 = P.avg, FILL = A0 && (P.pec > 0.0035 * H || P.bust > A0.bust * 1.2 + 1e-4 || P.belly > A0.belly + 0.01 * H || P.chestZ > A0.chestZ * 1.1) ? 0.55 : 0;
+  const STRAIN = A0 ? clamp01((P.belly - A0.belly) / (0.05 * H)) : 0;
 
   // ---------------------------------------------------------------- shared shading
   /** Baked occlusion + roundness for body surfaces. */
@@ -140,6 +144,7 @@ export function makePainters(spec, P) {
       if (Math.abs(c.nx) > 0.55) k *= 1 - 0.1 - 0.12 * sstep(P.bustY - 0.04 * H, P.shoulderY, c.y);
       if (c.part === 'hipsLo' && c.y < P.crotchY + 0.03 * H && ax < P.hipX * 0.8) k *= 0.8;
       if (c.part === 'traps' && c.kind === 'top') k *= 1.04;
+      if (FILL && c.ny < -0.06 && c.nz > 0.2 && c.y > P.pelvisY - 0.02 * H && c.y < P.bustY + 0.012 * H) k *= 1 + FILL * Math.min(0.55, -c.ny);
     }
     // large soft variation so flat panels don't look printed
     k *= 1 + 0.03 * Math.sin(c.x * 37 + c.z * 23 + Math.sin(c.y * 13) * 2) * Math.sin(c.y * 29 + c.x * 11);
@@ -407,6 +412,12 @@ export function makePainters(spec, P) {
         if (Math.abs(c.x - 0.004 * H) < c.px * 0.6) over(o, INK, 0.5);
         const bs = k === 'cardigan' ? [vb - 0.01 * H, vb - 0.055 * H, vb - 0.1 * H, vb - 0.145 * H] : k === 'polo' ? [] : [vb - 0.012 * H, vb - 0.075 * H];
         for (const by of bs) if (by > topHem + 0.01 * H && button(c, o, 0.0045 * H, by, 0.0055 * H * (k === 'cardigan' ? 0.8 : 1), mixT(T.col, INK, 0.5))) break;
+        if (STRAIN > 0.1 && (k === 'suit' || k === 'blazer') && bs.length > 1) {
+          // the strain: the fronts gape between the buttons (shirt and tie behind), pull lines fan out from each button
+          const [b1, b2] = bs, q = (c.y - b2) / (b1 - b2), gw = 0.0075 * H * STRAIN * Math.sin(Math.PI * clamp01(q));
+          if (q > 0.08 && q < 0.92 && Math.abs(c.x - 0.004 * H) < gw) { innerPx(c, o, { kind: 'shirt', col: T.shirt || WHITE, tie: T.tie }); if (Math.abs(c.x - 0.004 * H) > gw - c.px * 1.1) over(o, INK, 0.6); return; }
+          for (const by of bs) { const dx = ax - 0.007 * H, d = Math.abs(Math.abs(c.y - by) - dx * 0.42); if (dx > 0 && dx < 0.06 * H && d < c.px * 0.75) { over(o, INK, 0.2 * STRAIN * (1 - dx / (0.06 * H))); break; } }
+        }
       }
       if (k === 'suit' || k === 'blazer') {
         // hip pocket flaps + breast pocket

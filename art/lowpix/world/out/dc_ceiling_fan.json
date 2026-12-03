@@ -1,0 +1,57 @@
+{
+ "id": "dc_ceiling_fan",
+ "src": "polyhaven:ceiling_fan",
+ "credit": {
+  "title": "Ceiling Fan",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ceiling_fan",
+  "site": "Poly Haven"
+ },
+ "tris": 1499,
+ "tex": 512,
+ "size": [
+  1.461,
+  0.516,
+  1.462
+ ],
+ "colours": 7681,
+ "palette": {
+  "m0": [
+   "#070505",
+   "#131110",
+   "#1f1d1c",
+   "#787878",
+   "#d2d2d2"
+  ],
+  "m1": [
+   "#020304",
+   "#08090a",
+   "#0e0f10",
+   "#6d7071",
+   "#cfcfcf"
+  ],
+  "m2": [
+   "#191b1f",
+   "#4e5459",
+   "#8a8c8d",
+   "#bababa",
+   "#e8e8e8"
+  ],
+  "m3": [
+   "#1f2824",
+   "#637369",
+   "#b0b4b1",
+   "#d1d1d1",
+   "#f0f0f0"
+  ],
+  "m4": [
+   "#121318",
+   "#3b3e46",
+   "#676b6f",
+   "#a6a6a6",
+   "#e1e1e1"
+  ]
+ },
+ "warnings": []
+}

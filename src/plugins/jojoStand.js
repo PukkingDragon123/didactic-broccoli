@@ -83,6 +83,28 @@ export function install(game) {
         pd.path = []; pd.goSpeed = 0;
         return !!S.trap(pd.h);
       },
+      /** The barrage for sec seconds (as if LMB were held). */
+      barrage(sec = 1.6) { S.debugRush = sec; return sec; },
+      /** A held third-person view of you with the Stand out behind your shoulder (a cutscene; dbg.stand.end() stops). */
+      view({ side = 1, dist = 2.9, height = 1.45, look = 1.35, fov = 46, hold = 60 } = {}) {
+        const P = g.player, p = P.pos.clone(), yaw = P.yaw;
+        const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+        const cam = new THREE.Vector3(p.x + fx * dist + rx * side * 1.3, height, p.z + fz * dist + rz * side * 1.3);
+        const at = new THREE.Vector3(p.x - fx * 0.3, look, p.z - fz * 0.3);
+        S.showInCine = true; S.load();
+        let me = null, stop = false;
+        this.end = () => { stop = true; };
+        g.cutscene.play(function* (c) {
+          me = g.talk?.avatar?.();
+          if (me) { me.root.visible = true; me.root.position.set(p.x, 0, p.z); me.root.rotation.set(0, yaw + Math.PI, 0); me.hasPrev = false; }
+          c.every((dt) => { me?.update(dt, { speed: 0 }); });
+          yield c.cam({ pos: cam, look: at, fov });
+          let t = 0;
+          yield c.until((dt) => stop || (t += dt) > hold);
+        }, { skippable: true, letterbox: false }).finally(() => { if (me) me.root.visible = false; S.showInCine = false; });
+        return cam.toArray();
+      },
+      end() { return false; },
       throw(n = 1) { for (let i = 0; i < n; i++) setTimeout(() => S.throwOne(i % 2 ? 1 : -1), i * 90); return n; },
       /** Keep the Stand out even in cutscenes / without holding it (for shots). */
       show(on = true) { S.showInCine = !!on; if (on) S.load(); return on; },

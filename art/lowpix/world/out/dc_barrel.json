@@ -1,0 +1,57 @@
+{
+ "id": "dc_barrel",
+ "src": "polyhaven:Barrel_01",
+ "credit": {
+  "title": "Barrel_01",
+  "author": "Jorge Camacho",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/Barrel_01",
+  "site": "Poly Haven"
+ },
+ "tris": 1193,
+ "tex": 512,
+ "size": [
+  0.564,
+  0.88,
+  0.564
+ ],
+ "colours": 82422,
+ "palette": {
+  "m0": [
+   "#1a0607",
+   "#4b1c15",
+   "#793f27",
+   "#c79265",
+   "#eae0ce"
+  ],
+  "m1": [
+   "#14090a",
+   "#39201d",
+   "#5b3e34",
+   "#a98d78",
+   "#e1dbd4"
+  ],
+  "m2": [
+   "#20020c",
+   "#5d0a17",
+   "#961715",
+   "#e16c52",
+   "#f3d6c7"
+  ],
+  "m3": [
+   "#1c040b",
+   "#521016",
+   "#85251e",
+   "#d3775a",
+   "#efd9ca"
+  ],
+  "m4": [
+   "#050303",
+   "#0f0a08",
+   "#18120f",
+   "#86725d",
+   "#d6d2ca"
+  ]
+ },
+ "warnings": []
+}

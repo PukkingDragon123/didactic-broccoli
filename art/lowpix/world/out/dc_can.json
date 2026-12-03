@@ -1,0 +1,57 @@
+{
+ "id": "dc_can",
+ "src": "polyhaven:can_rusted",
+ "credit": {
+  "title": "Can Rusted",
+  "author": "Rahul Chaudhary",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/can_rusted",
+  "site": "Poly Haven"
+ },
+ "tris": 200,
+ "tex": 256,
+ "size": [
+  0.123,
+  0.151,
+  0.122
+ ],
+ "colours": 140789,
+ "palette": {
+  "m0": [
+   "#1d100e",
+   "#52392f",
+   "#846a53",
+   "#b6ab97",
+   "#e5e4de"
+  ],
+  "m1": [
+   "#12101c",
+   "#33344f",
+   "#5b627f",
+   "#9da5b1",
+   "#e0e2e4"
+  ],
+  "m2": [
+   "#151410",
+   "#3d3b33",
+   "#61615a",
+   "#9e9e9e",
+   "#dfdfdf"
+  ],
+  "m3": [
+   "#271d16",
+   "#705f47",
+   "#aaa187",
+   "#c9c8ba",
+   "#ecece9"
+  ],
+  "m4": [
+   "#24120e",
+   "#69422f",
+   "#a87e55",
+   "#c7b99c",
+   "#ebe9df"
+  ]
+ },
+ "warnings": []
+}

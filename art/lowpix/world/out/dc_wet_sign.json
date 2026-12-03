@@ -1,0 +1,57 @@
+{
+ "id": "dc_wet_sign",
+ "src": "polyhaven:WetFloorSign_01",
+ "credit": {
+  "title": "Wet Floor Sign 01",
+  "author": "Fran Calvente",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/WetFloorSign_01",
+  "site": "Poly Haven"
+ },
+ "tris": 228,
+ "tex": 512,
+ "size": [
+  0.3,
+  0.63,
+  0.359
+ ],
+ "colours": 12425,
+ "palette": {
+  "m0": [
+   "#2c1c07",
+   "#7f6519",
+   "#cebf30",
+   "#dede86",
+   "#f3f3d8"
+  ],
+  "m1": [
+   "#070503",
+   "#15110b",
+   "#221f14",
+   "#8f8d5d",
+   "#d9d9ca"
+  ],
+  "m2": [
+   "#201608",
+   "#5d4c1c",
+   "#968d33",
+   "#cbcb79",
+   "#ececd4"
+  ],
+  "m3": [
+   "#240006",
+   "#6b0001",
+   "#af1f04",
+   "#f67c42",
+   "#faddc2"
+  ],
+  "m4": [
+   "#0f0a02",
+   "#2d2308",
+   "#494310",
+   "#cbcb36",
+   "#ececbe"
+  ]
+ },
+ "warnings": []
+}

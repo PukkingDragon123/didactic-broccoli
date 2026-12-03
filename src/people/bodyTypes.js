@@ -25,49 +25,52 @@
 export const BODY_TYPES = {
   average: { name: 'Average' },
   slim: {
-    name: 'Slim', sh: 0.97, chest: 0.91, chestD: 0.92, waist: 0.88, waistD: 0.9, hips: 0.93, hipsD: 0.92, arm: 0.86, fore: 1.05, wrist: 1.08,
-    leg: 0.88, calf: 1.04, ankle: 1.08, neck: 0.94, trap: 0.96, bust: 0.78, bellyK: 0.25, H: [1.0, 1.03],
+    name: 'Slim', sh: 0.94, chest: 0.84, chestD: 0.85, waist: 0.8, waistD: 0.82, hips: 0.88, hipsD: 0.86, arm: 0.74, fore: 1.08, wrist: 1.12,
+    leg: 0.78, calf: 1.06, ankle: 1.12, neck: 0.88, trap: 0.9, bust: 0.62, bellyK: 0.2, H: [1.0, 1.03],
   },
   lanky: {
-    name: 'Lanky', sh: 0.98, chest: 0.88, chestD: 0.88, waist: 0.86, waistD: 0.88, hips: 0.9, hipsD: 0.9, arm: 0.82, fore: 1.06, wrist: 1.1,
-    leg: 0.84, calf: 1.06, ankle: 1.1, neck: 0.9, trap: 0.92, bust: 0.75, bellyK: 0.2, hump: 0.004, ht: 1.035, H: [1.06, 1.1], gait: 'lanky', foot: 1.04,
+    name: 'Lanky', sh: 0.95, chest: 0.78, chestD: 0.8, waist: 0.76, waistD: 0.8, hips: 0.82, hipsD: 0.82, arm: 0.7, fore: 1.08, wrist: 1.12,
+    leg: 0.74, calf: 1.08, ankle: 1.14, neck: 0.84, trap: 0.86, bust: 0.55, bellyK: 0.15, hump: 0.006, ht: 1.04, H: [1.07, 1.11], gait: 'lanky', foot: 1.04,
   },
   petite: {
-    name: 'Petite', sh: 0.95, chest: 0.96, waist: 0.95, hips: 0.97, arm: 0.94, leg: 0.95, neck: 0.96, ht: 0.95, H: [0.89, 0.93], gait: 'quick', foot: 0.94,
+    name: 'Petite', sh: 0.93, chest: 0.93, waist: 0.92, hips: 0.95, arm: 0.9, leg: 0.92, neck: 0.94, ht: 0.95, H: [0.88, 0.92], gait: 'quick', foot: 0.94,
   },
   stocky: {
-    name: 'Stocky', sh: 1.12, chest: 1.15, chestD: 1.14, waist: 1.17, waistD: 1.16, hips: 1.08, hipsD: 1.1, arm: 1.24, fore: 0.95, wrist: 0.9,
-    leg: 1.2, calf: 0.96, ankle: 0.9, neck: 1.2, trap: 1.16, pec: 1.6, pecUp: 0.3, belly: 0.25, shRound: 0.5, ht: 0.97, H: [0.92, 0.96], gait: 'stocky', foot: 1.06,
-    f: { pec: 1, pecUp: 0, bust: 1.1 },
+    name: 'Stocky', sh: 1.2, chest: 1.28, chestD: 1.24, waist: 1.3, waistD: 1.26, hips: 1.16, hipsD: 1.18, arm: 1.5, fore: 0.96, wrist: 0.92,
+    leg: 1.42, calf: 0.95, ankle: 0.88, neck: 1.36, trap: 1.32, pec: 2.2, pecUp: 0.3, belly: 0.4, shRound: 0.6, ht: 0.95, H: [0.91, 0.95], gait: 'stocky', foot: 1.1,
+    f: { pec: 1, pecUp: 0, bust: 1.15 },
   },
   buff: {
-    name: 'Buff', sh: 1.17, chest: 1.15, chestD: 1.06, waist: 0.94, waistD: 1.02, hips: 0.98, arm: 1.4, fore: 0.92, wrist: 0.8, delt: 1.1, bicep: 1,
-    leg: 1.16, calf: 1.0, ankle: 0.9, neck: 1.26, trap: 1.32, pec: 2.6, pecUp: 0.62, shelf: 0.8, bellyK: 0.1, H: [1.0, 1.03], gait: 'swagger', foot: 1.04,
-    f: { sh: 1.1, chest: 1.06, arm: 1.26, neck: 1.12, trap: 1.15, pec: 1, pecUp: 0, shelf: 0, bust: 0.9, leg: 1.12 },
+    // broad shoulders, big arms (deltoid caps, biceps, forearms), thick traps and neck, pecs standing off a flat front,
+    // lats tapering into a narrow waist, heavy thighs
+    name: 'Buff', sh: 1.2, chest: 1.3, chestD: 1.02, waist: 0.9, waistD: 1.06, hips: 0.97, hipsD: 1.0, arm: 1.7, fore: 1.0, wrist: 0.82, delt: 1.22, bicep: 1.6,
+    leg: 1.36, calf: 0.94, ankle: 0.84, neck: 1.42, trap: 1.6, pec: 4.6, pecUp: 0.45, shelf: 1, bellyK: 0.1, H: [1.0, 1.03], gait: 'swagger', foot: 1.06,
+    f: { sh: 1.12, chest: 1.12, chestD: 1.02, arm: 1.4, delt: 1.1, bicep: 0.6, neck: 1.18, trap: 1.25, pec: 1, pecUp: 0, shelf: 0, bust: 0.85, leg: 1.24, waist: 0.92 },
   },
   bigchest: {
     name: 'Big chest', // a barrel chest on men, busty on women
-    m: { sh: 1.06, chest: 1.12, chestD: 1.22, waist: 1.04, waistD: 1.12, arm: 1.1, neck: 1.08, trap: 1.1, pec: 2.2, pecUp: 0.4, belly: 0.25, shRound: 0.6 },
-    f: { chest: 1.02, chestD: 1.04, waist: 0.97, hips: 1.04, bust: 1.95, shelf: 1 },
+    m: { sh: 1.1, chest: 1.2, chestD: 1.46, waist: 1.08, waistD: 1.22, arm: 1.18, neck: 1.14, trap: 1.18, pec: 3, pecUp: 0.6, belly: 0.35, bellyHi: 0.85, shRound: 0.8 },
+    f: { chest: 1.03, chestD: 1.04, waist: 0.96, hips: 1.05, bust: 2.5, shelf: 1 },
   },
   chubby: {
-    name: 'Chubby', sh: 1.05, chest: 1.1, chestD: 1.12, waist: 1.1, waistD: 1.16, hips: 1.1, hipsD: 1.1, arm: 1.24, fore: 0.9, wrist: 0.86,
-    leg: 1.18, calf: 0.94, ankle: 0.88, neck: 1.14, trap: 1.14, pec: 1.6, belly: 0.85, bellyW: 0.003, bellyHi: 0.78, bellyChest: 0.12, shRound: 1,
-    bust: 1.22, jowl: 0.45, gait: 'plod', foot: 1.04,
+    name: 'Chubby', sh: 1.07, chest: 1.13, chestD: 1.17, waist: 1.14, waistD: 1.2, hips: 1.16, hipsD: 1.16, arm: 1.22, fore: 0.9, wrist: 0.84,
+    leg: 1.26, calf: 0.92, ankle: 0.86, neck: 1.2, trap: 1.22, pec: 1.8, belly: 1.05, bellyW: 0.004, bellyHi: 0.8, bellyChest: 0.14, bellyT: 0.34, bellyLow: 0.12,
+    shRound: 1.2, bust: 1.3, jowl: 0.7, gait: 'plod', foot: 1.05,
   },
   heavy: {
-    name: 'Heavy', sh: 1.12, chest: 1.18, chestD: 1.26, waist: 1.19, waistD: 1.3, hips: 1.12, hipsD: 1.2, arm: 1.44, fore: 0.86, wrist: 0.76,
-    leg: 1.34, calf: 0.88, ankle: 0.8, neck: 1.3, trap: 1.26, pec: 2, belly: 1.6, bellyW: 0.006, bellyLow: 0.24, bellyHi: 0.84, bellyChest: 0.28,
-    shRound: 1.6, bust: 1.4, jowl: 1, H: [0.98, 1.02], gait: 'waddle', pace: 0.86, foot: 1.08,
+    // a big belly well forward that hangs over the belt, wide hips, thick thighs and arms, a thick neck, a double chin
+    name: 'Heavy', sh: 1.14, chest: 1.24, chestD: 1.32, waist: 1.24, waistD: 1.38, hips: 1.3, hipsD: 1.3, arm: 1.4, fore: 0.86, wrist: 0.76,
+    leg: 1.5, calf: 0.86, ankle: 0.78, neck: 1.44, trap: 1.4, pec: 2.4, belly: 2.05, bellyW: 0.006, bellyLow: 0.42, bellyHi: 0.82, bellyChest: 0.3, bellyT: 0.2,
+    shRound: 1.8, bust: 1.5, jowl: 1.35, H: [0.98, 1.02], gait: 'waddle', pace: 0.86, foot: 1.1,
   },
   pear: {
     name: 'Pear',
-    f: { sh: 0.94, chest: 0.95, chestD: 0.96, waist: 1.0, hips: 1.2, hipsD: 1.15, leg: 1.16, calf: 0.94, ankle: 0.9, arm: 1.03, bust: 0.9 },
-    m: { sh: 0.95, chest: 0.98, waist: 1.08, waistD: 1.06, hips: 1.15, hipsD: 1.1, leg: 1.1, calf: 0.95, belly: 0.3, bellyHi: 0.6 },
+    f: { sh: 0.88, chest: 0.9, chestD: 0.93, waist: 0.98, hips: 1.4, hipsD: 1.3, leg: 1.32, calf: 0.92, ankle: 0.88, arm: 1.0, bust: 0.85 },
+    m: { sh: 0.9, chest: 0.94, chestD: 0.96, waist: 1.12, waistD: 1.1, hips: 1.3, hipsD: 1.2, leg: 1.24, calf: 0.94, belly: 0.4, bellyHi: 0.5 },
   },
   stooped: {
-    name: 'Stooped', sh: 0.95, chest: 0.94, chestD: 0.96, waist: 1.02, arm: 0.9, fore: 1.04, leg: 0.9, calf: 1.04, neck: 0.95, trap: 0.94,
-    hump: 0.013, stoop: 0.9, H: [0.95, 0.98], gait: 'elder',
+    name: 'Stooped', sh: 0.93, chest: 0.92, chestD: 0.95, waist: 1.02, arm: 0.86, fore: 1.04, leg: 0.86, calf: 1.04, neck: 0.94, trap: 0.92,
+    hump: 0.016, stoop: 1, H: [0.94, 0.97], gait: 'elder',
   },
 };
 export const BODY_IDS = Object.keys(BODY_TYPES);
@@ -80,6 +83,7 @@ const YOUNG = { stooped: 'average' }; // (adults: a stoop is an old person's)
 
 const MULT = ['sh', 'chest', 'chestD', 'waist', 'waistD', 'hips', 'hipsD', 'arm', 'fore', 'wrist', 'delt', 'leg', 'calf', 'ankle', 'neck', 'trap', 'pec', 'bust', 'bellyK', 'ht', 'foot', 'pace'];
 const ADD = ['pecUp', 'shelf', 'belly', 'bellyW', 'bellyLow', 'bellyChest', 'shRound', 'jowl', 'hump', 'stoop', 'bicep'];
+// (bellyT: where the belly's fullest line sits between belt and waist, 0.45 unless a type says lower: it hangs)
 
 /** The body type id this person really gets (sex / age fallbacks). */
 export function bodyIdOf(spec) {
@@ -94,7 +98,7 @@ export function resolveBody(spec) {
   const id = bodyIdOf(spec), T = BODY_TYPES[id];
   const raw = { ...T, ...(spec.sex === 'f' ? T.f : T.m), ...(spec.bodyMod || {}) };
   const k = spec.age === 'kid' ? 0.82 : spec.age === 'teen' ? (id === 'buff' ? 0.72 : 0.9) : 1;
-  const B = { id, gait: raw.gait || null, H: raw.H || [1, 1], bellyHi: raw.bellyHi ?? 0.67 };
+  const B = { id, gait: raw.gait || null, H: raw.H || [1, 1], bellyHi: raw.bellyHi ?? 0.67, bellyT: raw.bellyT ?? 0.45 };
   for (const m of MULT) B[m] = 1 + ((raw[m] ?? 1) - 1) * k;
   for (const a of ADD) B[a] = (raw[a] ?? 0) * k;
   B.pace = raw.pace ?? 1; // (walking speed: not eased)
@@ -124,13 +128,14 @@ export function torsoRows(P) {
   ];
   // a belly's fullest line, a little above the belt (only when there is a belly: everyone else keeps their sections)
   if (B > 0.002 * h || bw > 0) {
-    const t = 0.45, ap = 1.04;
+    const t = S.bellyT ?? 0.45, ap = 1.04;
     rows.push([P.pelvisY + (P.waistY + 0.003 * h - P.pelvisY) * t, lerp((P.hipsX + P.waistX) / 2, P.waistX, t) + bw, P.waistZ + B * ap / 2, 0.002 * h + B * ap / 2, 'apex']);
   }
   rows.push([P.waistY + 0.003 * h, P.waistX + bw * 0.7, P.waistZ + B * hi / 2, 0.002 * h + B * hi / 2, 'waist']);
   if (S.shelf > 0) {
     // the ribcage just under the bust / pecs: the bust (or the pec) then stands off it as a shelf
-    const t = 1 - 0.22 * Math.min(1, S.shelf), y = P.bustY - 0.022 * h;
+    // (a bust: a soft shelf well under it; pecs: a short fold right under them, the ribcage below as deep as the chest)
+    const t = P.f ? 1 - 0.22 * Math.min(1, S.shelf) : 1, y = P.bustY - (P.f ? 0.022 : 0.013) * h;
     const front = lerp(P.waistZ + B * hi + 0.002 * h, P.chestZ + 0.006 * h + B * bc, t), back = lerp(0.002 * h - P.waistZ, 0.006 * h - P.chestZ, t);
     rows.push([y, lerp(P.waistX + bw * 0.7, P.bustX, t), (front - back) / 2, (front + back) / 2, 'under']);
   }
@@ -226,7 +231,7 @@ export function shapeBody(P, spec) {
   P.armOut = Math.max(0, need(rows, P.shX, P.armX, P.hipX, P.thighX, S.fore, S.wrist) - need(baseRows, base.shX, base.armX, base.hipX, base.thighX, 1, 1));
   const wid = (R) => Math.max(...[P.bustY, P.waistY, P.pelvisY, P.hipY].map((y) => at(R, y)[0]));
   const dep = (R) => Math.max(...[P.bustY, P.waistY, P.pelvisY].map((y) => at(R, y)[1] * 2));
-  P.girth = Math.max(1, Math.min(1.6, Math.max((P.shX + P.armX) / (base.shX + base.armX), wid(rows) / wid(baseRows), dep(rows) / dep(baseRows))));
+  P.girth = Math.max(1, Math.min(1.8, Math.max((P.shX + P.armX) / (base.shX + base.armX), wid(rows) / wid(baseRows), dep(rows) / dep(baseRows))));
   P._torso = rows;
   return P;
 }

@@ -65,17 +65,18 @@ export function headSections(spec, P) {
     cheek: lerp(P.noseY, P.eyeY, 0.33), eyeLo: P.eyeY - 0.04 * hu, eyeHi: P.eyeY + 0.03 * hu, brow: P.browY + 0.012 * hu,
     fore: lerp(P.browY, P.hairY, 0.55), hair: P.hairY + 0.01 * hu, top: P.crown - 0.05 * hu, crown: P.crown,
   };
-  const elder = age === 'elder', teen = age === 'teen', jw = Math.min(1, P.jowl || 0);
+  const elder = age === 'elder', teen = age === 'teen', jw = Math.min(1.4, P.jowl || 0), jw1 = Math.min(1, jw);
   if (jw > 0.05) yOf.dbl = P.chin - 0.036 * hu * jw;
   const rows = (jw > 0.05 ? ['dbl', ...ORDER] : ORDER).map((key) => {
     const h = (key === 'dbl' ? DBL : BASE[key]).map((p) => p.slice());
     // the double chin: the under-chin section reaches back into the neck, the jaw angles and lower cheeks fill out
     if (jw > 0.05) {
-      if (key === 'chinB') CHINB_J.forEach((q, i) => { if (q) h[i] = [lerp(h[i][0], q[0], jw), lerp(h[i][1], q[1], jw)]; });
+      if (key === 'chinB') CHINB_J.forEach((q, i) => { if (q) h[i] = [lerp(h[i][0], q[0], jw1) * (1 + 0.08 * (jw - jw1)), lerp(h[i][1], q[1], jw1)]; });
       if (key === 'chin') { h[4][0] *= 1 + 0.1 * jw; h[5][0] *= 1 + 0.16 * jw; h[3][0] *= 1 + 0.05 * jw; }
       if (key === 'jaw') { h[4][0] *= 1 + 0.07 * jw; h[3][0] *= 1 + 0.05 * jw; h[5][0] *= 1 + 0.08 * jw; }
       if (key === 'mouth') { h[4][0] *= 1 + 0.035 * jw; h[3][0] *= 1 + 0.03 * jw; }
       if (key === 'dbl') for (const p of h) p[0] *= lerp(0.8, 1, jw);
+      if (key === 'cheek' || key === 'nose') { h[3][0] *= 1 + 0.035 * jw; h[4][0] *= 1 + 0.04 * jw; h[5][0] *= 1 + 0.03 * jw; } // (fuller cheeks)
     }
     const low = LOWER[key];
     // jaw type, chin

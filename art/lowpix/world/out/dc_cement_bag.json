@@ -1,0 +1,57 @@
+{
+ "id": "dc_cement_bag",
+ "src": "polyhaven:cement_bag",
+ "credit": {
+  "title": "Cement Bag",
+  "author": "PierreB3D",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/cement_bag",
+  "site": "Poly Haven"
+ },
+ "tris": 800,
+ "tex": 512,
+ "size": [
+  0.462,
+  0.18,
+  0.7
+ ],
+ "colours": 43672,
+ "palette": {
+  "m0": [
+   "#2e1611",
+   "#875337",
+   "#c29f7a",
+   "#d7ccb2",
+   "#f1efe6"
+  ],
+  "m1": [
+   "#370917",
+   "#a02133",
+   "#da6a67",
+   "#e6b3a7",
+   "#f6e9e2"
+  ],
+  "m2": [
+   "#0d241f",
+   "#2b694f",
+   "#4ea974",
+   "#97c9a4",
+   "#deecdf"
+  ],
+  "m3": [
+   "#350615",
+   "#9c152b",
+   "#e04847",
+   "#e9a394",
+   "#f7e5dc"
+  ],
+  "m4": [
+   "#1a1512",
+   "#4b4438",
+   "#787363",
+   "#acaba4",
+   "#e2e2e2"
+  ]
+ },
+ "warnings": []
+}

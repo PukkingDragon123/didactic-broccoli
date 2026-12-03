@@ -1,0 +1,57 @@
+{
+ "id": "dc_wall_lamp",
+ "src": "polyhaven:industrial_wall_lamp",
+ "credit": {
+  "title": "Industrial Wall Lamp",
+  "author": "Kuutti Siitonen",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/industrial_wall_lamp",
+  "site": "Poly Haven"
+ },
+ "tris": 999,
+ "tex": 512,
+ "size": [
+  0.276,
+  0.43,
+  0.138
+ ],
+ "colours": 14247,
+ "palette": {
+  "m0": [
+   "#100909",
+   "#2e1f1d",
+   "#493a34",
+   "#998a7e",
+   "#dbd9d6"
+  ],
+  "m1": [
+   "#18191f",
+   "#4d4f58",
+   "#87898c",
+   "#b9b9b9",
+   "#e8e8e8"
+  ],
+  "m2": [
+   "#231d1f",
+   "#655c5d",
+   "#a1a1a1",
+   "#c7c7c7",
+   "#ececec"
+  ],
+  "m3": [
+   "#0e0a0a",
+   "#28201f",
+   "#3f3937",
+   "#8b8987",
+   "#d8d8d8"
+  ],
+  "m4": [
+   "#211916",
+   "#5f5247",
+   "#958d7f",
+   "#bcbbb6",
+   "#e8e8e8"
+  ]
+ },
+ "warnings": []
+}

@@ -1,0 +1,57 @@
+{
+ "id": "dc_cage_lamp",
+ "src": "polyhaven:industrial_caged_sconce",
+ "credit": {
+  "title": "Industrial Caged Sconce",
+  "author": "Ulan Cabanilla",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/industrial_caged_sconce",
+  "site": "Poly Haven"
+ },
+ "tris": 793,
+ "tex": 512,
+ "size": [
+  1.207,
+  0.913,
+  0.384
+ ],
+ "colours": 22900,
+ "palette": {
+  "m0": [
+   "#16141b",
+   "#43404c",
+   "#727179",
+   "#acacac",
+   "#e3e3e3"
+  ],
+  "m1": [
+   "#0d0c0f",
+   "#27252b",
+   "#434145",
+   "#8e8e8e",
+   "#d9d9d9"
+  ],
+  "m2": [
+   "#241203",
+   "#6a470d",
+   "#ac8d1b",
+   "#e1db62",
+   "#f3f3cc"
+  ],
+  "m3": [
+   "#1a1820",
+   "#514e5a",
+   "#8a898f",
+   "#bababa",
+   "#e8e8e8"
+  ],
+  "m4": [
+   "#181316",
+   "#433b3f",
+   "#6b6869",
+   "#a5a5a5",
+   "#e1e1e1"
+  ]
+ },
+ "warnings": []
+}

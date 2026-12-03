@@ -197,8 +197,8 @@ const BUILD = {
       const h = H[s] + R.r(-0.03, 0.03), S = stalk(base, h, a + R.r(-0.5, 0.5), R.r(0.015, 0.05) + off * 0.3, 0.45);
       const o = { thr: [0, 0.35, 0.7][s], ph: s * 1.9 + 0.4, stem: s }, at = (y) => S.at(y / h);
       prism(b, { p0: base, c: at(0.4 * h), p1: at(h - 0.2), r: 0.011, sides: 3, segs: 2, tex: 'catStem', part: STEM, ...o });
-      prism(b, { p0: at(h - 0.205), p1: at(h - 0.04), r: 0.03, r1: 0.027, sides: 6, segs: 1, tex: 'catHead', wrap: true, cap: 1, part: HEAD, ...o });
-      cross(b, { p0: at(h - 0.045), p1: at(h - 0.045).addScaledVector(S.tg(1), 0.11), w: 0.026, tex: 'catSpike', planes: 2, rot: a, part: HEAD, ...o });
+      prism(b, { p0: at(h - 0.205), p1: at(h - 0.04), r: 0.025, r1: 0.022, sides: 6, segs: 1, tex: 'catHead', wrap: true, cap: 1, part: HEAD, ...o });
+      cross(b, { p0: at(h - 0.045), p1: at(h - 0.045).addScaledVector(S.tg(1), 0.11), w: 0.02, tex: 'catSpike', planes: 2, rot: a, part: HEAD, ...o });
     }
   },
   reed(b, R) {

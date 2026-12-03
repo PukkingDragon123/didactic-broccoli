@@ -1,0 +1,57 @@
+{
+ "id": "dc_cctv",
+ "src": "polyhaven:security_camera_01",
+ "credit": {
+  "title": "Security Camera 01",
+  "author": "Alexander Otterbeck, Yann Kervran",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/security_camera_01",
+  "site": "Poly Haven"
+ },
+ "tris": 791,
+ "tex": 512,
+ "size": [
+  0.168,
+  0.286,
+  0.556
+ ],
+ "colours": 8933,
+ "palette": {
+  "m0": [
+   "#29241f",
+   "#766f62",
+   "#b7b6b1",
+   "#d2d2d2",
+   "#f0f0f0"
+  ],
+  "m1": [
+   "#211b18",
+   "#5e564e",
+   "#94918a",
+   "#bcbcbc",
+   "#e9e9e9"
+  ],
+  "m2": [
+   "#261f1c",
+   "#6d6358",
+   "#a9a69f",
+   "#c9c9c8",
+   "#ededed"
+  ],
+  "m3": [
+   "#0f0b0b",
+   "#2a2523",
+   "#43403e",
+   "#8d8d8d",
+   "#d9d9d9"
+  ],
+  "m4": [
+   "#251c18",
+   "#6a5a4d",
+   "#a49b8d",
+   "#c5c4be",
+   "#ebebea"
+  ]
+ },
+ "warnings": []
+}

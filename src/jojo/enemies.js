@@ -34,7 +34,7 @@ function trappable(E, P, kind, lines) {
       T.trapped = true; T.tr = tr;
       // whatever they were doing stops; an answer still waiting on them goes unanswered
       const p = P.p; p.path = []; p.goSpeed = 0; p.talking = false;
-      for (const q of g.talk?.quickList || []) if (q.who === p && q.list.result === null) q.list.pick(-1);
+      for (const q of g.talk?.quickList || []) if (q.list.result === null && E.people.some((x) => x.p === q.who)) q.list.pick(-1);
       E.outcome?.(`${kind}: trapped`);
     },
     onOpen: (tr) => { T.open = true; res(tr); },
@@ -52,7 +52,7 @@ async function afterTrap(E, P, { officerChance = 0.6, line = '...Okay, okay. I\'
   if (!P.alive) return 'gone';
   P.expr?.('sad', 3);
   if (Math.random() < officerChance) {
-    const cop = await E.person({ preset: 'jj_officer', name: pick(NAMES), color: '#a8c6e4', near: 8 }).catch(() => null);
+    const cop = await E.person({ preset: 'jj_officer', name: pick(NAMES), color: '#a8c6e4' }).catch(() => null);
     if (cop) {
       await cop.walkTo(P.pos, { speed: 1.6, near: 1.1, timeout: 14 }).catch(() => {});
       cop.face(P.pos);
@@ -82,9 +82,9 @@ const THIEF = {
   async run(E) {
     const g = E.game;
     const till = E.shopOpen && E.area?.id === 'lane' && E.player.z < 8.5 && Math.abs(E.player.x) < 6 && E.cash > 600;
-    const thief = await E.person({ preset: 'jj_thief', name: 'the snatch thief', color: '#c8c8d0', near: 10 });
-    let victim = null, bag = null, took = 0;
+    let victim = null, bag = null, took = 0, thief = null;
     if (till) {
+      thief = await E.person({ preset: 'jj_thief', name: 'the snatch thief', color: '#c8c8d0' });
       // a grab at your counter
       await thief.walkTo(E.spot('shopFront') || E.player, { speed: 1.6, near: 0.9, timeout: 20 });
       thief.gesture('swipe');
@@ -95,10 +95,15 @@ const THIEF = {
       await thief.shout('Thanks for the change!');
       E.news('Your till!', `He grabbed ${formatYen(took)} off the counter`);
     } else {
-      victim = await E.person({ preset: pick(['grandma', 'office_lady', 'mom']), name: 'the lady', color: '#f0c8b8', near: 5 });
+      victim = await E.person({ preset: pick(['grandma', 'office_lady', 'mom']), name: 'the lady', color: '#f0c8b8' });
       bag = victim.bag();
-      victim.look(null);
-      await E.wait(0.6);
+      thief = await E.person({ preset: 'jj_thief', name: 'the snatch thief', color: '#c8c8d0', at: victim.pos.clone().setY(0) });
+      // she walks up the street toward you (a few metres off); he comes up behind her at a run
+      thief.stayBy(victim, 0.6);
+      thief.p.goSpeed = 1.1;
+      if (!(await victim.approach({ dist: 3.2, giveUp: 28 }))) return E.outcome('you walked off');
+      victim.look(null); victim.face(null);
+      thief.stayBy(null);
       await thief.walkTo(victim.pos, { speed: 2.6, near: 0.6, timeout: 15 });
       thief.gesture('swipe');
       victim.drop(bag); thief.bag();
@@ -112,14 +117,13 @@ const THIEF = {
     const far = new THREE.Vector3(thief.pos.x + dir.x * 18, 0, thief.pos.z + dir.z * 18);
     const T = trappable(E, thief, 'thief', ['Let me OUT!', 'What IS this?!', 'I\'ll give it back! I\'ll give it back!']);
     thief.walkTo(far, { speed: 2.9, timeout: 30 }).catch(() => {});
-    if (hasStand(g)) E.news('Snatch thief!', 'Call GACHA GARAGE and throw!');
+    if (hasStand(g) && !g.stand.held) E.news('Snatch thief!', 'Call GACHA GARAGE and throw!');
     let caught = false;
-    if (hasStand(g)) await E.until(() => T.trapped || !thief.alive, 9);
+    // (with the Stand out, a capsule answers for you: trapping him closes the question)
+    const i = victim ? await E.ask(victim, ['I\'ll get him!', 'Call the police!', 'Sorry...'], { time: 6 }) : await E.ask(thief, ['Stop, thief!', 'Let him go.'], { time: 5 });
+    if (!T.trapped && i < 0 && hasStand(g)) await E.until(() => T.trapped || !thief.alive, 6);
     if (!T.trapped && thief.alive) {
-      const asker = victim || thief;
-      const i = victim ? await E.ask(victim, ['I\'ll get him!', 'Call the police!', 'Sorry...'], { time: 6 }) : await E.choose(thief, ['Stop, thief!', 'Let him go.'], { time: 5 });
-      void asker;
-      if (!T.trapped && (i === 0)) {
+      if (i === 0) {
         // a chase: catch up with him within 10 s
         caught = !!(await E.until(() => T.trapped || (thief.alive && thief.dist < 1.6), 10));
       } else if (!T.trapped && victim && i === 1) {
@@ -166,10 +170,10 @@ const SCALPERS = {
   info: { who: 'Two scalpers (caps, big rucksacks)', when: 'Shop open', choices: ['Sure, money is money.', 'One turn each, lads.', 'Get lost.', '(Stand) trap one'], result: 'Money but a complaint / a happy kid; trapped, the capsules spill back' },
   async run(E) {
     const g = E.game;
-    const a = await E.person({ preset: 'jj_scalper', name: 'the scalper', color: '#d8c8a0', near: 9 });
-    const b = await E.person({ preset: 'jj_scalper', name: 'the other scalper', color: '#c8b890', near: 9 });
+    const a = await E.person({ preset: 'jj_scalper', name: 'the scalper', color: '#d8c8a0' });
+    const b = await E.person({ preset: 'jj_scalper', name: 'the other scalper', color: '#c8b890', at: a.pos.clone().setY(0) });
     b.stayBy(a, 0.8);
-    const kid = await E.person({ preset: 'kid', name: 'the kid', color: '#f0d070', near: 6 });
+    const kid = await E.person({ preset: 'kid', name: 'the kid', color: '#f0d070' });
     const mach = E.spot('gachaOut') || E.player;
     await a.walkTo(mach, { speed: 1.4, near: 0.5, timeout: 25 });
     a.face(mach); b.face(mach);
@@ -182,9 +186,9 @@ const SCALPERS = {
     const crank = setInterval(() => { if (!Ta.trapped && !Tb.trapped && a.alive) { bought += 2; try { audio.play('crankGrind', { pos: a.pos.clone().setY(1), vol: 0.5 }); } catch { /* */ } } }, 1400);
     await kid.walkTo(mach, { speed: 1.3, near: 1.6, timeout: 12 }).catch(() => {});
     await kid.say('Hey! I was saving up for that one...', { expr: 'sad' });
-    if (hasStand(g)) { E.news('Scalpers!', 'They\'re buying the machine out. Call GACHA GARAGE?'); await E.until(() => Ta.trapped || Tb.trapped, 8); }
+    if (hasStand(g) && !g.stand.held) E.news('Scalpers!', 'They\'re buying the machine out. Call GACHA GARAGE?');
     let i = -1;
-    if (!Ta.trapped && !Tb.trapped) i = await E.ask(a, ['Sure, money is money.', 'One turn each, lads.', 'Get lost.'], { time: 8 });
+    if (!Ta.trapped && !Tb.trapped) i = await E.ask(a, ['Sure, money is money.', 'One turn each, lads.', 'Get lost.'], { time: 10 });
     if (!Ta.trapped && !Tb.trapped && hasStand(g) && i < 0) await E.until(() => Ta.trapped || Tb.trapped, 6);
     clearInterval(crank);
     if (Ta.trapped || Tb.trapped) {
@@ -250,7 +254,7 @@ const PUNKS = {
     const shop = E.shopOpen && E.area?.id === 'lane' && Math.random() < 0.45;
     const n = Math.random() < 0.5 ? 2 : 3;
     const gang = [];
-    for (let k = 0; k < n; k++) gang.push(await E.person({ preset: 'jj_punk', name: k === 0 ? 'the Kurogane boss' : 'a Kurogane punk', color: '#9ad880', near: 8 }));
+    for (let k = 0; k < n; k++) gang.push(await E.person({ preset: 'jj_punk', name: k === 0 ? 'the Kurogane boss' : 'a Kurogane punk', color: '#9ad880', ...(k ? { at: gang[0].pos.clone().setY(0) } : {}) }));
     const [boss] = gang;
     for (const p of gang.slice(1)) p.stayBy(boss, rnd(0.7, 1.0) * (Math.random() < 0.5 ? -1 : 1));
     let kid = null;
@@ -260,7 +264,9 @@ const PUNKS = {
       gang[1]?.cig();
       await boss.say('This is the Kurogane gang\'s spot now. Your customers can go round.');
     } else {
-      kid = await E.person({ preset: 'kid', name: 'the kid', color: '#f0d070', near: 5 });
+      kid = await E.person({ preset: 'kid', name: 'the kid', color: '#f0d070' });
+      if (!(await kid.approach({ dist: 4.2, giveUp: 28 }))) return E.outcome('you walked off');
+      kid.look(null);
       kid.gesture('cower');
       await boss.walkTo(kid.pos, { speed: 1.3, near: 1.0, timeout: 15 });
       boss.face(kid.pos);
@@ -268,9 +274,9 @@ const PUNKS = {
       await kid.say('I-I don\'t have any...', { expr: 'sad' });
     }
     const Ts = gang.map((p) => trappable(E, p, 'punk', ['OI! Let me out of this thing!', 'What kind of Stand... I mean, WHAT IS THIS?!', 'The boss is gonna hear about this!']));
-    if (hasStand(g)) { E.news('The Kurogane gang', 'Call GACHA GARAGE?'); await E.until(() => Ts.some((T) => T.trapped), 7); }
+    if (hasStand(g) && !g.stand.held) E.news('The Kurogane gang', 'Call GACHA GARAGE?');
     let i = -1;
-    if (!Ts.some((T) => T.trapped)) i = await E.ask(boss, ['Leave him alone.', 'Here, ¥500. Go.', 'Not my business.'].map((t, k) => (shop && k === 0 ? 'Move along, lads.' : t)), { time: 8 });
+    if (!Ts.some((T) => T.trapped)) i = await E.ask(boss, ['Leave him alone.', 'Here, ¥500. Go.', 'Not my business.'].map((t, k) => (shop && k === 0 ? 'Move along, lads.' : t)), { time: 10 });
     if (!Ts.some((T) => T.trapped) && hasStand(g) && i < 0) await E.until(() => Ts.some((T) => T.trapped), 6);
     const trapped = Ts.findIndex((T) => T.trapped);
     if (trapped >= 0) {
@@ -314,13 +320,13 @@ const ROBBER = {
   info: { who: 'A robber in a hood (rare, at night)', when: 'Night, by your shop', choices: ['Hand over the till', 'No.', 'HELP! THIEF!', '(Stand) trap him'], result: 'Lose the till / he runs / the officer takes him away' },
   async run(E) {
     const g = E.game;
-    const r = await E.person({ preset: 'jj_robber', name: 'the man in the hood', color: '#b0b0b8', near: 9 });
+    const r = await E.person({ preset: 'jj_robber', name: 'the man in the hood', color: '#b0b0b8' });
     await r.approach({ dist: 1.6, call: 'Hey. You. Shopkeeper.' });
     await r.say('The till. All of it. Quietly.', { gesture: 'point' });
     const T = trappable(E, r, 'robber', ['Hey! HEY!', 'What is this?! Let me out!', 'This is not a normal shop!']);
-    if (hasStand(g)) { try { g.jojo?.kana.spawn({ kind: 'go', at: r.h, n: 3, dur: 3 }); } catch { /* */ } await E.until(() => T.trapped, 6); }
+    if (hasStand(g)) try { g.jojo?.kana.spawn({ kind: 'go', at: r.h, n: 3, dur: 3 }); } catch { /* */ }
     let i = -1;
-    if (!T.trapped) i = await E.ask(r, ['(Hand over the till)', 'No.', 'HELP! THIEF!'], { time: 7 });
+    if (!T.trapped) i = await E.ask(r, ['(Hand over the till)', 'No.', 'HELP! THIEF!'], { time: 9 });
     if (!T.trapped && hasStand(g) && i < 0) await E.until(() => T.trapped, 5);
     if (T.trapped) {
       await T.opened;

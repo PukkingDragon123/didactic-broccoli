@@ -1,0 +1,57 @@
+{
+ "id": "dc_tv2",
+ "src": "polyhaven:television_02",
+ "credit": {
+  "title": "Television 02",
+  "author": "Benny Weimer",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/television_02",
+  "site": "Poly Haven"
+ },
+ "tris": 1173,
+ "tex": 512,
+ "size": [
+  0.4,
+  0.411,
+  0.35
+ ],
+ "colours": 2272,
+ "palette": {
+  "m0": [
+   "#0c0a0a",
+   "#211e1f",
+   "#353535",
+   "#868686",
+   "#d7d7d7"
+  ],
+  "m1": [
+   "#292224",
+   "#766b6c",
+   "#bbbbbb",
+   "#d6d6d6",
+   "#f1f1f1"
+  ],
+  "m2": [
+   "#110e0d",
+   "#312c28",
+   "#4e4b47",
+   "#939393",
+   "#dbdbdb"
+  ],
+  "m3": [
+   "#020101",
+   "#040404",
+   "#070707",
+   "#6a6a6a",
+   "#cdcdcd"
+  ],
+  "m4": [
+   "#0c0b09",
+   "#24211e",
+   "#393835",
+   "#878787",
+   "#d7d7d7"
+  ]
+ },
+ "warnings": []
+}

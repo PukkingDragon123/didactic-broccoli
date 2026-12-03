@@ -77,7 +77,7 @@ export function blockyTubes(spec, P, J) {
     const sag = underY === undefined ? 0 : Math.max(0, pec - 0.003 * H) * (cling ? 0.3 : 0.65) + (P.bust || 0) * (cling ? 0.4 : 0.75);
     const mod = (y) => (x, z) => {
       let dz = 0;
-      if (pec && z > 0 && Math.abs(y - (P.bustY + 0.015 * H)) < 0.03 * H) dz += pec * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.4); // pecs
+      if (pec && z > 0 && Math.abs(y - (P.bustY + 0.015 * H)) < 0.03 * H && y !== underY) dz += pec * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.4); // pecs
       if (pec && pecUp && z > 0 && Math.abs(y - upperY) < 1e-6) dz += pec * pecUp * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.3); // (a big chest carries up)
       if (sag && z > 0 && Math.abs(y - underY) < 1e-6) dz += sag * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.4);
       if (hump && z < 0 && y > P.bustY) dz -= hump * smooth((y - P.bustY) / (P.shoulderY - P.bustY)); // a rounded upper back
