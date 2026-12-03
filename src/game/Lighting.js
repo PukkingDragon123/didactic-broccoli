@@ -85,10 +85,16 @@ export class Lighting {
     S.sunIn = Math.max(0, sun.dir.z) * Math.min(1, Math.max(0, sun.alt / 6));
     S.golden = Math.pow(Math.max(0, this.sunDir.dot(GOLDEN)), 6) * Math.min(1, Math.max(0, sun.alt / 6));
     S.env = L.env; S.exp = L.exp;
+    // dusk (and dawn): 1 with the sun a couple of degrees over the horizon, 0 by day and at full night. The golden
+    // hour's warmth: a warm, lifted sky fill (below and in skyEnv), the practical lights already on
+    S.dusk = Math.max(0, 1 - Math.abs(sun.alt - 2) / 10);
     this.twinkle = Math.floor(g.time * 1.5);
     // garage tubes and lanterns have no power after a cut-off
     const power = g.bills?.powerOn !== false;
-    g.garage.town?.applySky?.({ ...L, sunDir: this.sunDir, moonDir: this.moonDir, sunK: Math.min(1, S.sunI / 2.6), moonK: Math.min(1, L.night * 1.2), twinkle: this.twinkle, power });
+    // the town's practical lights (lit windows, lanterns, the street lamp and its pools) come on through dusk, before
+    // full night (night itself still drives the stars and the skyline)
+    const lamps = Math.max(L.night, Math.min(1, Math.max(0, (8 - sun.alt) / 14)));
+    g.garage.town?.applySky?.({ ...L, lamps, sunDir: this.sunDir, moonDir: this.moonDir, sunK: Math.min(1, S.sunI / 2.6), moonK: Math.min(1, L.night * 1.2), twinkle: this.twinkle, power });
     // fog, sky behind everything
     const fog = g.scene.fog;
     // (aerial perspective, not a milky haze: clear by day, closing in a little at dusk and night)
@@ -100,11 +106,11 @@ export class Lighting {
       r.outline.uniforms.uShaftCol.value.copy(L.sun).lerp(_c.setRGB(1, 0.72, 0.42), 0.5);
       this.shaftBase = 0.4 * Math.min(1, S.sunI / 2.6) * (S.sunI >= S.moonI * 4 ? 1 : 0); // (faded per frame in update; light, so they never haze the frame)
     }
-    if (r.grade) r.grade.uniforms.uWarm.value = L.warm;
+    if (r.grade) r.grade.uniforms.uWarm.value = L.warm + 0.012 * S.dusk;
     // the sky's light for the environment (a time skip re-renders it at once)
     try {
       this.skyEnv ||= new SkyEnv(r.renderer);
-      this.skyEnv.update(L, this.sunDir, { force: this.forceEnv, sunK: Math.min(1, S.sunI / 2.6) });
+      this.skyEnv.update(L, this.sunDir, { force: this.forceEnv, sunK: Math.min(1, S.sunI / 2.6), dusk: S.dusk });
     } catch (e) { console.warn('sky light off:', e); this.skyEnv = { update() {}, texture: null }; }
     this.forceEnv = false;
     // bloom: only what is brighter than a sunlit white wall by day; lamps and signs against the dark at night
@@ -159,11 +165,16 @@ export class Lighting {
     if (look) sun.color.copy(useMoon ? MOON : look.sun);
     const sunI = look ? (useMoon ? S.moonI : S.sunI) : this.base.sun;
     sun.intensity = sunI * (1 - this.dimLevel * 0.85) * (1 - (this.museumBlend || 0));
-    if (look) { L.hemi.color.copy(look.hs); L.hemi.groundColor.copy(look.hg); }
+    const dk = S.dusk || 0;
+    if (look) {
+      L.hemi.color.copy(look.hs); L.hemi.groundColor.copy(look.hg);
+      // (at dusk the fill takes on the low sun's glow: warm light off the sky round the horizon and the lit facades)
+      if (dk > 0) { L.hemi.color.lerp(look.glow, 0.35 * dk); L.hemi.groundColor.lerp(look.glow, 0.25 * dk); }
+    }
     // the sky's fill light (the cartoon look leans on it: the shade side of everything stays light); the garage's own
     // light switch only takes a little of it away
     const hemiI = look ? look.hi : this.base.hemi;
-    L.hemi.intensity = hemiI * (0.8 + 0.2 * lightsK) * (1 - this.dimLevel * 0.8) * (1 + (OUT_HEMI - 1) * this.outK);
+    L.hemi.intensity = hemiI * (0.8 + 0.2 * lightsK) * (1 - this.dimLevel * 0.8) * (1 + (OUT_HEMI + 0.3 * dk - 1) * this.outK);
     L.desk.intensity = this.base.desk * (power ? 1 : 0) * (1 - this.dimLevel * 0.9);
     // daylight bouncing in under the shutter only when it's rolled up (warm when the sun shines in, cool skylight else)
     const bounceK = look ? Math.min(1, S.sunIn * 1.2 + 0.3 * S.day) : 1;
@@ -172,7 +183,7 @@ export class Lighting {
     // ambient reflections (the baked garage probe): dimmer at night, a little help from the room lights
     // (outdoors the sky environment already carries the time of day: a fixed share of it)
     const envIn = look ? S.env + lightsK * 0.12 * S.night : 0.85;
-    g.scene.environmentIntensity = (envIn + (OUT_ENV - envIn) * this.outK) * (1 - this.dimLevel * 0.6);
+    g.scene.environmentIntensity = (envIn + (OUT_ENV * (1 + 0.4 * dk) - envIn) * this.outK) * (1 - this.dimLevel * 0.6);
     // the environment: the sky out in the open, the room probe (the garage's, baked at boot) indoors
     const skyTex = this.skyEnv?.texture || null;
     this.indoorEnv ||= g.indoorEnv || null;

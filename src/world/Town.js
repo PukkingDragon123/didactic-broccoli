@@ -2118,17 +2118,19 @@ export class Town {
       this.skyline.dim.value.setRGB(1, 1, 1).lerp(_c.setRGB(0.2, 0.24, 0.38), night * 0.92).multiply(_c2.setRGB(L.fog.r * 0.4 + 0.6, L.fog.g * 0.4 + 0.6, L.fog.b * 0.4 + 0.6));
       this.skyline.win.value = Math.min(1, Math.max(0, (night - 0.15) / 0.75)) * 0.98;
     }
-    for (const [m, d, n] of this.nightGlow || []) m.emissiveIntensity = d + (n - d) * night;
-    if (this.poolK) this.poolK.value = 0.55 + 1.6 * night;
-    if (this.streetLamp) this.streetLamp.intensity = night > 0.3 ? 5.2 * Math.min(1, (night - 0.3) / 0.25) : 0;
-    if (this.vendingLight) this.vendingLight.intensity = 1.6 + 1.2 * night;
+    // (the practical lights follow L.lamps when given: on through dusk, ahead of full night; src/game/Lighting.js)
+    const lamps = L.lamps ?? night;
+    for (const [m, d, n] of this.nightGlow || []) m.emissiveIntensity = d + (n - d) * lamps;
+    if (this.poolK) this.poolK.value = 0.55 + 1.6 * lamps;
+    if (this.streetLamp) this.streetLamp.intensity = lamps > 0.3 ? 5.2 * Math.min(1, (lamps - 0.3) / 0.25) : 0;
+    if (this.vendingLight) this.vendingLight.intensity = 1.6 + 1.2 * lamps;
     setInteriorSky({ night, sky: _c.copy(L.hor).lerp(L.up, 0.45).multiplyScalar(1 - 0.5 * night) });
     this._lastSky = L;
     const S = this.shop;
     if (S?.lanternM) {
       const on = (this.lanternsOn ? 1 : 0) * (L.power === false ? 0 : 1);
-      S.lanternM.emissiveIntensity = on * (0.8 + 0.6 * night);
-      S.glow.intensity = on * (1.2 + 1.8 * night);
+      S.lanternM.emissiveIntensity = on * (0.8 + 0.6 * lamps);
+      S.glow.intensity = on * (1.2 + 1.8 * lamps);
     }
   }
 
