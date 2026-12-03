@@ -1,7 +1,7 @@
 // Renderer + post-processing stack with quality presets: the scene drawn into a multisampled target (MSAA: clean
 // geometry edges, the pixel-art textures untouched), ink outlines + screen-space god rays from the low sun, GTAO, the
 // lens (depth of field + camera motion blur, src/core/lens.js; both off in play by default, skipped when off), bloom
-// (real highlights only), a photographic grade with AgX tone mapping, FXAA on Very Low only, then a light sharpen and
+// (real highlights only), a photographic grade with AgX tone mapping, FXAA on Very Low and Low only, then a light sharpen and
 // dither (no banding). Every mipmapped texture gets anisotropic filtering, nearest-magnified pixel art included
 // (installAniso: three skips it for NearestFilter, which left floors and walls a blur at grazing angles).
 // Black-frame guard: a NaN or Inf from any one material (a zero-length normal, an over-bright emissive overflowing the
@@ -462,7 +462,7 @@ function casterState(o) {
 // shadowTaps: PCF taps of the soft shadow kernel (src/gfx/sunMask.js; three's own is 5, noisy when wide).
 export const QUALITY = {
   verylow: { pixelRatio: 0.6, maxPx: 0.6e6, shadows: 1024, ao: false, bloom: false, aa: true, msaa: 0, aniso: 4, shadowType: THREE.PCFShadowMap, shadowEvery: 4, shadowMinR: 0.5, rays: 0, sharp: 0.7, lights: 2, view: 0.5, crowd: 0.45, lens: null, gi: { single: true, env: false, shadow: false, ms: 1.5 }, giSoft: 2, shadowSoft: 1, sunR: 14, shadowTaps: 5 },
-  low: { pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, msaa: 2, aniso: 8, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0.6, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: false, ms: 2 }, giSoft: 3, shadowSoft: 1.5, sunR: 16, shadowTaps: 5 },
+  low: { pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, msaa: 0, aniso: 4, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0.6, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: false, ms: 2 }, giSoft: 3, shadowSoft: 1.5, sunR: 16, shadowTaps: 5 },
   medium: { pixelRatio: 1.0, maxPx: 2.1e6, shadows: 2048, ao: false, aoScale: 0.5, aoSamples: 8, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, shadowMinR: 0.15, rays: 1, sharp: 0.25, lights: 5, view: 0.8, crowd: 0.8, lens: { dof: 12, near: 10, mb: 7, mbScale: 0.65, farPx: 7, nearPx: 6 }, gi: { spacing: 0.7, max: 180, ms: 2 }, giSoft: 4, shadowSoft: 1.6, sunR: 20, shadowTaps: 8 },
   high: { pixelRatio: 1.0, shadows: 2048, ao: true, aoScale: 0.5, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, rays: 1, sharp: 0.2, lights: 6, view: 1, crowd: 1, lens: { dof: 16, near: 12, mb: 9, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.6, max: 220, ms: 2 }, giSoft: 5, shadowSoft: 1.8, sunR: 22, shadowTaps: 12 },
   ultra: { pixelRatio: 1.5, shadows: 4096, ao: true, aoScale: 1, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 1, rays: 1, sharp: 0.15, lights: 8, view: 1.2, crowd: 1, lens: { dof: 20, near: 16, mb: 12, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.5, max: 320, ms: 2 }, giSoft: 6, shadowSoft: 2.2, sunR: 26, shadowTaps: 16 },
@@ -628,7 +628,7 @@ export class Renderer {
     this.gradeOutput = fold;
     composer.addPass(this.grade);
     if (!fold) composer.addPass(new OutputPass());
-    // (FXAA only where there is no MSAA: Very Low)
+    // (FXAA only where there is no MSAA: Very Low and Low)
     if (q.aa && !this.sceneRT) composer.addPass(new FXAAPass());
     this.finish = null;
     if (q.sharp) {

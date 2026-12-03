@@ -205,7 +205,8 @@ export class Pedestrians {
     this.prebuildNext();
     const A = ARCH[u.arch] || ARCH.visitor;
     const dir = u.dir;
-    const laneZ = dir > 0 ? LANE_NEAR + rnd(-0.55, 0.25) : LANE_FAR + rnd(-0.2, 0.7);
+    // (westbound kept to z <= 11.4: the underpasses' raised walkway, its rail and the bicycles parked on it start at 11.65)
+    const laneZ = dir > 0 ? LANE_NEAR + rnd(-0.55, 0.25) : LANE_FAR + rnd(-0.45, 0.2);
     const x0 = -dir * LANE_END;
     const gin = gateOf(g, -dir)?.in?.(laneZ); // [start, ...via] when that end opens onto an area
     let lead = null;
@@ -612,7 +613,7 @@ export class Pedestrians {
     const r = p.h.root.position;
     const toEast = p.mate?.leader === p || !p.leader ? (Math.random() < 0.65 ? p.dir > 0 : p.dir < 0) : p.leader.dir > 0;
     const end = toEast ? LANE_END : -LANE_END;
-    const laneZ = toEast ? LANE_NEAR + rnd(-0.5, 0.2) : LANE_FAR + rnd(-0.2, 0.6);
+    const laneZ = toEast ? LANE_NEAR + rnd(-0.5, 0.2) : LANE_FAR + rnd(-0.45, 0.2); // (westbound: clear of the walkway, see spawn)
     p.dir = toEast ? 1 : -1; p.laneZ = laneZ; p.lane.z = laneZ;
     const inside = r.z < z;
     p.path = [...(inside ? [new THREE.Vector3(-1.2, 0, 3.4), new THREE.Vector3(0.4, 0, z - 0.6), new THREE.Vector3(0.4, 0, z + 1.4)] : []), new THREE.Vector3(r.x + p.dir * 1.5, 0, laneZ), new THREE.Vector3(end, 0, laneZ), ...outVia(this.game, p)];

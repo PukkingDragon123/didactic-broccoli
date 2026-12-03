@@ -122,12 +122,12 @@ function combHair(h) {
       root = A < 1.5 ? 1 - (c.y - hem(a)) / (0.014 * u) : 0;
     } else {
       g = Math.atan2(c.x, c.y - yQ) * 6; // along the bill, curling under at its lip
-      root = 1 - (c.y - P.hairY + 0.008 * u - 0.5 * Math.max(0, c.z - zf)) / (0.011 * u); // (a band along the hairline under the lip)
+      root = 1 - (c.y - P.hairY + 0.012 * u - 0.5 * Math.max(0, c.z - zf)) / (0.008 * u); // (a thin band along the hairline under the lip)
     }
     const l0 = Math.floor(g);
     g += 0.22 * Math.sin(c.z * 60 / u + l0 * 1.9) + 0.1 * Math.sin(c.y * 31 / u + l0 * 0.7); // (each line wavers a little)
     const lock = Math.floor(g), q = g - lock;
-    const L = Math.min(1, Math.max(quiff ? 0.4 : 0, 0.55 + 0.32 * c.ny + 0.18 * c.nz + 0.1 * c.nx)); // (light bounces up under the quiff)
+    const L = Math.min(1, Math.max(quiff ? 0.52 : 0, 0.55 + 0.32 * c.ny + 0.18 * c.nz + 0.1 * c.nx)); // (light bounces up under the quiff)
     let k = 0.8 + 0.25 * Math.sin(Math.PI * q) + (h2(lock, 5, 77) - 0.5) * 0.16;
     if (q < 0.2) k *= 0.6; else if (q > 0.9) k *= 0.85; // the comb's groove, the next ridge's edge
     k = step(k * (0.55 + 0.6 * L), 10);

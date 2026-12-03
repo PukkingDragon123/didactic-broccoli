@@ -1,21 +1,40 @@
 // Planar reflections for the nature kit's water (q >= medium): the banks, the trees, the bridge and the sky mirrored
 // in the river and the pond. A low-resolution mirror pass (a quarter of the screen at medium, a third at high, half at
-// ultra), nearest-filtered so it reads as pixel art like the rest of the water, rendered from the water material's
-// own onBeforeRender (so only when that water is actually drawn, once a frame, and only within reach of the camera),
+// ultra; at medium redrawn every other frame), nearest-filtered so it reads as pixel art like the rest of the water,
+// rendered from the water material's own onBeforeRender (so only when that water is actually drawn, at most once a
+// frame, and only within reach of the camera),
 // with the oblique clip plane of three.js's Reflector so nothing under the surface shows. Only the water's own part of
-// the world is drawn (the riverside's group: banks, trees, shrine, bridge; lights kept), out to 85 m, without its
-// grass fields, undergrowth or drifting petals; no sky either: the water shader puts the sky's colours where the
-// mirror is empty, stepped like the rest.
+// the world is drawn (the riverside's group: banks, trees, shrine, bridge; lights kept), out to 70 m, without its
+// grass fields, undergrowth, drifting petals, stones or birds; no sky either: the water shader puts the sky's colours
+// where the mirror is empty, stepped like the rest. One mirror pass a frame at most, the nearest water's (any other
+// falls back to the sky and the darkened banks).
 //
 //   mirrorFor(material, { reach })  -> { uniforms }   attach a mirror to a water material (src/nature/water.js does)
 import * as THREE from 'three';
 import { onNature, state as ENV } from './env.js';
 
 const SCALE = { verylow: 0, low: 0, medium: 0.25, high: 0.34, ultra: 0.5 };
-const HIDE = /^(nature-grass|nature-ferns|river-leaves|nature-drift)/;
-const FAR = 85; // m: the mirror pass's reach (the fog has most of it by then)
-let mainCam = null, frame = 0, clock = 0;
-onNature((game, dt, cam) => { mainCam = cam; frame++; clock += dt; });
+const RATE = { medium: 2 }; // frames between redraws (1 elsewhere)
+// left out of the mirror: grass fields, undergrowth, drift, and the small stuff that costs many triangles for a few
+// shivering texels (the stones and rocks, birds, hosta clumps)
+const HIDE = /^(nature-grass|nature-ferns|river-leaves|nature-drift|river-giboshi|pigeons|lp:lowpix\/world\/rock_)/;
+const FAR = 70; // m: the mirror pass's reach (the fog has most of it by then)
+let mainCam = null, frame = 0, clock = 0, active = null;
+// one mirror a frame: the nearest water within its reach (the pond's, standing at the pond; the river's on the banks)
+const MIRRORS = [];
+const _cw = new THREE.Vector3();
+onNature((game, dt, cam) => {
+  mainCam = cam; frame++; clock += dt;
+  active = null;
+  if (!cam) return;
+  cam.getWorldPosition(_cw);
+  let best = Infinity;
+  for (const M of MIRRORS) {
+    if (!M.box) continue;
+    const d = M.box.distanceToPoint(_cw);
+    if (d <= M.reach && _cw.y >= M.box.max.y && d < best) { best = d; active = M; }
+  }
+});
 
 /** What the mirror pass leaves out: every other part of the world (the scene's other children: the town, the sky
  *  dome...; lights, and the branches that hold lights, stay), and inside the water's own part the grass fields,
@@ -46,6 +65,8 @@ export function mirrorFor(m, { reach = 45 } = {}) {
   const cam = new THREE.PerspectiveCamera();
   const clear = new THREE.Color();
   let busy = false, last = -1, hidden = [], hiddenAt = -1e9;
+  const me = { box: null, reach };
+  MIRRORS.push(me);
   const base = m.onBeforeRender;
   m.onBeforeRender = function (renderer, scene, camera, geometry, object) {
     base?.call(this, renderer, scene, camera, geometry, object);
@@ -58,9 +79,11 @@ export function mirrorFor(m, { reach = 45 } = {}) {
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       object.userData.mirrorBox = geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
     }
-    const box = object.userData.mirrorBox;
+    const box = (me.box = object.userData.mirrorBox);
     camera.getWorldPosition(_cp);
-    if (box.distanceToPoint(_cp) > reach || _cp.y < box.max.y) { u.uReflOn.value = 0; return; }
+    if (box.distanceToPoint(_cp) > reach || _cp.y < box.max.y || (active && active !== me)) { u.uReflOn.value = 0; return; }
+    // at medium the mirror is redrawn every other frame: the last one still fits (its own matrix maps it onto the water)
+    if (u.uReflOn.value > 0.5 && frame - last < (RATE[ENV.quality] ?? 1)) return;
     last = frame;
     const h = box.max.y;
     renderer.getDrawingBufferSize(_sz);

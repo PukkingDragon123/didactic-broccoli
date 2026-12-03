@@ -474,9 +474,12 @@ export function buildRiver(game) {
     const geo = lathe(prof, gm, { N: 16, key: 'rv-giboshi' }).geometry;
     const posts = [[-2.517, 1.271], [-1.423, 1.573], [-0.004, 1.9], [1.485, 1.573], [2.517, 1.272]];
     const im = new THREE.InstancedMesh(geo, gm, posts.length * 2), m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-    posts.forEach(([px, py], i) => [-0.897, 0.897].forEach((pz, j) => im.setMatrixAt(i * 2 + j, m4.compose(V((R.BX0 + R.BX1) / 2 + px, R.BZ + pz, py), qq.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i + j * 2.1), one))));
-    im.computeBoundingSphere(); im.matrixAutoUpdate = false; im.name = 'river-giboshi'; im.castShadow = false; im.receiveShadow = true;
-    deep.add(im);
+    // (in the bridge's own frame, and parented to its slot only once the model is in: the caps never float on their own
+    // while rv_bridge is still loading)
+    posts.forEach(([px, py], i) => [-0.897, 0.897].forEach((pz, j) => im.setMatrixAt(i * 2 + j, m4.compose(new THREE.Vector3(px, py, pz), qq.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i + j * 2.1), one))));
+    im.computeBoundingSphere(); im.name = 'river-giboshi'; im.castShadow = false; im.receiveShadow = true;
+    const onBridge = () => { if (!im.parent) S.bridge.add(im); };
+    if (S.bridge.children.some((c) => c.userData.asset)) onBridge(); else S.bridge.addEventListener('assetloaded', onBridge);
   }
   // bamboo fence behind the precinct and along the grove's lane side, a notice rope at both ends of the levee path
   const fence = new LpInstances();

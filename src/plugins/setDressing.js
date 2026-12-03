@@ -13,7 +13,8 @@
 // `?nodecor` in the URL leaves all of it out (before / after shots and perf).
 import * as THREE from 'three';
 import { LpInstances } from '../kit/place.js';
-import { LP_WORLD } from '../kit/lowpixWorld.js';
+import { LP_WORLD, lpAsset } from '../kit/lowpixWorld.js';
+import { preloadAssets } from '../kit/assets.js';
 import { hasProp, maskPropMaterials, propSize } from '../world/props.js';
 
 const PI = Math.PI, H = PI / 2;
@@ -26,7 +27,7 @@ const P_ = { zone: 'park' }, PB = { zone: 'park', block: true };
 const OUTSIDE = [
   // ---- 1, 2. the railway underpasses (x 26..36 each side, mirrored): their mouths are lit for a few metres, then pitch
   // black. Two old bicycles parked end to end against the back of the raised walkway behind the rail (z 11.65..12.6,
-  // y 0.2; the westbound walkers keep to z < 11.9), a cable cabinet further in, a meter box high on the south wall (the
+  // y 0.2; the westbound walkers keep to z <= 11.4), a cable cabinet further in, a meter box high on the south wall (the
   // eastbound walkers brush that wall: nothing on its floor)
   ...[-1, 1].flatMap((sx) => [
     ['bicycle', sx * 27.4, 0.2, 12.375, sx > 0 ? PI : 0, { scale: 0.97 }],
@@ -89,16 +90,16 @@ const OUTSIDE = [
   ['dcx_styro_box', 15.42, 0.012, -19.72, -0.05, PB],
   ['lp_bin_metal', 18.3, 0, -19.66, 0.1, PB],
   ['dcx_cardboard_bundle', 18.85, 0.012, -19.7, 0.05, P_],
-  ['dcx_trash_bag', 19.3, 0.012, -19.68, 0.3, P_],
+  ['dcx_trash_bag', 19.3, 0.012, -19.68, 0, P_],
   ['dcx_trash_bag_b', 19.8, 0.012, -19.69, 0, P_],
   ['mamachari', 20.15, 0, -18.12, -H + 0.02, PB],
   ['bicycle', 22.2, 0, -18.04, PI + 0.02, PB],
   ['dc_monobloc', 23.62, 0, -18.15, PI + 0.25, PB],
-  ['gg_tyres', 24.55, 0, -18.25, 0, PB],
-  ['dcx_cone', 25.22, 0, -18.2, 0, P_],
-  ['dcx_cone', 25.22, 0, -19.6, 0, P_],
+  ['gg_tyres', 24.5, 0, -18.25, 0, PB],
+  ['dcx_cone', 25.1, 0, -18.2, 0, P_],
+  ['dcx_cone', 25.1, 0, -19.6, 0, P_],
   ['dc_tub_wood', 22.55, 0, -19.55, 0.4, { ...PB, scale: 0.8 }],
-  ['dcx_junk_box', 24.55, 0, -19.5, 0.15, PB],
+  ['dcx_junk_box', 24.42, 0, -19.5, 0.15, PB],
   // ---- 3. the vacant lot (not walkable): oil drums against the railway wall, crates, a worker's chair facing the pipes,
   // an old car under a cover parked across the back and a dumped fridge beside it
   ['dc_drum_blue', 25.5, 0.01, -21.2, 0.4, P_],
@@ -258,6 +259,9 @@ function dressInside(game, where, spec) {
 export function install(game) {
   if (DECOR_OFF) return;
   dressOutside(game);
+  // the rooms' models fetched a little after boot (most are shared with other rooms and already in memory), so a room's
+  // dressing is complete the moment you walk in
+  setTimeout(() => preloadAssets([...new Set(Object.values(INSIDE).flatMap((s) => s.items.map(([id]) => id)))].filter((id) => LP_WORLD[id]).map(lpAsset)), 4000);
   const done = new Set();
   const dress = (where) => {
     if (!where || done.has(where) || !INSIDE[where] || INSIDE[where].when?.(game) === false) return;
@@ -283,8 +287,8 @@ function audit(game) {
   });
   const hit = (a, b) => a.x0 < b.x1 - tol && a.x1 > b.x0 + tol && a.z0 < b.z1 - tol && a.z1 > b.z0 + tol;
   // the lane walkers (src/world/Pedestrians.js spawn): eastbound z 6.75..7.55 (a partner 0.62 further out), westbound
-  // z 11.0..11.9 (a partner 0.62 further in), tunnel to tunnel; 0.25 m for the body
-  const bands = [[6.75 - 0.25, 7.55 + 0.62 + 0.25], [11.0 - 0.62 - 0.25, 11.9 + 0.25]], LX = 35;
+  // z 10.75..11.4 (a partner 0.62 further in), tunnel to tunnel; 0.25 m for the body
+  const bands = [[6.75 - 0.25, 7.55 + 0.62 + 0.25], [10.75 - 0.62 - 0.25, 11.4 + 0.25]], LX = 35;
   for (const a of items) {
     for (const o of game.player.obstacles) {
       if (a.y >= 1.0) break; // (on a wall top, hung on a wall: above the walls' and machines' footprints)

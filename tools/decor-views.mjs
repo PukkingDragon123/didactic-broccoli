@@ -47,7 +47,7 @@ const VIEWS = {
   annex_b: `dbg.growth.own("annex"); dbg.growth.annex(5); dbg.growth.go("annex"); game.player.yaw += P;`,
   mall1: `dbg.growth.own("annex", "mall"); dbg.growth.go("mall1");`,
   mall1_b: `dbg.growth.own("annex", "mall"); dbg.growth.go("mall1"); game.player.yaw += P * 0.75;`,
-  mall1_c: `dbg.growth.own("annex", "mall"); dbg.growth.go("mall1", -2.6, 3.6, 2.42, -0.1);`,
+  mall1_c: `dbg.growth.own("annex", "mall"); dbg.growth.go("mall1", -4.6, 6.0, 2.34, -0.12);`,
   mall2: `dbg.growth.own("annex", "mall", "mall2"); dbg.growth.go("mall2");`,
   mall3: `dbg.growth.own("annex", "mall", "mall2", "mall3"); dbg.growth.go("mall3");`,
   mall4: `dbg.growth.own("annex", "mall", "mall2", "mall3", "mall4"); dbg.growth.go("mall4");`,

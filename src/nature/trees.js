@@ -54,7 +54,7 @@ export function crownGeometry(kind, lod = 0) {
 const SETS = [];
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 /** how far (m) a crown stays at full detail, by quality preset */
-const NEAR = { verylow: 14, low: 20, medium: 30, high: 42, ultra: 56 };
+const NEAR = { verylow: 14, low: 18, medium: 25, high: 38, ultra: 52 };
 /** past this (m) a crown is not drawn at all: the scene's fog has swallowed it (Game.js: fog 25 .. 110 m) */
 const CULL = 118;
 
