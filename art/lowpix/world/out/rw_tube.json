@@ -1,0 +1,44 @@
+{
+ "id": "rw_tube",
+ "src": "art/lowpix/world/made/rw_tube.glb",
+ "credit": {
+  "title": "Drawing tube (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_tube.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 392,
+ "tex": 256,
+ "size": [
+  0.505,
+  0.1,
+  0.067
+ ],
+ "colours": 16,
+ "palette": {
+  "m0": [
+   "#100f2d",
+   "#15183a",
+   "#1c2246",
+   "#222e51",
+   "#2a3a5c",
+   "#3d577d",
+   "#52769c",
+   "#7195b0",
+   "#95b1c0"
+  ],
+  "m1": [
+   "#100f14",
+   "#16141a",
+   "#1b1a1f",
+   "#202024",
+   "#262628",
+   "#454545",
+   "#626262",
+   "#808080",
+   "#9e9e9e"
+  ]
+ },
+ "warnings": []
+}

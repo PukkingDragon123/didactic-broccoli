@@ -1,0 +1,44 @@
+{
+ "id": "rw_hut",
+ "src": "art/lowpix/world/made/rw_hut.glb",
+ "credit": {
+  "title": "Prefab site hut (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_hut.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1488,
+ "tex": 1024,
+ "size": [
+  3.842,
+  2.75,
+  2.986
+ ],
+ "colours": 15,
+ "palette": {
+  "m0": [
+   "#3a4350",
+   "#4f5a66",
+   "#65727b",
+   "#7c888d",
+   "#969c9e",
+   "#a7a8a9",
+   "#b6b6b6",
+   "#c4c4c4",
+   "#d2d2d2"
+  ],
+  "m1": [
+   "#6a3220",
+   "#884a2d",
+   "#a5663b",
+   "#bb844e",
+   "#c4a070",
+   "#c9b286",
+   "#d0c29c",
+   "#d7d0b0",
+   "#dfdcc4"
+  ]
+ },
+ "warnings": []
+}

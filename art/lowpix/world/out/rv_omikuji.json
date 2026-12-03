@@ -1,0 +1,33 @@
+{
+ "id": "rv_omikuji",
+ "src": "art/lowpix/world/made/omikuji_stand.glb",
+ "credit": {
+  "title": "Fortune stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/omikuji_stand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 500,
+ "tex": 512,
+ "size": [
+  0.623,
+  1.07,
+  0.427
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#482018",
+   "#5c3022",
+   "#6f422c",
+   "#825537",
+   "#936a43",
+   "#ab8654",
+   "#b59e72",
+   "#c1b48f",
+   "#cdc7ab"
+  ]
+ },
+ "warnings": []
+}

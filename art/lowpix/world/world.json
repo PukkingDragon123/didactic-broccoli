@@ -5946,6 +5946,350 @@
    "name": "Salon signboard (our own model, hand-painted)",
    "cap": 512,
    "direct": true
+  },
+  {
+   "id": "rw_excavator",
+   "src": "sketchfab:84cd8adb9d104010b10f3fa89e5f6a70",
+   "h": 2.55,
+   "ppm": 120,
+   "tris": 9000,
+   "cap": 1024,
+   "name": "Excavator",
+   "style": "realistic",
+   "atlas": 1024,
+   "retouch": [
+    [
+     847,
+     206,
+     20,
+     13,
+     "#e57200"
+    ],
+    [
+     402,
+     289,
+     18,
+     13,
+     "#e57200"
+    ],
+    [
+     367,
+     421,
+     19,
+     11,
+     "#090909"
+    ],
+    [
+     422,
+     421,
+     19,
+     11,
+     "#090909"
+    ],
+    [
+     892,
+     505,
+     67,
+     15,
+     "#e57200"
+    ]
+   ]
+  },
+  {
+   "id": "rw_generator",
+   "src": "sketchfab:222717d27f0b4a4f84106260c1fd0d7e",
+   "h": 0.62,
+   "ppm": 260,
+   "tris": 3500,
+   "cap": 512,
+   "name": "Portable Generator",
+   "style": "realistic",
+   "atlas": 1024
+  },
+  {
+   "id": "rw_flasher",
+   "src": "sketchfab:109b54597eb649f282f62e954c83b060",
+   "h": 0.26,
+   "ppm": 400,
+   "tris": 900,
+   "cap": 256,
+   "name": "Barricade Flasher",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rw_shovel",
+   "src": "sketchfab:7cf472435d454bbcad276fa4fc7ca832",
+   "h": 1.0,
+   "ppm": 320,
+   "tris": 700,
+   "cap": 512,
+   "name": "Dirty Shovel",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rw_wheelbarrow",
+   "src": "sketchfab:2be2971dbfa742c292bfff11451d5bb8",
+   "h": 0.62,
+   "ppm": 260,
+   "tris": 3000,
+   "cap": 512,
+   "name": "Rusty Wheelbarrow",
+   "style": "realistic",
+   "atlas": 1024
+  },
+  {
+   "id": "rw_sandbag",
+   "src": "sketchfab:7d52600a15c747749d845d9f906045cf",
+   "h": 0.15,
+   "ppm": 320,
+   "tris": 500,
+   "cap": 256,
+   "name": "Sandbag [Low Poly Realist]",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rw_breaker",
+   "src": "art/lowpix/world/made/rw_breaker.glb",
+   "h": 1.0,
+   "ppm": 320,
+   "tris": 1200,
+   "cap": 512,
+   "name": "Pneumatic breaker (our own model, hand-painted)"
+  },
+  {
+   "id": "rw_tube",
+   "src": "art/lowpix/world/made/rw_tube.glb",
+   "h": 0.1,
+   "ppm": 600,
+   "tris": 400,
+   "cap": 256,
+   "name": "Drawing tube (our own model, hand-painted)"
+  },
+  {
+   "id": "rw_flag",
+   "src": "art/lowpix/world/made/rw_flag.glb",
+   "h": 0.56,
+   "ppm": 500,
+   "tris": 200,
+   "cap": 256,
+   "name": "Flagman's hand flag (our own model, hand-painted)"
+  },
+  {
+   "id": "rw_plate",
+   "src": "art/lowpix/world/made/rw_plate.glb",
+   "h": 0.022,
+   "ppm": 160,
+   "tris": 60,
+   "cap": 512,
+   "name": "Steel road plate (our own model, hand-painted)"
+  },
+  {
+   "id": "rw_fence",
+   "src": "art/lowpix/world/made/rw_fence.glb",
+   "h": 2.02,
+   "ppm": 200,
+   "tris": 700,
+   "cap": 512,
+   "name": "Site fence section (our own model, hand-painted)"
+  },
+  {
+   "id": "rw_hut",
+   "src": "art/lowpix/world/made/rw_hut.glb",
+   "h": 2.75,
+   "ppm": 180,
+   "tris": 1500,
+   "cap": 1024,
+   "name": "Prefab site hut (our own model, hand-painted)"
+  },
+  {
+   "id": "rv_shrine",
+   "src": "sketchfab:abcca5433f9e4a1193c8f50a55c7492e",
+   "h": 4.5,
+   "ppm": 160,
+   "tris": 7500,
+   "name": "SIRAMORI JINJA",
+   "style": "realistic",
+   "atlas": 2048,
+   "cap": 2048
+  },
+  {
+   "id": "rv_hokora",
+   "src": "sketchfab:b78796a957a24cb092092a15efcec040",
+   "h": 1.75,
+   "ppm": 240,
+   "tris": 2800,
+   "cap": 1024,
+   "name": "Small Japanese Shrine",
+   "style": "realistic",
+   "atlas": 1024
+  },
+  {
+   "id": "rv_bridge",
+   "src": "sketchfab:9438c757827c4f2e9652c15e7f601d96",
+   "h": 1.9,
+   "ppm": 200,
+   "tris": 3000,
+   "name": "Japanese shrine - Bridge",
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 1024
+  },
+  {
+   "id": "rv_cattail",
+   "src": "sketchfab:2f35ed566d3d4d74abd6e7c48d82f8eb",
+   "h": 1.5,
+   "ppm": 240,
+   "tris": 1500,
+   "cap": 512,
+   "alpha": true,
+   "name": "Cattails",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rv_rod",
+   "src": "sketchfab:43d7c0540bb3468f837b23543882434e",
+   "h": 0.12,
+   "ppm": 300,
+   "tris": 800,
+   "cap": 512,
+   "name": "Bamboo Fishing Rod",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rv_rock_a",
+   "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
+   "keep": "^Object_10$",
+   "h": 0.55,
+   "ppm": 200,
+   "tris": 450,
+   "cap": 512,
+   "name": "Rocks and stones pack",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rv_rock_b",
+   "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
+   "keep": "^Object_20$",
+   "h": 0.4,
+   "ppm": 200,
+   "tris": 300,
+   "cap": 512,
+   "name": "Rocks and stones pack",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rv_rock_c",
+   "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
+   "keep": "^Object_14$",
+   "h": 0.9,
+   "ppm": 200,
+   "tris": 400,
+   "cap": 512,
+   "name": "Rocks and stones pack",
+   "style": "realistic",
+   "atlas": 512
+  },
+  {
+   "id": "rv_saisen",
+   "src": "art/lowpix/world/made/saisen_bako.glb",
+   "h": 0.665,
+   "ppm": 300,
+   "tris": 900,
+   "cap": 512,
+   "name": "Offering box (our own model, hand-painted)"
+  },
+  {
+   "id": "rv_suzu",
+   "src": "art/lowpix/world/made/suzu_rope.glb",
+   "h": 1.95,
+   "ppm": 300,
+   "tris": 900,
+   "cap": 512,
+   "name": "Shrine bell rope (our own model, hand-painted)"
+  },
+  {
+   "id": "rv_ema_rack",
+   "src": "art/lowpix/world/made/ema_kake.glb",
+   "h": 1.875,
+   "ppm": 240,
+   "tris": 700,
+   "cap": 1024,
+   "name": "Ema rack (our own model, hand-painted)"
+  },
+  {
+   "id": "rv_omikuji",
+   "src": "art/lowpix/world/made/omikuji_stand.glb",
+   "h": 1.07,
+   "ppm": 300,
+   "tris": 500,
+   "cap": 512,
+   "name": "Fortune stand (our own model, hand-painted)"
+  },
+  {
+   "id": "rv_musubi",
+   "src": "art/lowpix/world/made/musubi_rack.glb",
+   "h": 1.33,
+   "ppm": 260,
+   "tris": 3500,
+   "cap": 1024,
+   "name": "Fortune-tying rack (our own model, hand-painted)"
+  },
+  {
+   "id": "rv_koma_base",
+   "src": "art/lowpix/world/made/koma_base.glb",
+   "h": 0.8,
+   "ppm": 240,
+   "tris": 300,
+   "cap": 512,
+   "name": "Komainu pedestal (our own model, hand-painted)"
+  },
+  {
+   "id": "rv_komainu",
+   "src": "art/lowpix/world/made/komainu.glb",
+   "h": 0.58,
+   "ppm": 300,
+   "tris": 3000,
+   "cap": 1024,
+   "style": "realistic",
+   "atlas": 1024,
+   "name": "Komainu (Shishi), re-dressed in granite for the game",
+   "credit": {
+    "title": "Komainu (Shishi) (re-dressed in granite for the game)",
+    "author": "jishtk",
+    "authorUrl": "https://sketchfab.com/jishtk",
+    "license": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/komainushishi-e880ae69948443dea864c32b482c5236",
+    "site": "Sketchfab"
+   }
+  },
+  {
+   "id": "rv_torii",
+   "src": "sketchfab:2027a248de1b4b70985ff97e708fb50d",
+   "h": 3.9,
+   "ppm": 120,
+   "tris": 3000,
+   "cap": 1024,
+   "name": "Japanese Torii Gate",
+   "style": "realistic",
+   "atlas": 1024
+  },
+  {
+   "id": "rv_lantern",
+   "src": "sketchfab:e0417d1e05984727a50f9ab1451d162d",
+   "h": 2.0,
+   "ppm": 150,
+   "tris": 3000,
+   "cap": 1024,
+   "name": "Japanese Stone Lantern",
+   "style": "realistic",
+   "atlas": 1024
   }
  ]
 }

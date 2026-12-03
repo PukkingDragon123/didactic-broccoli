@@ -1,0 +1,58 @@
+{
+ "id": "rw_shovel",
+ "src": "sketchfab:7cf472435d454bbcad276fa4fc7ca832",
+ "credit": {
+  "title": "Dirty Shovel",
+  "author": "tediuminteractive",
+  "authorUrl": "https://sketchfab.com/tediuminteractive",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/dirty-shovel-7cf472435d454bbcad276fa4fc7ca832",
+  "site": "Sketchfab"
+ },
+ "tris": 700,
+ "tex": 512,
+ "size": [
+  0.226,
+  1,
+  0.059
+ ],
+ "colours": 7316,
+ "palette": {
+  "m0": [
+   "#110b0a",
+   "#312520",
+   "#4f4339",
+   "#9b9282",
+   "#dcdbd7"
+  ],
+  "m1": [
+   "#1a100d",
+   "#4c3729",
+   "#796449",
+   "#b3a98d",
+   "#e4e3db"
+  ],
+  "m2": [
+   "#1f1a1b",
+   "#595152",
+   "#8e8e8e",
+   "#bbbbbb",
+   "#e8e8e8"
+  ],
+  "m3": [
+   "#201411",
+   "#5d4536",
+   "#957d60",
+   "#bdb5a2",
+   "#e8e7e1"
+  ],
+  "m4": [
+   "#181212",
+   "#453b38",
+   "#6d6762",
+   "#a4a4a4",
+   "#e1e1e1"
+  ]
+ },
+ "warnings": []
+}

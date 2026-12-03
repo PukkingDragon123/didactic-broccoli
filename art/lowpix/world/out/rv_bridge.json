@@ -1,0 +1,58 @@
+{
+ "id": "rv_bridge",
+ "src": "sketchfab:9438c757827c4f2e9652c15e7f601d96",
+ "credit": {
+  "title": "Japanese shrine - Bridge",
+  "author": "Levi Walker",
+  "authorUrl": "https://sketchfab.com/LeviWalker1999",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/japanese-shrine-bridge-9438c757827c4f2e9652c15e7f601d96",
+  "site": "Sketchfab"
+ },
+ "tris": 2988,
+ "tex": 1024,
+ "size": [
+  5.213,
+  1.9,
+  1.958
+ ],
+ "colours": 20951,
+ "palette": {
+  "m0": [
+   "#20000a",
+   "#60000f",
+   "#9d0403",
+   "#f65736",
+   "#fad2be"
+  ],
+  "m1": [
+   "#120708",
+   "#361c18",
+   "#56382b",
+   "#ad8b6c",
+   "#e2dbd0"
+  ],
+  "m2": [
+   "#281f1b",
+   "#726256",
+   "#aea89e",
+   "#cccbc7",
+   "#ededed"
+  ],
+  "m3": [
+   "#28000b",
+   "#760210",
+   "#c01209",
+   "#f27553",
+   "#f9dac7"
+  ],
+  "m4": [
+   "#270d15",
+   "#722b35",
+   "#b55250",
+   "#cfa49a",
+   "#eee4de"
+  ]
+ },
+ "warnings": []
+}

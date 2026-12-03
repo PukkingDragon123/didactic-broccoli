@@ -1,0 +1,58 @@
+{
+ "id": "rv_rod",
+ "src": "sketchfab:43d7c0540bb3468f837b23543882434e",
+ "credit": {
+  "title": "Bamboo Fishing Rod",
+  "author": "Total_Marginal",
+  "authorUrl": "https://sketchfab.com/Total_Marginal",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/bamboo-fishing-rod-43d7c0540bb3468f837b23543882434e",
+  "site": "Sketchfab"
+ },
+ "tris": 797,
+ "tex": 512,
+ "size": [
+  0.082,
+  0.12,
+  3.159
+ ],
+ "colours": 5660,
+ "palette": {
+  "m0": [
+   "#1c1b07",
+   "#4e5218",
+   "#6f852d",
+   "#c0c86f",
+   "#ebebd1"
+  ],
+  "m1": [
+   "#23110d",
+   "#66402b",
+   "#a47b4e",
+   "#c7b896",
+   "#ebe9dd"
+  ],
+  "m2": [
+   "#22292c",
+   "#6d7c7f",
+   "#c3c6c6",
+   "#dcdcdc",
+   "#f3f3f3"
+  ],
+  "m3": [
+   "#2c2014",
+   "#7e6941",
+   "#b9b086",
+   "#d2d2b9",
+   "#efefe9"
+  ],
+  "m4": [
+   "#351108",
+   "#9a4b1d",
+   "#d99d58",
+   "#e5d09e",
+   "#f5f2e0"
+  ]
+ },
+ "warnings": []
+}

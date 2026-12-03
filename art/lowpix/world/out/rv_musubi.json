@@ -1,0 +1,44 @@
+{
+ "id": "rv_musubi",
+ "src": "art/lowpix/world/made/musubi_rack.glb",
+ "credit": {
+  "title": "Fortune-tying rack (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/musubi_rack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 3499,
+ "tex": 608,
+ "size": [
+  1.86,
+  1.33,
+  0.16
+ ],
+ "colours": 14,
+ "palette": {
+  "m0": [
+   "#3e352c",
+   "#4f473c",
+   "#5f594c",
+   "#6e6a5e",
+   "#7c7a70",
+   "#8b8b86",
+   "#9c9c9c",
+   "#afafaf",
+   "#c1c1c1"
+  ],
+  "m1": [
+   "#1e3316",
+   "#2b411e",
+   "#384f27",
+   "#475c30",
+   "#56683a",
+   "#73844e",
+   "#909d65",
+   "#a7ad85",
+   "#bcbea4"
+  ]
+ },
+ "warnings": []
+}

@@ -1,0 +1,58 @@
+{
+ "id": "rv_shrine",
+ "src": "sketchfab:abcca5433f9e4a1193c8f50a55c7492e",
+ "credit": {
+  "title": "SIRAMORI JINJA",
+  "author": "Kazz",
+  "authorUrl": "https://sketchfab.com/parcereno",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/siramori-jinja-abcca5433f9e4a1193c8f50a55c7492e",
+  "site": "Sketchfab"
+ },
+ "tris": 7200,
+ "tex": 2048,
+ "size": [
+  5.605,
+  4.5,
+  10.424
+ ],
+ "colours": 154631,
+ "palette": {
+  "m0": [
+   "#1b120e",
+   "#4f3c2d",
+   "#7f6c51",
+   "#b4ac95",
+   "#e4e4dd"
+  ],
+  "m1": [
+   "#180707",
+   "#452017",
+   "#6f432a",
+   "#bf9669",
+   "#e8e0cf"
+  ],
+  "m2": [
+   "#110c0b",
+   "#312722",
+   "#4e453c",
+   "#989286",
+   "#dbdbd9"
+  ],
+  "m3": [
+   "#211a17",
+   "#5f534a",
+   "#958e84",
+   "#bcbbb9",
+   "#e8e8e8"
+  ],
+  "m4": [
+   "#200608",
+   "#5e1b15",
+   "#984427",
+   "#d3976b",
+   "#efe2cf"
+  ]
+ },
+ "warnings": []
+}

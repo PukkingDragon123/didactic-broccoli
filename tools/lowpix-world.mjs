@@ -5,7 +5,8 @@
 // Spec: art/lowpix/world/world.json  { defaults: {...}, items: [{ id, src: 'polyhaven:<id>' | 'sketchfab:<uid>', h (m,
 //   optional for Poly Haven: its real height), ppm (texels per metre, default 160), tris, yaw, alpha (keep cut-outs),
 //   name, credit ({ title, author, authorUrl, license, url, site }: a local src prepared from someone else's model),
-//   any lowpix convert option (light, detail, smooth, grain, crease, spread, ramps, steps) }] }
+//   any lowpix convert option (light, detail, smooth, grain, crease, spread, ramps, steps), retouch ([[x, y, w, h, '#rgb']]:
+//   paint a real brand out of the converted atlas) }] }
 // Steps per item: `python3 -m lowpix convert <src> --style pixel-hd --height <h * ppm / 6>` (6 px per lowpix unit, so
 // every model gets the same texel density in metres) into node_modules/.cache/lowpix-world/<id>, then: scaled to
 // metres, origin at the bottom centre, unlit -> lit (roughness 0.9), the atlas cropped to its used rows and dilated
@@ -143,6 +144,20 @@ async function keepNodes(it, dir) {
   return out;
 }
 
+/** `retouch: [[x, y, w, h, '#rrggbb'], ...]` (texels of the converted atlas): paint over a real brand's logo or name
+ *  baked into a downloaded model's texture (all names and brands in the game are original). */
+async function retouch(png, rects) {
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (const [x0, y0, w, h, col] of rects) {
+    const c = parseInt(col.slice(1), 16), rgb = [c >> 16, (c >> 8) & 255, c & 255];
+    for (let y = y0; y < Math.min(info.height, y0 + h); y++) for (let x = x0; x < Math.min(info.width, x0 + w); x++) {
+      const i = (y * info.width + x) * 4;
+      if (data[i + 3] > 0) { data[i] = rgb[0]; data[i + 1] = rgb[1]; data[i + 2] = rgb[2]; }
+    }
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+}
+
 /** Fill the empty atlas texels from their neighbours (so mips never pull in black) and crop unused rows. */
 async function polishAtlas(png, keepAlpha, cap = 512) {
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -224,7 +239,9 @@ async function gameReady(it, dir) {
       // hand), halved only when the conversion came out bigger; the conversions themselves run at ~160-300 texels a metre
       const sz = [b0.max[0] - b0.min[0], b0.max[1] - b0.min[1], b0.max[2] - b0.min[2]].map((v) => v * k), mx = Math.max(...sz);
       const cap = it.cap || (mx < 0.25 ? 256 : 512);
-      const r = await polishAtlas(Buffer.from(t.getImage()), !!it.alpha, cap);
+      let img = Buffer.from(t.getImage());
+      if (it.retouch) img = await retouch(img, it.retouch);
+      const r = await polishAtlas(img, !!it.alpha, cap);
       t.setImage(r.png).setMimeType('image/png');
       done.set(t, r);
       tex = Math.max(tex, r.W, r.H);

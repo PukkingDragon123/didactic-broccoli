@@ -1,0 +1,58 @@
+{
+ "id": "rv_hokora",
+ "src": "sketchfab:b78796a957a24cb092092a15efcec040",
+ "credit": {
+  "title": "Small Japanese Shrine",
+  "author": "SamRi",
+  "authorUrl": "https://sketchfab.com/Samiri",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/small-japanese-shrine-b78796a957a24cb092092a15efcec040",
+  "site": "Sketchfab"
+ },
+ "tris": 2787,
+ "tex": 1024,
+ "size": [
+  1.001,
+  1.75,
+  0.961
+ ],
+ "colours": 22121,
+ "palette": {
+  "m0": [
+   "#190407",
+   "#4a0d0d",
+   "#782819",
+   "#d47a4f",
+   "#efdac6"
+  ],
+  "m1": [
+   "#020000",
+   "#060201",
+   "#0a0502",
+   "#ab6f28",
+   "#e9d9b1"
+  ],
+  "m2": [
+   "#0b0102",
+   "#200604",
+   "#341209",
+   "#c7652a",
+   "#edd4b7"
+  ],
+  "m3": [
+   "#14100d",
+   "#393429",
+   "#5b5848",
+   "#9e9e90",
+   "#dddddc"
+  ],
+  "m4": [
+   "#090a0d",
+   "#1b2126",
+   "#30393c",
+   "#7f8d8e",
+   "#d6d7d7"
+  ]
+ },
+ "warnings": []
+}

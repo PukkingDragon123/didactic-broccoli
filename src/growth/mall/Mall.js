@@ -28,6 +28,7 @@ import { buildEscalators, ceilingWell } from './Escalator.js';
 import { Elevator } from './Elevator.js';
 import { hasHD, hdMap } from '../../gfx/hdtex.js';
 import { lpModel, LpInstances } from '../../kit/place.js';
+import { KAIKAN_DOOR, KAIKAN_EXIT } from '../../world/stationLayout.js';
 
 const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'];
 const RIDE_SPEED = SPEED; // the same speed as the steps (layout.js)
@@ -206,9 +207,9 @@ export class Mall {
     this.crowds[n].fakePlay = (p) => { const s = p.target; if (!s?.fake || !s.at) return; sfx('coinInsert', { pos: s.at, vol: 0.35 }); this.game.tweens.wait(1.0, () => sfx('gachan', { pos: s.at, vol: 0.45 })); this.countCustomer(); };
   }
 
+  /** Out of the front door onto the station square (src/world/Station.js), facing the road. */
   exitSpot() {
-    const t = (this.game.garage?.town?.tunnels || []).find((x) => x.dir > 0) || { x: 28.5, z: 9.6 };
-    return { x: t.x - 1.2, z: t.z, yaw: Math.PI / 2 };
+    return { x: KAIKAN_EXIT.x, z: KAIKAN_EXIT.z, yaw: KAIKAN_EXIT.yaw };
   }
 
   /** The front wall: 1F the entrance and the display windows, upstairs big windows over the station. */
@@ -248,7 +249,7 @@ export class Mall {
         this.doors.push({ m: d, x0, s });
       }
       Z.block(X0, -2.0, Z1, Z1 + 1); Z.block(2.0, X1, Z1, Z1 + 1); Z.block(-2.0, 2.0, Z1 + 0.3, Z1 + 1);
-      Z.hit(4.0, 2.5, 0.3, 0, 1.25, Z1 + 0.05, { reach: 2.6, hint: () => ({ key: 'LMB', text: 'Leave the Kaikan', sub: 'Back through the underpass to the lane' }), use: () => { this.game.places.exit({ sound: 'slideDoor' }); return false; } });
+      Z.hit(4.0, 2.5, 0.3, 0, 1.25, Z1 + 0.05, { reach: 2.6, hint: () => ({ key: 'LMB', text: 'Leave the Kaikan', sub: 'Back out to the station square' }), use: () => { this.game.places.exit({ sound: 'slideDoor' }); return false; } });
       // the welcome mat and the floor directory by the doors
       B.plane(paint, 3.6, 1.4, 0, 0.006, Z1 - 0.9, { tint: 0x2a3a5a });
     } else {
@@ -660,18 +661,19 @@ export class Mall {
     this.game.news?.('Kaikan commission paid', `${yen(amt)} from the route machines, into the bank`, 6000);
   }
 
-  // ------------------------------------------------------------------ getting there (the east underpass)
+  // ------------------------------------------------------------------ getting there (through the east underpass to the
+  // station square, src/world/Station.js: the way in is the Kaikan's front door)
   laneEntry() {
     const g = this.game, t = (g.garage?.town?.tunnels || []).find((x) => x.dir > 0) || { x: 28.5, z: 9.6 };
-    const hb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.6, 6.2), new THREE.MeshBasicMaterial({ visible: false }));
-    hb.position.set(t.x - 0.25, 1.3, t.z);
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.6, 0.5), new THREE.MeshBasicMaterial({ visible: false }));
+    hb.position.set(KAIKAN_DOOR.x, 1.3, KAIKAN_DOOR.z + 0.15);
     g.scene.add(hb);
     g.interaction.add(hb, {
       reach: 2.6,
       hint: () => {
-        if (this.owned) return { key: 'LMB', text: 'Walk on to Morio Station', sub: `GACHA KAIKAN, ${this.floorsOpen} floor${this.floorsOpen > 1 ? 's' : ''} open` };
-        if (this.G.status('mall').state === 'available') return { key: '', text: 'Toward Morio Station', sub: 'The empty building by the station is for sale (Ota Real Estate)' };
-        return null;
+        if (this.owned) return { key: 'LMB', text: 'Go into the GACHA KAIKAN', sub: `${this.floorsOpen} floor${this.floorsOpen > 1 ? 's' : ''} open` };
+        const st = this.G.status('mall');
+        return { key: '', text: 'The empty building is for sale', sub: st.state === 'available' ? 'Ota Real Estate: on their website' : st.level ? `Ota Real Estate · from shop level ${st.level}` : 'Ota Real Estate' };
       },
       use: () => { if (this.owned) { this.build(); goTo(g, 'mall1', this.zones[1].at(0, 7.4, 0), { sound: 'slideDoor', fade: 0.45 }); } return false; },
     });

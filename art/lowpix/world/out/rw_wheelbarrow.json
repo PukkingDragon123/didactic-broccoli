@@ -1,0 +1,58 @@
+{
+ "id": "rw_wheelbarrow",
+ "src": "sketchfab:2be2971dbfa742c292bfff11451d5bb8",
+ "credit": {
+  "title": "Rusty Wheelbarrow",
+  "author": "MrM0lten",
+  "authorUrl": "https://sketchfab.com/MrM0lten",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/rusty-wheelbarrow-2be2971dbfa742c292bfff11451d5bb8",
+  "site": "Sketchfab"
+ },
+ "tris": 2999,
+ "tex": 512,
+ "size": [
+  0.538,
+  0.62,
+  1.261
+ ],
+ "colours": 112731,
+ "palette": {
+  "m0": [
+   "#180b0d",
+   "#462624",
+   "#714c41",
+   "#b19786",
+   "#e3dfd8"
+  ],
+  "m1": [
+   "#051010",
+   "#102e28",
+   "#1e4a3a",
+   "#58b382",
+   "#c9e4d1"
+  ],
+  "m2": [
+   "#210200",
+   "#621500",
+   "#a03f03",
+   "#f6a038",
+   "#fae9be"
+  ],
+  "m3": [
+   "#0e0808",
+   "#271c1a",
+   "#3f332e",
+   "#93867a",
+   "#d9d7d5"
+  ],
+  "m4": [
+   "#1f1918",
+   "#58514d",
+   "#8c8a88",
+   "#b9b9b9",
+   "#e8e8e8"
+  ]
+ },
+ "warnings": []
+}

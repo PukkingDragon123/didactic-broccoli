@@ -18,6 +18,8 @@ export const HUMAN_PRESETS = [
   { id: 'gomuzo', name: 'Captain Gomuzo' }, { id: 'yabuki', name: 'Mr. Yabuki' }, { id: 'kusaka', name: 'Dr. Kusaka' },
   // job applicants from the Inspired site (src/staff): never picked for the street either
   { id: 'kappa', name: 'Kappa' }, { id: 'tanuki', name: 'Tanuki' }, { id: 'yurei', name: 'Yurei' }, { id: 'ninja', name: 'Not a Ninja' },
+  // the riverside past the west underpass (src/npc/punk.js, src/npc/riverside.js): never picked for the street either
+  { id: 'tetsu', name: 'Tetsu' }, { id: 'kannushi', name: 'Mr. Mizuno' }, { id: 'tsuribito', name: 'Old Sasaki' }, { id: 'jogger', name: 'Haruka' },
 ];
 // how often each preset shows up on the street (randomHuman)
 export const STREET_WEIGHTS = { salaryman: 3, office_lady: 2.5, schoolgirl: 2, schoolboy: 2, grandma: 2, grandpa: 2, kid: 1.6, tourist: 1.4, otaku: 1.2, gyaru: 1, mom: 1.6, delivery: 0.9, construction: 0.7, shopkeeper: 0 };
@@ -490,5 +492,62 @@ Object.assign(BUILD, {
     shoes: { kind: 'sandal', col: hex(0x4a3626) }, socks: { col: [212, 206, 194] },
     acc: [],
     walk: { style: 'elder', hunch: 0.9 },
+  }),
+});
+
+// ------------------------------------------------------------------ the riverside (src/npc/punk.js, src/npc/riverside.js)
+Object.assign(BUILD, {
+  // the yankii at the west underpass: a bleached pompadour, shaved-thin brows, a satin sukajan over a white tee, baggy
+  // bontan trousers and wooden-soled setta he scuffs on purpose
+  tetsu: () => ({
+    sex: 'm', age: 'teen', H: 1.78, build: 1.04,
+    skin: SKIN.warm,
+    hair: { style: 'pompadour', col: [168, 106, 52], hi: [236, 196, 132] },
+    face: { iris: hex(IRIS.dbrown), lid: 'mono', tilt: 0.2, eyeW: 0.9, eyeH: 0.74, browW: 0.55, browArch: 0.9, lipFull: 0.85, stubble: 0.05 },
+    top: { kind: 'jacket', col: [36, 92, 84], shirt: [238, 236, 228] },
+    bottom: { kind: 'slacks', col: [30, 30, 36], belt: [24, 22, 20], noCrease: true, wide: true },
+    shoes: { kind: 'sandal', col: [70, 46, 30] }, socks: { col: [236, 236, 232] },
+    acc: [],
+    walk: { style: 'slouch' },
+  }),
+  // the shrine keeper: a retired schoolteacher who looks after the riverside shrine; white jacket, pale hakama-blue
+  // trousers, setta
+  kannushi: () => ({
+    sex: 'm', age: 'elder', H: 1.6, build: 0.94,
+    skin: SKIN.medium,
+    hair: { style: 'short', col: HAIR.white, grey: 1 },
+    face: { iris: hex(IRIS.dbrown), lid: 'mono', tilt: 0.3, wrinkles: 1, spots: 1, browW: 1.35, lipFull: 0.7, stubble: 0.1 },
+    glasses: { kind: 'round', col: [150, 120, 70], thick: 1 },
+    top: { kind: 'happi', col: [238, 236, 228], col2: [112, 128, 164], col3: [242, 240, 232], sleeve: 'long' },
+    bottom: { kind: 'slacks', col: [126, 146, 174], belt: [60, 60, 70], wide: true },
+    shoes: { kind: 'sandal', col: [196, 170, 120] }, socks: { col: [242, 240, 234] },
+    acc: [],
+    walk: { style: 'elder', hunch: 0.5 },
+  }),
+  // the old man who fishes off the riverbank every afternoon: a bucket hat, a towel round the neck, a fishing vest
+  tsuribito: () => ({
+    sex: 'm', age: 'elder', H: 1.58, build: 1.0, belly: 0.4,
+    skin: SKIN.tan,
+    hair: { style: 'buzz', col: HAIR.grey, grey: 1 },
+    face: { iris: hex(IRIS.dbrown), lid: 'mono', tilt: 0.4, wrinkles: 1, spots: 1, browW: 1.3, lipFull: 0.75, stubble: 0.35 },
+    hat: { kind: 'bucket', col: [176, 166, 128], col2: [90, 80, 60] },
+    top: { kind: 'workjacket', col: [104, 112, 84], sleeve: 'long' },
+    bottom: { kind: 'slacks', col: [80, 76, 70], belt: [50, 36, 26], wide: true },
+    shoes: { kind: 'boots', col: [40, 44, 40] }, socks: { col: [90, 90, 96] },
+    acc: [{ kind: 'towel', col: [240, 240, 236] }],
+    walk: { style: 'elder', hunch: 0.6 },
+  }),
+  // the jogger on the levee path: a university student, cap, tee, running shorts
+  jogger: () => ({
+    sex: 'f', age: 'adult', H: 1.63, build: 0.92,
+    skin: SKIN.light,
+    hair: { style: 'ponytail', col: HAIR.dbrown },
+    face: { iris: hex(IRIS.dbrown), lid: 'double', tilt: 0.6, lipFull: 0.9, blush: 0.4 },
+    hat: { kind: 'cap', col: [38, 52, 92], col2: [236, 236, 230] },
+    top: { kind: 'tee', col: [226, 92, 70], print: 'none' },
+    bottom: { kind: 'shorts', col: [34, 38, 48] },
+    shoes: { kind: 'sneaker', col: [240, 240, 236], col2: [60, 120, 200] }, socks: { col: [240, 240, 236] },
+    acc: [],
+    walk: { style: 'brisk' },
   }),
 });

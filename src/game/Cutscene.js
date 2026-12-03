@@ -206,7 +206,7 @@ export class Cutscene {
   /** Smoothly hand the camera back to the player's eyes. */
   toPlayer(dur = 0.8) {
     const g = this.game, P = g.player;
-    const eye = new THREE.Vector3(P.pos.x, P.eye, P.pos.z);
+    const eye = new THREE.Vector3(P.pos.x, P.pos.y + P.eye, P.pos.z);
     const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(P.pitch, P.yaw, 0, 'YXZ'));
     const w = this.cam({ pos: eye, look: eye.clone().add(dir), dur, fov: P.baseFov, ease: smooth });
     return w ? { update: (dt) => { const d = w.update(dt); if (d) this.camOn = false; return d; } } : (this.camOn = false, null);

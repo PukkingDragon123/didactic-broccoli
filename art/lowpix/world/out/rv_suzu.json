@@ -1,0 +1,88 @@
+{
+ "id": "rv_suzu",
+ "src": "art/lowpix/world/made/suzu_rope.glb",
+ "credit": {
+  "title": "Shrine bell rope (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 900,
+ "tex": 512,
+ "size": [
+  0.26,
+  1.95,
+  0.26
+ ],
+ "colours": 46,
+ "palette": {
+  "m0": [
+   "#530b22",
+   "#6b1025",
+   "#811627",
+   "#971d26",
+   "#ac2725",
+   "#ca3f30",
+   "#d26952",
+   "#d88f75",
+   "#dfb098"
+  ],
+  "m1": [
+   "#68463a",
+   "#84614f",
+   "#9e7e67",
+   "#ae9b88",
+   "#c0b6a8",
+   "#c7c1b6",
+   "#cecbc3",
+   "#d6d5d0",
+   "#dfdedc"
+  ],
+  "m2": [
+   "#2f0f31",
+   "#3f153e",
+   "#4c1c47",
+   "#58234f",
+   "#642b55",
+   "#843d6c",
+   "#a35180",
+   "#b47292",
+   "#c395a8"
+  ],
+  "m3": [
+   "#633317",
+   "#7f4b20",
+   "#9a662b",
+   "#b48437",
+   "#c4a04c",
+   "#c9b468",
+   "#cfc582",
+   "#d6d39c",
+   "#dedeb5"
+  ],
+  "m4": [
+   "#612432",
+   "#7c313c",
+   "#964045",
+   "#ae5350",
+   "#b8776f",
+   "#bf9186",
+   "#c7a79b",
+   "#d0bbb0",
+   "#d9cdc4"
+  ],
+  "m5": [
+   "#3e0f2e",
+   "#501537",
+   "#611b3e",
+   "#712343",
+   "#802b47",
+   "#a03a53",
+   "#ba4e60",
+   "#c47379",
+   "#cf9696"
+  ]
+ },
+ "warnings": []
+}

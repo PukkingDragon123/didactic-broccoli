@@ -1,0 +1,55 @@
+{
+ "id": "rw_breaker",
+ "src": "art/lowpix/world/made/rw_breaker.glb",
+ "credit": {
+  "title": "Pneumatic breaker (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_breaker.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1197,
+ "tex": 512,
+ "size": [
+  0.617,
+  1,
+  0.228
+ ],
+ "colours": 23,
+ "palette": {
+  "m0": [
+   "#2f343e",
+   "#3f464f",
+   "#50585f",
+   "#63696e",
+   "#767a7c",
+   "#8b8b8b",
+   "#9e9e9e",
+   "#b0b0b0",
+   "#c3c3c3"
+  ],
+  "m1": [
+   "#5e0b16",
+   "#791015",
+   "#921b16",
+   "#ab2f1e",
+   "#c34626",
+   "#d4673b",
+   "#d88b5d",
+   "#dda97e",
+   "#e3c39e"
+  ],
+  "m2": [
+   "#440e0d",
+   "#571913",
+   "#692719",
+   "#7b3820",
+   "#8c4a28",
+   "#ac6835",
+   "#c3884c",
+   "#cba671",
+   "#d5c094"
+  ]
+ },
+ "warnings": []
+}

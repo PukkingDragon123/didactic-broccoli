@@ -670,7 +670,7 @@ export class FPBody {
       const e = 1 - outBack(this.presence, 0.9);
       anchor.position.y -= e * 0.3; anchor.rotation.x -= e * 0.4;
     }
-    const eye = _v.set(P.pos.x, P.eye, P.pos.z);
+    const eye = _v.set(P.pos.x, P.pos.y + P.eye, P.pos.z);
     const near = cam.position.distanceTo(eye) < 0.16 && P.camBlend < 0.05;
     this.leanIn(dt, show && near);
     this.inertia(dt, show && this.presence > 0.3);
@@ -749,7 +749,7 @@ export class FPBody {
     // the eyes sit just behind the face
     const down = Math.max(0, -P.pitch);
     const zb = (this.P.zf - 0.012) * this.bs + smooth(down / 1.3) * 0.08;
-    h.root.position.set(P.pos.x + sy * zb, 0, P.pos.z + cy * zb);
+    h.root.position.set(P.pos.x + sy * zb, P.pos.y, P.pos.z + cy * zb);
     h.root.rotation.y = P.yaw + Math.PI + this.legYaw;
     const ph = h.phase;
     h.update(dt, { speed: spd / this.bs });

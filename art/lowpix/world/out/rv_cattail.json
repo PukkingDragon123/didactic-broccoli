@@ -1,0 +1,58 @@
+{
+ "id": "rv_cattail",
+ "src": "sketchfab:2f35ed566d3d4d74abd6e7c48d82f8eb",
+ "credit": {
+  "title": "Cattails",
+  "author": "AlkaliDragon",
+  "authorUrl": "https://sketchfab.com/AlkaliDragon",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/cattails-2f35ed566d3d4d74abd6e7c48d82f8eb",
+  "site": "Sketchfab"
+ },
+ "tris": 1498,
+ "tex": 512,
+ "size": [
+  0.569,
+  1.5,
+  0.646
+ ],
+ "colours": 4,
+ "palette": {
+  "m0": [
+   "#041900",
+   "#194c00",
+   "#3f7f00",
+   "#b0f91f",
+   "#effbb6"
+  ],
+  "m1": [
+   "#080302",
+   "#180b06",
+   "#26180c",
+   "#ac833e",
+   "#e4dcbe"
+  ],
+  "m2": [
+   "#030101",
+   "#070402",
+   "#0c0804",
+   "#9b7b3b",
+   "#e1dbba"
+  ],
+  "m3": [
+   "#041900",
+   "#194c00",
+   "#3f7f00",
+   "#b0f91f",
+   "#effbb6"
+  ],
+  "m4": [
+   "#041900",
+   "#194c00",
+   "#3f7f00",
+   "#b0f91f",
+   "#effbb6"
+  ]
+ },
+ "warnings": []
+}

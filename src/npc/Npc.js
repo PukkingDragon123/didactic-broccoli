@@ -59,7 +59,7 @@ export class Npc {
     // steering + awareness
     this.crowd = crowdOf(game);
     this.a = this.crowd.agent(this.h.root.position, { r: def.yokai ? 0.3 : 0.25, kind: 'npc', owner: this });
-    const r = this.h.root, gr = GREET[def.id];
+    const r = this.h.root, gr = def.greet !== undefined ? def.greet : GREET[def.id]; // (a roster entry may bring its own)
     this.aw = awareOf(game).add({
       h: this.isHuman ? this.h : null, pos: r.position, yaw: () => r.rotation.y, npc: true, local: !def.yokai, polite: false,
       young: ['josuke', 'okuyasu', 'gonta'].includes(def.id),
@@ -182,7 +182,7 @@ export class Npc {
     if (this.baseGesture && this.isHuman && !this.h.currentGesture && !this.noBase && !speed) this.h.gesture(this.baseGesture);
     let look = null;
     const gl = this.talkLock || this.script ? null : g.aware?.glance(this.aw);
-    if (this.talkLock) look = _lookTmp.set(pl.x, g.player.eye, pl.z);
+    if (this.talkLock) look = _lookTmp.set(pl.x, pl.y + g.player.eye, pl.z);
     else if (gl && (this.aw.glPri >= 1 || !this.look || this.look === 'player')) look = gl;
     else if (this.look === 'player') look = g.camera.position;
     else if (this.look?.isVector3) look = this.look;

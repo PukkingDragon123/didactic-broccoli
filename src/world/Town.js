@@ -81,7 +81,7 @@ const TRAIN_LEN = TRAIN_N * TRAIN_CAR + (TRAIN_N - 1) * TRAIN_GAP;
 
 // pitch-black underpasses: everything inside fades to black a few metres past the portal (see tunnelDark.js);
 // installed at import time so it is in place before any material is compiled
-installTunnelDarkness({ x0: XT + 0.1, x1: XE + 1.5, z0: TZ0 - 0.35, z1: TZ1 + 0.35, y1: YE - 0.2, k: 1.0, d0: 3.2, d1: 6.0, fog: 0.3 });
+installTunnelDarkness({ x0: XT + 0.1, x1: XE + 1.5, z0: TZ0 - 0.35, z1: TZ1 + 0.35, y1: YE - 0.2, k: 1.0, d0: 3.2, d1: 6.0, fog: 0.3, xw: XE + 1.05, xe: XE + 1.05 }); // xw: the west one opens onto the riverside (src/world/River.js), xe: the east one onto the station square (src/world/Station.js)
 
 let INDOOR_CHUNK = null, SAFE_BUMP = null;
 /** Shader patch for town materials: NaN-safe bump mapping (degenerate derivatives on far/thin faces would
@@ -528,7 +528,9 @@ export class Town {
   buildGround() {
     const B = this.B, m = this.m;
     // a catch-all ground under everything (no void between lots)
-    B.plane(m.ground, 110, 90, 0, -0.02, 8, { k: 0.8 });
+    // (it stops at the east underpass's far mouth: the station square past it has its own, with a trench dug in it;
+    // and at the west one's: the riverside past it has its own ground, down the bank to the river, src/world/River.js)
+    B.plane(m.ground, 36.6 + 36.6, 90, 0, -0.02, 8, { k: 0.8 });
     // the asphalt runs through both underpasses to the junctions beyond
     B.plane(m.road, 2 * XT, ZR1 - ZG1, 0, 0, (ZG1 + ZR1) / 2);
     // near strip (aprons, house fronts) and the far paved strip
@@ -1491,6 +1493,7 @@ export class Town {
       const span0 = TZ0 - 1.45, span1 = TZ1 + 1.45;
       for (const gx of [XT - 0.05, XE + 0.15]) {
         if (portal && gx < XE) continue; // the lane-side girder is the model's
+        if (gx > XE) continue; // both open out now: the far portals are src/world/River.js's (west) and src/world/Station.js's (east)
         const out = gx < XE ? -1 : 1;
         B.box(m.girder, 0.12, YE - TH - 0.06, span1 - span0, gx, TH + 0.06, (span0 + span1) / 2, { uv: [0, 0] });
         B.box(m.girder, 0.42, 0.08, span1 - span0, gx, TH - 0.02, (span0 + span1) / 2);
@@ -1541,13 +1544,8 @@ export class Town {
         B.box(m.pv, 0.025, 0.025, L, tx, YR + 4.55, zc, { tint: 0x2a2624 });
         B.box(m.pv, 0.02, 0.02, L, tx, YR + 5.1, zc, { tint: 0x2a2624 });
       }
-      // the far end is closed off in the dark (nothing bright shows through); the houses beyond only peek over the
-      // embankment as a skyline
-      B.box(I(m.pv), 0.1, YE - 0.2, TZ1 - TZ0 + 1.4, XE - 0.4, 0, (TZ0 + TZ1) / 2, { tint: 0x050505 });
-      for (const [za, zb, h] of [[1.5, 9.1, 6.4], [9.1, 17.5, 5.8]]) {
-        B.box(m.mortar, 6, h, zb - za, XE + 7.4, 0, (za + zb) / 2, { k: 0.8 });
-        B.box(m.roofGrey, 6.6, 0.4, zb - za + 0.6, XE + 7.4, h, (za + zb) / 2, { k: 0.7 });
-      }
+      // (the far ends used to be closed off in the dark with a skyline of houses beyond; both are open now: the west one
+      // comes out on the riverside, src/world/River.js, the east one on the station square, src/world/Station.js)
       B.pop();
       // signs on the girder face (built unmirrored so their text reads correctly)
       const gx = s * (XT - 0.2), ry = s > 0 ? -Math.PI / 2 : Math.PI / 2;
@@ -2066,6 +2064,7 @@ export class Town {
       const a = (i / 54) * Math.PI * 2 + hash2(i, 1) * 0.06;
       const r = 64 + hash2(i, 2) * 10;
       if (Math.abs(Math.cos(a)) > 0.82) continue;
+      if (Math.cos(a) * r < -48) continue; // the river runs there (src/world/River.js)
       const w = 5 + hash2(i, 3) * 9, h = 6 + hash2(i, 4) * 10 + (hash2(i, 6) < 0.18 ? 10 : 0), q = hash2(i, 9);
       const k = h > 16 ? (q < 0.5 ? 1 : 0) : h > 10 ? (q < 0.6 ? 0 : 2) : (q < 0.6 ? 2 : 3);
       lists[k].push({ x: Math.cos(a) * r, z: 9.6 + Math.sin(a) * r * 0.92, ry: -a + Math.PI / 2, sx: w / 10, sy: h / BODY[k] });

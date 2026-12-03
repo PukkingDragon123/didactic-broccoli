@@ -1,0 +1,55 @@
+{
+ "id": "rw_fence",
+ "src": "art/lowpix/world/made/rw_fence.glb",
+ "credit": {
+  "title": "Site fence section (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_fence.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 698,
+ "tex": 500,
+ "size": [
+  3.897,
+  2.02,
+  1.066
+ ],
+ "colours": 23,
+ "palette": {
+  "m0": [
+   "#776a4f",
+   "#978c6b",
+   "#ada992",
+   "#c5c4b6",
+   "#dfdfd9",
+   "#e2e2df",
+   "#e6e6e5",
+   "#eaeaea",
+   "#efefef"
+  ],
+  "m1": [
+   "#143b31",
+   "#1c4b3b",
+   "#255b44",
+   "#2e6a4b",
+   "#387852",
+   "#4a9462",
+   "#61ab73",
+   "#82b88a",
+   "#a2c6a4"
+  ],
+  "m2": [
+   "#56221d",
+   "#6f3428",
+   "#864935",
+   "#9c6042",
+   "#b07951",
+   "#b8926c",
+   "#c0a886",
+   "#cabc9f",
+   "#d5cdb8"
+  ]
+ },
+ "warnings": []
+}

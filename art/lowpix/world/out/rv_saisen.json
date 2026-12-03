@@ -1,0 +1,44 @@
+{
+ "id": "rv_saisen",
+ "src": "art/lowpix/world/made/saisen_bako.glb",
+ "credit": {
+  "title": "Offering box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/saisen_bako.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 900,
+ "tex": 376,
+ "size": [
+  0.94,
+  0.665,
+  0.54
+ ],
+ "colours": 15,
+ "palette": {
+  "m0": [
+   "#250c0b",
+   "#2f140f",
+   "#391c13",
+   "#422619",
+   "#4b301e",
+   "#704f30",
+   "#947244",
+   "#b09460",
+   "#c0b188"
+  ],
+  "m1": [
+   "#633317",
+   "#7f4b20",
+   "#9a662b",
+   "#b48437",
+   "#c4a04c",
+   "#c9b468",
+   "#cfc582",
+   "#d6d39c",
+   "#dedeb5"
+  ]
+ },
+ "warnings": []
+}

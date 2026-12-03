@@ -200,9 +200,9 @@ function buildHill(group) {
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
-    // keep clear of the houses beyond the east underpass
-    const nearHouses = x < 48 && z > -2 && z < 20;
-    pos.setY(i, nearHouses ? -0.05 : hillHeight(x, z) - 0.05);
+    // keep clear of the station square beyond the east underpass (src/world/Station.js), and well under its trench
+    const square = x < 66 && z > -12 && z < 28, trench = x > 42.4 && x < 50.2 && z > 4.3 && z < 15.1;
+    pos.setY(i, trench ? -1.3 : square ? -0.05 : hillHeight(x, z) - 0.05);
   }
   const flat = g.toNonIndexed();
   g.dispose();
@@ -233,7 +233,7 @@ function buildHill(group) {
   const spots = [];
   for (let i = 0; i < 400 && spots.length < 70; i++) {
     const x = 39 + hash2(i, 41) * 70, z = -74 + hash2(i, 43) * 88;
-    if (Math.hypot(x - PYLON.x, z - PYLON.z) < 11 || (x < 49 && z > -4 && z < 21)) continue;
+    if (Math.hypot(x - PYLON.x, z - PYLON.z) < 11 || (x < 66 && z > -12 && z < 28)) continue; // (not on the station square)
     if (Math.abs((x - PYLON.x) * 0.55 + (z - PYLON.z) * 0.84) < 3 && z > PYLON.z) continue;
     for (const nb of NEIGHBOURS) if (Math.hypot(x - nb.x, z - nb.z) < 8) continue;
     // clumps: denser away from the crest

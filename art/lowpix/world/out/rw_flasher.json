@@ -1,0 +1,58 @@
+{
+ "id": "rw_flasher",
+ "src": "sketchfab:109b54597eb649f282f62e954c83b060",
+ "credit": {
+  "title": "Barricade Flasher",
+  "author": "Rocz3D",
+  "authorUrl": "https://sketchfab.com/rocz3d",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/barricade-flasher-109b54597eb649f282f62e954c83b060",
+  "site": "Sketchfab"
+ },
+ "tris": 895,
+ "tex": 256,
+ "size": [
+  0.157,
+  0.26,
+  0.093
+ ],
+ "colours": 23456,
+ "palette": {
+  "m0": [
+   "#200900",
+   "#612b00",
+   "#9f6203",
+   "#f6cb37",
+   "#faf7be"
+  ],
+  "m1": [
+   "#170f03",
+   "#43370b",
+   "#6d6815",
+   "#d4d446",
+   "#efefc3"
+  ],
+  "m2": [
+   "#020000",
+   "#070301",
+   "#0b0602",
+   "#ae7926",
+   "#ebdeb0"
+  ],
+  "m3": [
+   "#1a0500",
+   "#4e1c00",
+   "#804502",
+   "#f6b724",
+   "#faf1b8"
+  ],
+  "m4": [
+   "#0f0902",
+   "#2c2107",
+   "#47400d",
+   "#d1d12e",
+   "#eeeebb"
+  ]
+ },
+ "warnings": []
+}

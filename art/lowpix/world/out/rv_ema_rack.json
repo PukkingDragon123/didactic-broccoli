@@ -1,0 +1,44 @@
+{
+ "id": "rv_ema_rack",
+ "src": "art/lowpix/world/made/ema_kake.glb",
+ "credit": {
+  "title": "Ema rack (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/ema_kake.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 680,
+ "tex": 736,
+ "size": [
+  2.26,
+  1.875,
+  0.72
+ ],
+ "colours": 15,
+ "palette": {
+  "m0": [
+   "#342621",
+   "#42342d",
+   "#50433a",
+   "#5c5147",
+   "#686055",
+   "#7d776c",
+   "#8f8d86",
+   "#a2a1a0",
+   "#b7b7b7"
+  ],
+  "m1": [
+   "#5d3119",
+   "#774823",
+   "#90622e",
+   "#a87d3a",
+   "#bc994a",
+   "#c2ad66",
+   "#c9bf81",
+   "#d1ce9b",
+   "#dadab4"
+  ]
+ },
+ "warnings": []
+}

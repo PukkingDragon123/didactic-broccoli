@@ -19,7 +19,8 @@ let installed = false;
 /**
  * Install the darkness patch once. v: { x0 (|x| where the dark starts), x1 (|x| where the volume ends), z0, z1, y1
  * (volume top), k (falloff per metre), d0, d1 (fade to exact black between these depths), fog (fog strength left in
- * total darkness, 0..1) }.
+ * total darkness, 0..1), xw / xe (optional: |x| of the far opening of the west / east underpass when that end is open,
+ * so the light falls off from both mouths and only the middle stays black) }.
  */
 export function installTunnelDarkness(v) {
   if (installed) return;
@@ -37,7 +38,9 @@ float tunnelDark( vec3 p ) {
   float ax = abs( p.x );
   if ( ax < ${f(v.x0)} || ax > ${f(v.x1)} || p.y > ${f(v.y1)} || p.z < ${f(v.z0)} || p.z > ${f(v.z1)} ) return 1.0;
   float d = ax - ${f(v.x0)};
-  return exp( - ${f(v.k)} * d ) * ( 1.0 - smoothstep( ${f(v.d0)}, ${f(v.d1)}, d ) );
+${v.xw ? `  if ( p.x < 0.0 ) d = max( 0.0, min( d, ${f(v.xw)} - ax ) );
+` : ''}${v.xe ? `  if ( p.x > 0.0 ) d = max( 0.0, min( d, ${f(v.xe)} - ax ) );
+` : ''}  return exp( - ${f(v.k)} * d ) * ( 1.0 - smoothstep( ${f(v.d0)}, ${f(v.d1)}, d ) );
 }
 ${C.fog_pars_fragment}`;
   C.fog_fragment = `float tunK = tunnelDark( vTunW );

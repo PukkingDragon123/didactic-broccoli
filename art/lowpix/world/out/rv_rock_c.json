@@ -1,0 +1,58 @@
+{
+ "id": "rv_rock_c",
+ "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
+ "credit": {
+  "title": "Rocks and stones pack",
+  "author": "shtran",
+  "authorUrl": "https://sketchfab.com/shtran",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637",
+  "site": "Sketchfab"
+ },
+ "tris": 396,
+ "tex": 512,
+ "size": [
+  1.012,
+  0.9,
+  1.461
+ ],
+ "colours": 22968,
+ "palette": {
+  "m0": [
+   "#1c0c0a",
+   "#512e20",
+   "#825b3a",
+   "#bfa67e",
+   "#e8e4d6"
+  ],
+  "m1": [
+   "#3e170f",
+   "#b55f33",
+   "#e1c2a2",
+   "#ebe0c9",
+   "#f8f6ee"
+  ],
+  "m2": [
+   "#29130f",
+   "#774830",
+   "#b78c60",
+   "#d0c2a3",
+   "#eeece2"
+  ],
+  "m3": [
+   "#1b0e0c",
+   "#4f3428",
+   "#7e6147",
+   "#b7a78c",
+   "#e5e3da"
+  ],
+  "m4": [
+   "#321610",
+   "#925534",
+   "#cba67f",
+   "#ddd0b5",
+   "#f3f1e7"
+  ]
+ },
+ "warnings": []
+}

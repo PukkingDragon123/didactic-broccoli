@@ -500,7 +500,7 @@ class Session {
   /** Where your choices float: beside your shoulder, toward the camera's side. */
   mePos(out) {
     const P = this.game.player;
-    out.set(P.pos.x, P.eye - 0.12, P.pos.z);
+    out.set(P.pos.x, P.pos.y + P.eye - 0.12, P.pos.z);
     _w.copy(this.dir);
     // to your left (screen left in the over-the-shoulder shot), a little forward
     out.x += -this.right.x * 0.5 + _w.x * 0.15; out.z += -this.right.z * 0.5 + _w.z * 0.15;
@@ -542,7 +542,7 @@ class Session {
     // your character steps into the shot
     const me = this.me.h;
     me.root.visible = true;
-    me.root.position.set(P.pos.x, 0, P.pos.z);
+    me.root.position.set(P.pos.x, P.pos.y, P.pos.z);
     me.root.rotation.set(0, Math.atan2(this.dir.x, this.dir.z), 0);
     me.hasPrev = false;
     this.pickShot();
@@ -569,7 +569,7 @@ class Session {
   /** Frame both of you (k: 1 = snap). */
   track(k) {
     const g = this.game, P = g.player;
-    const eye = _w.set(P.pos.x, P.eye, P.pos.z);
+    const eye = _w.set(P.pos.x, P.pos.y + P.eye, P.pos.z);
     this.spk.headPos(_v);
     const { back, side } = this.shot;
     const pos = _u.copy(eye).addScaledVector(this.dir, -back).addScaledVector(this.right, side);

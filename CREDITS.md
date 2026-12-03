@@ -2721,12 +2721,17 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Diorama landscape (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/diorama.glb), CC0 1.0. Shipped as `models/lowpix/world/diorama_own.glb`
 - Donation box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/donation_box.glb), CC0 1.0. Shipped as `models/lowpix/world/donation_box.glb`
 - Drawing board (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/drawing_board.glb), CC0 1.0. Shipped as `models/lowpix/world/drawing_board.glb`
+- Drawing tube (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_tube.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_tube.glb`
 - Drink cans (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/drink_cans.glb), CC0 1.0. Shipped as `models/lowpix/world/drink_cans_own.glb`
 - Dust pile by Gacha Garage (made for the game, art/lowpix/world/made/dustpile.glb), CC0 1.0. Shipped as `models/lowpix/world/dustpile.glb`
 - Dust pile (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/dustpile_own.glb), CC0 1.0. Shipped as `models/lowpix/world/dustpile_own.glb`
+- Ema rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ema_kake.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_ema_rack.glb`
 - Exhaust hood (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/range_hood.glb), CC0 1.0. Shipped as `models/lowpix/world/range_hood.glb`
 - Fire buckets (消火用) by Gacha Garage (made for the game, art/lowpix/world/made/firebuckets.glb), CC0 1.0. Shipped as `models/lowpix/world/firebuckets.glb`
+- Flagman's hand flag (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_flag.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_flag.glb`
 - Fluorescent tube (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_tube.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_tube.glb`
+- Fortune stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/omikuji_stand.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_omikuji.glb`
+- Fortune-tying rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/musubi_rack.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_musubi.glb`
 - Garbage station (ごみ集積所) by Gacha Garage (made for the game, art/lowpix/world/made/garbagestation.glb), CC0 1.0. Shipped as `models/lowpix/world/garbagestation.glb`
 - Garden hose reel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hose_reel.glb), CC0 1.0. Shipped as `models/lowpix/world/hose_reel.glb`
 - Garden standpipe tap (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/standpipe_tap.glb), CC0 1.0. Shipped as `models/lowpix/world/standpipe_tap.glb`
@@ -2754,6 +2759,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Kitchen sink unit (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/kitchen_unit.glb), CC0 1.0. Shipped as `models/lowpix/world/kitchen_unit.glb`
 - Kitchen wall cupboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/wall_cupboard.glb), CC0 1.0. Shipped as `models/lowpix/world/wall_cupboard.glb`
 - Knob-and-tube wiring span (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_knob.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_knob.glb`
+- Komainu pedestal (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/koma_base.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_koma_base.glb`
 - Lantern cord with wire hangers (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_lanterns.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_lanterns.glb`
 - Laundry pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/laundry_pole.glb), CC0 1.0. Shipped as `models/lowpix/world/laundry_pole_own.glb`
 - Light box sign housing (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_lightbox.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_lightbox.glb`
@@ -2779,6 +2785,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Neon gacha (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/neon_gacha_own.glb), CC0 1.0. Shipped as `models/lowpix/world/neon_gacha_own.glb`
 - Nobori flag pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/nobori_pole.glb), CC0 1.0. Shipped as `models/lowpix/world/nobori_pole.glb`
 - Notice board (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/notice_board.glb), CC0 1.0. Shipped as `models/lowpix/world/notice_board.glb`
+- Offering box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/saisen_bako.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_saisen.glb`
 - Old patched teddy bear (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/teddy_old.glb), CC0 1.0. Shipped as `models/lowpix/world/teddy2.glb`
 - Open display shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_open.glb), CC0 1.0. Shipped as `models/lowpix/world/shelf_open.glb`
 - Open shelf unit (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/open_shelf5.glb), CC0 1.0. Shipped as `models/lowpix/world/open_shelf5.glb`
@@ -2791,7 +2798,9 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Pink phone (ピンク電話) by Gacha Garage (made for the game, art/lowpix/world/made/pinkphone.glb), CC0 1.0. Shipped as `models/lowpix/world/pinkphone.glb`
 - Plank wall shelf on steel brackets (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_plank.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_plank.glb`
 - Plant bench (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/plant_bench.glb), CC0 1.0. Shipped as `models/lowpix/world/plant_bench.glb`
+- Pneumatic breaker (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_breaker.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_breaker.glb`
 - Porcelain junction box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_jbox.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_jbox.glb`
+- Prefab site hut (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_hut.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_hut.glb`
 - Projecting sign frame (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/blade_sign.glb), CC0 1.0. Shipped as `models/lowpix/world/blade_sign.glb`
 - PVC conduit with saddles (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_conduit.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_conduit.glb`
 - Ramen counter (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/counter_ramen.glb), CC0 1.0. Shipped as `models/lowpix/world/counter_ramen.glb`
@@ -2820,10 +2829,12 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Shop shelving bay (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_shelf.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_shelf.glb`
 - Shop signboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/signboard.glb), CC0 1.0. Shipped as `models/lowpix/world/signboard.glb`
 - Shopfront bench (縁台) by Gacha Garage (made for the game, art/lowpix/world/made/engawabench.glb), CC0 1.0. Shipped as `models/lowpix/world/engawabench.glb`
+- Shrine bell rope (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_suzu.glb`
 - Shrine case roof (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shrine_roof.glb), CC0 1.0. Shipped as `models/lowpix/world/shrine_roof_own.glb`
 - Shutter hook pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_hookpole.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_hookpole.glb`
 - Sign board posts (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/sign_posts.glb), CC0 1.0. Shipped as `models/lowpix/world/sign_posts.glb`
 - Sign hook (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hook.glb), CC0 1.0. Shipped as `models/lowpix/world/hook_m.glb`
+- Site fence section (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_fence.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_fence.glb`
 - Small stainless table (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/steel_table.glb), CC0 1.0. Shipped as `models/lowpix/world/steel_table.glb`
 - Space pod display base (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/pod_base.glb), CC0 1.0. Shipped as `models/lowpix/world/pod_base_own.glb`
 - Stacked tyres (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tyres.glb), CC0 1.0. Shipped as `models/lowpix/world/tires.glb`
@@ -2835,6 +2846,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Steel door frame (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_doorframe.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_doorframe.glb`
 - Steel H-beam with bolted end plates (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_hbeam.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_hbeam.glb`
 - Steel H-column with base plate (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_column.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_column.glb`
+- Steel road plate (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_plate.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_plate.glb`
 - Steel sash window with wooden sill (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_window.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_window.glb`
 - Stock-pot range (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stock_stove.glb), CC0 1.0. Shipped as `models/lowpix/world/stock_stove.glb`
 - Stop sign (止まれ) by Gacha Garage (made for the game, art/lowpix/world/made/tomare.glb), CC0 1.0. Shipped as `models/lowpix/world/tomare.glb`
@@ -2976,8 +2988,10 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Backpack low-poly by dimaponomar2019 (https://sketchfab.com/3d-models/backpack-low-poly-d7225bdd1d6c42d992485d72438cab28), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_backpack.glb`
 - Bag of carrot seeds by KingArnaud2 (https://sketchfab.com/3d-models/bag-of-carrot-seeds-d8a1cd61a5b44c7da119b0a5cf439676), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/seed_bag2.glb`
 - Bag of Seeds by CrownOfThorns (https://sketchfab.com/3d-models/bag-of-seeds-16ca06c1305c4e7c82efea60ec05a1ab), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/seed_bag.glb`
+- Bamboo Fishing Rod by Total_Marginal (https://sketchfab.com/3d-models/bamboo-fishing-rod-43d7c0540bb3468f837b23543882434e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_rod.glb`
 - Bamboo with plant pot by Snowism (https://sketchfab.com/3d-models/bamboo-with-plant-pot-19c7ca832f4246638cbbd53be9ff6184), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/bamboo.glb`
 - Band Aid by way2mind (https://sketchfab.com/3d-models/band-aid-1728a97697d94d2f8c5cb910c5f213ce), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/band_aid.glb`
+- Barricade Flasher by Rocz3D (https://sketchfab.com/3d-models/barricade-flasher-109b54597eb649f282f62e954c83b060), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rw_flasher.glb`
 - Baseball Cap by FLO_wav (https://sketchfab.com/3d-models/baseball-cap-53effc8d26434c6da8bf1a9a921e1e52), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_cap.glb`
 - Beach Umbrella by stealth86 (https://sketchfab.com/3d-models/beach-umbrella-1014ad7c8a4c4aa8ba5e88fc6151aa4f), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/beach_parasol.glb`
 - Beanie by oluwaphemi (https://sketchfab.com/3d-models/beanie-ff6dc83c818c4e2aa722cb89e6ada577), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_beanie.glb`
@@ -3005,6 +3019,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Cat Ears by neutralize (https://sketchfab.com/3d-models/cat-ears-5911b20f4604472fba0fcbf4974c10ae), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_catears.glb`
 - Cat Ears by chadathip_9 (https://sketchfab.com/3d-models/cat-ears-6960f5f2d76c440f95f89e053f1175c8), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_catears2.glb`
 - Cat Tree Ready for your game by B._.render (https://sketchfab.com/3d-models/cat-tree-ready-for-your-game-a4e89f00065f491c94ec8bb51606c12f), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/cat_tower.glb`
+- Cattails by AlkaliDragon (https://sketchfab.com/3d-models/cattails-2f35ed566d3d4d74abd6e7c48d82f8eb), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_cattail.glb`
 - CC0 - Wall Shelf 4 by plaggy (https://sketchfab.com/3d-models/cc0-wall-shelf-4-8732f5e14a30461f83bcb34a9101cbc0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/shelf_wall4.glb`
 - Ceiling Lamp by neverfollow81 (https://sketchfab.com/3d-models/ceiling-lamp-14e5f136ee154fe783f78f8e38d185c3), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/lamp_dome.glb`
 - Chabudai Table by Akio (https://sketchfab.com/3d-models/chabudai-table-176eb5a05ea948bb82cb951cb817ab8d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/chabudai.glb`
@@ -3029,6 +3044,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Dango by Citrus (https://sketchfab.com/3d-models/dango-db1627c3cd4f4e08b3fb964db186dd20), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/dango2.glb`
 - Daruma Doll by KillTheSaint (https://sketchfab.com/3d-models/daruma-doll-c812095d86b64d11b36f088131b1d2d7), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/daruma.glb`
 - Deep Freezer V1 by doorbin (https://sketchfab.com/3d-models/deep-freezer-v1-63f74a5275864eab9a51309b9c391cf4), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/mk_ice_freezer.glb`
+- Dirty Shovel by tediuminteractive (https://sketchfab.com/3d-models/dirty-shovel-7cf472435d454bbcad276fa4fc7ca832), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rw_shovel.glb`
 - Dish Rack with Dishes by HippoStance (https://sketchfab.com/3d-models/dish-rack-with-dishes-ce69014964624fbb808a028e5c55d88b), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/dish_rack.glb`
 - Dog leash by Wilin_Amaurea (https://sketchfab.com/3d-models/dog-leash-53f12d5df3914567a0fb08ded8cfc8e8), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/dog_leash.glb`
 - Drinking Fountain by MooKorea (https://sketchfab.com/3d-models/drinking-fountain-796e0b2660a440e3a2e8a24c6ed0fe72), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/drinking_fountain.glb`
@@ -3037,6 +3053,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Electric Fan by Js_TuruokaJunpei (https://sketchfab.com/3d-models/electric-fan-feabb8d50d304af082461b9289289c92), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/fan_floor.glb`
 - Electric Meter with fuse boxes by BarrySArt (https://sketchfab.com/3d-models/electric-meter-with-fuse-boxes-33c41e0176cd41d8bbc40185683ee441), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/elec_meter.glb`
 - Ema Wish board from Japan by DRTX_QING (https://sketchfab.com/3d-models/ema-wish-board-from-japan-eb5747f6a34b43b8aceb0a7473b5272d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/mk_ema.glb`
+- Excavator by RhymOne (https://sketchfab.com/3d-models/excavator-84cd8adb9d104010b10f3fa89e5f6a70), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rw_excavator.glb`
 - EyePatch by vandoughairyhunx (https://sketchfab.com/3d-models/eyepatch-652814cc53fc4c0191b4d52e3240cc33), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_eyepatch.glb`
 - Fedora by Marko Korbun (https://sketchfab.com/3d-models/fedora-eb46b3407c67491f98a13df1b86950fa), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_fedora.glb`
 - Fedora by Ashwan Maithil (https://sketchfab.com/3d-models/fedora-771a9b875a1b4baa91aff1d3ef4afabd), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_trilby.glb`
@@ -3098,12 +3115,15 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Japanese Pudding by Citrus (https://sketchfab.com/3d-models/japanese-pudding-2fe0451867b5422980b02064ed3efdb0), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/food_purin.glb`
 - Japanese rabit Mask 07 by Delzaar Studio (https://sketchfab.com/3d-models/japanese-rabit-mask-07-7ef13932521b49d9b7e79544b9b98bd5), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_usagi_mask.glb`
 - Japanese Ramen by Senkinsky (https://sketchfab.com/3d-models/japanese-ramen-f65a8eab51794fbc8c7941101a354a54), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/food_ramen.glb`
+- Japanese shrine - Bridge by Levi Walker (https://sketchfab.com/3d-models/japanese-shrine-bridge-9438c757827c4f2e9652c15e7f601d96), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_bridge.glb`
 - Japanese snack Dango handpainted by Bunkichi80 (https://sketchfab.com/3d-models/japanese-snack-dango-handpainted-69adfebb75c3409c99e4d3a914b27764), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/dango.glb`
 - Japanese Stone Lantern by Sahir Virmani (https://sketchfab.com/3d-models/japanese-stone-lantern-e0417d1e05984727a50f9ab1451d162d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/stone_lantern.glb`
+- Japanese Stone Lantern by Sahir Virmani (https://sketchfab.com/3d-models/japanese-stone-lantern-e0417d1e05984727a50f9ab1451d162d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_lantern.glb`
 - Japanese Study Desk by AFX/CGMotion 3DModel Maker (https://sketchfab.com/3d-models/japanese-study-desk-18da6abd259441aea570168cc86bc0ef), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/room_desk.glb`
 - japanese sweets by ediacara (https://sketchfab.com/3d-models/japanese-sweets-a759034b3abd4d19b41d0fc1dff8d07d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/senbei.glb`
 - Japanese teapot by James.Harness (https://sketchfab.com/3d-models/japanese-teapot-252c28595d3c45fb87095faf71466113), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/teapot_jp.glb`
 - Japanese Torii Gate by Sahir Virmani (https://sketchfab.com/3d-models/japanese-torii-gate-2027a248de1b4b70985ff97e708fb50d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/torii.glb`
+- Japanese Torii Gate by Sahir Virmani (https://sketchfab.com/3d-models/japanese-torii-gate-2027a248de1b4b70985ff97e708fb50d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_torii.glb`
 - Japanese Trash Can by ditovirnantio (https://sketchfab.com/3d-models/japanese-trash-can-477e8292037043508fcfcaed32805ca8), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/trash_jp.glb`
 - Jar Shelf by djcarson (https://sketchfab.com/3d-models/jar-shelf-373ad4d8e5bb4783b6e76dbdf7732788), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wall_shelf_jars.glb`
 - Jizo Shrine by cornylope (https://sketchfab.com/3d-models/jizo-shrine-a5b25c6de844459ba118fe54e880fde6), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/jizo_shrine.glb`
@@ -3116,6 +3136,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - kitsune by divivan (https://sketchfab.com/3d-models/kitsune-92e7c87ace4b4dd986e85a1e184d2b85), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/yokai_kitsune.glb`
 - Kitsune Fox Shrine Statue by Sahir Virmani (https://sketchfab.com/3d-models/kitsune-fox-shrine-statue-b51e4bb527d749c38bfb6f964b2b9ead), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/mk_kitsune.glb`
 - kokeshi by DynAis (https://sketchfab.com/3d-models/kokeshi-bc4e76728dc54f00b2a5ddb8dc90e575), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/kokeshi2.glb`
+- Komainu (Shishi) (re-dressed in granite for the game) by jishtk (https://sketchfab.com/3d-models/komainushishi-e880ae69948443dea864c32b482c5236), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_komainu.glb`
 - Kotatsu by Arya (https://sketchfab.com/3d-models/kotatsu-1e976c78d1eb4d2faa590316b0d38e24), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/kotatsu.glb`
 - Kotatsu by Arya (https://sketchfab.com/3d-models/kotatsu-1e976c78d1eb4d2faa590316b0d38e24), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/kotatsu2.glb`
 - Kumade - XYZ Speedraft by WiNion (https://sketchfab.com/3d-models/kumade-xyz-speedraft-7efa84394c4c4185885be697adad932f), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/mk_kumade.glb`
@@ -3186,6 +3207,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Plant pots by Vanum-Chan (https://sketchfab.com/3d-models/plant-pots-936c438fc2ab4631ab81cb05af343a9e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/potted_row.glb`
 - plastic Bag by saruedaacevedo (https://sketchfab.com/3d-models/plastic-bag-b91fdb59320d48189c9d6047a1411836), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/plastic_bag.glb`
 - Plastic Waste Bin by LightSwitch (https://sketchfab.com/3d-models/plastic-waste-bin-cb278948a28a440d8e26573bbc8483df), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/room_trash.glb`
+- Portable Generator by Alpha One (https://sketchfab.com/3d-models/portable-generator-222717d27f0b4a4f84106260c1fd0d7e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rw_generator.glb`
 - Pothos Plant by Blizzy (https://sketchfab.com/3d-models/pothos-plant-175142c4942b42169455eb20c4033c9d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/plant_pothos.glb`
 - Potted Plant(small) by kyuukonneko (https://sketchfab.com/3d-models/potted-plantsmall-62fd35b2f0fc4dad81f1b217d1c4a761), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/pot_small2.glb`
 - Potted Plant(small) by kyuukonneko (https://sketchfab.com/3d-models/potted-plantsmall-43d1fcc9f5eb44f494f57ca70400572d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/pot_small3.glb`
@@ -3202,17 +3224,24 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Retro Camera by Tom Seddon (https://sketchfab.com/3d-models/retro-camera-ac8af9a9330346d2a1b1436476bd9010), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/camera_retro.glb`
 - Rice Sack Pot by Sba Stuff (https://sketchfab.com/3d-models/rice-sack-pot-fecf642fc5a44223afe57075b354d07e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rice_sack.glb`
 - Robot vacuum cleaner low poly by Moryak (https://sketchfab.com/3d-models/robot-vacuum-cleaner-low-poly-7230d8d80e8b4a82b4a34a5e7926d0d3), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/robot_vacuum.glb`
+- Rocks and stones pack by shtran (https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_rock_a.glb`
+- Rocks and stones pack by shtran (https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_rock_b.glb`
+- Rocks and stones pack by shtran (https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_rock_c.glb`
 - Round Steel Sink by rickmaolly (https://sketchfab.com/3d-models/round-steel-sink-a1066b6594a04531ad63d5386998e2bb), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/sink_round.glb`
 - Rusty Cash box by gorzi (https://sketchfab.com/3d-models/rusty-cash-box-4af08e1e8f594444ad79765332f299bb), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/coin_float.glb`
+- Rusty Wheelbarrow by MrM0lten (https://sketchfab.com/3d-models/rusty-wheelbarrow-2be2971dbfa742c292bfff11451d5bb8), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rw_wheelbarrow.glb`
 - Sailor hat by Dalidesign 3D (https://sketchfab.com/3d-models/sailor-hat-e23c5ef88f724760a9c462be1252bfa3), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_sailor.glb`
 - Sake Set by Mrs. Chief (https://sketchfab.com/3d-models/sake-set-bccaf8335a534afca80878cd46b1b243), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/sake_set2.glb`
 - Sakura set Japanese (bowl and chopstick) by Juan Carlos (https://sketchfab.com/3d-models/sakura-set-japanese-bowl-and-chopstick-3b26397a93cb4fbea998b2d3d9706dcb), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rice_bowl2.glb`
 - Salmon Nigiri by Nakajima2500 (https://sketchfab.com/3d-models/salmon-nigiri-71656228538740be8a9d8779eb109c49), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_nigiri2.glb`
+- Sandbag [Low Poly Realist] by Islide (https://sketchfab.com/3d-models/sandbag-low-poly-realist-7d52600a15c747749d845d9f906045cf), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rw_sandbag.glb`
 - Shishi Odoshi by LucasT11 (https://sketchfab.com/3d-models/shishi-odoshi-dd236c21ee9b4fefac684c93f4aa803e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/shishi_odoshi.glb`
 - Shoe Rack with Shoes | Crafted by jerovdl by Jerovdl (https://sketchfab.com/3d-models/shoe-rack-with-shoes-crafted-by-jerovdl-ad7870072cae41a6a6359433caa88369), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/shoe_rack.glb`
 - Shoes loafers by Root_3D (https://sketchfab.com/3d-models/shoes-loafers-50b7cf68173541c1a16b0dfaf39911af), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/loafers.glb`
 - Simple Bento Box With Sushi by natalia (https://sketchfab.com/3d-models/simple-bento-box-with-sushi-9c5be993b98544fa822ccee121a13d31), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/bento_sushi.glb`
 - Simple Button by Blender3D (https://sketchfab.com/3d-models/simple-button-c43d7365730c4d15ad20181b31d4d363), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/button_m.glb`
+- SIRAMORI JINJA by Kazz (https://sketchfab.com/3d-models/siramori-jinja-abcca5433f9e4a1193c8f50a55c7492e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_shrine.glb`
+- Small Japanese Shrine by SamRi (https://sketchfab.com/3d-models/small-japanese-shrine-b78796a957a24cb092092a15efcec040), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/rv_hokora.glb`
 - Small Tv Stand by Andrej Grave (https://sketchfab.com/3d-models/small-tv-stand-4768d6fef8734c7aa99321f6b6b3c520), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/room_tvrack.glb`
 - Smoking Robot by Javier Villar (https://sketchfab.com/3d-models/smoking-robot-1bde35f80c854c858541d090efd24bd8), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/toy_robot.glb`
 - sneakers by abazibiz (https://sketchfab.com/3d-models/sneakers-689c29ec3a8a4f44b32f616bcb97cfaa), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/room_shoes.glb`

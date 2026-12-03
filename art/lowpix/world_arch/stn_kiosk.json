@@ -1,0 +1,1114 @@
+{
+ "name": "stn_kiosk",
+ "description": "The station kiosk",
+ "license": "CC0-1.0",
+ "density": 110,
+ "budget": {
+  "tris": 3000,
+  "colors": 400
+ },
+ "light": {
+  "dir": [
+   -0.45,
+   1.0,
+   0.6
+  ],
+  "strength": 0.42,
+  "gradient": 0.25,
+  "ao": 0.55,
+  "ao_height": 1.2
+ },
+ "render": {
+  "background": "#20242a",
+  "hero": [
+   -32,
+   16
+  ],
+  "shadow": 0.4
+ },
+ "palette": {
+  "ramps": {
+   "mortar": {
+    "base": "#d2c8b2",
+    "steps": 8,
+    "hue_shift": 8,
+    "sat_shift": 0.02,
+    "spread": 0.75
+   },
+   "conc": {
+    "base": "#9c978d",
+    "steps": 8,
+    "hue_shift": 8,
+    "sat_shift": 0.02,
+    "spread": 0.75
+   },
+   "tile": {
+    "base": "#b89c7c",
+    "steps": 8,
+    "hue_shift": 10,
+    "sat_shift": 0.03,
+    "spread": 0.75
+   },
+   "tile2": {
+    "base": "#d8ccb4",
+    "steps": 7,
+    "hue_shift": 8,
+    "sat_shift": 0.02,
+    "spread": 0.7
+   },
+   "brick": {
+    "base": "#8a5a44",
+    "steps": 7,
+    "hue_shift": 12,
+    "sat_shift": 0.04,
+    "spread": 0.75
+   },
+   "glass": {
+    "base": "#34404a",
+    "steps": 5,
+    "hue_shift": 12,
+    "sat_shift": 0.03,
+    "spread": 0.6
+   },
+   "alu": {
+    "base": "#a6abae",
+    "steps": 7,
+    "hue_shift": 10,
+    "sat_shift": 0.02,
+    "spread": 0.7
+   },
+   "steel": {
+    "base": "#5d7a6a",
+    "steps": 7,
+    "hue_shift": 12,
+    "sat_shift": 0.03,
+    "spread": 0.7
+   },
+   "iron": {
+    "base": "#3a3c40",
+    "steps": 6,
+    "hue_shift": 10,
+    "sat_shift": 0.02,
+    "spread": 0.7
+   },
+   "roof": {
+    "base": "#55595e",
+    "steps": 7,
+    "hue_shift": 10,
+    "sat_shift": 0.02,
+    "spread": 0.7
+   },
+   "cream": {
+    "base": "#e2d8c0",
+    "steps": 7,
+    "hue_shift": 8,
+    "sat_shift": 0.02,
+    "spread": 0.6
+   },
+   "wood": {
+    "base": "#6a4a32",
+    "steps": 7,
+    "hue_shift": 12,
+    "sat_shift": 0.04,
+    "spread": 0.8
+   },
+   "terrazzo": {
+    "base": "#b4ada0",
+    "steps": 7,
+    "hue_shift": 8,
+    "sat_shift": 0.02,
+    "spread": 0.6
+   },
+   "red": {
+    "base": "#a8402e",
+    "steps": 6,
+    "hue_shift": 14,
+    "sat_shift": 0.04,
+    "spread": 0.7
+   },
+   "green": {
+    "base": "#3a6a4e",
+    "steps": 6,
+    "hue_shift": 12,
+    "sat_shift": 0.04,
+    "spread": 0.7
+   },
+   "blue": {
+    "base": "#3e5a86",
+    "steps": 6,
+    "hue_shift": 12,
+    "sat_shift": 0.04,
+    "spread": 0.7
+   },
+   "shutter": {
+    "base": "#b0aa9c",
+    "steps": 7,
+    "hue_shift": 10,
+    "sat_shift": 0.02,
+    "spread": 0.7
+   },
+   "rust": {
+    "base": "#6a3a26",
+    "steps": 6,
+    "hue_shift": 14,
+    "sat_shift": 0.02,
+    "spread": 0.75
+   },
+   "moss": {
+    "base": "#5d6a3e",
+    "steps": 6,
+    "hue_shift": 12,
+    "sat_shift": 0.03,
+    "spread": 0.7
+   },
+   "dark": {
+    "base": "#2a2a2c",
+    "steps": 5,
+    "hue_shift": 8,
+    "sat_shift": 0.02,
+    "spread": 0.5
+   },
+   "yellow": {
+    "base": "#d8b040",
+    "steps": 6,
+    "hue_shift": 14,
+    "sat_shift": 0.04,
+    "spread": 0.7
+   }
+  }
+ },
+ "styles": {
+  "mortar": {
+   "ramp": "mortar",
+   "tone": 4.0,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "op": "photo",
+     "src": "/home/user/didactic-broccoli/art/lowpix/world_arch/photos/painted_plaster_wall",
+     "scale": 1.6,
+     "amount": 0.5
+    },
+    {
+     "id": "patch",
+     "op": "patches",
+     "scale": 0.8,
+     "threshold": 0.62,
+     "shift": -0.5
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 0.9,
+     "width": 1,
+     "threshold": 0.82,
+     "shift": -1.3
+    },
+    {
+     "id": "splash",
+     "op": "band",
+     "axis": "y",
+     "from": -1,
+     "to": -0.86,
+     "shift": -0.8,
+     "wobble": 0.04
+    },
+    {
+     "id": "streak",
+     "op": "spots",
+     "count": 18,
+     "radius": [
+      0.02,
+      0.05
+     ],
+     "stretch": [
+      0.5,
+      0.5,
+      6
+     ],
+     "shift": -0.6
+    },
+    {
+     "id": "dirt",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.45
+    }
+   ]
+  },
+  "conc": {
+   "ramp": "conc",
+   "tone": 4.0,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "op": "photo",
+     "src": "/home/user/didactic-broccoli/art/lowpix/world_arch/photos/concrete_wall_003",
+     "scale": 1.4,
+     "amount": 0.6
+    },
+    {
+     "id": "patch",
+     "op": "patches",
+     "scale": 0.7,
+     "threshold": 0.6,
+     "shift": -0.5
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 0.8,
+     "width": 1,
+     "threshold": 0.8,
+     "shift": -1.4
+    },
+    {
+     "id": "dirt",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.5
+    }
+   ]
+  },
+  "tile": {
+   "ramp": "tile",
+   "tone": 3.8,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "rows",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.1,
+     "width": 0.12,
+     "shift": -0.9,
+     "space": "world"
+    },
+    {
+     "id": "cols",
+     "op": "stripes",
+     "axis": "x",
+     "period": 0.2,
+     "width": 0.06,
+     "shift": -0.6,
+     "space": "world",
+     "faces": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "id": "colsz",
+     "op": "stripes",
+     "axis": "z",
+     "period": 0.2,
+     "width": 0.06,
+     "shift": -0.6,
+     "space": "world",
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 0.25,
+     "amount": 0.5
+    },
+    {
+     "id": "streak",
+     "op": "spots",
+     "count": 24,
+     "radius": [
+      0.02,
+      0.06
+     ],
+     "stretch": [
+      0.5,
+      0.5,
+      8
+     ],
+     "shift": -0.7
+    },
+    {
+     "id": "dirt",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.45
+    }
+   ]
+  },
+  "tile2": {
+   "ramp": "tile2",
+   "tone": 4.0,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "rows",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.1,
+     "width": 0.1,
+     "shift": -0.7,
+     "space": "world"
+    },
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 0.3,
+     "amount": 0.4
+    },
+    {
+     "id": "dirt",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.4
+    }
+   ]
+  },
+  "glass": {
+   "ramp": "glass",
+   "tone": 2.4,
+   "rim": {
+    "light_shift": 0.5,
+    "dark_shift": -0.3
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "sheen",
+     "op": "stripes",
+     "axis": [
+      1.0,
+      0.6,
+      0.0
+     ],
+     "period": 0.9,
+     "width": 0.12,
+     "shift": 0.6
+    },
+    {
+     "id": "dust",
+     "op": "gradient",
+     "axis": "y",
+     "amount": -0.3
+    }
+   ]
+  },
+  "alu": {
+   "ramp": "alu",
+   "tone": 4.0,
+   "rim": {
+    "light_shift": 1.2,
+    "dark_shift": -1.0
+   },
+   "brush": {
+    "flow": "long"
+   },
+   "layers": [
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 0.15,
+     "amount": 0.3
+    },
+    {
+     "id": "grime",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.4
+    }
+   ]
+  },
+  "steel": {
+   "ramp": "steel",
+   "tone": 3.6,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "flow": "long"
+   },
+   "layers": [
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 0.2,
+     "amount": 0.35
+    },
+    {
+     "id": "rust",
+     "op": "patches",
+     "scale": 0.15,
+     "threshold": 0.7,
+     "ramp": "rust",
+     "tone": 2.6
+    },
+    {
+     "id": "chips",
+     "op": "wear",
+     "width": 2,
+     "density": 0.3,
+     "ramp": "iron",
+     "tone": 2.4
+    }
+   ]
+  },
+  "iron": {
+   "ramp": "iron",
+   "tone": 3.0,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "rust",
+     "op": "patches",
+     "scale": 0.15,
+     "threshold": 0.66,
+     "ramp": "rust",
+     "tone": 2.6
+    }
+   ]
+  },
+  "roof": {
+   "ramp": "roof",
+   "tone": 3.4,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "tar",
+     "op": "patches",
+     "scale": 0.8,
+     "threshold": 0.55,
+     "shift": -0.6
+    },
+    {
+     "id": "moss",
+     "op": "patches",
+     "scale": 0.4,
+     "threshold": 0.72,
+     "ramp": "moss",
+     "tone": 2.6
+    }
+   ]
+  },
+  "corr": {
+   "ramp": "roof",
+   "tone": 3.6,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "flow": "long"
+   },
+   "layers": [
+    {
+     "id": "ribs",
+     "op": "stripes",
+     "axis": "x",
+     "period": 0.076,
+     "width": 0.45,
+     "shift": -0.8,
+     "space": "world"
+    },
+    {
+     "id": "rust",
+     "op": "patches",
+     "scale": 0.3,
+     "threshold": 0.64,
+     "ramp": "rust",
+     "tone": 2.8
+    },
+    {
+     "id": "grime",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.4
+    }
+   ]
+  },
+  "shutter": {
+   "ramp": "shutter",
+   "tone": 3.8,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "flow": "horizontal"
+   },
+   "layers": [
+    {
+     "id": "slats",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.075,
+     "width": 0.3,
+     "shift": -0.9,
+     "space": "world"
+    },
+    {
+     "id": "rust",
+     "op": "patches",
+     "scale": 0.25,
+     "threshold": 0.68,
+     "ramp": "rust",
+     "tone": 2.8
+    },
+    {
+     "id": "grime",
+     "op": "gradient",
+     "axis": "y",
+     "amount": -0.5
+    }
+   ]
+  },
+  "wood": {
+   "ramp": "wood",
+   "tone": 3.4,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "flow": "horizontal"
+   },
+   "layers": [
+    {
+     "op": "photo",
+     "src": "/home/user/didactic-broccoli/art/lowpix/world_arch/photos/weathered_planks",
+     "scale": 1.0,
+     "amount": 0.5
+    },
+    {
+     "id": "boards",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.15,
+     "width": 0.1,
+     "shift": -1.0
+    }
+   ]
+  },
+  "terrazzo": {
+   "ramp": "terrazzo",
+   "tone": 3.8,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "chips",
+     "op": "spots",
+     "count": 400,
+     "radius": [
+      0.005,
+      0.015
+     ],
+     "shift": -1.2
+    },
+    {
+     "id": "chips2",
+     "op": "spots",
+     "count": 300,
+     "radius": [
+      0.004,
+      0.012
+     ],
+     "shift": 1.0
+    },
+    {
+     "id": "grid",
+     "op": "stripes",
+     "axis": "x",
+     "period": 1.0,
+     "width": 0.02,
+     "shift": -1.0,
+     "space": "world"
+    },
+    {
+     "id": "gridz",
+     "op": "stripes",
+     "axis": "z",
+     "period": 1.0,
+     "width": 0.02,
+     "shift": -1.0,
+     "space": "world"
+    },
+    {
+     "id": "wear",
+     "op": "patches",
+     "scale": 1.0,
+     "threshold": 0.55,
+     "shift": -0.6
+    }
+   ]
+  },
+  "dark": {
+   "ramp": "dark",
+   "tone": 1.6,
+   "brush": {
+    "off": true
+   }
+  },
+  "cream": {
+   "ramp": "cream",
+   "tone": 3.8,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "dirt",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.4
+    },
+    {
+     "id": "patch",
+     "op": "patches",
+     "scale": 0.6,
+     "threshold": 0.62,
+     "shift": -0.4
+    }
+   ]
+  },
+  "red": {
+   "ramp": "red",
+   "tone": 3.4,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "flow": "horizontal"
+   },
+   "layers": [
+    {
+     "id": "fade",
+     "op": "gradient",
+     "axis": "y",
+     "amount": -0.35
+    },
+    {
+     "id": "stain",
+     "op": "patches",
+     "scale": 0.5,
+     "threshold": 0.64,
+     "shift": -0.6
+    }
+   ]
+  },
+  "green": {
+   "ramp": "green",
+   "tone": 3.4,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "flow": "horizontal"
+   },
+   "layers": [
+    {
+     "id": "fade",
+     "op": "gradient",
+     "axis": "y",
+     "amount": -0.35
+    },
+    {
+     "id": "stain",
+     "op": "patches",
+     "scale": 0.5,
+     "threshold": 0.64,
+     "shift": -0.6
+    }
+   ]
+  },
+  "blue": {
+   "ramp": "blue",
+   "tone": 3.4,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "flow": "horizontal"
+   },
+   "layers": [
+    {
+     "id": "fade",
+     "op": "gradient",
+     "axis": "y",
+     "amount": -0.35
+    },
+    {
+     "id": "stain",
+     "op": "patches",
+     "scale": 0.5,
+     "threshold": 0.64,
+     "shift": -0.6
+    }
+   ]
+  }
+ },
+ "parts": [
+  {
+   "id": "body_b",
+   "shape": "box",
+   "size": [
+    2.4,
+    2.3,
+    0.08
+   ],
+   "pivot": [
+    46.2,
+    1.15,
+    16.76
+   ],
+   "style": "cream",
+   "hide": [
+    "bottom"
+   ]
+  },
+  {
+   "id": "body_s",
+   "shape": "box",
+   "size": [
+    0.08,
+    2.3,
+    1.6
+   ],
+   "pivot": [
+    45.04,
+    1.15,
+    16.0
+   ],
+   "style": "cream",
+   "paint": {
+    "layers": [
+     {
+      "id": "rack",
+      "op": "grille",
+      "faces": [
+       "left",
+       "right"
+      ],
+      "rect": [
+       0.12,
+       0.2,
+       0.88,
+       0.75
+      ],
+      "period": 4,
+      "lip": 0.8
+     }
+    ]
+   },
+   "hide": [
+    "bottom"
+   ]
+  },
+  {
+   "id": "body_s_1",
+   "shape": "box",
+   "size": [
+    0.08,
+    2.3,
+    1.6
+   ],
+   "pivot": [
+    47.36,
+    1.15,
+    16.0
+   ],
+   "style": "cream",
+   "paint": {
+    "layers": [
+     {
+      "id": "rack",
+      "op": "grille",
+      "faces": [
+       "left",
+       "right"
+      ],
+      "rect": [
+       0.12,
+       0.2,
+       0.88,
+       0.75
+      ],
+      "period": 4,
+      "lip": 0.8
+     }
+    ]
+   },
+   "hide": [
+    "bottom"
+   ]
+  },
+  {
+   "id": "counter_f",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.95,
+    0.08
+   ],
+   "pivot": [
+    46.2,
+    0.475,
+    15.24
+   ],
+   "style": "cream",
+   "paint": {
+    "layers": [
+     {
+      "id": "band",
+      "op": "band",
+      "axis": "y",
+      "from": 0.5,
+      "to": 0.8,
+      "ramp": "green",
+      "tone": 3.0
+     }
+    ]
+   },
+   "hide": [
+    "bottom"
+   ]
+  },
+  {
+   "id": "counter",
+   "shape": "box",
+   "size": [
+    2.5,
+    0.05,
+    0.42
+   ],
+   "pivot": [
+    46.2,
+    0.975,
+    15.3
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "floor",
+   "shape": "box",
+   "size": [
+    2.24,
+    0.04,
+    1.44
+   ],
+   "pivot": [
+    46.2,
+    0.02,
+    16.0
+   ],
+   "style": "wood"
+  },
+  {
+   "id": "shelf",
+   "shape": "box",
+   "size": [
+    2.2,
+    0.03,
+    0.3
+   ],
+   "pivot": [
+    46.2,
+    1.365,
+    16.55
+   ],
+   "style": "wood"
+  },
+  {
+   "id": "shelf_1",
+   "shape": "box",
+   "size": [
+    2.2,
+    0.03,
+    0.3
+   ],
+   "pivot": [
+    46.2,
+    1.765,
+    16.55
+   ],
+   "style": "wood"
+  },
+  {
+   "id": "inner",
+   "shape": "box",
+   "size": [
+    2.24,
+    1.3,
+    0.02
+   ],
+   "pivot": [
+    46.2,
+    1.6,
+    16.71
+   ],
+   "style": "dark"
+  },
+  {
+   "id": "shutter_box",
+   "shape": "box",
+   "size": [
+    2.44,
+    0.22,
+    0.24
+   ],
+   "pivot": [
+    46.2,
+    2.11,
+    15.26
+   ],
+   "style": "shutter"
+  },
+  {
+   "id": "sign_band",
+   "shape": "box",
+   "size": [
+    2.44,
+    0.36,
+    0.08
+   ],
+   "pivot": [
+    46.2,
+    2.38,
+    15.18
+   ],
+   "style": "cream"
+  },
+  {
+   "id": "roof",
+   "shape": "box",
+   "size": [
+    3.0,
+    0.1,
+    2.2
+   ],
+   "pivot": [
+    46.2,
+    2.61,
+    16.0
+   ],
+   "chamfer": 0.01,
+   "style": "roof"
+  },
+  {
+   "id": "roof_edge",
+   "shape": "box",
+   "size": [
+    3.02,
+    0.14,
+    0.04
+   ],
+   "pivot": [
+    46.2,
+    2.57,
+    14.9
+   ],
+   "style": "green"
+  },
+  {
+   "id": "top",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.26,
+    1.6
+   ],
+   "pivot": [
+    46.2,
+    2.43,
+    16.0
+   ],
+   "style": "cream"
+  },
+  {
+   "id": "foot",
+   "shape": "box",
+   "size": [
+    0.2,
+    0.06,
+    0.2
+   ],
+   "pivot": [
+    45.25,
+    0.03,
+    16.6
+   ],
+   "style": "conc"
+  },
+  {
+   "id": "foot_1",
+   "shape": "box",
+   "size": [
+    0.2,
+    0.06,
+    0.2
+   ],
+   "pivot": [
+    47.15,
+    0.03,
+    16.6
+   ],
+   "style": "conc"
+  }
+ ],
+ "brush": {
+  "length": 0.22,
+  "width": 0.05,
+  "rough": 0.4,
+  "flow": "vertical",
+  "textures": {
+   "mortar": "stone",
+   "conc": "stone",
+   "tile": "stone",
+   "tile2": "stone",
+   "alu": "metal",
+   "steel": "metal",
+   "iron": "metal",
+   "roof": "stone",
+   "wood": "wood",
+   "shutter": "metal"
+  }
+ }
+}

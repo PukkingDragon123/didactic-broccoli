@@ -663,6 +663,132 @@
   "bytes": 18820,
   "ppm": 64
  },
+ "stn_kaikan": {
+  "id": "stn_kaikan",
+  "name": "stn_kaikan",
+  "min": [
+   43.85,
+   0,
+   -10.05
+  ],
+  "max": [
+   60.15,
+   18.2,
+   3.55
+  ],
+  "tris": 2180,
+  "tex": [
+   4096,
+   2480
+  ],
+  "bytes": 579460,
+  "ppm": 56
+ },
+ "stn_kiosk": {
+  "id": "stn_kiosk",
+  "name": "stn_kiosk",
+  "min": [
+   44.69,
+   0,
+   14.88
+  ],
+  "max": [
+   47.71,
+   2.66,
+   17.1
+  ],
+  "tris": 200,
+  "tex": [
+   1024,
+   1264
+  ],
+  "bytes": 57580,
+  "ppm": 110
+ },
+ "stn_row": {
+  "id": "stn_row",
+  "name": "stn_row",
+  "min": [
+   53,
+   0,
+   -16
+  ],
+  "max": [
+   72,
+   10.5,
+   32
+  ],
+  "tris": 2976,
+  "tex": [
+   4096,
+   3008
+  ],
+  "bytes": 940932,
+  "ppm": 56
+ },
+ "stn_shed": {
+  "id": "stn_shed",
+  "name": "stn_shed",
+  "min": [
+   53.3,
+   0,
+   19.12
+  ],
+  "max": [
+   63.7,
+   2.64,
+   23.6
+  ],
+  "tris": 356,
+  "tex": [
+   1024,
+   1904
+  ],
+  "bytes": 190480,
+  "ppm": 80
+ },
+ "stn_station": {
+  "id": "stn_station",
+  "name": "stn_station",
+  "min": [
+   34.52,
+   0,
+   12.5
+  ],
+  "max": [
+   53.15,
+   8.173,
+   48
+  ],
+  "tris": 1524,
+  "tex": [
+   4096,
+   3776
+  ],
+  "bytes": 793228,
+  "ppm": 72
+ },
+ "stn_wall": {
+  "id": "stn_wall",
+  "name": "stn_wall",
+  "min": [
+   36.575,
+   0,
+   -2
+  ],
+  "max": [
+   37.025,
+   4.37,
+   30
+  ],
+  "tris": 36,
+  "tex": [
+   1024,
+   1616
+  ],
+  "bytes": 69012,
+  "ppm": 64
+ },
  "taxi_sedan": {
   "id": "taxi_sedan",
   "name": "1990s taxi saloon (2001 Toyota Crown Comfort by untitled.vvti, CC BY 4.0, imported, badges and plates removed, taxi livery)",

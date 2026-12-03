@@ -1,0 +1,58 @@
+{
+ "id": "rv_lantern",
+ "src": "sketchfab:e0417d1e05984727a50f9ab1451d162d",
+ "credit": {
+  "title": "Japanese Stone Lantern",
+  "author": "Sahir Virmani",
+  "authorUrl": "https://sketchfab.com/sahirvirmani",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/japanese-stone-lantern-e0417d1e05984727a50f9ab1451d162d",
+  "site": "Sketchfab"
+ },
+ "tris": 2997,
+ "tex": 1024,
+ "size": [
+  0.876,
+  2,
+  0.876
+ ],
+ "colours": 17490,
+ "palette": {
+  "m0": [
+   "#100504",
+   "#2e170f",
+   "#4a2f1b",
+   "#b78e51",
+   "#e5dec7"
+  ],
+  "m1": [
+   "#3f2807",
+   "#b8911a",
+   "#e7de77",
+   "#eeeeb0",
+   "#f9f9e5"
+  ],
+  "m2": [
+   "#141010",
+   "#393432",
+   "#5a5958",
+   "#9b9b9b",
+   "#dedede"
+  ],
+  "m3": [
+   "#090303",
+   "#1b0d0a",
+   "#2c1b12",
+   "#a57a4c",
+   "#e1d7c4"
+  ],
+  "m4": [
+   "#0d0b0a",
+   "#262320",
+   "#3c3b39",
+   "#898989",
+   "#d8d8d8"
+  ]
+ },
+ "warnings": []
+}

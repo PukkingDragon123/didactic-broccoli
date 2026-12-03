@@ -1,0 +1,33 @@
+{
+ "id": "rv_koma_base",
+ "src": "art/lowpix/world/made/koma_base.glb",
+ "credit": {
+  "title": "Komainu pedestal (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/koma_base.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 300,
+ "tex": 512,
+ "size": [
+  0.644,
+  0.8,
+  0.644
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#40372e",
+   "#52493f",
+   "#625c50",
+   "#726d63",
+   "#807e76",
+   "#8e8e8c",
+   "#9f9f9f",
+   "#b1b1b1",
+   "#c4c4c4"
+  ]
+ },
+ "warnings": []
+}

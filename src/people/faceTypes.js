@@ -31,6 +31,10 @@ export const CAST_FACES = {
   yurei: { eyeShape: 'droopy', browShape: 'thin', nose: 'small', mouthShape: 'small', jaw: 'narrow', bags: 0.7, moles: [], freckles: 0, blush: 0 },
   ninja: { eyeShape: 'narrow', browShape: 'angled', nose: 'straight', mouthShape: 'thin', jaw: 'square', ink: 1.25, moles: [] },
   gramps: { eyeShape: 'droopy', browShape: 'bushy', nose: 'broad', mouthShape: 'down', jaw: 'wide', wrinkles: 1, bags: 0.9, moles: [[0.55, 0.52]] },
+  tetsu: { eyeShape: 'narrow', browShape: 'thin', nose: 'straight', mouthShape: 'smirk', jaw: 'long', chinZ: 0.014, ink: 1.35, cheekLine: 0.3, moles: [[0.6, 0.62]] },
+  kannushi: { eyeShape: 'droopy', browShape: 'bushy', nose: 'long', mouthShape: 'thin', jaw: 'narrow', wrinkles: 1, bags: 0.6, moles: [] },
+  tsuribito: { eyeShape: 'deepset', browShape: 'bushy', nose: 'broad', mouthShape: 'wide', jaw: 'square', wrinkles: 1, bags: 0.7, moles: [[-0.4, 0.3]] },
+  jogger: { eyeShape: 'almond', browShape: 'soft', nose: 'small', mouthShape: 'even', jaw: 'heart', freckles: 0.2, moles: [] },
 };
 
 /** Fill the open face fields of spec.face from the person's seed (deterministic; explicit fields win). */

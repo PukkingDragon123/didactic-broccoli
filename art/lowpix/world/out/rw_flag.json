@@ -1,0 +1,44 @@
+{
+ "id": "rw_flag",
+ "src": "art/lowpix/world/made/rw_flag.glb",
+ "credit": {
+  "title": "Flagman's hand flag (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_flag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 199,
+ "tex": 256,
+ "size": [
+  0.358,
+  0.56,
+  0.024
+ ],
+ "colours": 16,
+ "palette": {
+  "m0": [
+   "#600923",
+   "#7c0e26",
+   "#961425",
+   "#b01a22",
+   "#c82722",
+   "#d94937",
+   "#dc745a",
+   "#e0987c",
+   "#e6b79c"
+  ],
+  "m1": [
+   "#54261d",
+   "#6b3928",
+   "#814e34",
+   "#976541",
+   "#ab7d4f",
+   "#b59569",
+   "#beaa84",
+   "#c8bd9d",
+   "#d3ceb6"
+  ]
+ },
+ "warnings": []
+}

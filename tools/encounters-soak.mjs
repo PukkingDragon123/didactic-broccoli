@@ -1,0 +1,162 @@
+// Headless soak test for the random encounters (src/life/encounters/): a fresh game, the shop open, the clock at 4x,
+// every floating choice answered at random, the player moved round the lane, the passage, the park and the back street
+// every ~50 game seconds, for N in-game days (dbg.step: no rendering needed). Checks every staged person and every
+// kid tagging along: never off walkable ground (through a wall), never inside you, never stuck with a path for 14 s;
+// and the console stays clean. Writes shots/encounters/SOAK.txt (counts per day by area, outcomes, ambient counters).
+//   tools/slot.sh node tools/encounters-soak.mjs [days=3] [timeoutMinutes=40]
+// Or stage every encounter once, in turn (follow-ups too, at a fitting hour, random answers) and list the outcomes in
+// shots/encounters/ALL.txt:
+//   tools/slot.sh node tools/encounters-soak.mjs all [fromIndex=0] [timeoutMinutes=40]
+import { createServer } from 'vite';
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const ALL = process.argv[2] === 'all';
+const days = ALL ? 0 : +(process.argv[2] || 3), from = ALL ? +(process.argv[3] || 0) : 0, timeoutMin = +(process.argv[ALL ? 4 : 3] || 40);
+let chromium;
+try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/node_modules/')('playwright')); }
+const root = resolve(import.meta.dirname, '..');
+const server = await createServer({ root, configFile: resolve(root, 'vite.config.js'), server: { port: 0, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' });
+await server.listen();
+const url = `http://127.0.0.1:${server.httpServer.address().port}/index.html?autotest&q=verylow`;
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const pg = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
+const logs = [];
+pg.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/Clock|GPU stall/.test(m.text())) logs.push(`[${m.type()}] ${m.text()}`); });
+pg.on('pageerror', (e) => logs.push(`[pageerror] ${e.stack || e.message}`));
+
+const driver = (DAYS) => {
+  const g = window.__game, E = g.encounters, A = g.areas.lane;
+  dbg.shopOpen(); dbg.time(7); dbg.view(0, 9.5, -1.5, 0);
+  E.autoAnswer(true);
+  g.clock.speed = 4;
+  const pts = [[0, 9.5], [-12, 10.5], [14, 8.5], [22, 7.5], [-22, 11], [6, 12.5], [-6, 8], [10.55, 0.5], [16, -10], [20, -14], [13.5, -7], [18.3, -18.8], [24, -9]];
+  const S = window.__soak = { t: 0, walls: 0, wallList: [], overlap: 0, overlapList: [], stuck: 0, stuckList: [], moves: 0, err: null, start: g.clock.day, peopleMax: 0, encPeopleMax: 0, followMax: 0 };
+  const last = new Map();
+  let moveT = 0;
+  const tick = () => {
+    try {
+      dbg.step(2, 1 / 30); S.t += 2; moveT += 2;
+      // a cutscene that waits for a click (headless nobody clicks): let it finish after a while
+      // the closing-time card waits for a choice: call it a day, like a player would (sleeps till 8)
+      const sum = document.querySelector('#daysum.on button[data-v="sleep"]');
+      if (sum && g.cutscene.active) { sum.click(); S.nights = (S.nights || 0) + 1; }
+      else if (g.cutscene.active) { S.cutT = (S.cutT || 0) + 2; if (S.cutT > 30) { g.cutscene.finish(); S.cuts = (S.cuts || 0) + 1; S.cutT = 0; } } else S.cutT = 0;
+      if (!g.cutscene.active && g.uiOpen && !document.querySelector('#daysum.on')) { S.uiT = (S.uiT || 0) + 2; if (S.uiT > 20) { g.uiOpen = false; S.uiFix = (S.uiFix || 0) + 1; S.uiT = 0; } } else S.uiT = 0;
+      if (moveT > 50) { moveT = 0; const [x, z] = pts[Math.floor(Math.random() * pts.length)]; dbg.view(x + Math.random() - 0.5, z + Math.random() - 0.5, Math.random() * 6.28, 0); S.moves++; last.clear(); }
+      const pl = g.player.pos;
+      S.peopleMax = Math.max(S.peopleMax, g.pedestrians.list.length);
+      let n = 0, f = 0;
+      for (const p of g.pedestrians.list) {
+        if (!p.encounter && p.state !== 'enc_follow') continue;
+        if (p.encounter) n++; else f++;
+        const r = p.h.root.position, id = p.encounter?.def?.id || 'follow';
+        if (!A.walkable(r)) { S.walls++; if (S.wallList.length < 25) S.wallList.push([id, +r.x.toFixed(2), +r.z.toFixed(2), p.state]); }
+        const d = Math.hypot(pl.x - r.x, pl.z - r.z);
+        if (d < 0.32) { S.overlap++; if (S.overlapList.length < 10) S.overlapList.push([id, +d.toFixed(2)]); }
+        const Lp = last.get(p) || { x: r.x, z: r.z, t: 0 };
+        if (p.path.length && !p.talking && !p.wait && Math.hypot(Lp.x - r.x, Lp.z - r.z) < 0.05) { Lp.t += 2; if (Lp.t >= 14) { S.stuck++; if (S.stuckList.length < 25) S.stuckList.push([id, +r.x.toFixed(1), +r.z.toFixed(1), p.path.length, p.state]); Lp.t = -1e9; } }
+        else { Lp.x = r.x; Lp.z = r.z; Lp.t = Math.min(Lp.t, 0); }
+        last.set(p, Lp);
+      }
+      S.encPeopleMax = Math.max(S.encPeopleMax, n); S.followMax = Math.max(S.followMax, f);
+      S.day = g.clock.day; S.hour = +g.clock.hours.toFixed(2);
+      if (g.clock.day - S.start >= DAYS) { clearInterval(S.iv); S.done = true; }
+    } catch (e) { S.err = String(e.stack || e).slice(0, 800); clearInterval(S.iv); }
+  };
+  S.iv = setInterval(tick, 15);
+};
+
+// every encounter once, in turn
+const driverAll = (FROM) => {
+  const g = window.__game, E = g.encounters;
+  dbg.shopOpen();
+  E.autoAnswer(true);
+  const ids = E.list().map((d) => d.id).slice(FROM);
+  const HOURS = { drunk_salaryman: 22, fortune_teller: 20.5, fire_watch: 21, paper_boy: 6, radio_exercise: 6.6, takuhatsu: 8, kamishibai: 15.5, got_a_light: 19, pickpocket: 17.5 };
+  const R = window.__all = { i: 0, ids, res: [], err: null, t: 0, cur: null, done: false, cuts: 0 };
+  let running = false, t0 = 0;
+  const next = () => {
+    if (R.i >= ids.length) { R.done = true; clearInterval(R.iv); return; }
+    const id = ids[R.i++];
+    R.cur = id; running = true; t0 = R.t;
+    if (g.cutscene.active) g.cutscene.finish();
+    dbg.time(HOURS[id] ?? 12);
+    dbg.view(-6 + Math.random() * 12, 9.5, Math.random() * 6.28, 0);
+    E.run(id, { force: true, near: 6 }).then((r) => { R.res.push([id, r, Math.round(R.t - t0)]); running = false; }, (e) => { R.res.push([id, 'REJECTED ' + e, 0]); running = false; });
+  };
+  R.iv = setInterval(() => {
+    try {
+      if (!running) next();
+      if (g.cutscene.active) { R.cuts++; g.cutscene.finish(); }
+      dbg.step(1.5, 1 / 30); R.t += 1.5;
+      if (running && R.t - t0 > 400) { R.res.push([R.cur, 'STUCK (still running after 400 s)', 400]); E.active?.abort('test timeout'); }
+    } catch (e) { R.err = String(e.stack || e).slice(0, 600); clearInterval(R.iv); }
+  }, 15);
+};
+
+let out = null;
+if (ALL) {
+  try {
+    await pg.goto(url, { waitUntil: 'load', timeout: 120000 });
+    await pg.waitForFunction(() => window.__ready === true && window.dbg?.encounters, null, { timeout: 240000 });
+    await pg.evaluate(driverAll, from);
+    const t0 = Date.now();
+    for (;;) {
+      await pg.waitForTimeout(20000);
+      const s = await pg.evaluate(() => { const R = window.__all; return { i: R.i, n: R.ids.length, cur: R.cur, done: R.done, err: R.err }; });
+      console.log(`[${Math.round((Date.now() - t0) / 1000)}s]`, JSON.stringify(s));
+      if (s.done || s.err || Date.now() - t0 > timeoutMin * 60000) break;
+    }
+    const r = await pg.evaluate(() => ({ res: window.__all.res, cuts: window.__all.cuts, err: window.__all.err, stats: dbg.encounters.stats() }));
+    const L = [`EVERY ENCOUNTER ONCE (from #${from}), random answers`, `script errors ${r.stats.errors}, aborted ${r.stats.aborted}, spawned ${r.stats.spawned}, despawned ${r.stats.despawned}, console errors ${logs.length}${r.err ? ', DRIVER ERROR ' + r.err : ''}`, '', ...r.res.map(([id, o, t]) => `${id.padEnd(20)} ${String(t).padStart(4)} s  ${o}`), '', ...logs.slice(0, 30)];
+    mkdirSync(resolve(root, 'shots/encounters'), { recursive: true });
+    writeFileSync(resolve(root, `shots/encounters/ALL${from ? '_' + from : ''}.txt`), L.join('\n') + '\n');
+    console.log(L.join('\n'));
+  } catch (e) { console.error('ERROR', e.message); }
+  if (logs.length) console.log(logs.slice(0, 40).join('\n'));
+  await browser.close();
+  await server.close();
+  process.exit(0);
+}
+try {
+  await pg.goto(url, { waitUntil: 'load', timeout: 120000 });
+  await pg.waitForFunction(() => window.__ready === true && window.dbg?.encounters, null, { timeout: 240000 });
+  await pg.evaluate(driver, days);
+  const t0 = Date.now();
+  for (;;) {
+    await pg.waitForTimeout(30000);
+    const s = await pg.evaluate(() => { const S = window.__soak, st = dbg.encounters.stats(); return { day: S.day, hour: S.hour, why: window.__game.clock.pauseReason(), nights: S.nights || 0, done: !!S.done, err: S.err, walls: S.walls, overlap: S.overlap, stuck: S.stuck, staged: st.staged, ok: st.done, aborted: st.aborted, errors: st.errors }; });
+    console.log(`[${Math.round((Date.now() - t0) / 1000)}s]`, JSON.stringify(s));
+    if (s.done || s.err || Date.now() - t0 > timeoutMin * 60000) break;
+  }
+  out = await pg.evaluate(() => ({ soak: (({ iv, ...r }) => r)(window.__soak), stats: dbg.encounters.stats(), log: dbg.encounters.log(), list: dbg.encounters.defs().map((d) => [d.id, d.n]) }));
+} catch (e) { console.error('ERROR', e.message); }
+finally {
+  if (out) {
+    const S = out.soak, st = out.stats;
+    const L = [
+      `ENCOUNTER SOAK: ${days} in-game days at 4x clock, random answers, player moved every ~50 game s (lane / passage / park / back street)`,
+      `result: ${S.done ? 'completed' : 'stopped early'}${S.err ? ' ERROR ' + S.err : ''}`,
+      `staged ${st.staged}, finished ${st.done}, aborted ${st.aborted}, script errors ${st.errors}, slapped ${st.slapped}`,
+      `people spawned ${st.spawned}, despawned ${st.despawned}, handed to the street (customers) ${st.spawned - st.despawned}; most at once in one encounter ${S.encPeopleMax}; most kids tagging along ${S.followMax}; whole street max ${S.peopleMax}`,
+      `off walkable ground (through a wall): ${S.walls} ${JSON.stringify(S.wallList)}`,
+      `inside the player (< 0.32 m): ${S.overlap} ${JSON.stringify(S.overlapList)}`,
+      `stuck (a path, no movement for 14 s): ${S.stuck} ${JSON.stringify(S.stuckList)}`,
+      `console errors / warnings: ${logs.length}`,
+      '', 'encounters per day, by area:', ...Object.entries(st.byDay).map(([d, a]) => `  day ${d}: ${Object.entries(a).map(([k, v]) => `${k} ${v}`).join(', ')}`),
+      '', 'by encounter:', '  ' + Object.entries(st.byId).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', '),
+      '', 'why none could start (1.25 s checks):', '  ' + JSON.stringify(st.why),
+      '', 'ambient:', '  ' + JSON.stringify(st.ambient),
+      '', 'last outcomes:', ...out.log.map((l) => `  day ${l.day} ${String(l.h).padStart(5)}h [${l.area}] ${l.id}: ${l.out}`),
+      '', ...logs.slice(0, 30),
+    ];
+    mkdirSync(resolve(root, 'shots/encounters'), { recursive: true });
+    writeFileSync(resolve(root, 'shots/encounters/SOAK.txt'), L.join('\n') + '\n');
+    console.log(L.slice(0, 12).join('\n'));
+  }
+  if (logs.length) console.log(logs.slice(0, 40).join('\n'));
+  await browser.close();
+  await server.close();
+}

@@ -7020,6 +7020,545 @@
   ],
   "bytes": 57724
  },
+ "rv_bridge": {
+  "id": "rv_bridge",
+  "name": "Japanese shrine - Bridge",
+  "src": "sketchfab:9438c757827c4f2e9652c15e7f601d96",
+  "title": "Japanese shrine - Bridge",
+  "author": "Levi Walker",
+  "authorUrl": "https://sketchfab.com/LeviWalker1999",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/japanese-shrine-bridge-9438c757827c4f2e9652c15e7f601d96",
+  "site": "Sketchfab",
+  "tris": 2988,
+  "tex": 1024,
+  "size": [
+   5.213,
+   1.9,
+   1.958
+  ],
+  "bytes": 352556
+ },
+ "rv_cattail": {
+  "id": "rv_cattail",
+  "name": "Cattails",
+  "src": "sketchfab:2f35ed566d3d4d74abd6e7c48d82f8eb",
+  "title": "Cattails",
+  "author": "AlkaliDragon",
+  "authorUrl": "https://sketchfab.com/AlkaliDragon",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/cattails-2f35ed566d3d4d74abd6e7c48d82f8eb",
+  "site": "Sketchfab",
+  "tris": 1498,
+  "tex": 512,
+  "size": [
+   0.569,
+   1.5,
+   0.646
+  ],
+  "bytes": 32688
+ },
+ "rv_ema_rack": {
+  "id": "rv_ema_rack",
+  "name": "Ema rack (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/ema_kake.glb",
+  "title": "Ema rack (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/ema_kake.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 680,
+  "tex": 736,
+  "size": [
+   2.26,
+   1.875,
+   0.72
+  ],
+  "bytes": 174488
+ },
+ "rv_hokora": {
+  "id": "rv_hokora",
+  "name": "Small Japanese Shrine",
+  "src": "sketchfab:b78796a957a24cb092092a15efcec040",
+  "title": "Small Japanese Shrine",
+  "author": "SamRi",
+  "authorUrl": "https://sketchfab.com/Samiri",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/small-japanese-shrine-b78796a957a24cb092092a15efcec040",
+  "site": "Sketchfab",
+  "tris": 2787,
+  "tex": 1024,
+  "size": [
+   1.001,
+   1.75,
+   0.961
+  ],
+  "bytes": 292672
+ },
+ "rv_koma_base": {
+  "id": "rv_koma_base",
+  "name": "Komainu pedestal (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/koma_base.glb",
+  "title": "Komainu pedestal (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/koma_base.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 300,
+  "tex": 512,
+  "size": [
+   0.644,
+   0.8,
+   0.644
+  ],
+  "bytes": 117484
+ },
+ "rv_komainu": {
+  "id": "rv_komainu",
+  "name": "Komainu (Shishi), re-dressed in granite for the game",
+  "src": "art/lowpix/world/made/komainu.glb",
+  "title": "Komainu (Shishi) (re-dressed in granite for the game)",
+  "author": "jishtk",
+  "authorUrl": "https://sketchfab.com/jishtk",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/komainushishi-e880ae69948443dea864c32b482c5236",
+  "site": "Sketchfab",
+  "tris": 3000,
+  "tex": 1024,
+  "size": [
+   0.319,
+   0.58,
+   0.498
+  ],
+  "bytes": 321216
+ },
+ "rv_lantern": {
+  "id": "rv_lantern",
+  "name": "Japanese Stone Lantern",
+  "src": "sketchfab:e0417d1e05984727a50f9ab1451d162d",
+  "title": "Japanese Stone Lantern",
+  "author": "Sahir Virmani",
+  "authorUrl": "https://sketchfab.com/sahirvirmani",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/japanese-stone-lantern-e0417d1e05984727a50f9ab1451d162d",
+  "site": "Sketchfab",
+  "tris": 2997,
+  "tex": 1024,
+  "size": [
+   0.876,
+   2,
+   0.876
+  ],
+  "bytes": 548288
+ },
+ "rv_musubi": {
+  "id": "rv_musubi",
+  "name": "Fortune-tying rack (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/musubi_rack.glb",
+  "title": "Fortune-tying rack (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/musubi_rack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 3499,
+  "tex": 608,
+  "size": [
+   1.86,
+   1.33,
+   0.16
+  ],
+  "bytes": 115672
+ },
+ "rv_omikuji": {
+  "id": "rv_omikuji",
+  "name": "Fortune stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/omikuji_stand.glb",
+  "title": "Fortune stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/omikuji_stand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 500,
+  "tex": 512,
+  "size": [
+   0.623,
+   1.07,
+   0.427
+  ],
+  "bytes": 85672
+ },
+ "rv_rock_a": {
+  "id": "rv_rock_a",
+  "name": "Rocks and stones pack",
+  "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
+  "title": "Rocks and stones pack",
+  "author": "shtran",
+  "authorUrl": "https://sketchfab.com/shtran",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637",
+  "site": "Sketchfab",
+  "tris": 450,
+  "tex": 512,
+  "size": [
+   1.054,
+   0.55,
+   1.436
+  ],
+  "bytes": 134484
+ },
+ "rv_rock_b": {
+  "id": "rv_rock_b",
+  "name": "Rocks and stones pack",
+  "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
+  "title": "Rocks and stones pack",
+  "author": "shtran",
+  "authorUrl": "https://sketchfab.com/shtran",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637",
+  "site": "Sketchfab",
+  "tris": 260,
+  "tex": 512,
+  "size": [
+   0.793,
+   0.4,
+   0.73
+  ],
+  "bytes": 131764
+ },
+ "rv_rock_c": {
+  "id": "rv_rock_c",
+  "name": "Rocks and stones pack",
+  "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
+  "title": "Rocks and stones pack",
+  "author": "shtran",
+  "authorUrl": "https://sketchfab.com/shtran",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637",
+  "site": "Sketchfab",
+  "tris": 396,
+  "tex": 512,
+  "size": [
+   1.012,
+   0.9,
+   1.461
+  ],
+  "bytes": 99712
+ },
+ "rv_rod": {
+  "id": "rv_rod",
+  "name": "Bamboo Fishing Rod",
+  "src": "sketchfab:43d7c0540bb3468f837b23543882434e",
+  "title": "Bamboo Fishing Rod",
+  "author": "Total_Marginal",
+  "authorUrl": "https://sketchfab.com/Total_Marginal",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/bamboo-fishing-rod-43d7c0540bb3468f837b23543882434e",
+  "site": "Sketchfab",
+  "tris": 797,
+  "tex": 512,
+  "size": [
+   0.082,
+   0.12,
+   3.159
+  ],
+  "bytes": 29352
+ },
+ "rv_saisen": {
+  "id": "rv_saisen",
+  "name": "Offering box (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/saisen_bako.glb",
+  "title": "Offering box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/saisen_bako.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 900,
+  "tex": 376,
+  "size": [
+   0.94,
+   0.665,
+   0.54
+  ],
+  "bytes": 86136
+ },
+ "rv_shrine": {
+  "id": "rv_shrine",
+  "name": "SIRAMORI JINJA",
+  "src": "sketchfab:abcca5433f9e4a1193c8f50a55c7492e",
+  "title": "SIRAMORI JINJA",
+  "author": "Kazz",
+  "authorUrl": "https://sketchfab.com/parcereno",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/siramori-jinja-abcca5433f9e4a1193c8f50a55c7492e",
+  "site": "Sketchfab",
+  "tris": 7200,
+  "tex": 2048,
+  "size": [
+   5.605,
+   4.5,
+   10.424
+  ],
+  "bytes": 1667948
+ },
+ "rv_suzu": {
+  "id": "rv_suzu",
+  "name": "Shrine bell rope (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/suzu_rope.glb",
+  "title": "Shrine bell rope (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 900,
+  "tex": 512,
+  "size": [
+   0.26,
+   1.95,
+   0.26
+  ],
+  "bytes": 64704
+ },
+ "rv_torii": {
+  "id": "rv_torii",
+  "name": "Japanese Torii Gate",
+  "src": "sketchfab:2027a248de1b4b70985ff97e708fb50d",
+  "title": "Japanese Torii Gate",
+  "author": "Sahir Virmani",
+  "authorUrl": "https://sketchfab.com/sahirvirmani",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/japanese-torii-gate-2027a248de1b4b70985ff97e708fb50d",
+  "site": "Sketchfab",
+  "tris": 1252,
+  "tex": 1024,
+  "size": [
+   0.405,
+   3.9,
+   5.374
+  ],
+  "bytes": 156068
+ },
+ "rw_breaker": {
+  "id": "rw_breaker",
+  "name": "Pneumatic breaker (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/rw_breaker.glb",
+  "title": "Pneumatic breaker (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_breaker.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1197,
+  "tex": 512,
+  "size": [
+   0.617,
+   1,
+   0.228
+  ],
+  "bytes": 36084
+ },
+ "rw_excavator": {
+  "id": "rw_excavator",
+  "name": "Excavator",
+  "src": "sketchfab:84cd8adb9d104010b10f3fa89e5f6a70",
+  "title": "Excavator",
+  "author": "RhymOne",
+  "authorUrl": "https://sketchfab.com/rhymone",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/excavator-84cd8adb9d104010b10f3fa89e5f6a70",
+  "site": "Sketchfab",
+  "tris": 8996,
+  "tex": 1024,
+  "size": [
+   4.843,
+   2.55,
+   1.258
+  ],
+  "bytes": 194532
+ },
+ "rw_fence": {
+  "id": "rw_fence",
+  "name": "Site fence section (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/rw_fence.glb",
+  "title": "Site fence section (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_fence.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 698,
+  "tex": 500,
+  "size": [
+   3.897,
+   2.02,
+   1.066
+  ],
+  "bytes": 79484
+ },
+ "rw_flag": {
+  "id": "rw_flag",
+  "name": "Flagman's hand flag (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/rw_flag.glb",
+  "title": "Flagman's hand flag (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_flag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 199,
+  "tex": 256,
+  "size": [
+   0.358,
+   0.56,
+   0.024
+  ],
+  "bytes": 22012
+ },
+ "rw_flasher": {
+  "id": "rw_flasher",
+  "name": "Barricade Flasher",
+  "src": "sketchfab:109b54597eb649f282f62e954c83b060",
+  "title": "Barricade Flasher",
+  "author": "Rocz3D",
+  "authorUrl": "https://sketchfab.com/rocz3d",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/barricade-flasher-109b54597eb649f282f62e954c83b060",
+  "site": "Sketchfab",
+  "tris": 895,
+  "tex": 256,
+  "size": [
+   0.157,
+   0.26,
+   0.093
+  ],
+  "bytes": 50828
+ },
+ "rw_generator": {
+  "id": "rw_generator",
+  "name": "Portable Generator",
+  "src": "sketchfab:222717d27f0b4a4f84106260c1fd0d7e",
+  "title": "Portable Generator",
+  "author": "Alpha One",
+  "authorUrl": "https://sketchfab.com/alpha_0816",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/portable-generator-222717d27f0b4a4f84106260c1fd0d7e",
+  "site": "Sketchfab",
+  "tris": 3499,
+  "tex": 512,
+  "size": [
+   0.768,
+   0.62,
+   0.821
+  ],
+  "bytes": 203504
+ },
+ "rw_hut": {
+  "id": "rw_hut",
+  "name": "Prefab site hut (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/rw_hut.glb",
+  "title": "Prefab site hut (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_hut.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1488,
+  "tex": 1024,
+  "size": [
+   3.842,
+   2.75,
+   2.986
+  ],
+  "bytes": 166300
+ },
+ "rw_plate": {
+  "id": "rw_plate",
+  "name": "Steel road plate (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/rw_plate.glb",
+  "title": "Steel road plate (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_plate.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 44,
+  "tex": 512,
+  "size": [
+   1.5,
+   0.022,
+   3
+  ],
+  "bytes": 88756
+ },
+ "rw_sandbag": {
+  "id": "rw_sandbag",
+  "name": "Sandbag [Low Poly Realist]",
+  "src": "sketchfab:7d52600a15c747749d845d9f906045cf",
+  "title": "Sandbag [Low Poly Realist]",
+  "author": "Islide",
+  "authorUrl": "https://sketchfab.com/Islide",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/sandbag-low-poly-realist-7d52600a15c747749d845d9f906045cf",
+  "site": "Sketchfab",
+  "tris": 500,
+  "tex": 256,
+  "size": [
+   0.273,
+   0.15,
+   0.492
+  ],
+  "bytes": 44552
+ },
+ "rw_shovel": {
+  "id": "rw_shovel",
+  "name": "Dirty Shovel",
+  "src": "sketchfab:7cf472435d454bbcad276fa4fc7ca832",
+  "title": "Dirty Shovel",
+  "author": "tediuminteractive",
+  "authorUrl": "https://sketchfab.com/tediuminteractive",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/dirty-shovel-7cf472435d454bbcad276fa4fc7ca832",
+  "site": "Sketchfab",
+  "tris": 700,
+  "tex": 512,
+  "size": [
+   0.226,
+   1,
+   0.059
+  ],
+  "bytes": 113160
+ },
+ "rw_tube": {
+  "id": "rw_tube",
+  "name": "Drawing tube (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/rw_tube.glb",
+  "title": "Drawing tube (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_tube.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 392,
+  "tex": 256,
+  "size": [
+   0.505,
+   0.1,
+   0.067
+  ],
+  "bytes": 29304
+ },
+ "rw_wheelbarrow": {
+  "id": "rw_wheelbarrow",
+  "name": "Rusty Wheelbarrow",
+  "src": "sketchfab:2be2971dbfa742c292bfff11451d5bb8",
+  "title": "Rusty Wheelbarrow",
+  "author": "MrM0lten",
+  "authorUrl": "https://sketchfab.com/MrM0lten",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/rusty-wheelbarrow-2be2971dbfa742c292bfff11451d5bb8",
+  "site": "Sketchfab",
+  "tris": 2999,
+  "tex": 512,
+  "size": [
+   0.538,
+   0.62,
+   1.261
+  ],
+  "bytes": 173888
+ },
  "sake_set2": {
   "id": "sake_set2",
   "name": "Sake Set",

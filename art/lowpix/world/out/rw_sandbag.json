@@ -1,0 +1,58 @@
+{
+ "id": "rw_sandbag",
+ "src": "sketchfab:7d52600a15c747749d845d9f906045cf",
+ "credit": {
+  "title": "Sandbag [Low Poly Realist]",
+  "author": "Islide",
+  "authorUrl": "https://sketchfab.com/Islide",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/sandbag-low-poly-realist-7d52600a15c747749d845d9f906045cf",
+  "site": "Sketchfab"
+ },
+ "tris": 500,
+ "tex": 256,
+ "size": [
+  0.273,
+  0.15,
+  0.492
+ ],
+ "colours": 3131,
+ "palette": {
+  "m0": [
+   "#0d0605",
+   "#251710",
+   "#3c2d1d",
+   "#a68e5b",
+   "#dfdcca"
+  ],
+  "m1": [
+   "#050202",
+   "#0e0806",
+   "#17100a",
+   "#967a49",
+   "#ddd8c1"
+  ],
+  "m2": [
+   "#090302",
+   "#1b0c07",
+   "#2b1a0d",
+   "#b1823d",
+   "#e5dcbe"
+  ],
+  "m3": [
+   "#070302",
+   "#150b08",
+   "#22170e",
+   "#9f7e4a",
+   "#dfd9c2"
+  ],
+  "m4": [
+   "#090504",
+   "#1b110c",
+   "#2c2115",
+   "#9e8755",
+   "#dedbc7"
+  ]
+ },
+ "warnings": []
+}

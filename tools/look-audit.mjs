@@ -1,7 +1,7 @@
 // Look audit: boots the game headless, walks the camera through the world (so lazy assets load), then lists every
 // visible mesh that breaks the art rules (docs/ART.md, CLAUDE.md): untextured single-colour meshes, voxel-era vertex
 // colour meshes, a texture used as one flat colour, tiny or broken textures, and assets that failed to load.
-// Usage: tools/slot.sh node tools/look-audit.mjs [filter] [out=shots/audit]
+// Usage: [LOOK_AT='[[x,z,yaw]]'] tools/slot.sh node tools/look-audit.mjs [filter] [out=shots/audit]
 //   filter: only report groups whose label contains this text (e.g. "town", "garage", "asset:lowpix/animals").
 // Writes <out>/AUDIT.txt (human) and <out>/audit.json. Exit code 0 always; read the PROBLEMS total.
 import { createServer } from 'vite';
@@ -30,6 +30,8 @@ pg.on('pageerror', (e) => errors.push('[pageerror] ' + (e.message || e).toString
 const P = Math.PI;
 const VIEWS = [[0, 2, 0], [0, -2, P], [0, 13, 0], [-2, 10.5, -P / 2], [6, 9.5, P / 2], [-12, 12.5, P], [13, 13, P], [-8.5, 14.5, P],
   [-28, 8, P / 2], [20, 10, -P / 2], [-20, 10, P / 2], [0, -20, 0], [0, 30, 0], [30, -10, 0], [-30, -10, 0], [60, -30, 0]];
+// LOOK_AT='[[x,z,yaw],...]' appends viewpoints (the last one is where the audit is taken, e.g. the riverside).
+try { if (process.env.LOOK_AT) VIEWS.push(...JSON.parse(process.env.LOOK_AT)); } catch {}
 
 function audit() {
   const g = window.__game, scene = g.scene;

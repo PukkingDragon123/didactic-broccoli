@@ -1,0 +1,58 @@
+{
+ "id": "rw_generator",
+ "src": "sketchfab:222717d27f0b4a4f84106260c1fd0d7e",
+ "credit": {
+  "title": "Portable Generator",
+  "author": "Alpha One",
+  "authorUrl": "https://sketchfab.com/alpha_0816",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/portable-generator-222717d27f0b4a4f84106260c1fd0d7e",
+  "site": "Sketchfab"
+ },
+ "tris": 3499,
+ "tex": 512,
+ "size": [
+  0.768,
+  0.62,
+  0.821
+ ],
+ "colours": 56012,
+ "palette": {
+  "m0": [
+   "#221106",
+   "#623f14",
+   "#9f7d27",
+   "#d5c96d",
+   "#f0f0d0"
+  ],
+  "m1": [
+   "#110c0a",
+   "#302620",
+   "#4d4438",
+   "#9a9482",
+   "#dbdbd7"
+  ],
+  "m2": [
+   "#170c08",
+   "#422c1a",
+   "#6a542f",
+   "#b8a970",
+   "#e5e5d1"
+  ],
+  "m3": [
+   "#221c1a",
+   "#625953",
+   "#9a9793",
+   "#c0c0c0",
+   "#eaeaea"
+  ],
+  "m4": [
+   "#2d1c05",
+   "#826514",
+   "#d3c227",
+   "#e3e37f",
+   "#f4f4d6"
+  ]
+ },
+ "warnings": []
+}

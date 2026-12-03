@@ -78,6 +78,10 @@ export class Growth {
     if (g.progress && !g.progress.unlocked(L.unlock)) return { state: 'locked', why: `From shop level ${lv}`, level: lv };
     const need = (L.need || []).find((n) => !this.has(n));
     if (need) return { state: 'needs', why: `First: ${LISTING[need].name}`, level: lv };
+    // another system holding it back: growth.blocks[id] = () => why | null (src/world/Roadworks.js: the road to the
+    // station is dug up until the works are done)
+    const block = this.blocks?.[id]?.();
+    if (block) return { state: 'needs', why: block, level: lv };
     return { state: 'available', why: '', level: lv };
   }
 

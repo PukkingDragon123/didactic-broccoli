@@ -1,0 +1,58 @@
+{
+ "id": "rv_torii",
+ "src": "sketchfab:2027a248de1b4b70985ff97e708fb50d",
+ "credit": {
+  "title": "Japanese Torii Gate",
+  "author": "Sahir Virmani",
+  "authorUrl": "https://sketchfab.com/sahirvirmani",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/japanese-torii-gate-2027a248de1b4b70985ff97e708fb50d",
+  "site": "Sketchfab"
+ },
+ "tris": 1252,
+ "tex": 1024,
+ "size": [
+  0.405,
+  3.9,
+  5.374
+ ],
+ "colours": 7437,
+ "palette": {
+  "m0": [
+   "#2e060f",
+   "#87151d",
+   "#d73c2c",
+   "#e39d84",
+   "#f4e4d7"
+  ],
+  "m1": [
+   "#000000",
+   "#010101",
+   "#010101",
+   "#676767",
+   "#cccccc"
+  ],
+  "m2": [
+   "#27080e",
+   "#731a1c",
+   "#b94632",
+   "#d89c81",
+   "#f1e3d6"
+  ],
+  "m3": [
+   "#170b09",
+   "#44291d",
+   "#6d4f35",
+   "#b59f78",
+   "#e5e1d4"
+  ],
+  "m4": [
+   "#040604",
+   "#0e110b",
+   "#181b14",
+   "#7a8069",
+   "#d3d3ce"
+  ]
+ },
+ "warnings": []
+}

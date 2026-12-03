@@ -1,0 +1,58 @@
+{
+ "id": "rv_komainu",
+ "src": "art/lowpix/world/made/komainu.glb",
+ "credit": {
+  "title": "Komainu (Shishi) (re-dressed in granite for the game)",
+  "author": "jishtk",
+  "authorUrl": "https://sketchfab.com/jishtk",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/komainushishi-e880ae69948443dea864c32b482c5236",
+  "site": "Sketchfab"
+ },
+ "tris": 3000,
+ "tex": 1024,
+ "size": [
+  0.319,
+  0.58,
+  0.498
+ ],
+ "colours": 2995,
+ "palette": {
+  "m0": [
+   "#171411",
+   "#423e37",
+   "#696761",
+   "#a3a3a3",
+   "#e0e0e0"
+  ],
+  "m1": [
+   "#1c1815",
+   "#4f4a41",
+   "#7e7c73",
+   "#aeaeae",
+   "#e4e4e4"
+  ],
+  "m2": [
+   "#0d160a",
+   "#2e3f21",
+   "#54653b",
+   "#a2ac80",
+   "#e1e2d6"
+  ],
+  "m3": [
+   "#201b17",
+   "#5a5549",
+   "#8f8d81",
+   "#b8b8b7",
+   "#e7e7e7"
+  ],
+  "m4": [
+   "#0f190b",
+   "#364824",
+   "#627440",
+   "#abb484",
+   "#e4e4d8"
+  ]
+ },
+ "warnings": []
+}

@@ -2,7 +2,8 @@
 // room #102, the garage), and lists every placed prop (userData.propId / userData.asset roots) that neither rests on
 // something below it nor touches a wall or ceiling (a gap of more than GAP metres under its lowest point and no contact
 // within GAP on any side or above). Writes shots/audit/FLOAT.txt.
-//   node tools/float-audit.mjs [--gap 0.03]   (wrap it in tools/slot.sh on a shared machine)
+//   node tools/float-audit.mjs [--gap 0.03] [setup names...]   (wrap it in tools/slot.sh on a shared machine; with
+//   names, only those setups run and the report goes to shots/audit/FLOAT-<names>.txt)
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const GAP = Number(args[args.indexOf('--gap') + 1]) || 0.03;
+const ONLY = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--gap');
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/node_modules/')('playwright')); }
 const root = resolve(import.meta.dirname, '..');
@@ -21,7 +23,10 @@ const SETUPS = {
   ramen: 'dbg.needs.enter("ramen");',
   room: 'dbg.growth.go("room");',
   garage: 'dbg.shopOpen?.(); game.gachaDebug?.setup?.();',
+  // the riverside shrine past the west underpass (src/world/River.js): stand in it so its far part is shown
+  river: 'dbg.river.go("torii"); dbg.river.river.update(0, game.camera);',
 };
+const WARM = { river: 8000 };
 const out = [];
 try {
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
@@ -31,6 +36,9 @@ try {
   await pg.waitForFunction(() => window.__ready === true, null, { timeout: 300000 });
   const seen = new Set();
   for (const [name, setup] of Object.entries(SETUPS)) {
+    if (ONLY.length && !ONLY.includes(name)) continue;
+    // setups whose props stream in after boot: run once, let the loads land, then audit (the setup runs again)
+    if (WARM[name]) { await pg.evaluate((s) => { try { new Function('game', 'dbg', s)(window.__game, window.dbg); } catch { /* */ } }, setup); await pg.waitForTimeout(WARM[name]); }
     const res = await pg.evaluate(({ setup, GAP, name }) => {
       const g = window.__game, dbg = window.dbg;
       try { new Function('game', 'dbg', setup)(g, dbg); } catch (e) { return { err: String(e) }; }
@@ -94,5 +102,5 @@ try {
   await server.close();
 }
 mkdirSync(resolve(root, 'shots/audit'), { recursive: true });
-writeFileSync(resolve(root, 'shots/audit/FLOAT.txt'), out.join('\n') + '\n');
+writeFileSync(resolve(root, `shots/audit/FLOAT${ONLY.length ? '-' + ONLY.join('-') : ''}.txt`), out.join('\n') + '\n');
 console.log(out.join('\n'));

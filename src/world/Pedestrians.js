@@ -44,6 +44,11 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _look = new THREE.Vec
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 const V = (x, z) => new THREE.Vector3(x, 0, z);
 const LANE_END = 35;
+/** An end of the lane that opens onto an area (the riverside past the west underpass: src/world/River.js) gives its own
+ *  hidden ways in and out: game.pedGates[side] = { in(laneZ) -> [start, ...via] | null, out(laneZ) -> [...via] | null }.
+ *  A person on such a way is removed at the end of its path, not at the tunnel. */
+const gateOf = (g, dir) => g.pedGates?.[dir < 0 ? 'west' : 'east'] || null;
+const outVia = (g, p) => { const o = gateOf(g, p.dir)?.out?.(p.laneZ); p.gate = !!o; return o || []; };
 const sfx = (n, o = {}) => { try { audio.play(n, o); } catch { /* audio not ready */ } };
 const inGarage = (p) => Math.abs(p.x) < GARAGE.maxX && p.z < GARAGE.maxZ + 0.1 && p.z > GARAGE.minZ;
 
@@ -202,14 +207,19 @@ export class Pedestrians {
     const dir = u.dir;
     const laneZ = dir > 0 ? LANE_NEAR + rnd(-0.55, 0.25) : LANE_FAR + rnd(-0.2, 0.7);
     const x0 = -dir * LANE_END;
+    const gin = gateOf(g, -dir)?.in?.(laneZ); // [start, ...via] when that end opens onto an area
     let lead = null;
     u.members.forEach((m, i) => {
       const h = takeHuman(m) || createHuman(m);
       const side = i === 0 ? 0 : (dir > 0 ? 1 : -1);
       h.root.position.set(x0 - dir * i * 0.5, 0, laneZ + side * 0.62);
+      if (gin) h.root.position.set(gin[0].x + side * 0.62, 0, gin[0].z - i * 0.5);
       h.root.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
       this.group.add(h.root);
       const p = this.makePerson(h, u, A, dir, laneZ + side * 0.62, role);
+      if (gin) p.path.unshift(...gin.slice(1).map((v) => v.clone()));
+      p.path.push(...outVia(g, p));
+      if (gin) p.gate = true; // still out on that area's way in
       if (i === 0) lead = p;
       else { p.leader = lead; lead.mate = p; p.mate = lead; p.side = side; p.state = 'follow'; p.path = []; this.director.counts.pairs++; }
     });
@@ -321,7 +331,7 @@ export class Pedestrians {
   walkOn(p) {
     p.state = 'stroll';
     p.job = null; p.jobW = null;
-    p.path = [V(p.dir * LANE_END, p.laneZ)];
+    p.path = [V(p.dir * LANE_END, p.laneZ), ...outVia(this.game, p)];
     p.face = null; p.lookAt = null; p.focus = false; p.followSpeed = null; p.goSpeed = null;
   }
   flyerable(p) { return p.state === 'stroll' || p.state === 'follow' || (p.state === 'errand' && !p.sit); }
@@ -605,7 +615,7 @@ export class Pedestrians {
     const laneZ = toEast ? LANE_NEAR + rnd(-0.5, 0.2) : LANE_FAR + rnd(-0.2, 0.6);
     p.dir = toEast ? 1 : -1; p.laneZ = laneZ; p.lane.z = laneZ;
     const inside = r.z < z;
-    p.path = [...(inside ? [new THREE.Vector3(-1.2, 0, 3.4), new THREE.Vector3(0.4, 0, z - 0.6), new THREE.Vector3(0.4, 0, z + 1.4)] : []), new THREE.Vector3(r.x + p.dir * 1.5, 0, laneZ), new THREE.Vector3(end, 0, laneZ)];
+    p.path = [...(inside ? [new THREE.Vector3(-1.2, 0, 3.4), new THREE.Vector3(0.4, 0, z - 0.6), new THREE.Vector3(0.4, 0, z + 1.4)] : []), new THREE.Vector3(r.x + p.dir * 1.5, 0, laneZ), new THREE.Vector3(end, 0, laneZ), ...outVia(this.game, p)];
     p.state = 'leave';
     p.machine = null;
     if (p.mate && p.leader !== p.mate && this.list.includes(p.mate) && ['follow'].includes(p.mate.state)) { /* the follower keeps following */ }
@@ -965,7 +975,7 @@ export class Pedestrians {
       }
       if (p.state === 'stroll') this.strollLife(p, dt, pl);
       if (p.state === 'stroll' && !p.path.length) { this.remove(p); return; }
-      if (p.state === 'stroll' && Math.abs(r.position.x) > LANE_END - 0.5 && p.t > 3) { this.remove(p); return; }
+      if (p.state === 'stroll' && Math.abs(r.position.x) > LANE_END - 0.5 && p.t > 3 && !p.gate) { this.remove(p); return; }
     } else if (p.state === 'follow') {
       this.updateFollower(p, dt);
       if (!this.list.includes(p)) return;
@@ -993,7 +1003,7 @@ export class Pedestrians {
         g.tweens.wait(1.4, () => this.list.includes(p) && this.routeOut(p)); p.state = 'leaving';
       } else if (!p.talking && Math.floor(H.t) % 9 === 8 && Math.floor(H.t - dt) % 9 !== 8 && Math.hypot(pl.x - r.position.x, pl.z - r.position.z) < 9) this.say(h, pick(['Excuse me?', 'Hello? Shopkeeper?', 'About this figure...']), 2);
     } else if (p.state === 'leave') {
-      if (!p.path.length || (Math.abs(r.position.x) > LANE_END - 0.5 && p.path.length === 1)) { this.remove(p); return; }
+      if (!p.path.length || (Math.abs(r.position.x) > LANE_END - 0.5 && p.path.length === 1 && !p.gate)) { this.remove(p); return; }
     }
     // a question for you when you're close to someone in the shop
     const pd = Math.hypot(pl.x - r.position.x, pl.z - r.position.z);
@@ -1089,7 +1099,7 @@ export class Pedestrians {
   /** A follower walks beside their companion, and stands with them when they stop. */
   updateFollower(p, dt) {
     const L = p.leader;
-    if (!L || !this.list.includes(L)) { this.walkOn(p); return; }
+    if (!L || !this.list.includes(L)) { if (L?.gate) this.remove(p); else this.walkOn(p); return; }
     const lr = L.h.root, yaw = lr.rotation.y, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw), rz = Math.sin(yaw);
     const r = p.h.root.position;
     const moving = L.path.length > 0 && L.a.speed > 0.25;
@@ -1112,7 +1122,7 @@ export class Pedestrians {
     const d = Math.hypot(tx - r.x, tz - r.z);
     if (d > (moving ? 0.12 : 0.3)) { if (!p.path.length) p.path = [V(tx, tz)]; else p.path[0].set(tx, 0, tz); }
     else if (!moving) p.path = [];
-    if (L.state === 'leave' && Math.abs(lr.position.x) > LANE_END - 1) { this.remove(p); }
+    if (L.state === 'leave' && Math.abs(lr.position.x) > LANE_END - 1 && !L.gate) { this.remove(p); }
   }
 
   updateQueue(p, dt) {

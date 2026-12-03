@@ -1,0 +1,33 @@
+{
+ "id": "rw_plate",
+ "src": "art/lowpix/world/made/rw_plate.glb",
+ "credit": {
+  "title": "Steel road plate (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/rw_plate.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 44,
+ "tex": 512,
+ "size": [
+  1.5,
+  0.022,
+  3
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#2b1f1d",
+   "#372b27",
+   "#423732",
+   "#4c443e",
+   "#56504a",
+   "#6d6963",
+   "#82817e",
+   "#989898",
+   "#b0b0b0"
+  ]
+ },
+ "warnings": []
+}

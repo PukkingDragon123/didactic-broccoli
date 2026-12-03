@@ -19,6 +19,7 @@ export class Player {
     this.bobT = 0;
     this.stepDist = 0;
     this.surfaceAt = () => 'concrete';
+    this.groundAt = null; // (x, z) -> the height of the ground underfoot (the riverside's bank; src/world/River.js), or null: flat
     this.lookOverride = null; // {pos, quat} camera override (PC zoom)
     this.camBlend = 0;
     this.shake = 0;
@@ -90,7 +91,9 @@ export class Player {
     this.shake = Math.max(0, this.shake - dt * 2.5);
     const sh = this.shake * this.shake;
     const cam = this.camera;
-    const basePos = new THREE.Vector3(this.pos.x, this.eye + bobY, this.pos.z);
+    // the ground underfoot (0 everywhere but the riverside bank and its bridge): pos.y follows it, the eye rides on it
+    const gy = this.groundAt ? (this.pos.y = damp(this.pos.y, this.groundAt(this.pos.x, this.pos.z), 14, dt)) : 0;
+    const basePos = new THREE.Vector3(this.pos.x, gy + this.eye + bobY, this.pos.z);
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     basePos.x += cos * bobX; basePos.z -= sin * bobX;
     this._euler.set(this.pitch + (Math.random() - 0.5) * sh * 0.03, this.yaw + (Math.random() - 0.5) * sh * 0.03, Math.sin(this.bobT) * 0.004 * bobAmt);
