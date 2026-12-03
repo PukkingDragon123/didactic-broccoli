@@ -36,6 +36,9 @@ const SkyShader = {
       col += uSunCol * (pow(sd, 24.0) * 0.5 + pow(sd, 300.0) * 3.0) * uSunK;
       // below the horizon: the ground and the street's walls, lit by the sun and the sky (a soft step at the horizon)
       col = mix(col, uGround, smoothstep(0.02, -0.06, h));
+      // (the painted sky is bluer than the light a real sky sheds: a little less saturated as light, so shade under it
+      // reads cool, not dyed blue)
+      col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 0.72);
       gl_FragColor = vec4(col * uK, 1.0);
     }`,
 };

@@ -17,25 +17,21 @@ const FAR = 85; // m: the mirror pass's reach (the fog has most of it by then)
 let mainCam = null, frame = 0, clock = 0;
 onNature((game, dt, cam) => { mainCam = cam; frame++; clock += dt; });
 
-/** What the mirror pass leaves out: everything outside the water's own part of the world (its ancestors' other
- *  children; lights and the branches that hold lights stay), and inside it the grass, undergrowth and drift. */
+/** What the mirror pass leaves out: every other part of the world (the scene's other children: the town, the sky
+ *  dome...; lights, and the branches that hold lights, stay), and inside the water's own part the grass fields,
+ *  undergrowth and drift. */
 function isolate(object, scene) {
-  const out = [], path = new Set(), lit = new Set();
-  for (let o = object; o; o = o.parent) path.add(o);
+  const out = [], lit = new Set();
+  let root = object;
+  while (root.parent && root.parent !== scene) root = root.parent;
   // every node that holds a light somewhere below it (one walk of the scene)
   scene.traverse((c) => { if (c.isLight) for (let o = c; o && !lit.has(o); o = o.parent) lit.add(o); });
-  const hasLight = (o) => lit.has(o);
-  const trim = (o) => { for (const c of o.children) { if (c.isLight || !c.visible) continue; if (hasLight(c)) trim(c); else out.push(c); } };
-  for (let o = object; o.parent; o = o.parent) {
-    for (const c of o.parent.children) {
-      if (c === o || c.isLight || !c.visible) continue;
-      if (hasLight(c)) trim(c); else out.push(c);
-    }
+  const trim = (o) => { for (const c of o.children) { if (c.isLight || !c.visible) continue; if (lit.has(c)) trim(c); else out.push(c); } };
+  for (const c of scene.children) {
+    if (c === root || c.isLight || !c.visible) continue;
+    if (lit.has(c)) trim(c); else out.push(c);
   }
-  // inside the water's own branch: no grass fields, undergrowth or drifting petals in the mirror
-  let root = object;
-  while (root.parent && root.parent.parent) root = root.parent;
-  root.traverse((c) => { if (c !== object && HIDE.test(c.name) && !path.has(c)) out.push(c); });
+  root.traverse((c) => { if (c !== object && c.visible && HIDE.test(c.name)) out.push(c); });
   return out;
 }
 

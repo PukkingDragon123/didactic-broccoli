@@ -34,12 +34,21 @@ function tidyTexture(t, color) {
   if (color) t.colorSpace = THREE.SRGBColorSpace;
   t.needsUpdate = true;
 }
-function tidyMaterial(m) {
+// The materials pass: the lowpix conversions come out of their pipeline at one chalk-matte roughness (about 0.88); what
+// is really glazed, lacquered or glass gets a gloss back, and enamel, painted metal and hard plastic a satin sheen, from
+// the asset's id (they then mirror the sky outdoors and the room probe indoors: src/gfx/skyEnv.js). Wood, paper,
+// cloth, concrete, food and plants keep the matte finish.
+const GLAZE = /ceramic|teapot|tea_set|tea_glass|tokkuri|sake_set|bowl|mug|jar|bottle|vase|marble|manekineko|lucky_cat|daruma|kokeshi|sink|mirror|enamel/;
+const SATIN = /fridge|microwave|kettle|toaster|ricecooker|helmet|hardhat|wear_moto|phone|mailbox|post_box|utility_box|power_box|elec_meter|extinguisher|fire_box|tool_?chest|toolbox|drum|jerrycan|gas_cylinder|lpg|cone|crate_plastic|dc_bench_red|monobloc|stool_painted|stool_retro|shelf_steel|bicycle|mamachari|stroller|covered_car|tv_|radio|typewriter|sewing_machine|cash_register|ticket_machine|coinchanger|arcade|gumball|capsulereturn|rocket|ufo|toy_robot|piggy|bin_metal|litter_can|pot_cooking|stock_pot|frying_pan|ladle_steel|thermos|watering_can|umbrella|waterheater|range_hood|steel_table|street_?lamp|streetlight|park_lamp|sat_dish|ac_unit|room_ac|fan_floor|heater|dryer|robot_vacuum|vacuum_dock|wagon_trolley|hand_truck|cart_own|showcase|display_case|glass_showcase|ramune|softserve|gramophone|camera/;
+function finishOf(id) { const k = String(id || '').split('/').pop(); return GLAZE.test(k) ? 0.3 : SATIN.test(k) ? 0.5 : 0; }
+function tidyMaterial(m, id) {
   const s = m.isMeshStandardMaterial ? m : new THREE.MeshStandardMaterial({ color: m.color, map: m.map || null, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest });
   if (s !== m) m.dispose();
   tidyTexture(s.map, true);
   tidyTexture(s.roughnessMap); tidyTexture(s.metalnessMap); tidyTexture(s.normalMap);
   if (!s.metalnessMap && s.metalness < 0.5) s.roughness = Math.min(0.95, Math.max(0.3, s.roughness));
+  const fin = finishOf(id);
+  if (fin && !s.roughnessMap && s.metalness < 0.5 && s.roughness > fin + 0.2) s.roughness = fin;
   s.aoMap = null; s.emissiveMap = null; s.emissive?.setRGB(0, 0, 0);
   return s;
 }
@@ -71,7 +80,7 @@ function bake(gltf, id) {
     const geo = parts.length > 1 && same ? (mergeGeometries(parts, false) || parts[0]) : parts[0];
     if (parts.length > 1 && !same) for (const p of parts.slice(1)) out.add(Object.assign(new THREE.Mesh(p, mat), { castShadow: true, receiveShadow: true }));
     geo.computeBoundingBox(); geo.computeBoundingSphere();
-    const m = new THREE.Mesh(geo, tidyMaterial(mat));
+    const m = new THREE.Mesh(geo, tidyMaterial(mat, id));
     m.name = id + ':' + (mat.name || 'mat');
     m.castShadow = m.receiveShadow = true;
     out.add(m);

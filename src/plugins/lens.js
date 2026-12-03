@@ -63,8 +63,9 @@ export function install(game) {
       let rt = null;
       const out = R.outline, orig = out.render;
       out.render = function (rr, wb, rb, dt, mask) {
-        rt = new THREE.WebGLRenderTarget(rb.width, rb.height, { depthBuffer: false });
-        mat.uniforms.tDiffuse.value = rb.texture;
+        const src = out.src || rb; // (with MSAA the scene is in the renderer's own multisampled target)
+        rt = new THREE.WebGLRenderTarget(src.width, src.height, { depthBuffer: false });
+        mat.uniforms.tDiffuse.value = src.texture;
         rr.setRenderTarget(rt); quad.render(rr);
         return orig.call(this, rr, wb, rb, dt, mask);
       };

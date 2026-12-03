@@ -253,6 +253,6 @@ export class Lighting {
     _c.set(lamp?.color ?? 0xfff2e0).lerp(_c2.setHex(0xe6e2f2), 0.55);
     hemi.color.lerp(_c, on);
     hemi.groundColor.lerp(_c.setHex(0x8c7868), on);
-    hemi.intensity = (1.25 * on + 0.55 * (look ? look.hi : 1) * off) * dim;
+    hemi.intensity = (1.05 * on + 0.55 * (look ? look.hi : 1) * off) * dim; // (a softer fill: the lamp's falloff shapes the room)
   }
 }

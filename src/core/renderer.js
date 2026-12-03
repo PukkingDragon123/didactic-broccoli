@@ -127,7 +127,7 @@ const AGX_GLSL = /* glsl */`
     }`;
 const GradeOutputShader = {
   ...GradeShader,
-  uniforms: { ...GradeShader.uniforms, uAgxPower: { value: 1.35 }, uAgxSat: { value: 1.4 } },
+  uniforms: { ...GradeShader.uniforms, uAgxPower: { value: 1.35 }, uAgxSat: { value: 1.3 } },
   defines: { GG_OUTPUT: '' },
   fragmentShader: GradeShader.fragmentShader.replace('varying vec2 vUv;', 'varying vec2 vUv;' + AGX_GLSL),
 };
@@ -462,7 +462,7 @@ function casterState(o) {
 // shadowTaps: PCF taps of the soft shadow kernel (src/gfx/sunMask.js; three's own is 5, noisy when wide).
 export const QUALITY = {
   verylow: { pixelRatio: 0.6, maxPx: 0.6e6, shadows: 1024, ao: false, bloom: false, aa: true, msaa: 0, aniso: 4, shadowType: THREE.PCFShadowMap, shadowEvery: 4, shadowMinR: 0.5, rays: 0, sharp: 0.7, lights: 2, view: 0.5, crowd: 0.45, lens: null, gi: { single: true, env: false, shadow: false, ms: 1.5 }, giSoft: 2, shadowSoft: 1, sunR: 14, shadowTaps: 5 },
-  low: { pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, msaa: 0, aniso: 8, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0.6, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: false, ms: 2 }, giSoft: 3, shadowSoft: 1.5, sunR: 16, shadowTaps: 5 },
+  low: { pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, msaa: 2, aniso: 8, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0.6, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: false, ms: 2 }, giSoft: 3, shadowSoft: 1.5, sunR: 16, shadowTaps: 5 },
   medium: { pixelRatio: 1.0, maxPx: 2.1e6, shadows: 2048, ao: false, aoScale: 0.5, aoSamples: 8, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, shadowMinR: 0.15, rays: 1, sharp: 0.25, lights: 5, view: 0.8, crowd: 0.8, lens: { dof: 12, near: 10, mb: 7, mbScale: 0.65, farPx: 7, nearPx: 6 }, gi: { spacing: 0.7, max: 180, ms: 2 }, giSoft: 4, shadowSoft: 1.6, sunR: 20, shadowTaps: 8 },
   high: { pixelRatio: 1.0, shadows: 2048, ao: true, aoScale: 0.5, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, rays: 1, sharp: 0.2, lights: 6, view: 1, crowd: 1, lens: { dof: 16, near: 12, mb: 9, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.6, max: 220, ms: 2 }, giSoft: 5, shadowSoft: 1.8, sunR: 22, shadowTaps: 12 },
   ultra: { pixelRatio: 1.5, shadows: 4096, ao: true, aoScale: 1, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 1, rays: 1, sharp: 0.15, lights: 8, view: 1.2, crowd: 1, lens: { dof: 20, near: 16, mb: 12, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.5, max: 320, ms: 2 }, giSoft: 6, shadowSoft: 2.2, sunR: 26, shadowTaps: 16 },
@@ -592,7 +592,7 @@ export class Renderer {
         this.outline.uniforms.uDepthAlpha.value = 1;
       }
       gtao.blendIntensity = 0.7; // (soft: the owner's look keeps contact shadows light, and high stays close to low, which has none)
-      gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.5, scale: 1.0, samples: 12, distanceFallOff: 1.0 });
+      gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.5, scale: 1.0, samples: q.aoSamples || 12, distanceFallOff: 1.0 });
       // (the denoise radius is in AO pixels: the same footprint on screen at any scale)
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6 * k, rings: 2, samples: 12 });
       composer.addPass(gtao);
@@ -801,6 +801,9 @@ export class Renderer {
     // (the lens costs nothing while depth of field and motion blur are both off: its passes are skipped)
     if (this.lens) { const o = this.lensOpts; this.lens.enabled = (o.dof ?? 0) > 0.001 || (o.motionBlur ?? 0) > 0.001; if (!this.lens.enabled) this.lens.havePrev = false; }
     if (this.bloom) this.bloom.threshold = this.bloomThreshold;
+    // (the multisampled scene target follows the composer's size, whoever resized it: dev pages, tools/perf.mjs)
+    const rt1 = this.composer.renderTarget1, srt = this.sceneRT;
+    if (srt && (srt.width !== rt1.width || srt.height !== rt1.height)) srt.setSize(rt1.width, rt1.height);
     gu.uTime.value = time;
     gu.uToneExposure.value = this.renderer.toneMappingExposure;
     gu.uTired.value = fx.tired; gu.uLid.value = fx.lid; gu.uDouble.value = fx.double; gu.uWobble.value = fx.wobble;

@@ -20,7 +20,7 @@ const LOOK = {
   // black pine: flat cloud-pruned pads of upright needle tufts with sky between the tiers
   pine: { cell: LEAF.kuromatsu, size: 0.36, cover: 2.0, dark: 0.68, tint: [1.08, 1.12, 1], pads: true },
   // weeping willow (on the sakura's wood: a short stout trunk, wide limbs): a light dome with curtains of strands
-  yanagi: { cell: LEAF.yanagi, size: 0.6, cover: 1.1, dark: 0.7, tint: [1.1, 1.12, 0.95], crown: 'sakura', weep: { w: 0.62, h: 1.05, n: 0.8, floor: 0.75 } },
+  yanagi: { cell: LEAF.yanagi, size: 0.6, cover: 1.1, dark: 0.72, tint: [1.2, 1.22, 0.9], crown: 'sakura', weep: { w: 0.62, h: 1.05, n: 0.8, floor: 0.75 } },
 };
 /** the lowpix wood each kind stands on (a kind without its own wood borrows one) */
 export const WOOD = { yanagi: 'sakura' };
