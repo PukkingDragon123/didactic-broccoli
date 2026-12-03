@@ -246,7 +246,7 @@ export class Ambient {
       const cand = L0.filter((p) => p.state === 'stroll' && !p.mate && !p.encFavour && groupOf(p) !== 'kid' && this.facing(p, 9) && Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) > 2.5);
       if (cand.length && Math.random() < 0.7 && this.askFavour(pick(cand))) { this.cool.favour = rnd(100, 170) / k; spoke = true; }
     }
-    if (spoke) this.cool.pace = rnd(34, 50) / k;
+    if (spoke) this.cool.pace = rnd(40, 58) / k;
   }
 
   weatherKind() {

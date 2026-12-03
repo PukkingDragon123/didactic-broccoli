@@ -154,7 +154,8 @@ export class Lighting {
     // out under the sky (eased; at once through a door to an off-map room): not in the garage, the museum or a room
     const out = away ? 0 : (1 - inG) * (1 - (this.museumBlend || 0));
     this.outK = away ? 0 : this.outK + (out - this.outK) * Math.min(1, dt * 4);
-    this.fitSunShadow(sun, dir, !away);
+    // (sunR 0, the cheapest presets: the old fixed box round the garage, no shadow pass over the lane)
+    this.fitSunShadow(sun, dir, !away && (g.renderer.quality?.sunR ?? 20) > 0);
     if (look) sun.color.copy(useMoon ? MOON : look.sun);
     const sunI = look ? (useMoon ? S.moonI : S.sunI) : this.base.sun;
     sun.intensity = sunI * (1 - this.dimLevel * 0.85) * (1 - (this.museumBlend || 0));
@@ -204,7 +205,8 @@ export class Lighting {
    *  little ahead of where you look, moved only once you have gone SUN_SNAP metres (each move redraws the shadow map)
    *  and snapped to whole shadow-map texels in the light's own frame, so shadow edges never crawl or shimmer as it
    *  moves. Biases scale with the texel size (no acne, no shadows floating off their casters). In an off-map room the
-   *  sun is the room's key light from overhead and keeps its old box round the garage (the room is far from it). */
+   *  sun is the room's key light from overhead and keeps its old box round the garage (the room is far from it), and so
+   *  does every scene on the presets with sunR 0 (Very Low, Low: within their old frame budget). */
   fitSunShadow(sun, dir, follow) {
     const sh = sun.shadow, sc = sh.camera, R = this.game.renderer;
     const half = follow ? (R.quality?.sunR || 20) : 9;

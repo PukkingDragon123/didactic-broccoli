@@ -197,6 +197,7 @@ function footprint(id, s, ry, pad = 0.03) {
 }
 
 const mine = new Set(); // the player obstacles this pass added (the audit skips them)
+const meshes = []; // the instanced meshes this pass made (the perf A/B: dbg.decor.toggle)
 const placed = []; // every piece placed, in world space (the float check)
 
 function dressOutside(game) {
@@ -216,7 +217,9 @@ function dressOutside(game) {
     n++;
   }
   for (let i = n0; i < obs.length; i++) { obs[i].tag ||= 'decor:outside'; mine.add(obs[i]); }
+  const c0 = town.cull?.list.length || 0;
   town.flushProps();
+  meshes.push(...(town.cull?.list.slice(c0) || []).map((e) => e.im));
   if (shadowed.size) town.group.traverse((m) => { if (m.isInstancedMesh && shadowed.has(m.name)) m.castShadow = true; });
   maskPropMaterials(town.group);
   return n;
@@ -252,7 +255,8 @@ function dressInside(game, where, spec) {
   const before = new Set(kit.group.children);
   L.build(kit.group, { cast: false, receive: true, mat: kit.mat });
   // (the instanced meshes are added as each model loads: name them for the audits)
-  setTimeout(() => kit.group.children.forEach((c) => { if (!before.has(c) && c.name?.startsWith('lp:')) c.userData.decor = where; }), 3000);
+  const tag = () => kit.group.children.forEach((c) => { if (!before.has(c) && c.name?.startsWith('lp:') && !c.userData.decor) { c.userData.decor = where; meshes.push(c); } });
+  setTimeout(tag, 3000); setTimeout(tag, 15000);
   return true;
 }
 
@@ -270,8 +274,17 @@ export function install(game) {
   game.events.on('place', ({ where }) => dress(where));
   dress(game.places?.where);
   // debug: what was dressed, and an overlap audit (window.dbg.decor.audit())
-  const attach = (k = 0) => { if (window.dbg) window.dbg.decor = { outside: OUTSIDE.length, inside: Object.fromEntries(Object.entries(INSIDE).map(([w, s]) => [w, s.items.length])), done, audit: () => audit(game), float: (w) => floatCheck(game, w), placed }; else if (k < 50) setTimeout(() => attach(k + 1), 200); };
+  const attach = (k = 0) => { if (window.dbg) window.dbg.decor = { outside: OUTSIDE.length, inside: Object.fromEntries(Object.entries(INSIDE).map(([w, s]) => [w, s.items.length])), done, audit: () => audit(game), float: (w) => floatCheck(game, w), placed, toggle: (on) => toggle(on) }; else if (k < 50) setTimeout(() => attach(k + 1), 200); };
   if (typeof window !== 'undefined') attach();
+}
+
+/** Shows or hides everything this pass added (taken out of and put back into its parent), for a perf A/B in one scene. */
+const parked = new Map();
+function toggle(on) {
+  for (const m of meshes) {
+    if (!on && m.parent) { parked.set(m, m.parent); m.removeFromParent(); } else if (on && parked.has(m)) { parked.get(m).add(m); parked.delete(m); }
+  }
+  return meshes.length;
 }
 
 /** Overlap audit of the outside pieces: each one's rotated footprint (and height) against the player obstacles this pass
