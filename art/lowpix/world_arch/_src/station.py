@@ -103,6 +103,14 @@ def _ramps(S):
         {'id': 'grid', 'op': 'stripes', 'axis': 'x', 'period': 1.0, 'width': 0.02, 'shift': -1.0, 'space': 'world'},
         {'id': 'gridz', 'op': 'stripes', 'axis': 'z', 'period': 1.0, 'width': 0.02, 'shift': -1.0, 'space': 'world'},
         {'id': 'wear', 'op': 'patches', 'scale': 1.0, 'threshold': 0.55, 'shift': -0.6}])
+    S.ramps(mosaic=ramp('#7e9a8c', 7, hue=10, sat=0.03, spread=0.75))
+    S.style('mosaic', ramp='mosaic', tone=3.8, rim=rim, brush={'off': True}, layers=[
+        {'id': 'rows', 'op': 'stripes', 'axis': 'y', 'period': 0.1, 'width': 0.1, 'shift': -1.0, 'space': 'world'},
+        {'id': 'cols', 'op': 'stripes', 'axis': 'x', 'period': 0.1, 'width': 0.1, 'shift': -1.0, 'space': 'world', 'faces': ['front', 'back']},
+        {'id': 'colsz', 'op': 'stripes', 'axis': 'z', 'period': 0.1, 'width': 0.1, 'shift': -1.0, 'space': 'world', 'faces': ['left', 'right']},
+        {'id': 'mottle', 'op': 'noise', 'scale': 0.25, 'amount': 0.6},
+        {'id': 'splash', 'op': 'band', 'axis': 'y', 'from': -1, 'to': -0.75, 'shift': -0.7, 'wobble': 0.05},
+        {'id': 'dirt', 'op': 'gradient', 'axis': 'y', 'amount': 0.4}])
     S.style('dark', ramp='dark', tone=1.6, brush={'off': True})
     S.style('cream', ramp='cream', tone=3.8, rim=rim, layers=[{'id': 'dirt', 'op': 'gradient', 'axis': 'y', 'amount': 0.4},
                                                                {'id': 'patch', 'op': 'patches', 'scale': 0.6, 'threshold': 0.62, 'shift': -0.4}])
@@ -159,8 +167,10 @@ def station():
     S.box('front', E0 - X0, H, T, (X0 + E0) / 2, 0, Z0 + T / 2, style='mortar', hide=['bottom'])
     S.box('lintel', E1 - E0, H - EH, T, (E0 + E1) / 2, EH, Z0 + T / 2, style='mortar', hide=['bottom'])
     S.box('front', X1 - E1, H, T, (E1 + X1) / 2, 0, Z0 + T / 2, style='mortar', hide=['bottom'])
-    S.box('plinth', X1 - E1, 0.45, 0.04, (E1 + X1) / 2, 0, Z0 - 0.02, style='conc', hide=['bottom'])
-    S.box('plinth', E0 - X0, 0.45, 0.04, (X0 + E0) / 2, 0, Z0 - 0.02, style='conc', hide=['bottom'])
+    for a, b in ((E1, X1), (X0, E0)):  # the tiled base (腰壁), a concrete kerb under it, a steel edge on top
+        S.box('wainscot', b - a, 1.05, 0.04, (a + b) / 2, 0.12, Z0 - 0.02, style='mosaic', hide=['bottom', 'back'])
+        S.box('plinth', b - a, 0.12, 0.06, (a + b) / 2, 0, Z0 - 0.03, style='conc', hide=['bottom', 'back'])
+        S.box('wain_cap', b - a, 0.03, 0.06, (a + b) / 2, 1.17, Z0 - 0.03, style='alu')
     S.box('side', T, H, Z1 - Z0 - T, X1 - T / 2, 0, (Z0 + T + Z1) / 2, style='mortar', hide=['bottom'])
     S.box('side', T, H, Z1 - Z0 - T, X0 + T / 2, 0, (Z0 + T + Z1) / 2, style='mortar', hide=['bottom', 'left'])
     S.box('back', X1 - X0, H, T, (X0 + X1) / 2, 0, Z1 - T / 2, style='mortar', hide=['bottom'])
@@ -173,16 +183,16 @@ def station():
     S.box('parapet_b', X1 - X0, 0.45, 0.2, (X0 + X1) / 2, H + 0.2, Z1, style='mortar')
     S.box('cornice', X1 - X0 + 0.3, 0.08, 0.34, (X0 + X1) / 2, H - 0.08, Z0 - 0.02, style='conc')
     # the entrance canopy (庇) on two round columns, its fascia
-    CX0, CX1, CZ = 37.6, 47.0, 16.9
-    S.box('canopy', CX1 - CX0, 0.2, Z0 - CZ, (CX0 + CX1) / 2, 2.95, (CZ + Z0) / 2, style='conc')
+    CX0, CX1, CZ = 37.2, 52.95, 16.9
+    S.box('canopy', CX1 - CX0, 0.2, Z0 - CZ, (CX0 + CX1) / 2, 2.95, (CZ + Z0) / 2, style='conc', hide=['back'])
     S.box('fascia', CX1 - CX0 + 0.04, 0.32, 0.08, (CX0 + CX1) / 2, 2.88, CZ - 0.02, style='cream', paint={'layers': [
         {'id': 'stripe', 'op': 'band', 'axis': 'y', 'from': -0.7, 'to': -0.35, 'ramp': 'green', 'tone': 3.0}]})
-    for cx in (38.3, 46.3):
+    for cx in (38.3, 46.3, 52.35):
         S.prism('column', 0.24, 0.24, 2.95, [cx, 1.475, CZ + 0.35], sides=12, rot=[-90, 0, 0], style='cream')
         S.box('col_foot', 0.34, 0.12, 0.34, cx, 0, CZ + 0.35, style='conc')
     # the facade: the line map board's frame (the game draws the map), the waiting-room windows, the ticket window,
     # the office door, a drainpipe
-    S.box('board_frame', 1.9, 1.2, 0.05, 42.8, 1.15, Z0 - 0.025, style='steel')
+    S.box('board_frame', 1.9, 1.2, 0.05, 42.8, 1.62, Z0 - 0.025, style='steel', hide=['back'])
     window(S, 44.2, 47.6, 0.95, 2.45, Z0, mull=0.85)
     window(S, 48.4, 50.0, 1.05, 2.25, Z0, mull=0.8)
     S.box('counter', 1.7, 0.05, 0.3, 49.2, 0.98, Z0 - 0.15, style='conc')
@@ -214,19 +224,19 @@ def station():
         S.box('tread', 3.0, 0.16, 0.3, 39.9, 0.03 + k * 0.16, Z1 - T - 0.2 - (4 - k) * 0.3, style='conc')
     # the platform on the embankment: the deck, the coping with its white line, the canopy on its posts, the fence
     PX0, PX1, PZ0, PZ1, PY = 34.55, 36.6, 14.6, 48.0, 5.3
-    S.box('platform', PX1 - PX0, PY - 4.25, PZ1 - PZ0, (PX0 + PX1) / 2, 4.25, (PZ0 + PZ1) / 2, style='conc', hide=['bottom'])
+    S.box('platform', PX1 - PX0, PY - 4.25, PZ1 - PZ0, (PX0 + PX1) / 2, 4.25, (PZ0 + PZ1) / 2, style='conc', hide=['bottom', 'top'])  # (deck unseen from below)
     S.box('coping', 0.3, 0.03, PZ1 - PZ0, PX0 + 0.15, PY, (PZ0 + PZ1) / 2, style='cream', hide=['bottom'])
     S.box('line', 0.06, 0.005, PZ1 - PZ0, PX0 + 0.55, PY, (PZ0 + PZ1) / 2, style='cream', hide=['bottom'])
     for z in range(16, 46, 5):
         S.box('post', 0.14, 2.7, 0.14, 35.9, PY, z, style='steel')
         S.slab('brace', [35.9, PY + 2.3, z], [35.2, PY + 2.66, z], 0.08, 0.08, style='steel')
-    S.box('canopy_p', 2.1, 0.1, 33.0, 35.6, PY + 2.7, 29.0, style='corr', rot=[0, 0, -4])
+    S.box('canopy_p', 2.1, 0.1, 33.0, 35.6, PY + 2.7, 29.0, style='corr', rot=[0, 0, -4], hide=['top'])  # (its top is never seen from the ground)
     S.box('canopy_f', 0.06, 0.28, 33.0, 34.55, PY + 2.58, 29.0, style='cream')
     for z in range(15, 48, 2):
         S.box('fence_post', 0.05, 1.1, 0.05, 36.52, PY, z + 0.0, style='steel')
     for y in (0.55, 1.05):
         S.box('fence_rail', 0.04, 0.04, PZ1 - PZ0, 36.52, PY + y, (PZ0 + PZ1) / 2, style='steel')
-    S.box('fence_mesh', 0.01, 0.9, PZ1 - PZ0, 36.53, PY + 0.12, (PZ0 + PZ1) / 2, style='steel', paint={'layers': [
+    S.box('fence_mesh', 0.01, 0.9, PZ1 - PZ0, 36.53, PY + 0.12, (PZ0 + PZ1) / 2, style='steel', hide=['front', 'back', 'top', 'bottom'], paint={'layers': [
         {'id': 'mesh', 'op': 'stripes', 'axis': 'z', 'period': 0.08, 'width': 0.7, 'shift': -1.4, 'space': 'world'}]})
     return S
 
@@ -276,13 +286,16 @@ def kaikan():
         S.box('pier', b - a, GF, 0.4, (a + b) / 2, 0, Z1 - 0.1, style='tile', hide=['bottom'])
     for a, b in ((X0 + 0.6, 50.2), (53.8, X1 - 0.6)):
         S.box('kick', b - a, 0.5, 0.25, (a + b) / 2, 0, Z1 - 0.125, style='tile2', hide=['bottom'])
-        S.box('dglass', b - a, 2.5, 0.02, (a + b) / 2, 0.5, Z1 - 0.15, style='glass', hide=['back'])
+        S.box('dfloor', b - a, 0.03, 1.5, (a + b) / 2, 0.5, Z1 - 0.9, style='terrazzo')
+        S.box('dceil', b - a, 0.05, 1.5, (a + b) / 2, 2.95, Z1 - 0.9, style='cream')
+        for x in (a, b):
+            S.box('dside', 0.06, 2.5, 1.5, x + (0.03 if x == a else -0.03), 0.5, Z1 - 0.9, style='cream', hide=['bottom'])
         S.box('dsill', b - a, 0.05, 0.3, (a + b) / 2, 0.5, Z1 - 0.12, style='alu')
         S.box('dhead', b - a, 0.06, 0.12, (a + b) / 2, 3.0, Z1 - 0.15, style='alu')
         n = round((b - a) / 1.9)
         for k in range(1, n):
             S.box('dmull', 0.05, 2.5, 0.08, a + (b - a) * k / n, 0.5, Z1 - 0.15, style='alu')
-        S.box('dback', b - a, 3.0, 0.1, (a + b) / 2, 0, Z1 - 1.6, style='cream', hide=['bottom', 'back'])
+        S.box('dback', b - a, 3.0, 0.1, (a + b) / 2, 0, Z1 - 1.65, style='cream', hide=['bottom', 'back'])
     # the entrance: a lobby recessed 0.6 m, glass doors and side lights (the game's door sits on them), the transom
     EZ = Z1 - 0.6
     S.box('lobby', 2.8, 0.03, 0.62, 52.0, 0, Z1 - 0.3, style='terrazzo', hide=['bottom'])
@@ -342,6 +355,47 @@ def kiosk():
     S.box('top', X1 - X0, 0.26, Z1 - Z0, CX, 2.3, (Z0 + Z1) / 2, style='cream')
     for sx in (X0 + 0.25, X1 - 0.25):
         S.box('foot', 0.2, 0.06, 0.2, sx, 0, Z1 - 0.2, style='conc')
+    # the newspaper rack stepped down the front of the counter (the game lays the papers on it)
+    for k in range(3):
+        S.box('nrack', X1 - X0 - 0.3, 0.025, 0.15, CX, 0.3 + k * 0.22, Z0 - 0.38 + k * 0.12, style='steel')
+        S.box('nrack_lip', X1 - X0 - 0.3, 0.05, 0.015, CX, 0.3 + k * 0.22, Z0 - 0.45 + k * 0.12, style='steel')
+    for sx in (X0 + 0.18, X1 - 0.18):
+        S.slab('nrack_side', [sx, 0.02, Z0 - 0.45], [sx, 0.78, Z0 - 0.07], 0.03, 0.03, up=[1, 0, 0], style='steel')
+        S.box('nrack_foot', 0.04, 0.3, 0.04, sx, 0, Z0 - 0.42, style='steel')
+    # wire magazine racks on both flanks (the game clips the covers on): three rows of rails each side
+    for sx, f in ((X0 - 0.03, -1), (X1 + 0.03, 1)):
+        for y in (0.62, 1.02, 1.42):
+            S.box('mrail', 0.02, 0.02, Z1 - Z0 - 0.3, sx, y, (Z0 + Z1) / 2, style='alu')
+        for zz in (Z0 + 0.15, Z1 - 0.15):
+            S.box('mpost', 0.025, 1.6, 0.025, sx, 0.1, zz, style='alu')
+    # the till and the drinks cooler inside, a cardboard box of stock
+    S.box('till', 0.32, 0.2, 0.26, X1 - 0.45, 1.0, Z0 + 0.3, style='cream', chamfer=0.01)
+    S.box('cooler', 0.6, 0.85, 0.5, X0 + 0.45, 0.04, Z1 - 0.38, style='cream', chamfer=0.01, paint={'layers': [
+        {'id': 'door', 'op': 'panel', 'faces': ['front'], 'inset': 4, 'shift': -1.2}]})
+    return S
+
+
+def phonebox():
+    """A green-roofed public phone box on the forecourt (公衆電話): aluminium posts, a cream roof box with its lit band, the
+    shelf for the phone and directory; the game glazes it and puts the phone in."""
+    S = Spec('stn_phonebox', ppm=160, tris=2000, desc='Public phone box on the station forecourt')
+    _ramps(S)
+    X, Z, W, D, H = 56.4, 18.95, 0.9, 0.9, 2.05
+    S.box('base', W + 0.06, 0.08, D + 0.06, X, 0, Z, style='conc', hide=['bottom'])
+    for dx in (-W / 2, W / 2):
+        for dz in (-D / 2, D / 2):
+            S.box('post', 0.05, H - 0.08, 0.05, X + dx, 0.08, Z + dz, style='alu')
+    for y in (0.08, 0.95):
+        for dz in (-D / 2, D / 2):
+            S.box('rail', W, 0.04, 0.04, X, y, Z + dz, style='alu')
+        S.box('rail', 0.04, 0.04, D, X - W / 2, y, Z, style='alu')
+        S.box('rail', 0.04, 0.04, D, X + W / 2, y, Z, style='alu')
+    S.box('back', W, 0.85, 0.03, X, 0.1, Z + D / 2 - 0.02, style='green')
+    S.box('roofbox', W + 0.1, 0.3, D + 0.1, X, H, Z, style='cream', chamfer=0.01)
+    S.box('roof', W + 0.18, 0.06, D + 0.18, X, H + 0.3, Z, style='green', chamfer=0.01)
+    S.box('shelf', W - 0.1, 0.03, 0.3, X, 0.98, Z + D / 2 - 0.18, style='alu')
+    S.box('shelf_lip', W - 0.1, 0.05, 0.02, X, 0.96, Z + D / 2 - 0.33, style='alu')
+    S.box('dir_shelf', W - 0.2, 0.02, 0.25, X, 0.62, Z + D / 2 - 0.15, style='alu')
     return S
 
 
@@ -402,6 +456,15 @@ def row():
             S.box('door', 0.05, 2.3, 1.2, FX - 0.025, 0, z1 - 1.3, style='alu')
             S.box('awning', 1.0, 0.06, z1 - z0 - 0.6, FX - 0.5, 2.7, zc, style='blue', rot=[0, 0, -14])
         S.box('fascia', 0.12, 0.7, z1 - z0 - 0.3, FX - 0.06, 2.8 if kind != 'shop' else 2.95, zc, style='cream')
+        # a balcony on the first floor (its slab, a steel railing, the sliding door behind), drainpipes at the ends
+        if h > 6.5:
+            S.box('balc', 0.9, 0.12, z1 - z0 - 2.0, FX - 0.45, 3.75, zc, style='conc')
+            S.box('balc_rail', 0.04, 0.95, z1 - z0 - 2.0, FX - 0.88, 3.87, zc, style='alu', paint={'layers': [
+                {'id': 'bars', 'op': 'stripes', 'axis': 'z', 'period': 0.11, 'width': 0.4, 'shift': -1.1, 'space': 'world'}]})
+            for zz in (z0 + 1.0, z1 - 1.0):
+                S.box('balc_end', 0.9, 0.95, 0.04, FX - 0.45, 3.87, zz, style='alu')
+        for zz in (z0 + 0.25, z1 - 0.25):
+            S.rod('drain', [FX - 0.08, 0.05, zz], [FX - 0.08, h + 0.3, zz], 0.04, sides=6, style='iron')
     # the building across the end of the side street (faces +z at z -10) and the block behind the shed (faces -z)
     S.box('end_body', 12.0, 9.0, 6.0, 62.0, 0, -13.0, style='mortar', hide=['bottom', 'back'])
     S.box('end_roof', 12.0, 0.12, 6.0, 62.0, 9.0, -13.0, style='roof')
@@ -423,4 +486,5 @@ def row():
 
 
 def specs():
-    return {'stn_station': station(), 'stn_wall': wall(), 'stn_kaikan': kaikan(), 'stn_kiosk': kiosk(), 'stn_shed': shed(), 'stn_row': row()}
+    return {'stn_station': station(), 'stn_wall': wall(), 'stn_kaikan': kaikan(), 'stn_kiosk': kiosk(), 'stn_shed': shed(), 'stn_row': row(),
+            'stn_phonebox': phonebox()}

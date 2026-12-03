@@ -2938,3 +2938,20 @@ Names, phone numbers and text are the game's own.
 The shop signs (img/print/signs.webp, tools/bake-signs.py: Mikawa-ya, the tobacco shop, the warehouse, Sakura
 Heights, Ramen Yamada) are set in the same pixel fonts on ambientCG CC0 surface scans (Planks012, Wood051, Paper004,
 SurfaceImperfections003, credited above); the two bowls on Ramen Yamada's board are its Open Images photos credited above.
+
+## Nature kit (trees, grass, ground and water; src/nature/, textures/nature/)
+
+Ported from the owner's game Hoot Hollow (its BUSHED-derived nature kit), with its upstream credits repeated here.
+
+- textures/nature/leaves.webp (leaf-card atlas): painted leaf by leaf in code (Hoot Hollow's leaf painter, extended in
+  tools/nature/leaves.mjs); the project's own.
+- textures/nature/moss.webp (lawn and moss): "Leafy Grass" by Charlotte Baglioni (Poly Haven),
+  https://polyhaven.com/a/leafy_grass, CC0 1.0
+- textures/nature/forest_floor.webp (fallen leaves): "Forest Ground 04" by Rob Tuytel, Rico Cilliers (Poly Haven),
+  https://polyhaven.com/a/forest_ground_04, CC0 1.0
+- textures/nature/earth.webp (bare earth): "Dirt Floor" by eye-candy.xyz (Poly Haven), https://polyhaven.com/a/dirt_floor, CC0 1.0
+- textures/nature/veg_atlas.webp: ferns from "Fern 02" by Rob Tuytel, Rico Cilliers (https://polyhaven.com/a/fern_02);
+  juniper sprigs from "Fir Tree 01" twig maps by Rob Tuytel, Rico Cilliers (https://polyhaven.com/a/fir_tree_01);
+  shrub leaves from "Shrub 03" and "Shrub 04" by Rico Cilliers (https://polyhaven.com/a/shrub_03, /shrub_04); all
+  Poly Haven, CC0 1.0. Grasses and litter: BUSHED's own (owner's project).
+- The grass-blade atlas (src/nature/grassAtlas.js) follows Moleforge's grass atlas (the owner's project).

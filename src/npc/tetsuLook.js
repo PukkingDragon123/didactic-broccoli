@@ -1,7 +1,10 @@
 // Tetsu's finishing touches (the yankii in the west underpass; preset: src/people/presets.js 'tetsu'), registered with
 // src/npc/looks.js createCharacter:
-//   paint  the long deep-purple tokkofuku worn open: a white sarashi belly band wound over the bontan's high waist,
-//          bare chest above it, gold piping down the open edges, heavy coat skirts; 河原連合 ("Riverbank Alliance", his
+//   paint  the long deep-purple tokkofuku worn open: a white sarashi belly band wound from the ribs down over the bontan's
+//          high waist (wrap lines, a little grime), the chest above it (collarbones, pecs, the coat's shadow, a thin chain),
+//          gold piping down the open edges, heavy coat skirts; the regent (src/people/hair.js hair.regent) combed: the
+//          quiff's lines run forward along the bill, the sides are slicked back round to a ducktail seam at the nape,
+//          dark roots growing out under the bleach; 河原連合 ("Riverbank Alliance", his
 //          own one-man gang) embroidered across the back in gold thread, set in DotGothic16 at twice its pixel size; a
 //          stitched scar across his right cheek
 //   dress  dark aviators in gold wire frames, a cigarette in the corner of his mouth; the yankii squat (heels flat,
@@ -9,10 +12,12 @@
 //          top of Human.update at run time (no rig change); a warm fill on his material while he's in the tunnel mouth
 import * as THREE from 'three';
 import { walkTexels, cursor } from '../people/mesh.js';
-import { shadeInto, over, h2, mixc } from '../people/paintlib.js';
+import { shadeInto, over, h2, mixc, mixT, vnoise } from '../people/paintlib.js';
+import { shellHem } from '../people/hair.js';
+import { headShape } from '../people/blocky.js';
 import { kitMat, lathe, loft, slab, piece, hh, tone } from '../people/wornKit.js';
 
-const INK = [28, 22, 22], GOLD = [218, 176, 74], SARASHI = [236, 232, 220];
+const INK = [28, 22, 22], GOLD = [218, 176, 74], SARASHI = [246, 243, 234], ROOT = [66, 46, 34], CHAIN = [[214, 216, 222], [148, 150, 160], [92, 92, 104]];
 const TORSO = { spine: 1, chestLo: 1, chestHi: 1, traps: 1, hipsUp: 1, hipsLo: 1 };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -43,10 +48,107 @@ function bodyK(c, P) {
 }
 const cloth = (c, k = 0.05) => 1 + (h2(c.i, c.j, 11) - 0.5) * k;
 
+const step = (k, n = 12) => Math.round(k * n) / n; // (shading in flat steps, pixel-art style)
+
+/** The sarashi: each turn of the cotton band laps over the one below it, angled a touch, its lower edge a hard line with a
+ *  shadow under it; soft creases where it pulls round the waist, grime settled along the edges. */
+function sarashi(c, o, P, waist, bandTop, w, ax) {
+  const H = P.H, TH = 0.03 * H; // a turn's height (each turn a little different, angled its own way)
+  const t0 = (c.y - waist) / TH, n0 = Math.floor(t0);
+  const t = t0 + c.x * (0.5 + 0.9 * (h2(n0, 3, 51) - 0.5)) + 0.18 * (h2(n0, 4, 52) - 0.5), n = Math.floor(t), f = t - n;
+  // a turn is rounder (lighter) in its middle and tucked under the next at its top; the coat shades its edges
+  let k = 0.95 + 0.04 * Math.sin(f * Math.PI) - (f > 0.9 ? 0.04 : 0) - (ax > w - 0.012 * H ? 0.07 : 0) - (ax > w - 0.005 * H ? 0.07 : 0);
+  // creases: short diagonal folds where the band pulls round the sides
+  const cr = Math.sin((c.x * 1.4 - c.y) * 160 + n * 2.1);
+  if (ax > 0.02 * H && cr > 0.93) k -= 0.06;
+  shadeInto(o, SARASHI, Math.min(1.04, step(k, 16)), 0.3);
+  if (f < 1.1 * c.px / TH) over(o, [128, 120, 112], 0.45); // the lower edge of the turn above
+  else if (f < 2.2 * c.px / TH) over(o, [176, 168, 158], 0.25); // its shadow
+  // grime: settled along the band's top and bottom and in a couple of clouds (clustered, stepped)
+  const gm = vnoise(c.x * 26, c.y * 20, 41) * 0.7 + vnoise(c.x * 70, c.y * 60, 42) * 0.3 + (c.y < waist + 0.011 * H || c.y > bandTop - 0.011 * H ? 0.16 : 0);
+  if (gm > 0.74) over(o, [196, 184, 160], gm > 0.84 ? 0.55 : 0.32);
+  if (Math.abs(c.y - bandTop) < c.px * 0.9) over(o, INK, 0.38);
+}
+
+/** The chest in the open coat: stepped form shading, the collarbones (a lit ridge, a shadow under it), the notch at the
+ *  throat, the pecs' lower line, the breastbone, the coat's shadow along the opening, and a thin silver chain. */
+function chest(c, o, P, skin, yN, bandTop, w, ax) {
+  const H = P.H;
+  let k = bodyK(c, P) * (1 - 0.07 * (ax / w) ** 2);
+  // the pecs: a plane lit from above, a soft shadow pooling under its lower edge, the ribs below a touch darker
+  const pec = P.bustY + 0.004 * H + ax * 0.1;
+  if (ax > 0.008 * H) { if (c.y > pec) k *= 1 + 0.035 * Math.min(1, (c.y - pec) / (0.04 * H)); else if (c.y > pec - 0.008 * H) k *= 0.88; else k *= 0.95; }
+  // the breastbone: a shallow groove between the pecs
+  if (ax < 0.0045 * H && c.y > bandTop + 0.01 * H && c.y < yN - 0.045 * H) k *= 0.93;
+  // the collarbones run out and a little up from the notch at the throat
+  const cy = yN - 0.032 * H + Math.max(0, ax - 0.012 * H) * 0.14;
+  if (ax > 0.011 * H) {
+    const d = c.y - cy;
+    if (d > 0 && d < 0.005 * H) k *= 1.07; else if (d <= 0 && d > -0.008 * H) k *= 0.88;
+  }
+  if (ax < 0.009 * H && c.y > cy - 0.004 * H && c.y < yN - 0.012 * H) k *= 0.86; // the notch
+  // the coat's shadow along the opening
+  if (ax > w - 0.012 * H) k *= ax > w - 0.005 * H ? 0.76 : 0.88;
+  shadeInto(o, skin, step(k, 20), 0.3);
+  if (Math.abs(c.y - pec) < c.px * 0.7 && ax > 0.02 * H && ax < w - 0.006 * H) over(o, [150, 84, 68], 0.3);
+  // a thin silver chain: down from under the collar, a U lying on the chest, the links alternately lit and dark, a
+  // shadow under it
+  const yc = yN - 0.02 * H - 0.05 * H * Math.max(0, 1 - (ax / (0.045 * H)) ** 2);
+  if (ax < 0.045 * H) {
+    const d = c.y - yc;
+    if (Math.abs(d) < c.px * 0.75) shadeInto(o, CHAIN[((c.i + (c.j >> 1)) >> 1) & 1 ? 0 : 1], 1);
+    else if (d < 0 && d > -c.px * 1.8) over(o, [92, 46, 40], 0.35);
+  }
+}
+
+/** The regent, combed: the quiff's lines run forward along the bill, the sides are slicked back round the head and down
+ *  to the nape, where the two sides meet in the ducktail's seam; pomade sheen on the ridges; home-bleached brown-blond
+ *  with the dark roots growing out at the hairline and under the quiff. */
+function combHair(h) {
+  const P = h.P, hu = P.hu, spec = h.spec, col = spec.hair.col, hi = spec.hair.hi, u = hu / 0.2535;
+  const dark = mixc(col, [20, 14, 24], 0.55), shadow = mixc(col, [36, 26, 44], 0.3), shine = mixc(col, hi, 0.75);
+  const hem = shellHem(spec, P), zf = headShape(spec, P).at(0, P.hairY, 0)[2];
+  const yAx = P.napeY - 0.03 * hu, yQ = P.hairY + 0.05 * u;
+  retouch(h, (c, o) => {
+    const shell = c.part === 'hairShell', quiff = c.part === 'quiff';
+    if (!(shell || quiff) || o[3] < 8) return false;
+    let g, root;
+    const a = Math.atan2(c.x, c.z - P.hcz), A = Math.abs(a);
+    if (shell) {
+      // the comb lines are 'longitudes' round an axis through the nape, tipped forward: on the sides they run back and a
+      // little down, at the back they close in on the nape from both sides
+      const Y = Math.max(0.002, c.y - yAx - 0.2 * (c.z - P.hcz));
+      g = Math.atan2(Math.abs(c.x), Y) * 8.5;
+      root = A < 1.5 ? 1 - (c.y - hem(a)) / (0.014 * u) : 0;
+    } else {
+      g = Math.atan2(c.x, c.y - yQ) * 6; // along the bill, curling under at its lip
+      root = 1 - (c.y - P.hairY + 0.008 * u - 0.5 * Math.max(0, c.z - zf)) / (0.011 * u); // (a band along the hairline under the lip)
+    }
+    const l0 = Math.floor(g);
+    g += 0.22 * Math.sin(c.z * 60 / u + l0 * 1.9) + 0.1 * Math.sin(c.y * 31 / u + l0 * 0.7); // (each line wavers a little)
+    const lock = Math.floor(g), q = g - lock;
+    const L = Math.min(1, Math.max(quiff ? 0.4 : 0, 0.55 + 0.32 * c.ny + 0.18 * c.nz + 0.1 * c.nx)); // (light bounces up under the quiff)
+    let k = 0.8 + 0.25 * Math.sin(Math.PI * q) + (h2(lock, 5, 77) - 0.5) * 0.16;
+    if (q < 0.2) k *= 0.6; else if (q > 0.9) k *= 0.85; // the comb's groove, the next ridge's edge
+    k = step(k * (0.55 + 0.6 * L), 10);
+    const rk = root + (h2(lock, 9, 78) - 0.5) * 0.35; // (the regrowth line is uneven, lock to lock)
+    const base = rk > 0.72 ? mixT(ROOT, dark, 0.4) : rk > 0.38 ? mixT(col, ROOT, 0.38) : null;
+    const cc = base ? mixT(mixT(base, [16, 12, 16], 0.5), base, Math.min(1.3, k * 1.15))
+      : k < 0.62 ? mixT(dark, shadow, Math.max(0, (k - 0.35) / 0.27)) : k < 0.9 ? mixT(shadow, col, (k - 0.62) / 0.28) : mixT(col, mixT(col, hi, 0.25), Math.min(1, (k - 0.9) / 0.35));
+    o[0] = cc[0]; o[1] = cc[1]; o[2] = cc[2];
+    // pomade: a broken sheen band on the ridges where the hair turns to the light
+    const b = Math.exp(-((c.ny - 0.5) ** 2) / 0.065) * (0.55 + 0.45 * Math.max(0, c.nz + 0.4)) * (q > 0.3 && q < 0.85 ? 1.4 : 0.4);
+    if (b > 0.5 && !base) over(o, shine, b > 0.9 ? 0.7 : 0.4);
+    // the ducktail seam down the back
+    if (shell && c.z < P.hcz - 0.03 * u && Math.abs(c.x) < c.px * 0.9) over(o, [30, 20, 18], 0.6);
+    return true;
+  });
+}
+
 /** The coat opened over the sarashi, the coat skirts, the scar; the back embroidery once the pixel font is in. */
 export function tetsuPaint(h) {
   const P = h.P, H = P.H, spec = h.spec, col = spec.top.col, skin = spec.skin;
-  const yN = P.neckBase, hem = P.hipY + 0.004 * H, bandTop = P.bustY - 0.035 * H, waist = hem + 0.022 * H;
+  const yN = P.neckBase, hem = P.hipY + 0.004 * H, bandTop = P.bustY - 0.014 * H, waist = hem + 0.022 * H;
   const open = (y) => 0.036 * H + Math.max(0, y - (yN - 0.1 * H)) * 0.32; // the opening's half width (a V at the collar)
   retouch(h, (c, o) => {
     const ax = Math.abs(c.x), fr = c.nz > 0.42;
@@ -56,18 +158,9 @@ export function tetsuPaint(h) {
         if (c.y < waist) { // the bontan's high waistband
           shadeInto(o, spec.bottom.col, bodyK(c, P) * cloth(c, 0.06));
           if (Math.abs(c.y - waist) < c.px) over(o, INK, 0.4);
-        } else if (c.y < bandTop) { // the sarashi: a cotton band wound round and round, each turn's edge a soft line
-          const turn = (c.y - waist + c.x * 0.06) / (0.024 * H), f = turn - Math.floor(turn);
-          shadeInto(o, SARASHI, bodyK(c, P) * cloth(c, 0.05) * (0.9 + 0.1 * Math.sin(f * Math.PI)) * (1 - 0.1 * (ax / w) ** 2));
-          if (f < 0.07) over(o, [150, 140, 128], 0.45);
-          if (h2(c.i >> 1, c.j >> 1, 31) > 0.94) over(o, [190, 180, 160], 0.3); // a little grime
-          if (Math.abs(c.y - bandTop) < c.px * 0.8) over(o, INK, 0.3);
-        } else { // bare chest: the breastbone and the pecs' lower line
-          shadeInto(o, skin, bodyK(c, P) * (1 + (h2(c.i, c.j, 21) - 0.5) * 0.035), 0.25);
-          if (ax < 0.004 * H && c.y < yN - 0.04 * H) over(o, [150, 80, 66], 0.16);
-          const pec = bandTop + 0.03 * H + ax * 0.12;
-          if (Math.abs(c.y - pec) < 0.006 * H && ax > 0.01 * H) over(o, [150, 80, 66], 0.18 * (1 - Math.abs(c.y - pec) / (0.006 * H)));
-        }
+        } else if (c.y < bandTop) { // the sarashi: a cotton band wound round and round from the ribs down
+          sarashi(c, o, P, waist, bandTop, w, ax);
+        } else chest(c, o, P, skin, yN, bandTop, w, ax); // the bare chest
         return true;
       }
       if (ax < w + 0.007 * H) { // the open edge: gold piping, the lining's shadow just inside
@@ -96,6 +189,7 @@ export function tetsuPaint(h) {
     if (c.rt < c.px * 1.2) over(o, INK, 0.2);
     return true;
   });
+  combHair(h);
   // a stitched scar from under his right eye down across the cheek
   const L = h.face.L, s = h.face.s;
   // (through the left brow and down the cheek: the ends show above and below the shades)

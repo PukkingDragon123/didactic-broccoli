@@ -6068,7 +6068,7 @@
    "src": "art/lowpix/world/made/rw_hut.glb",
    "h": 2.75,
    "ppm": 180,
-   "tris": 1500,
+   "tris": 4200,
    "cap": 1024,
    "name": "Prefab site hut (our own model, hand-painted)"
   },

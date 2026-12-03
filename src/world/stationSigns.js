@@ -8,13 +8,56 @@
 //   lineMap / stationName / platformName / roadworksNotice / roadClosed / kaikanFascia(owned) / kaikanBlade(owned)
 //   kaikanBillboard(owned) / windowPaper(kind) / doorPaper(owned) / kioskSign / kissaSign / pharmacySign / taxiSign /
 //   busTimetable / carParkSign      (each draws into a canvas; call redrawSigns() after a state change)
+// Type: capital titles in GG Display (src/gfx/ggd.js, our own hand-pixelled face), everything else (kana, kanji and the
+// small Latin lines) in DotGothic16 at its native 16 px grid or whole multiples: square-cut pixel type like a real
+// enamel sign's, never a serif or brush face.
 import * as THREE from 'three';
-import { drawPx, textWPx, PX_CAP } from '../gfx/pixfont.js';
+import { drawGgd, ggdWidth, ggdHas, GGD_CAP } from '../gfx/ggd.js';
+import { printImage, printRegions } from '../gfx/printAtlas.js';
+
+const PX_CAP = 11, DG_BASE = 14;
+const DG = '16px "DotGothic16", "Pixelify Sans"';
+const dgCache = new Map(), dgTried = new Set();
+let dgCv = null, dgCx = null, dgWant = '', dgT = 0;
+/** One DotGothic16 glyph rasterised at 16 px and thresholded (hard pixel edges); missing subsets are fetched, then every sign redraws. */
+function dgGlyph(ch) {
+  let gl = dgCache.get(ch);
+  if (gl) return gl;
+  if (typeof document === 'undefined') return { w: 8, px: [] };
+  if (!dgCv) { dgCv = document.createElement('canvas'); dgCv.width = dgCv.height = 48; dgCx = dgCv.getContext('2d', { willReadFrequently: true }); }
+  const ok = document.fonts?.check?.(DG, ch) !== false;
+  if (!ok && !dgTried.has(ch)) {
+    dgTried.add(ch); dgWant += ch;
+    if (!dgT) dgT = setTimeout(() => { const w = dgWant; dgWant = ''; dgT = 0; document.fonts.load(DG, w).then(() => { for (const r of LIVE) r(); }).catch(() => {}); }, 0);
+  }
+  dgCx.clearRect(0, 0, 48, 48); dgCx.font = DG; dgCx.textBaseline = 'alphabetic'; dgCx.fillStyle = '#fff';
+  dgCx.fillText(ch, 4, 4 + DG_BASE);
+  const d = dgCx.getImageData(0, 0, 48, 48).data, px = [];
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (d[(y * 48 + x) * 4 + 3] > 110) px.push([x - 4, y - 4 - (DG_BASE - PX_CAP)]);
+  gl = { w: Math.round(dgCx.measureText(ch).width), px };
+  if (ok) dgCache.set(ch, gl);
+  return gl;
+}
+const dgWidth = (str, s = 1) => { let w = 0; for (const ch of String(str)) w += dgGlyph(ch).w * s; return w; };
+function dgDraw(g, str, x, y, s, col, align) {
+  const w = dgWidth(str, s);
+  let xx = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x);
+  const yy = Math.round(y);
+  g.save(); g.fillStyle = col;
+  for (const ch of String(str)) { const gl = dgGlyph(ch); for (const [gx, gy] of gl.px) g.fillRect(xx + gx * s, yy + gy * s, s, s); xx += gl.w * s; }
+  g.restore();
+  return { w, h: PX_CAP * s, s };
+}
+/** A title in capitals gets GG Display (its 16 px caps at the nearest whole multiple to the line's size). */
+const isTitle = (str, s) => s >= 2 && ggdHas(str) && /[A-Z0-9]/.test(str) && !/[a-z]/.test(str);
+const ggS = (s) => Math.max(1, Math.round(s * PX_CAP / GGD_CAP));
+/** Width in px of a line as txt() would set it. */
+function textWPx(str, s = 1) { return isTitle(str, s) ? ggdWidth(str, ggS(s)) : dgWidth(str, s); }
 
 const LIVE = new Set();
 let fontsIn = false;
 if (typeof document !== 'undefined' && document.fonts) {
-  Promise.all(['16px "Alagard"', '16px "DotGothic16"'].map((f) => document.fonts.load(f, '杜王駅前ガチャ会館工事中ご迷惑をおかけします売物件テナント募集喫茶薬局売店のりば時刻表 ABC').catch(() => null)))
+  Promise.all(['16px "DotGothic16"'].map((f) => document.fonts.load(f, '杜王駅前ガチャ会館工事中ご迷惑をおかけします売物件テナント募集喫茶薬局売店のりば時刻表 ABC').catch(() => null)))
     .then(() => { fontsIn = true; for (const r of LIVE) r(); }).catch(() => {});
 }
 /** Redraw every live sign (fonts arrived, or a state changed). */
@@ -77,9 +120,18 @@ function weather(g, W, H, seed, amt = 1) {
 }
 /** Pixel text with a hard 1-texel drop shadow (down-right), at whole multiples s of the font's grid. */
 function txt(g, str, x, y, { s = 1, col = '#1a1420', sh = null, align = 'left', max = 0 } = {}) {
-  if (sh) drawPx(g, str, x + s, y + s, { s, col: sh, align, max });
-  return drawPx(g, str, x, y, { s, col, align, max });
+  if (max) while (s > 1 && textWPx(str, s) > max) s--;
+  if (isTitle(str, s)) {
+    const k = ggS(s), yy = Math.round(y + (PX_CAP * s - GGD_CAP * k) / 2); // (centred on the line's cap band)
+    if (sh) drawGgd(g, str, x + k, yy + k, { s: k, col: sh, align });
+    const r = drawGgd(g, str, x, yy, { s: k, col, align });
+    return { w: r.w, h: r.h, s };
+  }
+  if (sh) dgDraw(g, str, x + s, y + s, s, sh, align);
+  return dgDraw(g, str, x, y, s, col, align);
 }
+/** Sign type for other canvases (the kiosk's magazine covers): GG Display for capitals, DotGothic16 otherwise. */
+export const drawSignText = (g, str, x, y, o = {}) => txt(g, str, x, y, { s: 1, ...o });
 /** Vertical type: one character a row, centred on x. */
 function vtxt(g, str, x, y, { s = 1, col = '#1a1420', sh = null, step = 16 } = {}) {
   let yy = y;
@@ -138,8 +190,8 @@ export function platformName(o = {}) {
     txt(g, '杜王', W / 2, 40, { s: 2, col: '#1a1a1a', align: 'center' });
     rect(g, 1, H - 30, W - 2, 12, '#2f7a54'); rect(g, 1, H - 30, W - 2, 1, '#5aa67c');
     txt(g, 'MORIO', W / 2, H - 15, { s: 1, col: '#1a1a1a', align: 'center' });
-    txt(g, '◀ 北杜王', 8, H - 28, { s: 1, col: '#ffffff' });
-    txt(g, '上山 ▶', W - 8, H - 28, { s: 1, col: '#ffffff', align: 'right' });
+    txt(g, '← 北杜王', 8, H - 28, { s: 1, col: '#ffffff' });
+    txt(g, '上山 →', W - 8, H - 28, { s: 1, col: '#ffffff', align: 'right' });
   }, { glow: [0, 0.8], name: 'stn_platform_name', ...o });
 }
 
@@ -207,11 +259,22 @@ export function kaikanFascia(state, o = {}) {
       rect(g, 1, 1, W - 2, 8, '#c8302a'); rect(g, 1, H - 9, W - 2, 8, '#c8302a');
       txt(g, 'GACHA KAIKAN', W * 0.36, 26, { s: 4, col: '#c8302a', sh: '#5a1610', align: 'center' });
       txt(g, 'ガチャ会館', W * 0.78, 22, { s: 3, col: '#2a1810', align: 'center' });
-      txt(g, 'capsule toys  ·  4 floors  ·  open 9-21', W * 0.78, 64, { s: 1, col: '#7a3a2a', align: 'center' });
+      txt(g, 'capsule toys ・ 4 floors ・ open 9-21', W * 0.78, 64, { s: 1, col: '#7a3a2a', align: 'center' });
     } else {
-      // the old fascia painted over in grey, the agent's banner tied across it
-      board(g, W, H, { bg: '#b8b4aa', rim: '#3a3a36', seed: 92, wear: 1.4 });
-      const bx = Math.round(W * 0.18), bw = Math.round(W * 0.64);
+      // the old fascia, sun-bleached: GACHA KAIKAN still on it (two letters fallen off, their ghosts left), the agent's
+      // banner tied across the left half
+      board(g, W, H, { bg: '#e2d8c0', rim: '#3a2a20', lip: '#efe6d2', seed: 92, wear: 1.6 });
+      rect(g, 1, 1, W - 2, 8, '#b07060'); rect(g, 1, H - 9, W - 2, 8, '#b07060');
+      const ox = Math.round(W * 0.73), name = 'GACHA KAIKAN', k = 3, nw = ggdWidth(name, k);
+      let lx = Math.round(ox - nw / 2);
+      for (const [i, ch] of [...name].entries()) {
+        const gone = i === 3 || i === 9; // (the second A and the second A of KAIKAN)
+        if (ch !== ' ') drawGgd(g, ch, lx, 22, { s: k, col: gone ? '#d4c8ae' : '#b0584a' });
+        if (!gone && ch !== ' ') drawGgd(g, ch, lx, 22, { s: k, col: 'rgba(240,232,214,0.28)' }); // (faded)
+        lx += ggdWidth(ch, k) + 2 * k;
+      }
+      txt(g, 'ガチャ会館', ox, 74, { s: 1, col: '#8a5a4a', align: 'center' });
+      const bx = Math.round(W * 0.04), bw = Math.round(W * 0.46);
       rect(g, bx - 2, 10, bw + 4, H - 20, '#1a1a1a');
       rect(g, bx, 12, bw, H - 24, '#f4f0e4');
       rect(g, bx, 12, bw, 10, '#d8402a');
@@ -319,6 +382,139 @@ export function carParkSign(o = {}) {
     txt(g, '駅前駐車場', W / 2, H - 52, { s: 1, col: '#ffffff', align: 'center' });
     txt(g, '¥100 / 30 min', W / 2, H - 30, { s: 1, col: '#d6e6f6', align: 'center' });
   }, { glow: [0, 0.6], name: 'stn_carpark', ...o });
+}
+
+/** 改札口 over the wickets inside the hall: white enamel, a green band, hung from the ceiling. */
+export function kaisatsuSign(o = {}) {
+  return signPlane(1.7, 0.34, 192, (g, W, H) => {
+    board(g, W, H, { bg: '#f2f0e8', lip: '#ffffff', seed: 141, wear: 0.5, bolts: false });
+    rect(g, 1, H - 12, W - 2, 10, '#2f7a54'); rect(g, 1, H - 12, W - 2, 1, '#5aa67c');
+    txt(g, '改札口', 18, 14, { s: 2, col: '#1a1a1a' });
+    txt(g, 'TO THE TRAINS', W - 18, 18, { s: 2, col: '#1a1a1a', align: 'right' });
+    txt(g, '→', W / 2 + 8, 14, { s: 2, col: '#2f7a54', align: 'center' });
+  }, { glow: [0.15, 0.8], name: 'stn_kaisatsu', ...o });
+}
+/** The phone box's lit band: 公衆電話 / TELEPHONE. */
+export function phoneSign(o = {}) {
+  return signPlane(0.98, 0.28, 256, (g, W, H) => {
+    board(g, W, H, { bg: '#f4f0e2', rim: '#2a3a2a', seed: 151, wear: 0.5, bolts: false });
+    rect(g, 1, 1, 10, H - 2, '#3a8a5a'); rect(g, W - 11, 1, 10, H - 2, '#3a8a5a');
+    txt(g, '公衆電話', W / 2, 10, { s: 2, col: '#1d5a35', align: 'center' });
+    txt(g, 'TELEPHONE', W / 2, 46, { s: 1, col: '#1a1a1a', align: 'center' });
+  }, { glow: [0.1, 0.9], name: 'stn_phone', ...o });
+}
+/** A shophouse fascia: a name in kanji and in English on painted tin (colours per shop). */
+export function shopFascia(w, jp, en, sub, { bg = '#e8e0cc', ink = '#2a1c14', band = '#7a2a1e', seed = 161 } = {}, o = {}) {
+  return signPlane(w, 0.62, 96, (g, W, H) => {
+    board(g, W, H, { bg, rim: '#20160e', seed, wear: 1.2 });
+    rect(g, 1, H - 7, W - 2, 6, band);
+    txt(g, jp, W * 0.28, 12, { s: 3, col: ink, align: 'center' });
+    txt(g, en, W * 0.7, 14, { s: 2, col: ink, align: 'center' });
+    if (sub) txt(g, sub, W * 0.7, 38, { s: 1, col: band, align: 'center' });
+  }, { name: 'stn_shopfascia', ...o });
+}
+/** The Kaikan's floor guide on the lobby wall (館内案内): what's on each floor, or empty slots while it's for sale. */
+export const KAIKAN_FLOORS = [['4F', 'RARE & RETRO', 'レトロ・限定'], ['3F', 'COLLECTORS', 'コレクター'], ['2F', 'ANIME & GAMES', 'アニメ・ゲーム'], ['1F', 'NEW SERIES', '新作ガチャ']];
+export function floorGuide(state, o = {}) {
+  return signPlane(0.5, 0.86, 320, (g, W, H) => {
+    board(g, W, H, { bg: '#1c2430', rim: '#0a0e14', lip: '#3a4a5c', seed: 171, wear: 0.4 });
+    txt(g, '館内案内', W / 2, 10, { s: 1, col: '#f2ead8', align: 'center' });
+    txt(g, 'FLOOR GUIDE', W / 2, 30, { s: 1, col: '#f2b13a', align: 'center' });
+    rect(g, 8, 48, W - 16, 1, '#5a6a7c');
+    KAIKAN_FLOORS.forEach(([f, en, jp], i) => {
+      const y = 58 + i * 52;
+      rect(g, 8, y, 30, 40, state.owned ? '#c8302a' : '#3a4250');
+      txt(g, f, 23, y + 14, { s: 1, col: '#ffffff', align: 'center' });
+      rect(g, 44, y, W - 52, 40, state.owned ? '#f2ead8' : '#2a323e');
+      if (state.owned) { txt(g, jp, 50, y + 4, { s: 1, col: '#1a1a1a' }); txt(g, en, 50, y + 22, { s: 1, col: '#7a2a1e' }); }
+      else txt(g, '空', W / 2 + 18, y + 14, { s: 1, col: '#5a6474', align: 'center' });
+    });
+    txt(g, state.owned ? 'ガチャ会館' : 'テナント募集', W / 2, H - 26, { s: 1, col: state.owned ? '#f2b13a' : '#d8402a', align: 'center' });
+  }, { glow: [0.1, state.owned ? 0.8 : 0], name: 'kaikan_guide', ...o });
+}
+
+/** The site office's name board over its door: 大久保組 現場事務所 / OKUBO CONSTRUCTION. */
+export function hutBoard(o = {}) {
+  return signPlane(1.3, 0.3, 256, (g, W, H) => {
+    board(g, W, H, { bg: '#f2efe6', rim: '#1a2a4a', lip: '#ffffff', seed: 181, wear: 0.9 });
+    rect(g, 1, 1, 8, H - 2, '#2a4a8a');
+    txt(g, '大久保組', 20, 10, { s: 2, col: '#1a2a4a' });
+    txt(g, '現場事務所', 20, 46, { s: 1, col: '#3a3a3a' });
+    txt(g, 'OKUBO', W - 14, 10, { s: 2, col: '#2a4a8a', align: 'right' });
+    txt(g, 'CONSTRUCTION', W - 14, 46, { s: 1, col: '#1a2a4a', align: 'right' });
+  }, { name: 'rw_hut_board', ...o });
+}
+/** The works schedule on the hut wall (工程表): a whiteboard grid of weeks, a bar per job, magnets, a marker line. */
+export function scheduleBoard(o = {}) {
+  return signPlane(0.9, 0.6, 320, (g, W, H) => {
+    rect(g, 0, 0, W, H, '#8a8c8e'); rect(g, 3, 3, W - 6, H - 6, '#f4f4f0');
+    txt(g, '工程表', 12, 10, { s: 1, col: '#1a1a1a' });
+    txt(g, 'WATER MAIN, STATION RD.', W - 12, 10, { s: 1, col: '#2a4a8a', align: 'right' });
+    const x0 = 92, y0 = 46, cw = (W - x0 - 12) / 8, rh = 22;
+    for (let k = 0; k <= 8; k++) rect(g, x0 + k * cw, y0, 1, rh * 5, '#c8c8c4');
+    for (let k = 0; k < 8; k++) txt(g, String(k + 1), x0 + k * cw + cw / 2, y0 - 14, { s: 1, col: '#6a6a6a', align: 'center' });
+    const jobs = [['掘削', 0, 3, '#c8302a'], ['配管', 2, 5, '#2a5aa8'], ['埋戻し', 4, 6, '#2f7a54'], ['舗装', 6, 7, '#1a1a1a'], ['片付け', 7, 8, '#e8a020']];
+    jobs.forEach(([j, a, b, c], i) => {
+      const y = y0 + i * rh;
+      rect(g, 8, y + rh - 1, W - 20, 1, '#dcdcd8');
+      txt(g, j, 12, y + 5, { s: 1, col: '#1a1a1a' });
+      rect(g, x0 + a * cw + 2, y + 7, (b - a) * cw - 4, 8, c);
+    });
+    rect(g, Math.round(x0 + 2.4 * cw), y0 - 4, 2, rh * 5 + 8, '#d8402a'); // (today)
+    for (const [x, c] of [[24, '#d8402a'], [44, '#2a5aa8'], [64, '#e8a020']]) { rect(g, x, H - 24, 10, 10, c); rect(g, x + 2, H - 22, 3, 3, '#ffffff'); }
+    rect(g, 3, H - 9, W - 6, 5, '#b8bab8'); // the pen tray
+    rect(g, 140, H - 12, 34, 3, '#1a1a1a'); rect(g, 174, H - 12, 6, 3, '#c8302a'); // a marker in it
+  }, { name: 'rw_schedule', rough: 0.3, ...o });
+}
+/** The hut's wall calendar: a real photograph (cherry blossom, off the shop calendar's sheet), August's grid in pixel type. */
+export function wallCalendar(o = {}) {
+  const m = signPlane(0.3, 0.45, 640, (g, W, H) => {
+    rect(g, 0, 0, W, H, '#f2ece0');
+    const img = printImage('misc'), r = printRegions('misc')['shop:calendar'];
+    const ph = Math.round(H * 0.46);
+    if (img && r) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(img, r[0] + 8, r[1] + 8, 240, 182, 4, 4, W - 8, ph - 4); g.imageSmoothingEnabled = false; }
+    else rect(g, 4, 4, W - 8, ph - 4, '#c8b8b0');
+    txt(g, '8', 10, ph + 8, { s: 3, col: '#c8302a' });
+    txt(g, '昭和61年', W - 8, ph + 10, { s: 1, col: '#3a3a3a', align: 'right' });
+    txt(g, 'AUGUST', W - 8, ph + 26, { s: 1, col: '#3a3a3a', align: 'right' });
+    const gx = 6, gy = ph + 48, cw = (W - 12) / 7;
+    [...'日月火水木金土'].forEach((d, c) => txt(g, d, gx + c * cw + cw / 2, gy - 2, { s: 1, col: c === 0 ? '#c8302a' : '#6a6a6a', align: 'center' }));
+    rect(g, gx, gy + 14, W - 12, 1, '#c8c0b0');
+    let d = 1 - 5; // (the 1st on a Friday)
+    for (let rr = 0; rr < 6; rr++) for (let c = 0; c < 7; c++, d++) {
+      if (d < 1 || d > 31) continue;
+      txt(g, String(d), gx + c * cw + cw / 2, gy + 18 + rr * 14, { s: 1, col: c === 0 ? '#c8302a' : '#2a2a2a', align: 'center' });
+    }
+  }, { name: 'rw_calendar', rough: 0.8, ...o });
+  return m;
+}
+
+/** The excavator maker's decal (an original maker: つばめ建機 TSUBAME, model TS-25): black vinyl on the engine cover, scuffed through to the orange. */
+export function excavatorDecal(o = {}) {
+  return signPlane(0.64, 0.2, 256, (g, W, H) => {
+    rect(g, 0, 0, W, H, '#1c1a18'); rect(g, 0, 0, W, 1, '#34302a');
+    drawGgd(g, 'TSUBAME', 6, 4, { s: 1, col: '#f2ead8' });
+    // a red swallow's tail under the name, forked at the end
+    rect(g, 6, 24, W - 22, 3, '#c8302a');
+    for (let i = 0; i < 8; i++) { rect(g, W - 16 + i, 24 - (i >> 1), 2, 1, '#c8302a'); rect(g, W - 16 + i, 26 + (i >> 1), 2, 1, '#c8302a'); }
+    txt(g, 'つばめ建機', 6, 33, { s: 1, col: '#f2ead8' });
+    txt(g, 'TS-25', W - 8, 33, { s: 1, col: '#f2b13a', align: 'right' });
+    // scuffs: the orange showing through, a few lighter scratches
+    const r = rng(131);
+    for (let i = 0; i < 26; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * H); rect(g, x, y, 1 + Math.floor(r() * 3), 1, r() < 0.6 ? '#c8642a' : '#5a5650'); }
+    for (const [x, y] of [[0, 0], [W - 3, 0], [0, H - 2], [W - 4, H - 2]]) rect(g, x, y, 3, 2, '#c8642a');
+  }, { name: 'exc_decal', rough: 0.45, ...o });
+}
+/** Its model plate further back on the flank (over the old maker's number): TS25 in orange on black vinyl, 2.5t. */
+export function excavatorPlate(o = {}) {
+  return signPlane(0.3, 0.16, 256, (g, W, H) => {
+    rect(g, 0, 0, W, H, '#1c1a18'); rect(g, 0, 0, W, 1, '#34302a');
+    drawGgd(g, 'TS25', 5, 5, { s: 1, col: '#f2b13a' });
+    txt(g, '2.5t', 5, 25, { s: 1, col: '#f2ead8' });
+    const r = rng(173);
+    for (let i = 0; i < 12; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * H); rect(g, x, y, 1 + Math.floor(r() * 2), 1, r() < 0.6 ? '#c8642a' : '#5a5650'); }
+    for (const [x, y] of [[0, H - 2], [W - 3, 0]]) rect(g, x, y, 3, 2, '#c8642a');
+  }, { name: 'exc_plate', rough: 0.45, ...o });
 }
 
 export const _test = { PX_CAP };

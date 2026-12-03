@@ -102,7 +102,7 @@ export class Ambient {
     this.sys = sys;
     this.t = 0;
     this.chkT = 2;
-    this.cool = { remark: 6, weather: 25, shop: 15, favour: 50, follow: 20, event: 0, aside: 20 };
+    this.cool = { remark: 6, weather: 25, shop: 15, favour: 50, follow: 20, event: 0, aside: 20, pace: 12 };
     this.followers = [];
     this.favour = null;
     // outT / nearT: real seconds out on the lane / with somebody within 8 m (soak rates)
@@ -212,6 +212,9 @@ export class Ambient {
       if (kids.length && Math.random() < 0.6 * k) this.startFollow(pick(kids));
       this.cool.follow = rnd(8, 14) / k;
     }
+    // the unprompted lines below share one gap (about one every 40-60 s with people near, at Normal), so they never
+    // bunch up on top of the street's own hellos
+    if (this.cool.pace > 0) return;
     // a few words in passing about the shop, your grandfather, the lane
     if (!spoke && this.cool.aside <= 0) {
       const cand = L0.filter((p) => (p.state === 'stroll' || p.state === 'errand') && !p.encAside && this.facing(p, 3.8));
@@ -232,17 +235,18 @@ export class Ambient {
     }
     // the shop, seen from the lane in front of it
     if (!spoke && this.cool.shop <= 0 && Math.abs(pl.x) < 9 && pl.z < 11) {
-      this.cool.shop = rnd(30, 60) / k;
+      this.cool.shop = 4; // (nobody to say it: look again in a few seconds)
       const s = this.shopKind();
       const cand = s && L0.filter((p) => Math.abs(p.h.root.position.x) < 6 && p.h.root.position.z > 5.6 && p.h.root.position.z < 9.5 && this.facing(p, 7));
-      if (cand?.length && Math.random() < 0.6) { const p = pick(cand), lines = L(SHOP[s], p); if (lines && this.say(p, this.fresh(lines))) { spoke = true; this.stats.shop++; } }
+      if (cand?.length && Math.random() < 0.6) { const p = pick(cand), lines = L(SHOP[s], p); if (lines && this.say(p, this.fresh(lines))) { spoke = true; this.stats.shop++; this.cool.shop = rnd(30, 60) / k; } }
     }
     // a favour
-    if (this.cool.favour <= 0 && !this.favour && !g.talk?.quickList?.length) {
-      this.cool.favour = rnd(90, 160) / k;
+    if (!spoke && this.cool.favour <= 0 && !this.favour && !g.talk?.quickList?.length) {
+      this.cool.favour = 4; // (nobody about who could ask: look again in a few seconds)
       const cand = L0.filter((p) => p.state === 'stroll' && !p.mate && !p.encFavour && groupOf(p) !== 'kid' && this.facing(p, 9) && Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) > 2.5);
-      if (cand.length && Math.random() < 0.7) this.askFavour(pick(cand));
+      if (cand.length && Math.random() < 0.7 && this.askFavour(pick(cand))) { this.cool.favour = rnd(100, 170) / k; spoke = true; }
     }
+    if (spoke) this.cool.pace = rnd(26, 40) / k;
   }
 
   weatherKind() {
@@ -318,7 +322,7 @@ export class Ambient {
     const day = this.game.clock?.day ?? 1;
     if (this.favDay !== day) { this.favDay = day; this.favUsed = new Set(); }
     const free = FAVOURS.map((f, i) => i).filter((i) => !this.favUsed.has(i));
-    if (!free.length) return;
+    if (!free.length) return false;
     const fi = pick(free);
     this.favUsed.add(fi);
     const [line, answers, thanks] = FAVOURS[fi](this.game);
@@ -332,6 +336,7 @@ export class Ambient {
     this.game.pedestrians.say(p.h, hail, 2.4);
     this.favour = { p, line, answers, thanks, t: 0, asked: false };
     this.stats.favours++;
+    return true;
   }
   tickFavour(dt) {
     const F = this.favour;

@@ -378,21 +378,21 @@ if (show === 'hands') {
 
 if (show === 'cast') {
   // the special NPCs with their modelled extras: lane regulars (src/npc/looks.js) and staff kinds (src/staff/looks.js)
-  //   &ids=rohan,josuke,okuyasu,kuromaru,yabuki,gomuzo &kinds=kappa,tanuki,ghost,ninja,robokid &zoom=upper &yaw=0.5
+  //   &ids=rohan,josuke,okuyasu,kuromaru,yabuki,gomuzo &kinds=kappa,tanuki,ghost,ninja,robokid &zoom=upper &yaw=0.5 (&angs=0,1.57)
   const { createCharacter } = await import('../npc/looks.js');
   const { buildPerson } = await import('../staff/looks.js');
   const BASE = { kappa: 'kappa', tanuki: 'tanuki', ghost: 'yurei', ninja: 'ninja', robokid: 'schoolboy' };
   const ids = (Q.get('ids') ?? 'rohan,josuke,okuyasu,kuromaru,yabuki,gomuzo').split(',').filter(Boolean);
   const kinds = (Q.get('kinds') ?? 'kappa,tanuki,ghost,ninja,robokid').split(',').filter(Boolean);
-  const w = num('w', 200), h = num('h', 300);
-  grid.style.gridTemplateColumns = `repeat(${num('cols', ids.length + kinds.length)}, ${w}px)`;
+  const w = num('w', 200), h = num('h', 300), angs = Q.get('angs') ? Q.get('angs').split(',').map(Number) : [num('yaw', 0.5)]; // (&angs=0,1.57: each from several sides)
+  grid.style.gridTemplateColumns = `repeat(${num('cols', (ids.length + kinds.length) * angs.length)}, ${w}px)`;
   let i = 0;
   const show1 = (hm, label) => {
     place(hm, i++ * 3);
     hm.finishPaint?.();
     for (const k of ['bino', 'meat']) if (hm.npcProps?.[k]) hm.npcProps[k].visible = true;
     settle(hm, 1.5);
-    tile(w, h, label, '', () => { only([hm]); frameBody(hm, num('yaw', 0.5), 0.05); });
+    for (const a of angs) tile(w, h, label, angs.length > 1 ? `yaw ${a}` : '', () => { only([hm]); frameBody(hm, a, 0.05); });
   };
   for (const id of ids) show1(createCharacter(id, { seed: 7 }), id);
   for (const k of kinds) show1(buildPerson({ base: BASE[k], seed: 11, kind: k, o: {} }, { lazy: false }), k);

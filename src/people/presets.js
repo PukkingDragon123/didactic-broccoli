@@ -503,7 +503,7 @@ Object.assign(BUILD, {
   tetsu: () => ({
     sex: 'm', age: 'teen', H: 1.8, build: 1.06,
     skin: SKIN.warm,
-    hair: { style: 'pompadour', col: [204, 156, 78], hi: [248, 222, 158], volume: 1.32 },
+    hair: { style: 'pompadour', regent: true, col: [176, 126, 64], hi: [238, 204, 136] }, // (a home-bleached brown-blond, dark roots growing out)
     face: { iris: hex(IRIS.dbrown), lid: 'mono', tilt: 0.2, eyeW: 0.9, eyeH: 0.74, browW: 0.55, browArch: 0.9, lipFull: 0.85, stubble: 0.05 },
     top: { kind: 'gakuran', col: [52, 30, 72] },
     bottom: { kind: 'slacks', col: [24, 22, 28], belt: [20, 18, 18], noCrease: true, wide: true },

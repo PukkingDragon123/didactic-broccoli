@@ -3682,3 +3682,21 @@ Names, phone numbers and text are the game's own.
 The shop signs (`img/print/signs.webp`, `tools/bake-signs.py`: Mikawa-ya, the tobacco shop, the warehouse, Sakura
 Heights, Ramen Yamada) are set in the same pixel fonts on ambientCG CC0 surface scans (Planks012, Wood051, Paper004,
 SurfaceImperfections003, credited above); the two bowls on Ramen Yamada's board are its Open Images photos credited above.
+
+## Nature kit (trees, grass, ground and water; `src/nature/`, `public/textures/nature/`)
+
+Ported from the owner's game Hoot Hollow (its BUSHED-derived nature kit), with its upstream credits repeated here.
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| `textures/nature/leaves.webp` (the leaf-card atlas: Hoot Hollow's 16 cells plus keyaki, sakura, kaki and black pine in four seasons) | painted leaf by leaf in code: Hoot Hollow's leaf painter, extended in `tools/nature/leaves.mjs` | Hoot Hollow / Gacha Garage (original) | project's own |
+| `textures/nature/moss.webp` (the lawn and moss) | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | CC0 1.0 |
+| `textures/nature/forest_floor.webp` (fallen leaves) | [Forest Ground 04](https://polyhaven.com/a/forest_ground_04) | Rob Tuytel, Rico Cilliers | CC0 1.0 |
+| `textures/nature/earth.webp` (bare earth by the paths) | [Dirt Floor](https://polyhaven.com/a/dirt_floor) | eye-candy.xyz | CC0 1.0 |
+| `textures/nature/veg_atlas.webp` (ferns) | [Fern 02](https://polyhaven.com/a/fern_02) | Rob Tuytel, Rico Cilliers | CC0 1.0 |
+| `textures/nature/veg_atlas.webp` (juniper sprigs) | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) twig maps | Rob Tuytel, Rico Cilliers | CC0 1.0 |
+| `textures/nature/veg_atlas.webp` (shrub leaves) | [Shrub 03](https://polyhaven.com/a/shrub_03), [Shrub 04](https://polyhaven.com/a/shrub_04) | Rico Cilliers | CC0 1.0 |
+| `textures/nature/veg_atlas.webp` (grasses, litter) | BUSHED `tools/forest/veg.py` (procedural / hand-painted) | BUSHED | owner's project |
+| the grass-blade atlas (`src/nature/grassAtlas.js`, painted at load) | after Moleforge's grass atlas (`curly-enigma`) | the owner's project | project's own |
+
+The leaf-card, grass, ground and water shaders follow Hoot Hollow's (`src/world/bushed/`, `src/world/terrain.ts` there).

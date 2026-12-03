@@ -37,6 +37,7 @@ import { crowdOf } from '../people/crowd.js';
 import { getItem } from '../data/series/index.js';
 import * as SG from './stationSigns.js';
 import { hdMap } from '../gfx/hdtex.js';
+import { buildExcavator } from './excavator.js';
 
 const PI = Math.PI;
 const V = (x, z, y = 0) => new THREE.Vector3(x, y, z);
@@ -210,8 +211,8 @@ const BREAKER = V(49.46, 7.3);
 const OK_SPOTS = [[49.0, 12.2, -PI / 2], [46.4, 6.42, 0], [50.9, 11.35, PI]]; // Okubo's rounds
 // seats round the crate table in the yard: [x, z, facing, approach x, approach z]
 const SEATS = { rw_okubo: [41.35, 4.6, PI / 2, 40.85, 4.2], rw_yasu: [43.25, 4.6, -PI / 2, 43.8, 4.6], rw_kenta: [42.3, 5.36, PI, 42.88, 5.45], rw_gen: [42.3, 3.86, 0, 42.3, 3.38] };
-const NAP = [39.5, 0.86, 0]; // the bench along the hut's back wall (floor 0.33, seat 0.76)
-const HUT_FLOOR = 0.33, SEAT_Y = 0.508, PIT_Y = -0.9;
+const NAP = [39.5, 0.86, 0]; // the bench along the hut's back wall (floor 0.322, seat 0.722)
+const HUT_FLOOR = 0.322, SEAT_Y = 0.508, PIT_Y = -0.9;
 const GONE = V(62.0, -9.2);
 // the little graph the crew walk on inside the closed site (straight lines between these)
 const NODES = {
@@ -370,14 +371,14 @@ export function buildRoadworks(game, station) {
   lp('rw_flasher', BX - 0.06, 0.9, 18.15, { ry: -PI / 2, mat: (o) => flasherMat(o, 0) }, site);
   // the notice on its posts in front of the fence, 通行止め wired to the fence
   lp('sign_posts', BX - 0.35, 0, 16.4, { ry: -PI / 2 }, site);
-  const notice = SG.roadworksNotice({ when: 'Water main renewal · until finished' });
+  const notice = SG.roadworksNotice({ when: 'until the main is in' });
   notice.position.set(BX - 0.395, 1.38, 16.4); notice.rotation.y = -PI / 2; site.add(notice);
   const closed = SG.roadClosed();
   closed.position.set(BX - 0.03, 1.55, 14.3); closed.rotation.y = -PI / 2; site.add(closed);
   // cones round the open end of the trench and along the plates
   const cones = [[44.95, 9.98], [47.65, 9.98], [48.3, 6.98], [44.3, 18.7], [44.3, 13.65]].map(([x, z]) => lp('cone', x, 0.02 * (z < 12 && z > 9), z, { ry: rnd(0, PI) }, site)); // (two stand on the plates)
   // the excavator by the trench (bucket toward it), the generator in the yard, sandbags by the pipes
-  lp('rw_excavator', 51.5, 0, 9.6, { ry: 0, cast: true }, site);
+  const exc = buildExcavator(51.4, 9.6, -PI / 2); site.add(exc.root); // (src/world/excavator.js: the arm on its pins)
   lp('rw_generator', 43.3, 0, 1.55, { ry: PI / 2 }, site);
   for (const [x, y, z, ry] of [[51.75, 0, 12.85, 0.1], [51.75, 0.15, 12.85, -0.05], [52.25, 0, 13.15, PI / 2 + 0.1]]) lp('rw_sandbag', x, y, z, { ry }, siteDeep);
   // the breaker, standing where Yasu works it (it judders while he does)
@@ -391,7 +392,25 @@ export function buildRoadworks(game, station) {
   lp('rw_wheelbarrow', 37.75, 0, 4.55, { ry: 0.35 }, siteDeep);
   lp('toolbox', 43.05, 0, 2.7, { ry: 0.2 }, siteDeep);
   lp('jerrycan_metal', 43.75, 0, 0.75, { ry: 0.1 }, siteDeep);
-  for (const [x, z, rz] of [[42.47, 2.25, 0.22], [42.47, 2.6, 0.18]]) { const s = lp('rw_shovel', x, 0, z, {}, siteDeep); s.rotation.set(-rz, PI / 2, 0, 'YXZ'); } // leaning on the hut
+  for (const [x, z, rz] of [[42.482, 2.25, 0.22], [42.482, 2.6, 0.18]]) { const s = lp('rw_shovel', x, 0, z, {}, siteDeep); s.rotation.set(-rz, PI / 2, 0, 'YXZ'); } // leaning on the hut
+  // inside the hut (floor 0.321; walls x 38.73..42.12, z 0.55..2.77): the desk with its phone under the calendar, the
+  // folding chair, the kettle and mugs on a shelf, the fan, helmets on the coat rail's hooks, the schedule on the wall;
+  // the company's board over the door outside
+  {
+    const F = 0.321, DESK = F + 0.72, SHELF = 1.72;
+    lp('room_desk', 41.55, F, 0.91, { ry: 0 }, siteDeep);
+    lp('phone_rotary', 41.2, DESK, 0.86, { ry: 0.35 }, siteDeep);
+    lp('room_mug', 41.86, DESK, 1.02, { ry: 1.2 }, siteDeep);
+    lp('chair_folding', 41.48, F, 1.62, { ry: PI - 0.25 }, siteDeep);
+    lp('shelf_wall', 41.995, SHELF, 1.62, { ry: -PI / 2 }, siteDeep);
+    lp('kettle_electric', 41.98, SHELF + 0.15, 1.92, { ry: -PI / 2 }, siteDeep);
+    for (const [z, ry] of [[1.5, 0.4], [1.38, -0.9]]) lp('room_mug', 41.99, SHELF + 0.15, z, { ry }, siteDeep);
+    lp('fan_floor', 41.72, F, 2.4, { ry: -2.2 }, siteDeep);
+    for (const [x, ry] of [[38.868, 0.12], [39.14, -0.1]]) lp('helmet', x, 1.872, 2.6, { ry }, siteDeep);
+    const cal = SG.wallCalendar(); cal.position.set(41.3, 1.66, 0.5575); siteDeep.add(cal);
+    const sch = SG.scheduleBoard(); sch.position.set(38.7395, 1.66, 1.62); sch.rotation.y = PI / 2; siteDeep.add(sch);
+    const nb = SG.hutBoard(); nb.position.set(40.424, 2.354, 2.842); siteDeep.add(nb);
+  }
 
   // the crew's hand props (placed in the world every frame from their hands)
   const shovel = lp('rw_shovel', PIT[0] - 0.5, PIT_Y, PIT[1], { ry: 0 }, view);
@@ -437,7 +456,7 @@ export function buildRoadworks(game, station) {
     const box = (x0, x1, y0, y1, z0, z1, material = 'metal') => cols.push(ph.addBox({ center: V((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2), half: new THREE.Vector3((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), material }));
     box(BX - 0.25, BX + 0.25, 0, 0.95, R0, R1, 'plastic'); box(BX - 0.05, BX + 0.05, 0, 2.0, R1, ST.PLAZA[1]);
     box(ST.WALL, BX, 0, 0.95, 5.75, 6.25, 'plastic');
-    box(49.1, 53.9, 0, 2.4, 8.97, 10.23); box(38.48, 42.32, 0, 2.7, 0.3, 3.0, 'wood');
+    box(51.0, 53.8, 0, 2.48, 8.8, 10.4); box(49.0, 51.0, 0, 2.4, 9.3, 9.9); box(38.48, 42.32, 0, 2.7, 0.3, 3.0, 'wood'); // (the excavator: body, arm)
     box(TR.x0, TR.x1, PIT_Y - 1, PIT_Y, TR.z0, TR.z1, 'dirt');
     box(TR.x0, TR.x1, -0.05, 0.022, 9.7, TR.z1); // the plates
   }
@@ -603,7 +622,7 @@ export function buildRoadworks(game, station) {
         c.prop = null; setG(c, null);
         c.yGoal = HUT_FLOOR; yield* walk(c, [V(39.62, 2.6), V(NAP[0], 1.25), V(NAP[0], NAP[1])], NAP[2], 0.7);
       }
-      c.prop = null; c.where = 'hut'; c.n.faceYaw = NAP[2]; c.n.h.sit(0.76 - HUT_FLOOR);
+      c.prop = null; c.where = 'hut'; c.n.faceYaw = NAP[2]; c.n.h.sit(0.722 - HUT_FLOOR);
       yield 1.0;
       setG(c, 'rw_nap');
       for (;;) { yield rnd(2.5, 4); if (c.n.present && P.pos.distanceTo(c.n.pos) < 18) { const p = V(0, 0, 0); c.n.h.headTop?.(p); g.effects?.mark({ sprite: 'zz', pos: p.add(V(0.08, 0, 0.1)), life: 2.2, size: 0.05, color: 0xf4f2ea }); } }
@@ -1036,6 +1055,7 @@ export function buildRoadworks(game, station) {
       yield cs.cam({ pos: V(40.6, 12.5, 1.75), look: V(46.5, 8.2, 0.9), dur: 0 });
       yield cs.fade(0, 0.6);
       O.n.say('Right! Pack it up! Plates first!', { style: 'shout' }); setG(O, 'shout');
+      exc.pose(-0.5, 1.05, 0.32); // (the arm folds in for the low-loader)
       yield cs.wait(1.6);
       setG(GEN, 'yep');
       KEN.n.walk([V(47.9, 6.45), V(47.9, 12.95)], { speed: 1.3 }); YAS.n.walk([V(48.6, 12.9), V(45.5, 13.0)], { speed: 1.1 });
@@ -1127,6 +1147,7 @@ export function buildRoadworks(game, station) {
   let first = true, maskT = 0, dustT = 0, hammerT = 0, flashT = 0, tick = 0, lastH = hours();
   function update(dt) {
     const cam = g.camera.position;
+    if (site.visible) exc.update(dt);
     deep.visible = cam.x > 22;
     // the lamps blink: two banks alternating, a hard on / off (battery flashers)
     flashT += dt;
@@ -1188,7 +1209,7 @@ export function buildRoadworks(game, station) {
     open: (why = 'debug') => openNow(why),
     pay: (v = PRICE) => { if (st.open) return false; st.paid = true; st.paidDay = day(); st.paidAmt = v; return true; },
     packUp: () => { st.regular = true; packUp(); },
-    spawnTruck, removeTruck, takeTube, tube: tubeObj, callOver: (id) => callOverNow(byId[id] || O), chat: (id) => chat(byId[id] || O),
+    spawnTruck, removeTruck, takeTube, excavator: exc, tube: tubeObj, callOver: (id) => callOverNow(byId[id] || O), chat: (id) => chat(byId[id] || O),
     barrierStop,
     blocks: () => (st.open ? null : 'The road to the station is still dug up'),
   };

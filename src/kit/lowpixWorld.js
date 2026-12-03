@@ -403,7 +403,7 @@ export const LP_WORLD = {
   rw_flag: { size: [0.358, 0.56, 0.024], credit: "Flagman's hand flag (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_flag.glb) (CC0 1.0)" },
   rw_flasher: { size: [0.157, 0.26, 0.093], credit: "Barricade Flasher by Rocz3D (CC BY 4.0)" },
   rw_generator: { size: [0.768, 0.62, 0.821], credit: "Portable Generator by Alpha One (CC BY 4.0)" },
-  rw_hut: { size: [3.842, 2.75, 2.986], credit: "Prefab site hut (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_hut.glb) (CC0 1.0)" },
+  rw_hut: { size: [3.843, 2.75, 2.981], credit: "Prefab site hut (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_hut.glb) (CC0 1.0)" },
   rw_plate: { size: [1.5, 0.022, 3], credit: "Steel road plate (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_plate.glb) (CC0 1.0)" },
   rw_sandbag: { size: [0.273, 0.15, 0.492], credit: "Sandbag [Low Poly Realist] by Islide (CC BY 4.0)" },
   rw_shovel: { size: [0.226, 1, 0.059], credit: "Dirty Shovel by tediuminteractive (CC BY 4.0)" },

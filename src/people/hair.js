@@ -66,7 +66,13 @@ function styleOf(spec, P) {
       th: 0.1, mode: 'follow', locks: 3, curls: true, jag: 1.2,
       hem: keys([[0, hairY - 0.06 * hu], [1.1, earTop + 0.03 * hu], [1.7, earBot + 0.07 * hu], [2.3, napeY + 0.04 * hu], [Math.PI, napeY + 0.02 * hu]]),
     };
-    case 'pompadour': return {
+    case 'pompadour': return spec.hair.regent ? {
+      // the regent (hair.regent; Tetsu): slicked tight to the skull, swept back above the ears behind a sideburn, the two
+      // sides meeting at the nape in a ducktail point (the comb lines are painted by the look: src/npc/tetsuLook.js)
+      th: 0.03, mode: 'follow', locks: 4, slick: true, jag: 0.3, regent: true,
+      hem: keys([[0, hairY - 0.01 * hu], [0.8, hairY - 0.05 * hu], [1.1, browY + 0.05 * hu], [1.28, earBot + 0.12 * hu], [1.38, earBot + 0.12 * hu], [1.5, earTop + 0.03 * hu],
+        [1.75, earTop + 0.02 * hu], [1.95, earTop - 0.01 * hu], [2.4, napeY + 0.03 * hu], [Math.PI, napeY - 0.06 * hu]]),
+    } : {
       th: 0.045, mode: 'follow', locks: 5, slick: true,
       hem: keys([[0, hairY - 0.01 * hu], [0.8, hairY - 0.05 * hu], [1.3, earTop + 0.06 * hu], [1.42, earBot + 0.08 * hu], [1.56, earBot + 0.08 * hu], ...shortBack]),
     };
@@ -199,6 +205,17 @@ export function hairSegments(spec, P, J) {
     } else if (st === 'bun') {
       const cy = P.crown - 0.2 * hu, cz = zb - 0.06 * hu, r = 0.14 * hu;
       S.push(vtubeH({ part: 'bun', mat: 'hair', N: 8, lodMinN: 8, dens: 1.1, meta: { kind: 'bun', seed } }, [-1, -0.8, -0.4, 0, 0.4, 0.8, 1], (u) => ({ y: cy + u * r * 0.85, hx: r * Math.sqrt(1 - u * u * 0.96), hz: r * 0.9 * Math.sqrt(1 - u * u * 0.96), cz: cz + u * 0.02 * hu }), W1('head')));
+    } else if (st === 'pompadour' && sty.regent) {
+      // the regent: a tall quiff combed up off the hairline and jutting FORWARD over the brow like a duck's bill, its top
+      // rising to a rounded lip that curls down at the front, its underside lifting clear of the forehead; the back end
+      // sinks into the slicked shell over the crown. Sections: [z past the hairline, top, underside, half width] (metres
+      // for a 1.8 m man, scaled by the head unit)
+      const zf = head.at(0, P.hairY, 0)[2], u = hu / 0.2535, y0 = P.hairY;
+      const R = [[-0.16, 0.012, 0.01, 0.001], [-0.15, 0.035, -0.01, 0.03], [-0.11, 0.058, -0.015, 0.05], [-0.06, 0.078, -0.02, 0.066], [-0.02, 0.09, -0.02, 0.079], [0.012, 0.097, -0.004, 0.08],
+        [0.032, 0.099, 0.01, 0.076], [0.046, 0.095, 0.022, 0.069], [0.056, 0.086, 0.034, 0.058], [0.062, 0.074, 0.046, 0.042], [0.065, 0.064, 0.056, 0.02], [0.0655, 0.0605, 0.0595, 0.001]]; // (closed to a point)
+      // (the section is a crest: full width at its base, narrowing over the top, so from the front it's a rounded wave, not a loaf)
+      const path = R.map(([z, top, bot, hx]) => { const hz = (top - bot) / 2 * u; return { c: [0, y0 + (top + bot) / 2 * u, zf + z * u], s: { hx: hx * u, hzF: hz, hzB: hz, p: 2.6, pB: 3.2, mod: (x, zz) => [zz > 0 ? -x * 0.3 * (zz / hz) ** 1.6 : 0, 0] }, w: W1('head') }; });
+      S.push(ptubeH({ part: 'quiff', mat: 'hair', N: 12, lodMinN: 12, dens: 1.0, meta: { kind: 'quiff', seed, regent: true } }, path, [0, 1, 0]));
     } else if (st === 'pompadour') {
       // a towering roll of hair over the brow, combed up and jutting forward like a ship's prow (a loft across the head)
       // (a fat roll that grows out of the hairline: it follows the hairline's arc over the front of the skull, so it sits

@@ -7315,7 +7315,7 @@
    2.482,
    4.756
   ],
-  "bytes": 1175876
+  "bytes": 1178776
  },
  "rw_fence": {
   "id": "rw_fence",
@@ -7400,14 +7400,14 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 1488,
+  "tris": 3824,
   "tex": 1024,
   "size": [
-   3.842,
+   3.843,
    2.75,
-   2.986
+   2.981
   ],
-  "bytes": 166300
+  "bytes": 350276
  },
  "rw_plate": {
   "id": "rw_plate",

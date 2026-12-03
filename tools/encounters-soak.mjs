@@ -132,7 +132,7 @@ const driverAll = (FROM) => {
 
 // the pace in real time: clock speed 1, a player strolling the lane and the park (a new spot every ~45 s, looking along
 // the street, staying put while an encounter runs), answers after 2.5 s
-const driverRates = (MIN, RATE) => {
+const driverRates = ([MIN, RATE]) => {
   const g = window.__game, E = g.encounters, A0 = g.aware?.stats || {};
   dbg.shopOpen(); dbg.time(9); dbg.view(0, 9.5, Math.PI / 2, 0);
   E.rate = RATE;
@@ -168,13 +168,13 @@ if (RATES) {
   try {
     await pg.goto(url, { waitUntil: 'load', timeout: 120000 });
     await pg.waitForFunction(() => window.__ready === true && window.dbg?.encounters, null, { timeout: 240000 });
-    await pg.evaluate(driverRates, rateMin, rateName);
+    await pg.evaluate(driverRates, [rateMin, rateName]);
     const t0 = Date.now();
-    const grab = () => pg.evaluate(() => { const R = window.__rates, A = window.__game.aware?.stats || {}; return { R: (({ iv, ...x }) => x)(R), st: dbg.encounters.stats(), greet: { lines: (A.greetLines || 0) - R.a0.greetLines, all: (A.greetings || 0) - R.a0.greetings, nods: (A.nods || 0) - R.a0.nods } }; });
+    const grab = () => pg.evaluate(() => { const R = window.__rates, A = window.__game.aware?.stats || {}; return { heap: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6), R: (({ iv, ...x }) => x)(R), st: dbg.encounters.stats(), greet: { lines: (A.greetLines || 0) - R.a0.greetLines, all: (A.greetings || 0) - R.a0.greetings, nods: (A.nods || 0) - R.a0.nods } }; });
     for (;;) {
       await pg.waitForTimeout(30000);
       r = await grab();
-      console.log(`[${Math.round((Date.now() - t0) / 1000)}s]`, JSON.stringify({ t: r.R.t, day: r.R.day, hour: r.R.hour, staged: r.st.staged, outT: r.st.outT, err: r.R.err }));
+      console.log(`[${Math.round((Date.now() - t0) / 1000)}s]`, JSON.stringify({ t: r.R.t, day: r.R.day, hour: r.R.hour, staged: r.st.staged, outT: r.st.outT, err: r.R.err, heapMB: r.heap }));
       if (r.R.done || r.R.err || Date.now() - t0 > timeoutR * 60000) break;
     }
   } catch (e) { console.error('ERROR', e.message); crash = e.message; }
@@ -192,12 +192,18 @@ if (RATES) {
       `ambient: out on the lane ${m(am.outT || 0)} min, with somebody within 8 m ${m(am.nearT || 0)} min; interactions ${amb} (${kinds.map((k) => `${k} ${am[k] || 0}`).join(', ')}) + greeting lines ${r.greet.lines} (aware.js; ${r.greet.all} greetings incl. silent nods)`,
       `  -> one every ${all ? ((am.nearT || 0) / all).toFixed(0) : '-'} s with people near (${amb ? ((am.nearT || 0) / amb).toFixed(0) : '-'} s counting ours only); lines said ${am.lines}, none twice in a game day`,
       `passers-by during scenes (${Math.round(C.activeT || 0)} s): closest ${(C.minD ?? 0).toFixed(2)} m; seconds with someone < 1.5 m ${(C.nearT || 0).toFixed(1)} (${(C.nearLateT || 0).toFixed(1)} after a scene's first 3 s), between you and the speaker ${(C.betweenT || 0).toFixed(1)} (${(C.betweenLateT || 0).toFixed(1)}); detours ${C.detours}, stopped to watch ${C.watchers}, eased aside ${C.eased}`,
+      `  too close [encounter, who, state, m, s into the scene, path, wait, detouring, anchored]: ${JSON.stringify(C.nearList || [])}`, `  in between: ${JSON.stringify(C.betweenList || [])}`,
       `by encounter: ${Object.entries(st.byId).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`,
       `console errors / warnings: ${logs.length}`, ...logs.slice(0, 12), '',
     ];
     mkdirSync(resolve(root, 'shots/encounters'), { recursive: true });
     appendFileSync(resolve(root, 'shots/encounters/RATES.txt'), L.join('\n') + '\n');
     console.log(L.join('\n'));
+    // raw numbers for adding several (crash-cut) runs together: RATES_RAW=file.jsonl
+    if (process.env.RATES_RAW) {
+      const pickC = (({ activeT, minD, nearT, nearLateT, betweenT, betweenLateT, detours, watchers, eased }) => ({ activeT, minD, nearT, nearLateT, betweenT, betweenLateT, detours, watchers, eased }))(C);
+      appendFileSync(process.env.RATES_RAW, JSON.stringify({ rate: rateName, t: r.R.t, outT: st.outT, so, done: st.done, aborted: st.aborted, errors: st.errors, am, greet: r.greet, C: pickC, byId: st.byId, logs: logs.length, crash }) + '\n');
+    }
   }
   await browser.close();
   await server.close();

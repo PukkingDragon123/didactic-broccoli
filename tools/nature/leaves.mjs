@@ -112,16 +112,16 @@ function maple(cx, cy, ang, r, rp, tone) {
 }
 
 /** A five-petal blossom (cherry, apple), ~r px. */
-function blossom(cx, cy, r, petals, eye) {
+function blossom(cx, cy, r, petals, eye, shade = 0) {
   const rot = rnd() * Math.PI;
   for (let i = 0; i < 5; i++) {
     const a = rot + i * Math.PI * 2 / 5;
     const px = cx + Math.cos(a) * r * 0.55, py = cy + Math.sin(a) * r * 0.55;
-    disc(px, py, r * 0.55, pick(petals, 0.15));
+    disc(px, py, r * 0.55, pick(petals, Math.max(0, 0.15 - shade * 0.15)));
   }
   for (let i = 0; i < 5; i++) {
     const a = rot + i * Math.PI * 2 / 5;
-    disc(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.42, pick(petals, 0.55 + rnd() * 0.45));
+    disc(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.42, pick(petals, (0.55 + rnd() * 0.45) * (1 - shade)));
   }
   disc(cx, cy, Math.max(1, r * 0.22), eye);
 }
@@ -523,17 +523,55 @@ SAKURA(17, J.sakuraLeaf);
 SAKURA(21, J.sakuraRed, (k) => (hash1(k, 5) < 0.35 ? J.sakuraAmber : hash1(k, 6) < 0.15 ? J.keyakiGold : J.sakuraRed));
 seed = 2201;
 {
-  // spring: the same twigs crowded with five-petal blossom in clusters, a few bronze young leaves among them
+  // spring: bare dark twigs, the blossom in loose bunches along them and at every tip (somei-yoshino flowers before
+  // the leaves), sky showing between the bunches; back bunches deeper pink, front ones nearly white; a few bronze
+  // young leaves and closed buds
   const b = cellBox(25);
   clip = b;
-  const spots = clusterSpots(b.cx, b.cy, 96, 150, 6, hex('#3a2824'));
-  spots.forEach((s, k) => {
-    if (hash1(k, 9) < 0.14) { leaf({ x: s.x, y: s.y, ang: s.ang, len: 20, wid: 9, shape: elliptic, ramp: J.sakuraYoung, tone: 0.3 + s.z * 0.5, vein: false }); return; }
-    const n = 2 + Math.floor(hash1(k, 11) * 3);
-    for (let q = 0; q < n; q++) {
-      const a = hash1(k * 7 + q, 12) * Math.PI * 2, d = 3 + hash1(k * 7 + q, 13) * 8;
-      blossom(s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, 7 + hash1(k * 7 + q, 14) * 3, J.petal, hex('#c44a6a'));
+  const twig = J.twigDark, segs = [];
+  const base = { x: b.cx + range(-6, 6), y: b.cy + range(40, 48) };
+  const grow = (x, y, a, L, w, depth) => {
+    const bend = range(-0.3, 0.3);
+    const mx = x + Math.cos(a) * L * 0.5, my = y + Math.sin(a) * L * 0.5;
+    const ex = mx + Math.cos(a + bend) * L * 0.5, ey = my + Math.sin(a + bend) * L * 0.5;
+    const c = pick(twig, 0.12 + depth * 0.18);
+    line(x, y, mx, my, c, w);
+    line(mx, my, ex, ey, c, Math.max(1, w - 1));
+    segs.push({ x0: x, y0: y, x1: ex, y1: ey, depth, a: a + bend });
+    if (depth >= 3) return;
+    const n = depth === 0 ? 3 : rnd() < 0.5 ? 2 : 3;
+    for (let k = 0; k < n; k++) {
+      const t = k === n - 1 ? 1 : range(0.35, 0.85);
+      const sx = x + (ex - x) * t, sy = y + (ey - y) * t;
+      const sa = k === n - 1 ? a + bend : a + (k % 2 ? 1 : -1) * range(0.4, 0.85);
+      grow(sx, sy, sa, L * range(0.5, 0.7), Math.max(1, w - 1), depth + 1);
     }
+  };
+  for (let k = 0; k < 5; k++) {
+    const f = k / 4 - 0.5;
+    grow(base.x + range(-4, 4), base.y, -Math.PI / 2 + f * 2.7 + range(-0.15, 0.15), range(50, 62) * (1 - Math.abs(f) * 0.25), 2, 0);
+  }
+  // bunches: at every tip and dotted along the outer twigs (none on the thick inner wood)
+  const bunches = [];
+  for (const g of segs) {
+    if (g.depth < 2 || (g.depth === 2 && rnd() < 0.5)) continue;
+    for (let q = 0; q < 1; q++) {
+      const t = g.depth === 3 ? 1 : range(0.5, 0.9);
+      bunches.push({ x: g.x0 + (g.x1 - g.x0) * t, y: g.y0 + (g.y1 - g.y0) * t, a: g.a, z: rnd() });
+    }
+  }
+  bunches.sort((p, q) => p.z - q.z);
+  bunches.forEach((u, k) => {
+    if (hash1(k, 9) < 0.12) {
+      for (let q = 0; q < 2; q++) leaf({ x: u.x, y: u.y, ang: u.a + (q ? 0.6 : -0.6), len: 15, wid: 7, shape: elliptic, ramp: J.sakuraYoung, tone: 0.3 + u.z * 0.5, vein: false });
+      return;
+    }
+    const n = 2 + Math.floor(hash1(k, 11) * 3), shade = (1 - u.z) * 0.5;
+    for (let q = 0; q < n; q++) {
+      const a = hash1(k * 7 + q, 12) * Math.PI * 2, d = 2 + hash1(k * 7 + q, 13) * 6;
+      blossom(u.x + Math.cos(a) * d, u.y + Math.sin(a) * d - 1, 5 + hash1(k * 7 + q, 14) * 2.5, J.petal, hex('#b8405e'), shade);
+    }
+    if (hash1(k, 15) < 0.35) { disc(u.x + 7, u.y - 6, 1.8, pick(J.petal, 0.05)); put(Math.floor(u.x + 7), Math.floor(u.y - 7), pick(J.petal, 0.3)); }
   });
   clip = { x0: 0, y0: 0, x1: W, y1: H };
 }

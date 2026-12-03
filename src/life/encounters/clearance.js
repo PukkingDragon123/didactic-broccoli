@@ -168,20 +168,22 @@ export class Clearance {
     return best;
   }
 
-  /** Everyone who might be in the way: [{ m, r, path, kind }]. */
+  /** Everyone who might be in the way: [{ m, r, path, kind }] (not people off the street: in a front garden behind
+   *  its fence, indoors). */
   movers(skip) {
-    const g = this.game, pl = g.player.pos, out = [];
+    const g = this.game, pl = g.player.pos, out = [], A = this.area;
+    const off = (r) => { try { return !!A?.inside && !A.inside(r); } catch { return false; } };
     for (const p of g.pedestrians?.list || []) {
       if (p.encounter || skip.has(p) || !p.h.root.visible || p.talking) continue;
       if (p.sit || p.sliding || p.state === 'queue' || p.state === 'play' || p.state === 'goIn' || p.bike) continue;
       const r = p.h.root.position;
-      if (Math.abs(r.x - pl.x) > NEAR || Math.abs(r.z - pl.z) > NEAR) continue;
+      if (Math.abs(r.x - pl.x) > NEAR || Math.abs(r.z - pl.z) > NEAR || off(r)) continue;
       out.push({ m: p, r, kind: 'ped' });
     }
     for (const n of g.lane?.list || []) {
       if (!n.present || n.busy || skip.has(n) || n.h.seated || n.knocking || n.machine || n.staff || n.inBush) continue;
       const r = n.pos;
-      if (Math.abs(r.x - pl.x) > NEAR || Math.abs(r.z - pl.z) > NEAR) continue;
+      if (Math.abs(r.x - pl.x) > NEAR || Math.abs(r.z - pl.z) > NEAR || off(r)) continue;
       out.push({ m: n, r, kind: 'npc' });
     }
     return out;

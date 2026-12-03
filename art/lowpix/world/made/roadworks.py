@@ -11,9 +11,12 @@ rw_flag     0.4 x 0.56 x 0.04  a flagman's hand flag (手旗): a pine stick, red
 rw_plate    1.5 x 0.022 x 3.0  a steel road plate (敷鉄板), bevelled edges, lifting holes at the corners
 rw_fence    3.6 x 2.0 x 1.0    a section of the site fence (仮囲い): white corrugated steel sheet with a green foot band on
                                scaffold tubes, base plates, raking braces to concrete weights behind
-rw_hut      3.6 x 2.62 x 2.6   the prefab site hut (現場事務所): sandwich panel walls with batten joints, a sliding door
-                               (open), a window, a low sloped roof with eaves, on concrete blocks, a steel step, a bench
-                               inside along the back wall"""
+rw_hut      3.6 x 2.62 x 2.6   the prefab site hut (現場事務所, a purehabu): ribbed steel wall panels (rust weeping, dents)
+                               with batten joints, a sliding door (open), an aluminium sash window with a net curtain, a
+                               low sloped roof with eaves, on concrete blocks, steel steps up to the door; inside a
+                               proper bench along the back wall with a folded futon mat (Gen-san's nap), a coat rail
+                               with hooks by the door, a pair of rubber boots (the game adds the desk, phone, helmets,
+                               kettle, calendar and the schedule board)"""
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.abspath(__file__))
@@ -235,14 +238,34 @@ def rw_hut():
     # the front wall round the door (x -1.15..-0.35, 1.9 high) and the window (x 0.25..1.45, z 1.0..1.95 above the floor)
     dx0, dx1, wx0, wx1, wz0, wz1 = -1.15, -0.35, 0.25, 1.45, Z0 + 0.95, Z0 + 1.9
     fy = y0 + t / 2
-    box(dx0 + W / 2, t, Hh, ((-W / 2 + dx0) / 2, fy, Z0 + Hh / 2), 'prefab_cream', 0.008)
-    box(dx1 - dx0, t, top - (Z0 + 1.9), ((dx0 + dx1) / 2, fy, (Z0 + 1.9 + top) / 2), 'prefab_cream', 0.008)
-    box(wx0 - dx1, t, Hh, ((dx1 + wx0) / 2, fy, Z0 + Hh / 2), 'prefab_cream', 0.008)
-    box(wx1 - wx0, t, wz0 - Z0, ((wx0 + wx1) / 2, fy, (Z0 + wz0) / 2), 'prefab_cream', 0.008)
-    box(wx1 - wx0, t, top - wz1, ((wx0 + wx1) / 2, fy, (wz1 + top) / 2), 'prefab_cream', 0.008)
-    box(W / 2 - wx1, t, Hh, ((wx1 + W / 2) / 2, fy, Z0 + Hh / 2), 'prefab_cream', 0.008)
-    box(W, t, Hh, (0, y1 - t / 2, Z0 + Hh / 2), 'prefab_cream', 0.008)
-    for sx in (-1, 1): box(t, D - 2 * t, Hh, (sx * (W / 2 - t / 2), 0, Z0 + Hh / 2), 'prefab_cream', 0.008)
+    box(dx0 + W / 2, t, Hh, ((-W / 2 + dx0) / 2, fy, Z0 + Hh / 2), 'prefab_rib', 0.008)
+    box(dx1 - dx0, t, top - (Z0 + 1.9), ((dx0 + dx1) / 2, fy, (Z0 + 1.9 + top) / 2), 'prefab_rib', 0.008)
+    box(wx0 - dx1, t, Hh, ((dx1 + wx0) / 2, fy, Z0 + Hh / 2), 'prefab_rib', 0.008)
+    box(wx1 - wx0, t, wz0 - Z0, ((wx0 + wx1) / 2, fy, (Z0 + wz0) / 2), 'prefab_rib', 0.008)
+    box(wx1 - wx0, t, top - wz1, ((wx0 + wx1) / 2, fy, (wz1 + top) / 2), 'prefab_rib', 0.008)
+    box(W / 2 - wx1, t, Hh, ((wx1 + W / 2) / 2, fy, Z0 + Hh / 2), 'prefab_rib', 0.008)
+    box(W, t, Hh, (0, y1 - t / 2, Z0 + Hh / 2), 'prefab_rib', 0.008)
+    for sx in (-1, 1): box(t, D - 2 * t, Hh, (sx * (W / 2 - t / 2), 0, Z0 + Hh / 2), 'prefab_rib', 0.008)
+    # the inside lining: plywood panels just inside each wall (the inner faces)
+    box(W - 2 * t, 0.012, Hh - 0.02, (0, y1 - t - 0.006, Z0 + Hh / 2), 'plywood', 0)
+    for sx in (-1, 1): box(0.012, D - 2 * t - 0.03, Hh - 0.02, (sx * (W / 2 - t - 0.006), 0, Z0 + Hh / 2), 'plywood', 0)
+    # the ribs: a pressed rib every 30 cm up each outside face (front ones skip the door and the window)
+    def ribs(xs, y, sy):
+        for x in xs:
+            if dx0 - 0.06 < x < dx1 + 0.06: continue
+            lo = Z0 + (wz1 + 0.02 - Z0 if wx0 - 0.04 < x < wx1 + 0.04 and sy < 0 else 0)
+            hi = Z0 + Hh if not (wx0 - 0.04 < x < wx1 + 0.04 and sy < 0) else top
+            if wx0 - 0.04 < x < wx1 + 0.04 and sy < 0:  # under and over the window
+                box(0.03, 0.012, wz0 - 0.03 - Z0, (x, y + sy * 0.006, (Z0 + wz0 - 0.03) / 2), 'prefab_rib', 0)
+                box(0.03, 0.012, top - wz1 - 0.03, (x, y + sy * 0.006, (wz1 + 0.03 + top) / 2), 'prefab_rib', 0)
+                continue
+            box(0.03, 0.012, hi - lo, (x, y + sy * 0.006, (lo + hi) / 2), 'prefab_rib', 0)
+    xs = [-W / 2 + 0.15 + 0.3 * k for k in range(12)]
+    ribs(xs, y0, -1); ribs(xs, y1, 1)
+    for sx in (-1, 1):
+        for k in range(8):
+            yy = -D / 2 + 0.15 + 0.3 * k
+            box(0.012, 0.03, Hh, (sx * (W / 2 + 0.006), yy, Z0 + Hh / 2), 'prefab_rib', 0)
     # batten joints on the outside (every panel), the corner trims
     for x in (-1.5, -0.6, 0.6, 1.5):
         if dx0 - 0.03 < x < dx1 + 0.03 or wx0 - 0.03 < x < wx1 + 0.03: continue
@@ -256,7 +279,8 @@ def rw_hut():
     for z in (wz0, wz1): box(wx1 - wx0 + 0.04, 0.07, 0.04, ((wx0 + wx1) / 2, fy, z), 'alu', 0.003)
     box(0.04, 0.05, wz1 - wz0, ((wx0 + wx1) / 2, fy - 0.012, (wz0 + wz1) / 2), 'alu', 0.003)
     for k, x in enumerate((wx0 + (wx1 - wx0) * 0.25, wx0 + (wx1 - wx0) * 0.75)):
-        box((wx1 - wx0) / 2 - 0.04, 0.006, wz1 - wz0 - 0.04, (x, fy - 0.01 + k * 0.02, (wz0 + wz1) / 2), 'glass_dark', 0)
+        box((wx1 - wx0) / 2 - 0.04, 0.006, wz1 - wz0 - 0.04, (x, fy - 0.01 + k * 0.02, (wz0 + wz1) / 2), 'glass_net', 0)
+    box(wx1 - wx0 + 0.1, 0.1, 0.03, ((wx0 + wx1) / 2, fy - 0.06, wz0 - 0.035), 'alu', 0.004)  # the sill
     # the door: its frame in the opening and the sliding leaf pushed open over the wall to the left
     for x in (dx0, dx1): box(0.04, 0.07, 1.9, (x, fy, Z0 + 0.95), 'alu', 0.003)
     box(dx1 - dx0 + 0.04, 0.07, 0.04, ((dx0 + dx1) / 2, fy, Z0 + 1.9), 'alu', 0.003)
@@ -273,13 +297,36 @@ def rw_hut():
     xform(bm, (0, 0, top + 0.1), (-0.05, 0, 0)); uv_planar(bm); obj(bm, 'prefab_grey')
     bar((-W / 2 - 0.15, y1 + 0.2, top - 0.02), (W / 2 + 0.15, y1 + 0.2, top - 0.02), 0.04, 'prefab_grey', 8)
     # the step at the door, the bench inside along the back wall (Gen-san's nap)
-    box(0.9, 0.36, 0.035, ((dx0 + dx1) / 2, y0 - 0.25, 0.17), 'galv', 0.004)
-    for sx in (-1, 1): box(0.035, 0.32, 0.17, ((dx0 + dx1) / 2 + sx * 0.42, y0 - 0.25, 0.085), 'galv', 0.003)
-    box(1.7, 0.42, 0.04, (-0.7, y1 - 0.27, Z0 + 0.42), 'plywood', 0.006)
-    for x in (-1.5, 0.1):
-        for y in (y1 - 0.42, y1 - 0.12): box(0.04, 0.04, 0.4, (x, y, Z0 + 0.2), 'plywood', 0.004)
-    box(0.7, 0.5, 0.04, (1.2, y1 - 0.33, Z0 + 0.7), 'plywood', 0.006)  # a little desk in the corner
-    for x in (0.9, 1.5): box(0.04, 0.45, 0.7, (x, y1 - 0.33, Z0 + 0.35), 'plywood', 0.004)
+    cx = (dx0 + dx1) / 2
+    for k, (yy, zz) in enumerate(((y0 - 0.33, 0.11), (y0 - 0.15, 0.22))):  # two checker-plate treads
+        box(0.86, 0.17, 0.025, (cx, yy, zz), 'galv', 0.003)
+        box(0.86, 0.012, 0.06, (cx, yy - 0.085, zz - 0.02), 'galv', 0.002)  # its nosing
+    for sx in (-1, 1):
+        box(0.025, 0.5, 0.07, (cx + sx * 0.44, y0 - 0.2, 0.17), 'galv', 0.003, rot=(0.6, 0, 0))  # the stringer
+    # the bench along the back wall: a thick pine top on two trestle ends with a stretcher, a back board on the wall,
+    # the folded futon mat on it (Gen-san's nap)
+    bx0, bx1, by = -1.55, 0.15, y1 - 0.29
+    box(bx1 - bx0, 0.4, 0.045, ((bx0 + bx1) / 2, by, Z0 + 0.4), 'plywood', 0.008)
+    for x in (bx0 + 0.12, bx1 - 0.12):
+        for yy in (by - 0.15, by + 0.15): box(0.05, 0.05, 0.38, (x, yy, Z0 + 0.19), 'plywood', 0.005)
+        box(0.05, 0.36, 0.05, (x, by, Z0 + 0.1), 'plywood', 0.005)
+    box(bx1 - bx0 - 0.24, 0.04, 0.05, ((bx0 + bx1) / 2, by, Z0 + 0.1), 'plywood', 0.005)
+    box(bx1 - bx0, 0.025, 0.22, ((bx0 + bx1) / 2, y1 - t - 0.025, Z0 + 0.62), 'plywood', 0.005)
+    box(0.62, 0.36, 0.05, (bx1 - 0.36, by, Z0 + 0.4475), 'mat_indigo', 0.018)  # the mat, folded in three: a pillow
+    box(0.6, 0.35, 0.045, (bx1 - 0.37, by + 0.005, Z0 + 0.495), 'mat_indigo', 0.018)
+    box(0.58, 0.34, 0.04, (bx1 - 0.375, by + 0.01, Z0 + 0.5375), 'mat_indigo', 0.016)
+    # the coat rail by the door (the game hangs the helmets on its hooks), the boots under it
+    box(0.52, 0.02, 0.07, (-1.46, y0 + t + 0.01, Z0 + 1.62), 'plywood', 0.004)
+    for x in (-1.6, -1.32):
+        bar((x, y0 + t + 0.02, Z0 + 1.62), (x, y0 + t + 0.1, Z0 + 1.66), 0.008, 'steel_worn', 6)
+        bar((x, y0 + t + 0.1, Z0 + 1.66), (x, y0 + t + 0.1, Z0 + 1.71), 0.008, 'steel_worn', 6)
+    for k, x in enumerate((-1.62, -1.48)):  # a pair of rubber boots: a tapered shaft on a rounded foot
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=(0.1, 0.27, 0.085), verts=bm.verts)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.035, segments=2, profile=0.5, affect='EDGES')
+        xform(bm, (x, y0 + t + 0.17 + k * 0.03, Z0 + 0.0425), (0, 0, 0.06 * (k * 2 - 1))); uv_planar(bm, 2.0); obj(bm, 'boots_rubber')
+        cyl(0.052, 0.3, (x, y0 + t + 0.1 + k * 0.03, Z0 + 0.08 + 0.15), 'boots_rubber', n=10, r2=0.058)
+        cyl(0.06, 0.025, (x, y0 + t + 0.1 + k * 0.03, Z0 + 0.39), 'boots_rubber', n=10)
 
 
 {'rw_breaker': rw_breaker, 'rw_tube': rw_tube, 'rw_flag': rw_flag, 'rw_plate': rw_plate, 'rw_fence': rw_fence, 'rw_hut': rw_hut}[what]()

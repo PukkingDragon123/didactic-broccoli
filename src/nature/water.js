@@ -50,10 +50,11 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
           + 0.4 * sin((wf.x + wf.y) * 6.0 + uTime * 1.1 * uWaves) + (wNoise(wf * 1.6) - 0.5) * 0.9;
         float wBand = floor((wn * 0.3 + 0.5) * 4.0 + wD * 0.6) / 4.0;
         float wDp = floor(clamp(vWd, 0.0, 1.0) * 4.0 + wD + 0.5) / 4.0;
-        vec3 wc = mix(uShallow, uDeepC, wDp) * (0.86 + wBand * 0.24);
+        vec3 wc = mix(uShallow, uDeepC, wDp) * (0.91 + wBand * 0.14);
         // ripple crests: short light streaks across the flow
-        float wCr = step(0.9, fract(dot(wf, vec2(0.45, 1.7)) * 1.4 + wNoise(wf * vec2(2.2, 0.8)) * 1.8));
-        wc = mix(wc, wc * 1.3 + 0.02, wCr * 0.55 * clamp(vWd * 3.0, 0.0, 1.0));
+        float wCr = step(0.9, fract(dot(wf, vec2(0.45, 1.7)) * 1.4 + wNoise(wf * vec2(2.2, 0.8)) * 1.8))
+          * step(0.52, wNoise(wf * 0.7 + vec2(uTime * 0.05, 3.0)) + wD * 0.1); // (in broken patches, never a regular grid)
+        wc = mix(wc, wc * 1.25 + 0.02, wCr * 0.4 * clamp(vWd * 3.0, 0.0, 1.0));
         // rain: rings opening on the surface
         if (uWet > 0.01) { vec2 rc = floor(wq * 3.0); float rt = fract(uTime * 0.8 + wHash(rc) * 7.0); float rr = length(fract(wq * 3.0) - 0.5 - (wHash(rc + 3.1) - 0.5) * 0.4);
           wc = mix(wc, wc * 1.35, step(abs(rr - rt * 0.45), 0.025) * (1.0 - rt) * uWet); }
@@ -75,7 +76,7 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
           // sun glints: single texels where the sun would be mirrored
           vec3 wR = reflect(wV, vec3(0.0, 1.0, 0.0));
           float wSa = pow(max(dot(wR, uSunDir), 0.0), 40.0);
-          float wSp = step(0.992 - wSa * 0.05, wHash(wTx * 0.731 + floor(uTime * 2.5) * 7.13)) * step(0.02, wSa + 0.02 * wCr);
+          float wSp = step(0.996 - wSa * 0.03, wHash(wTx * 0.731 + floor(uTime * 2.5) * 7.13)) * step(0.08, wSa) * max(wCr, step(0.5, wSa));
           outgoingLight += wSp * uSunCol * (0.35 + 1.1 * wSa) * (1.0 - uNight);
         }
         #include <opaque_fragment>`);

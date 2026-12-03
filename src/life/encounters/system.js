@@ -82,7 +82,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ABORT = { abort: true };
 export const RATES = { off: 0, rare: 0.36, normal: 1, often: 2.3 };
 const SFX_ALIAS = { bump: 'thud', crunch: 'capsuleHit', coin: 'coinClink', rustle: 'paper', gulp: 'pour' };
-const BASE_GAP = 150; // real seconds out and about between one encounter's end and the next (normal, an afternoon)
+const BASE_GAP = 195; // real seconds out and about between one encounter's end and the next (normal, an afternoon)
 // the forecast the morning mail reads out (src/room/mail.js), as a kind
 const WEATHER = ['clear', 'hot', 'drizzle', 'sunny', 'cloudy', 'windy', 'muggy'];
 

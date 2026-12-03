@@ -247,8 +247,10 @@ for m in (glass, opaque):
 cls = [m['cls'] for m in J.data.materials]
 me = J.data
 gi = [i for i, c in enumerate(cls) if c == 'glass']
-for p in me.polygons: p.material_index = 1 if p.material_index in gi else 0
-me.materials.clear(); me.materials.append(opaque); me.materials.append(glass)
+isg = [p.material_index in gi for p in me.polygons]
+me.materials.clear(); me.materials.append(opaque); me.materials.append(glass)  # (clear() resets the face indices: set them after)
+for p, g_ in zip(me.polygons, isg): p.material_index = 1 if g_ else 0
+print('GLASS faces', sum(isg))
 # split back into the three parts
 bm = bmesh.new(); bm.from_mesh(me)
 lay = bm.faces.layers.int.get('pid')

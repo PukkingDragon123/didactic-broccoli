@@ -14,7 +14,7 @@ import { onNature, state as ENV } from './env.js';
 // per kind: the season cell, card size, cover, crown shading; the pine's pads are flat cloud-pruned sprays
 const LOOK = {
   keyaki: { cell: LEAF.keyaki, size: 0.68, cover: 2.6, dark: 0.55, tint: [1, 1, 0.98] },
-  sakura: { cell: LEAF.sakura, size: 0.6, cover: 2.7, dark: 0.58, tint: [1, 1, 1] },
+  sakura: { cell: LEAF.sakura, size: 0.56, cover: 3.1, dark: 0.55, tint: [1, 1, 1] },
   kaki: { cell: LEAF.kaki, size: 0.6, cover: 2.6, dark: 0.55, tint: [1, 1, 1] },
   pine: { cell: LEAF.kuromatsu, size: 0.62, cover: 2.8, dark: 0.5, tint: [1, 1, 1] },
 };

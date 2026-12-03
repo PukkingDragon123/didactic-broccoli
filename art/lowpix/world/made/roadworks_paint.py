@@ -130,4 +130,67 @@ im.filter(ImageFilter.GaussianBlur(6)).save(os.path.join(OUT, 'glass_dark.png'))
 paint('vinyl', (124, 112, 96), (94, 84, 72), chips=20, chipc=(70, 62, 54))     # the floor
 paint('plywood', (196, 160, 112), (156, 120, 80), chips=12, chipc=(120, 96, 66))  # the inside walls, the bench
 paint('conc_block', (150, 146, 138), (118, 114, 106), chips=60, chipc=(104, 100, 94))
+# the hut's ribbed steel wall panels (one tile a metre): cream paint, a shadowed rib every 15 cm, rust weeping down from
+# the top rail and the panel bolts, a few dents (a dark crescent under a light one), grime splashed up the foot
+im = Image.new('RGB', (S, S), (220, 212, 190)); d = ImageDraw.Draw(im)
+for _ in range(140):
+    x, y = random.uniform(0, S), random.uniform(0, S)
+    d.line([(x, y), (x + random.uniform(-4, 4), y + random.uniform(30, 120))], fill=mix((220, 212, 190), (186, 176, 152), random.uniform(0.1, 0.4)), width=random.choice([2, 3]))
+for k in range(0, S, 77):  # the ribs: a lit edge, the shadowed flank
+    d.line([(k + 2, 0), (k + 2, S)], fill=(238, 232, 214), width=3)
+    d.line([(k + 8, 0), (k + 8, S)], fill=(176, 166, 142), width=6)
+    d.line([(k + 14, 0), (k + 14, S)], fill=(196, 188, 166), width=3)
+im = im.filter(ImageFilter.GaussianBlur(0.8)); d = ImageDraw.Draw(im)
+for _ in range(16):  # rust weeping
+    x, y0 = random.uniform(0, S), random.choice([0, 0, random.uniform(0, S * 0.6)])
+    L = random.uniform(50, 220)
+    for k in range(int(L / 3)):
+        a_ = 1 - k / (L / 3)
+        d.line([(x + math.sin(k * 0.3) * 1.2, y0 + k * 3), (x + math.sin(k * 0.3) * 1.2, y0 + k * 3 + 3)], fill=mix((222, 212, 190), random.choice([(150, 82, 40), (128, 70, 36), (168, 104, 58)]), 0.75 * a_), width=random.choice([2, 3]))
+for _ in range(5):  # dents
+    x, y, r = random.uniform(40, S - 40), random.uniform(60, S - 80), random.uniform(10, 22)
+    d.arc([x - r, y - r * 0.6, x + r, y + r * 0.6], 200, 340, fill=(160, 150, 128), width=4)
+    d.arc([x - r, y - r * 0.6 + 3, x + r, y + r * 0.6 + 3], 20, 160, fill=(238, 232, 216), width=3)
+for _ in range(60):  # grime splashed up from the ground (the texture's bottom = the panel foot)
+    x, y = random.uniform(0, S), S - random.uniform(0, 70) ** 1.0
+    d.ellipse([x - 3, y - 2, x + 3, y + 2], fill=(120, 108, 88))
+wear(im, 14, edge=False).save(os.path.join(OUT, 'prefab_rib.png'))
+# the window: dusty glass with a net curtain behind it (lace mesh, a scalloped hem, gathered to one side)
+im = Image.new('RGB', (S, S), (62, 74, 82)); d = ImageDraw.Draw(im)
+for _ in range(14):
+    x = random.uniform(0, S); d.line([(x, 0), (x - 120, S)], fill=(84, 98, 106), width=random.choice([6, 12, 20]))
+im = im.filter(ImageFilter.GaussianBlur(5)); d = ImageDraw.Draw(im)
+lace = Image.new('L', (S, S), 0); dl = ImageDraw.Draw(lace)
+edge = int(S * 0.72)
+for x in range(0, edge, 6):
+    for y in range(0, S - 30, 6):
+        dl.point((x + (y // 6) % 2 * 3, y), fill=170)
+for x in range(0, edge, 24):  # the gathered folds: brighter bands
+    dl.line([(x + 6, 0), (x + 6, S - 30)], fill=220, width=4)
+for x in range(0, edge, 18):  # the scalloped hem with a little flower each
+    dl.arc([x, S - 44, x + 18, S - 26], 0, 180, fill=230, width=2)
+    dl.ellipse([x + 7, S - 40, x + 11, S - 36], fill=240)
+lace = lace.filter(ImageFilter.GaussianBlur(0.6))
+im = Image.composite(Image.new('RGB', (S, S), (236, 234, 226)), im, lace)
+wear(im, 10, edge=True).save(os.path.join(OUT, 'glass_net.png'))
+# the folded futon mat on Gen's bench: indigo cotton with a white kasuri cross pattern, worn pale at the folds
+im = Image.new('RGB', (S, S), (44, 58, 96)); d = ImageDraw.Draw(im)
+for x in range(0, S, 32):
+    for y in range(0, S, 32):
+        ox = 16 if (y // 32) % 2 else 0
+        d.line([(x + ox - 4, y + 8), (x + ox + 4, y + 8)], fill=(210, 214, 226), width=2)
+        d.line([(x + ox, y + 4), (x + ox, y + 12)], fill=(210, 214, 226), width=2)
+for _ in range(120):
+    x, y = random.uniform(0, S), random.uniform(0, S)
+    d.line([(x, y), (x + random.uniform(20, 60), y + random.uniform(-3, 3))], fill=mix((44, 58, 96), (70, 84, 120), random.uniform(0.2, 0.7)), width=2)
+wear(im.filter(ImageFilter.GaussianBlur(0.7)), 16, edge=True).save(os.path.join(OUT, 'mat_indigo.png'))
+# rubber boots: dark green-black rubber, a paler cuff band, mud dried up the foot
+im = Image.new('RGB', (S, S), (38, 46, 40)); d = ImageDraw.Draw(im)
+for _ in range(90):
+    x, y = random.uniform(0, S), random.uniform(0, S)
+    d.line([(x, y), (x + random.uniform(-3, 3), y + random.uniform(20, 70))], fill=mix((38, 46, 40), (62, 72, 64), random.uniform(0.2, 0.8)), width=2)
+for _ in range(70):
+    x, y, r = random.uniform(0, S), S * 0.62 + random.uniform(0, S * 0.38), random.uniform(4, 14)
+    d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=random.choice([(116, 96, 70), (98, 82, 60), (130, 112, 86)]))
+wear(im.filter(ImageFilter.GaussianBlur(0.8)), 12, edge=False).save(os.path.join(OUT, 'boots_rubber.png'))
 print('ok', sorted(os.listdir(OUT)))

@@ -27,6 +27,7 @@ import { propSize } from './props.js';
 import { Npc } from '../npc/Npc.js';
 import * as SG from './stationSigns.js';
 import { hdMap } from '../gfx/hdtex.js';
+import { dressStation } from './stationDress.js';
 
 const XE = 36, TZ0 = 6.6, TZ1 = 12.6, TH = 3.4, YE = 4.25, WALK = 11.65;
 const V = (x, z, y = 0) => new THREE.Vector3(x, y, z);
@@ -188,7 +189,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   // ---------------- signs
   const place = (mesh, x, y, z, ry, parent = view) => { mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.updateMatrix(); mesh.matrixAutoUpdate = false; parent.add(mesh); return mesh; };
   place(SG.stationName(9, 0.66, { nightGlow }), 42.4, 4.39, 18.83, Math.PI);
-  place(SG.lineMap({ nightGlow }), 42.8, 1.75, 18.945, Math.PI);
+  place(SG.lineMap({ nightGlow }), 42.8, 2.22, 18.945, Math.PI); // (over the ticket machines: src/world/stationDress.js)
   place(SG.kissaSign({ nightGlow }), 63.865, 3.15, 8.0, -Math.PI / 2);
   place(SG.pharmacySign({ nightGlow }), 63.865, 3.3, 18.5, -Math.PI / 2);
   place(SG.kioskSign({ nightGlow }), 46.2, 2.38, 15.155, Math.PI, deep);
@@ -230,8 +231,8 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   S.bench = V(49.3, 14.27); add(lpModel('bench_station', S.bench.x, 0, S.bench.z, { ry: Math.PI, cast: false }));
   S.bench2 = V(44.9, 18.55); add(lpModel('bench_station', S.bench2.x, 0, S.bench2.z, { ry: Math.PI, cast: false }));
   S.clock = V(42.7, 16.2); add(lpModel('park_clock_own', S.clock.x, 0, S.clock.z, { ry: Math.PI, cast: false }));
-  for (const [x, z] of [[37.45, 18.45], [42.2, 18.5]]) add(lpModel('flower_bed', x, 0, z, { ry: Math.PI, cast: false }));
-  add(lpModel('trash_jp', 43.85, 0, 18.62, { ry: Math.PI, cast: false }));
+  for (const [x, z] of [[37.45, 18.45], [50.5, 18.5]]) add(lpModel('flower_bed', x, 0, z, { ry: Math.PI, cast: false }));
+  add(lpModel('trash_jp', 47.95, 0, 18.62, { ry: Math.PI, cast: false }));
   add(lpModel('post_box', 52.55, 0, 18.6, { ry: Math.PI, cast: false }));
   // the ticket hall: two ticket machines on the west wall, the fluorescent fittings
   for (const z of [20.35, 21.15]) add(lpModel('ticket_machine', 37.56, 0, z, { ry: Math.PI / 2, cast: false }));
@@ -241,7 +242,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
     ['books_stack', 45.7, 1.38, 16.52, Math.PI], ['puffbox', 46.3, 1.38, 16.52, Math.PI], ['goodsnoodle', 46.8, 1.38, 16.52, Math.PI], ['milkcarton', 45.6, 1.78, 16.52, Math.PI], ['cup_noodle2', 46.2, 1.78, 16.52, Math.PI], ['goodspuff', 46.78, 1.78, 16.52, Math.PI]]) add(lpModel(id, x, y, z, { ry, cast: false }));
   // the bicycle shed: a row of mamachari in the racks, two old ones at the end
   const bikes = new LpInstances();
-  for (let k = 0; k < 9; k++) if (k !== 3 && k !== 7) bikes.add('mamachari', ST.SHED.x0 + 0.7 + k * 1.05, 0.08, 21.05, { ry: (k % 2 ? 0.04 : -0.05) });
+  for (let k = 0; k < 9; k++) bikes.add('mamachari', ST.SHED.x0 + 0.7 + k * 1.05, 0.08, 21.05, { ry: (k % 2 ? 0.04 : -0.05) });
   bikes.add('bicycle_old', 63.05, 0.08, 21.3, { ry: Math.PI / 2 + 0.05 });
   bikes.build(deep, { cast: false });
   // two vending machines against the shed's front (working ones: src/places/vending/Vending.js)
@@ -250,7 +251,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   S.vending = [V(54.15, vz), V(55.17, vz)];
   for (const p of S.vending) t.single('vending', p.x, 0, p.z, Math.PI, { block: true }, deep);
   // the taxi on the rank by the kerb, waiting
-  S.taxi = V(58.2, 12.42);
+  S.taxi = V(55.9, 12.42); // (first in the queue: the second is in src/world/stationDress.js)
   const taxi = parkedCar('taxi_sedan', deep, { x: S.taxi.x, z: S.taxi.z, ry: -Math.PI / 2, plate: { town: '杜王', cls: '500', kana: 'あ', num: '24-61', bg: '#1d5a35', ink: '#f2f0e6', rim: '#0f3a20', hi: '#3a7a52' }, cast: false });
   // street lights: two by the plaza kerb, two on the Kaikan's side (heads over the road)
   const lamps = [];
@@ -308,13 +309,15 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   ob(S.bench2.x - 0.78, S.bench2.x + 0.78, S.bench2.z - 0.24, S.bench2.z + 0.24);
   ob(S.busStop.x - 0.22, S.busStop.x + 0.22, S.busStop.z - 0.22, S.busStop.z + 0.22);
   ob(S.clock.x - 0.32, S.clock.x + 0.32, S.clock.z - 0.15, S.clock.z + 0.15);
-  for (const [x, z] of [[37.45, 18.45], [42.2, 18.5]]) ob(x - 0.4, x + 0.4, z - 0.38, z + 0.38);
-  ob(43.6, 44.1, 18.4, 18.85); ob(52.25, 52.85, 18.3, 18.9);
+  for (const [x, z] of [[37.45, 18.45], [50.5, 18.5]]) ob(x - 0.4, x + 0.4, z - 0.38, z + 0.38);
+  ob(47.7, 48.2, 18.4, 18.85); ob(52.25, 52.85, 18.3, 18.9);
   for (const [x, z] of [[54.0, 16.1], [60.2, 16.1]]) ob(x - 0.75, x + 0.75, z - 0.75, z + 0.75);
   for (const [x, z] of [[43.3, 13.62], [56.8, 13.62], [47.6, 5.86], [61.2, 5.86]]) ob(x - 0.12, x + 0.12, z - 0.12, z + 0.12);
   ob(S.taxi.x - 2.3, S.taxi.x + 2.3, S.taxi.z - 0.85, S.taxi.z + 0.85);
   ob(60.1, 60.75, -6.45, -5.75); ob(62.4, 63.8, -4.9, -3.1); ob(44.75, 45.05, 5.35, 5.65);
   for (const [x, z] of [[37.56, 20.35], [37.56, 21.15]]) ob(x - 0.28, x + 0.3, z - 0.34, z + 0.34);
+  // the square's dressing (ticket machines, phone box, the kiosk's papers, the taxi rank, the Kaikan's windows...)
+  const dress = dressStation(game, { view, deep, S, st, nightGlow, obstacle: ob });
   // thrown things: the lane's end wall goes, a floor for the square, its buildings
   const ph = game.physics, cols = [];
   if (ph) {
@@ -360,11 +363,11 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   };
 
   // ---------------- state
-  function setOwned(v) { if (st.owned === !!v) return; st.owned = !!v; buildKaikanSigns(); }
+  function setOwned(v) { if (st.owned === !!v) return; st.owned = !!v; buildKaikanSigns(); dress.setOwned(st.owned); }
   function setOpen(v) {
     st.open = !!v;
     yard.sand.visible = !st.open; yard.park.visible = st.open;
-    kioskShut.visible = !st.open;
+    kioskShut.visible = !st.open; dress.setOpen(st.open);
     folk.setOpen(st.open);
   }
   setOpen(open);

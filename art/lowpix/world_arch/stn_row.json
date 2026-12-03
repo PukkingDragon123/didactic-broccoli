@@ -174,6 +174,13 @@
     "hue_shift": 14,
     "sat_shift": 0.04,
     "spread": 0.7
+   },
+   "mosaic": {
+    "base": "#7e9a8c",
+    "steps": 7,
+    "hue_shift": 10,
+    "sat_shift": 0.03,
+    "spread": 0.75
    }
   }
  },
@@ -673,6 +680,75 @@
      "scale": 1.0,
      "threshold": 0.55,
      "shift": -0.6
+    }
+   ]
+  },
+  "mosaic": {
+   "ramp": "mosaic",
+   "tone": 3.8,
+   "rim": {
+    "light_shift": 0.9,
+    "dark_shift": -0.9
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "rows",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.1,
+     "width": 0.1,
+     "shift": -1.0,
+     "space": "world"
+    },
+    {
+     "id": "cols",
+     "op": "stripes",
+     "axis": "x",
+     "period": 0.1,
+     "width": 0.1,
+     "shift": -1.0,
+     "space": "world",
+     "faces": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "id": "colsz",
+     "op": "stripes",
+     "axis": "z",
+     "period": 0.1,
+     "width": 0.1,
+     "shift": -1.0,
+     "space": "world",
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 0.25,
+     "amount": 0.6
+    },
+    {
+     "id": "splash",
+     "op": "band",
+     "axis": "y",
+     "from": -1,
+     "to": -0.75,
+     "shift": -0.7,
+     "wobble": 0.05
+    },
+    {
+     "id": "dirt",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.4
     }
    ]
   },
@@ -1550,6 +1626,121 @@
    "style": "cream"
   },
   {
+   "id": "balc",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.12,
+    10.0
+   ],
+   "pivot": [
+    63.55,
+    3.81,
+    -4.0
+   ],
+   "style": "conc"
+  },
+  {
+   "id": "balc_rail",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.95,
+    10.0
+   ],
+   "pivot": [
+    63.12,
+    4.345,
+    -4.0
+   ],
+   "style": "alu",
+   "paint": {
+    "layers": [
+     {
+      "id": "bars",
+      "op": "stripes",
+      "axis": "z",
+      "period": 0.11,
+      "width": 0.4,
+      "shift": -1.1,
+      "space": "world"
+     }
+    ]
+   }
+  },
+  {
+   "id": "balc_end",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    -9.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "balc_end_1",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    1.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "drain",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    9.85
+   ],
+   "pivot": [
+    63.92,
+    4.975,
+    -9.75
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
+  },
+  {
+   "id": "drain_1",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    9.85
+   ],
+   "pivot": [
+    63.92,
+    4.975,
+    1.75
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
+  },
+  {
    "id": "body_1",
    "shape": "box",
    "size": [
@@ -2307,6 +2498,121 @@
    "style": "cream"
   },
   {
+   "id": "balc_1",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.12,
+    10.0
+   ],
+   "pivot": [
+    63.55,
+    3.81,
+    8.0
+   ],
+   "style": "conc"
+  },
+  {
+   "id": "balc_rail_1",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.95,
+    10.0
+   ],
+   "pivot": [
+    63.12,
+    4.345,
+    8.0
+   ],
+   "style": "alu",
+   "paint": {
+    "layers": [
+     {
+      "id": "bars",
+      "op": "stripes",
+      "axis": "z",
+      "period": 0.11,
+      "width": 0.4,
+      "shift": -1.1,
+      "space": "world"
+     }
+    ]
+   }
+  },
+  {
+   "id": "balc_end_2",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    3.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "balc_end_3",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    13.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "drain_2",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    7.45
+   ],
+   "pivot": [
+    63.92,
+    3.775,
+    2.25
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
+  },
+  {
+   "id": "drain_3",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    7.45
+   ],
+   "pivot": [
+    63.92,
+    3.775,
+    13.75
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
+  },
+  {
    "id": "body_2",
    "shape": "box",
    "size": [
@@ -3009,6 +3315,121 @@
    "style": "cream"
   },
   {
+   "id": "balc_2",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.12,
+    7.0
+   ],
+   "pivot": [
+    63.55,
+    3.81,
+    18.5
+   ],
+   "style": "conc"
+  },
+  {
+   "id": "balc_rail_2",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.95,
+    7.0
+   ],
+   "pivot": [
+    63.12,
+    4.345,
+    18.5
+   ],
+   "style": "alu",
+   "paint": {
+    "layers": [
+     {
+      "id": "bars",
+      "op": "stripes",
+      "axis": "z",
+      "period": 0.11,
+      "width": 0.4,
+      "shift": -1.1,
+      "space": "world"
+     }
+    ]
+   }
+  },
+  {
+   "id": "balc_end_4",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    15.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "balc_end_5",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    22.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "drain_4",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    10.25
+   ],
+   "pivot": [
+    63.92,
+    5.175,
+    14.25
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
+  },
+  {
+   "id": "drain_5",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    10.25
+   ],
+   "pivot": [
+    63.92,
+    5.175,
+    22.75
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
+  },
+  {
    "id": "body_3",
    "shape": "box",
    "size": [
@@ -3338,6 +3759,121 @@
     27.5
    ],
    "style": "cream"
+  },
+  {
+   "id": "balc_3",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.12,
+    7.0
+   ],
+   "pivot": [
+    63.55,
+    3.81,
+    27.5
+   ],
+   "style": "conc"
+  },
+  {
+   "id": "balc_rail_3",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.95,
+    7.0
+   ],
+   "pivot": [
+    63.12,
+    4.345,
+    27.5
+   ],
+   "style": "alu",
+   "paint": {
+    "layers": [
+     {
+      "id": "bars",
+      "op": "stripes",
+      "axis": "z",
+      "period": 0.11,
+      "width": 0.4,
+      "shift": -1.1,
+      "space": "world"
+     }
+    ]
+   }
+  },
+  {
+   "id": "balc_end_6",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    24.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "balc_end_7",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.95,
+    0.04
+   ],
+   "pivot": [
+    63.55,
+    4.345,
+    31.0
+   ],
+   "style": "alu"
+  },
+  {
+   "id": "drain_6",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    7.25
+   ],
+   "pivot": [
+    63.92,
+    3.675,
+    23.25
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
+  },
+  {
+   "id": "drain_7",
+   "shape": "prism",
+   "size": [
+    0.08,
+    0.08,
+    7.25
+   ],
+   "pivot": [
+    63.92,
+    3.675,
+    31.75
+   ],
+   "rotation": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "style": "iron",
+   "sides": 6
   },
   {
    "id": "end_body",
@@ -4410,7 +4946,7 @@
    "style": "conc"
   },
   {
-   "id": "balc_rail",
+   "id": "balc_rail_4",
    "shape": "box",
    "size": [
     10.6,
@@ -4777,7 +5313,7 @@
    "style": "conc"
   },
   {
-   "id": "balc_rail_1",
+   "id": "balc_rail_5",
    "shape": "box",
    "size": [
     10.6,
