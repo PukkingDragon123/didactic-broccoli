@@ -153,10 +153,6 @@ const OUTSIDE = [
   // ---- round 2, the plaza (Josuke's and Okuyasu's spots by the machines kept clear): a can dropped by the can bin, a pot
   // by the ashtray
   ['dcx_pot_small', 12.25, 0, -3.72, 0.4, P_],
-  ['lp_plant_pot1', 14.0, 0, -6.6, 2.1, { ...PB, scale: 0.85 }],
-  ['dc_water_jar', 14.62, 0, -6.62, 0.6, { ...PB, scale: 0.8 }],
-  ['dcx_clay_pot', 13.5, 0, -6.65, 0.2, P_],
-  ['dcx_cactus_pot', 13.62, 0, -6.3, 1.2, P_],
   ['dc_can', 13.62, 0, -3.75, 0.8, P_],
   // ---- round 2, the back street: a row of planter boxes along the park fence; laundry out on a pole in the villa's
   // garden (its ground is 0.17 up)
@@ -188,7 +184,7 @@ const OUTSIDE = [
   ['dcx_trash_bag', 19.75, 0, 5.62, 0.2],
   ['dcx_trash_bag_b', 20.35, 0, 5.6, 0.6],
   ['dc_planter2', 18.6, 0, 5.6, 0, { block: true, rack: true }],
-  ['dcx_tomato', 18.22, 0.06, 5.6, 0.3], ['dcx_tomato2', 18.6, 0.06, 5.6, 1.1, { scale: 0.85 }], ['dcx_tomato', 18.98, 0.06, 5.6, 2.2],
+  ['dcx_tomato', 18.18, 0.06, 5.6, 0, { scale: 0.85 }], ['dcx_tomato2', 18.6, 0.06, 5.6, 0, { scale: 0.85 }], ['dcx_tomato', 19.02, 0.06, 5.6, 0, { scale: 0.85 }],
 ];
 
 // ------------------------------------------------------------------ prints on the walls
@@ -377,7 +373,7 @@ const mallFloor = (n) => {
   );
   if (n === 1 || n === 4) items.push(...island(-4.1, -1.6, 3, n + 4), ['capsulereturn', -2.48, 0, -1.6, -H, B_]);
   const sx = n === 1 ? 7.5 : 10.3;
-  items.push(['stool_retro', sx, 0, 7.85, 0.2, B_], ...stocked('mk_shelf', sx, 8.72, PI, n + 3), ...stocked('shelf_steel2', n === 1 ? 11.4 : 9.25, 8.7, PI, n));
+  items.push(['stool_retro', sx, 0, 7.85, 0.2, B_], ...stocked('mk_shelf', sx, 8.72, PI, n + 3), ...stocked('shelf_steel2', n === 1 ? 11.45 : 9.25, 8.7, PI, n));
   // gumball machines and a capsule bin in the front-left corner
   items.push(...[-12.1, -11.65, -11.2].map((x, i) => ['gumball_own', x, 0, 8.62, PI + (i - 1) * 0.12, B_]), ['capsulereturn', -10.7, 0, 8.66, PI, B_]);
   if (n === 1) {
@@ -418,7 +414,7 @@ INSIDE.home103 = {
     ['box_cardboard', -1.05, 2.1, 2.6, PI + 0.1, { s: 0.45 }], ['basket', -0.5, 2.1, 2.6, PI - 0.1],
     ['rag', -0.4, 0.0, 1.9, H + 0.05],
     ['ladles_wood', 0.3, 1.2, 2.74, PI],
-    ['clock_wall', -1.8, 1.75, 0.28, 0],
+    ['clock_wall', 0.726, 1.62, 2.0, -H],
     ['shelf_wall', 0.92, 1.2, 2.3, H, { s: 0.5 }], ['salon_bottles', 0.92, 1.275, 2.2, H], ['sponge', 0.93, 1.275, 2.45, H + 0.3],
     ['shelf_wall', 1.95, 1.05, 0.37, 0, { s: 0.45 }], ['salon_bottles', 1.82, 1.118, 0.37, 0.1], ['spray_bottle', 2.12, 1.118, 0.37, -0.3],
     ['laundry_basket', 1.15, 0, 0.55, 0.3],
