@@ -4,8 +4,8 @@
 //
 //   foliageMaterial({ fog })               the alpha-cut card material (shared; wind sway; fog = fog factor scale)
 //   foliageTick(dt)                         advance the wind (Town.update calls it)
-//   treeInstances(kind, parent, list, o)    lowpix trees (art/lowpix/world_arch/_src/trees.py: the wood and the dark
-//       inner crown) + their sprig crowns (src/data/treeCrowns.json), instanced: list = [{ x, y, z, ry, s }],
+//   treeInstances(kind, parent, list, o)    lowpix trees (art/lowpix/world_arch/_src/trees.py: the wood) + their sprig
+//       crowns, outer and shaded inner layers (src/data/treeCrowns.json), instanced: list = [{ x, y, z, ry, s }],
 //       o = { cast, lod (0 near / 1 far: fewer, bigger sprigs), fog }; kinds keyaki | sakura | pine | kaki.
 //       Returns the meshes added, or null if the wood model is not loaded (the caller draws its fallback).
 //   new Leaves()                            a batch of world-space sprigs for one area (one draw call):
@@ -141,7 +141,7 @@ function scatterCrown(out, clumps, o, m4 = null) {
       const shell = innerL ? 0.55 + r() * 0.2 : 0.84 + r() * 0.16;
       const pt = V(x + d.x * rx * shell, y + d.y * ry * shell, z + d.z * rz * shell);
       if (!innerL && inside(pt, ci)) continue;
-      if (d.y < -0.45 && r() < 0.45) continue; // thinner underneath
+      if (d.y < -0.45 && r() < (o.core ? 0.2 : 0.45)) continue; // thinner underneath (less so on trees: you look up at them)
       const outN = V(d.x / rx, d.y / ry, d.z / rz).normalize();
       // grow direction: outwards and up; underneath the sprigs lean out and hang a little
       let up;
@@ -160,6 +160,22 @@ function scatterCrown(out, clumps, o, m4 = null) {
       if (m4) { foot.applyMatrix4(m4); up.applyMatrix3(rot); side.applyMatrix3(rot); soft.applyMatrix3(rot); }
       card(out, foot, up, side, soft, sz, shade, pickKind(o, r), tint);
     }
+    // a tree's inner crown (o.core): a deep layer of shaded sprigs filling the mass, so the sky and the light don't show
+    // straight through and there is no solid core mesh to show as a dark box from below
+    if (o.core) for (let k = 0, m = Math.round(n * 0.28); k < m; k++) {
+      const d = V(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1);
+      if (d.lengthSq() > 1 || d.lengthSq() < 1e-4) { k--; continue; }
+      d.normalize();
+      const shell = 0.3 + r() * 0.42, pt = V(x + d.x * rx * shell, y + d.y * ry * shell, z + d.z * rz * shell);
+      const up = V(d.x * 0.7 + (r() - 0.5) * 0.6, 0.55 + d.y * 0.3, d.z * 0.7 + (r() - 0.5) * 0.6).normalize();
+      const sz = size * (0.85 + r() * 0.4), foot = pt.clone().addScaledVector(up, -sz * 0.4);
+      const soft = V((pt.x - C.x) / R.x, (pt.y - C.y) / R.y + 0.3, (pt.z - C.z) / R.z).normalize();
+      const hgt = Math.min(1, Math.max(0, 0.5 + (pt.y - C.y) / (2 * R.y)));
+      const shade = (o.shade ?? 1) * (0.5 + hgt * 0.18 + r() * 0.06);
+      const side = bladeAcross(up, r);
+      if (m4) { foot.applyMatrix4(m4); up.applyMatrix3(rot); side.applyMatrix3(rot); soft.applyMatrix3(rot); }
+      card(out, foot, up, side, soft, sz, shade, pickKind(o, r), tint);
+    }
   });
 }
 
@@ -171,7 +187,7 @@ export function treeCardGeometry(kind, lod = 0) {
   const c = CROWNS[kind];
   if (!c) return null;
   const cards = [];
-  scatterCrown(cards, c.clumps, { kind: c.leaf, mix: c.mix, size: c.size * (lod ? 1.7 : 1), density: c.density * (lod ? 0.62 : 1), seed: kind.length * 13 + lod, tint: c.tint, flat: c.flat });
+  scatterCrown(cards, c.clumps, { kind: c.leaf, mix: c.mix, size: c.size * (lod ? 1.7 : 1), density: c.density * (lod ? 0.62 : 1), seed: kind.length * 13 + lod, tint: c.tint, flat: c.flat, core: true });
   const g = quads(cards);
   TREE_GEO.set(key, g);
   return g;

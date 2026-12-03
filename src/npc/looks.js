@@ -17,6 +17,7 @@ import { nib, pin, hood, eyepatch, wand, binoculars, meat, gpen as gpenPart } fr
 import { walkTexels, cursor } from '../people/mesh.js';
 import { dressHuman } from '../people/cosmetics.js';
 import { shadeInto, over, h2, mixc, G } from '../people/paintlib.js';
+import { tetsuPaint, tetsuDress } from './tetsuLook.js';
 
 const INK = [28, 22, 22], GOLD = [214, 170, 70];
 const TORSO = { spine: 1, chestLo: 1, chestHi: 1, traps: 1, hipsUp: 1, hipsLo: 1 };
@@ -392,6 +393,10 @@ Object.assign(DRESS, {
     h.npcProps.meat = m;
   },
 });
+
+// the yankii in the west underpass (src/npc/tetsuLook.js)
+PAINT.tetsu = tetsuPaint;
+DRESS.tetsu = tetsuDress;
 
 /** Build a character: preset look, retouched atlas, props, hand-pose support. People without a retouch paint lazily. */
 export function createCharacter(id, { seed = 7, height } = {}) {

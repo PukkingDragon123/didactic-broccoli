@@ -127,25 +127,33 @@ export function install(game) {
     if (!g.spend(5)) return false;
     busy = true; P.frozen = true;
     const at = new THREE.Vector3(S.saisen.x, 0.7, S.saisen.z);
+    const held = g.held?.item?.obj?.visible ? g.held.item.obj : null; // (both hands are busy: whatever you hold is put away a moment)
+    if (held) held.visible = false;
     try {
       const p0 = P.pitch, y0 = P.yaw, face = Math.atan2(-(S.saisen.x - P.pos.x), -(S.saisen.z - P.pos.z));
       await tween(0.5, (k) => { P.yaw = y0 + Math.atan2(Math.sin(face - y0), Math.cos(face - y0)) * k; P.pitch = p0 + (-0.25 - p0) * k; });
-      sfx('coinDrop', { pos: at, vol: 0.6 }); await pause(0.7);
+      g.fp?.play('toss', 0.6); await pause(0.25); // (the coin flicked into the box)
+      sfx('coinDrop', { pos: at, vol: 0.6 }); await pause(0.45);
       P.pitch = -0.25;
       await tween(0.35, (k) => { P.pitch = -0.25 + 0.55 * k; }); // (up at the bell)
+      g.fp?.play('bell', 1.5); await pause(0.45); // (the rope: reach, grab, shake)
       sfx('suzu', { pos: at.clone().setY(2.4), vol: 0.7 }); await pause(1.1);
       for (let i = 0; i < 2; i++) { await tween(0.45, (k) => { P.pitch = 0.3 - 1.0 * k; }); await tween(0.45, (k) => { P.pitch = -0.7 + 0.7 * k; }); }
-      sfx('clap', { pos: P.pos.clone().setY(1.2), vol: 0.8 }); await pause(0.9);
+      // the hands: up together, two claps (on the sound's two beats), then joined for the wish and the last bow
+      g.fp?.play('pray', 0.55 + 0.92 + 0.6 + 1.6 + 1.1 + 0.45, { c1: 0.55, c2: 0.97, down: 0.45 });
+      await pause(0.55);
+      sfx('clap', { pos: P.pos.clone().setY(1.2), vol: 0.8 }); await pause(0.92);
       await tween(0.6, (k) => { P.pitch = -0.15 * k; });
       await pause(1.6); // (the wish)
       await tween(0.5, (k) => { P.pitch = -0.15 - 0.6 * k; }); await tween(0.6, (k) => { P.pitch = -0.75 + 0.67 * k; });
+      await pause(0.45);
       const first = st.prayDay !== day();
       st.prayDay = day(); st.prayed = (st.prayed || 0) + 1;
       say(first ? pick(['Keep the shop going. And Grandpa\'s knees.', 'A good week, please. That\'s all.', 'Let the machines stay full.']) : pick(['Twice in a day. Greedy.', 'Just checking they heard.']));
       if (first) g.news('You prayed at the riverside shrine', 'Special finishes a little more often today');
       g.events.emit('pray', { first });
       g.save?.();
-    } finally { P.frozen = false; busy = false; }
+    } finally { P.frozen = false; busy = false; if (held) held.visible = true; }
     return true;
   }
   /** Draw a fortune: shake the box, a stick, a slip. The first one of the day counts. */

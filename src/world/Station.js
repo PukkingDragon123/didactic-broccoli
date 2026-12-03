@@ -26,6 +26,7 @@ import { parkedCar } from './carModels.js';
 import { propSize } from './props.js';
 import { Npc } from '../npc/Npc.js';
 import * as SG from './stationSigns.js';
+import { hdMap } from '../gfx/hdtex.js';
 
 const XE = 36, TZ0 = 6.6, TZ1 = 12.6, TH = 3.4, YE = 4.25, WALK = 11.65;
 const V = (x, z, y = 0) => new THREE.Vector3(x, y, z);
@@ -34,6 +35,55 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 /** Where people come out of the station and go back in (deep in the hall, by the dark stairs up to the platform). */
 export const GATE = { inside: V(39.8, 25.35), hall: V(39.8, 21.4), front: V(39.8, 18.1), mouth: (z) => V(37.4, z) };
+
+/** UVs in metres from the faces' dominant axis (box projection), on the index ranges of the groups `use` picks (all
+ *  when no groups): for an HD map whose repeat is set in metres (hdMap). */
+function metreUVs(geo, use = () => true, scale = new THREE.Vector3(1, 1, 1)) {
+  const pos = geo.attributes.position, nor = geo.attributes.normal;
+  if (!pos || !nor) return false;
+  if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2));
+  const uv = geo.attributes.uv, idx = geo.index;
+  const groups = geo.groups.length ? geo.groups.filter(use) : [{ start: 0, count: idx ? idx.count : pos.count }];
+  for (const gr of groups) {
+    for (let i = gr.start; i < gr.start + gr.count; i++) {
+      const v = idx ? idx.getX(i) : i;
+      const ax = Math.abs(nor.getX(v)), ay = Math.abs(nor.getY(v)), az = Math.abs(nor.getZ(v));
+      const [a, b] = ax >= ay && ax >= az ? [2, 1] : ay >= az ? [0, 2] : [0, 1];
+      uv.setXY(v, pos.getComponent(v, a) * scale.getComponent(a), pos.getComponent(v, b) * scale.getComponent(b));
+    }
+  }
+  uv.needsUpdate = true;
+  return true;
+}
+/** The taxi model's bare parts (trim, bumpers, tyre walls came with no texture): the HD worn metal at their own colour,
+ *  UVs in metres. Runs as the lazy model fills in; returns the number of meshes it dressed. */
+const BARE = new Map();
+function dressBare(root) {
+  let n = 0;
+  root?.traverse((o) => {
+    if (!o.isMesh || o.userData.bareDone) return;
+    o.userData.bareDone = true;
+    const mats = [].concat(o.material);
+    const bare = (m) => m && !m.map && !m.transparent && m.isMeshStandardMaterial && !m.onBeforeCompile?.toString().includes('diffuseColor');
+    if (!mats.some(bare) || mats.some((m) => m?.map)) return; // (a mesh that already has painted parts keeps its UVs)
+    const sc = new THREE.Vector3(); o.getWorldScale(sc);
+    o.geometry = o.geometry.clone();
+    if (!metreUVs(o.geometry, () => true, sc)) return;
+    const out = mats.map((m) => {
+      if (!bare(m)) return m;
+      if (!BARE.has(m)) {
+        const c = m.color.clone(), l = c.getHSL({}).l;
+        if (l < 0.12) c.setHSL(c.getHSL({}).h, c.getHSL({}).s, 0.12); // (pure black: a dark rubber / plastic, still textured)
+        const d = m.clone(); d.map = hdMap('sf_detail_metal'); d.color = c; d.name = (m.name || 'bare') + '_hd';
+        BARE.set(m, d);
+      }
+      return BARE.get(m);
+    });
+    o.material = out.length === 1 ? out[0] : out;
+    n++;
+  });
+  return n;
+}
 
 export function buildStation(game, { owned = false, open = false } = {}) {
   const t = game.garage?.town;
@@ -152,14 +202,16 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   }
   // the Kaikan's faces (for sale / yours): fascia, the blade sign (two faces), the billboard, papers, the door
   const kaikanSigns = new THREE.Group(); kaikanSigns.name = 'kaikan-signs'; view.add(kaikanSigns);
-  const steel = new THREE.MeshStandardMaterial({ color: 0x4a4e52, roughness: 0.6, metalness: 0.4 });
+  const steel = new THREE.MeshStandardMaterial({ name: 'kaikan_blade_steel', color: 0x7a7e82, roughness: 0.6, metalness: 0.4, map: hdMap('steel') });
   function buildKaikanSigns() {
     for (const c of kaikanSigns.children.slice()) { kaikanSigns.remove(c); c.dispose?.(); }
     nightGlow.splice(0, nightGlow.length, ...nightGlow.filter(([mt]) => !/^kaikan_/.test(mt.name)));
     const s = { owned: st.owned };
     place(SG.kaikanFascia(s, { nightGlow }), 52.0, 3.1, 2.615, 0, kaikanSigns);
     const a = SG.kaikanBlade(s, { nightGlow }), b = SG.kaikanBlade(s, { nightGlow });
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 8.3, 0.98), [a.material, b.material, steel, steel, steel, steel]);
+    const bg = new THREE.BoxGeometry(0.12, 8.3, 0.98);
+    metreUVs(bg, (gr) => gr.materialIndex >= 2); // (the steel edges; the two faces keep their sign art)
+    const blade = new THREE.Mesh(bg, [a.material, b.material, steel, steel, steel, steel]);
     blade.position.set(45.2, 9.17, 3.0); blade.updateMatrix(); blade.matrixAutoUpdate = false; blade.userData.noRim = true;
     blade.dispose = () => { a.dispose(); b.dispose(); blade.geometry.dispose(); };
     kaikanSigns.add(blade);
@@ -185,8 +237,8 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   for (const z of [20.35, 21.15]) add(lpModel('ticket_machine', 37.56, 0, z, { ry: Math.PI / 2, cast: false }));
   for (const [x, z] of [[39.2, 20.4], [41.6, 20.4], [40.15, 23.6], [44.4, 21.6]]) add(lpModel('lamp_fluoro', x, 3.07, z, { ry: 0, cast: false }));
   // the kiosk's goods on and behind the counter
-  for (const [id, x, y, z, ry] of [['newspaper_stack', 45.55, 0.98, 15.42, Math.PI / 2], ['mk_snack_carton', 46.35, 0.98, 15.36, Math.PI], ['goodspuff', 46.9, 0.98, 15.34, Math.PI],
-    ['books_stack', 45.7, 1.38, 16.52, Math.PI], ['puffbox', 46.3, 1.38, 16.52, Math.PI], ['goodsnoodle', 46.8, 1.38, 16.52, Math.PI], ['milkcarton', 45.6, 1.78, 16.52, Math.PI], ['cup_noodle2', 46.2, 1.78, 16.52, Math.PI]]) add(lpModel(id, x, y, z, { ry, cast: false }));
+  for (const [id, x, y, z, ry] of [['newspaper_stack', 45.55, 0.98, 15.42, Math.PI / 2], ['mk_snack_carton', 46.35, 0.98, 15.36, Math.PI],
+    ['books_stack', 45.7, 1.38, 16.52, Math.PI], ['puffbox', 46.3, 1.38, 16.52, Math.PI], ['goodsnoodle', 46.8, 1.38, 16.52, Math.PI], ['milkcarton', 45.6, 1.78, 16.52, Math.PI], ['cup_noodle2', 46.2, 1.78, 16.52, Math.PI], ['goodspuff', 46.78, 1.78, 16.52, Math.PI]]) add(lpModel(id, x, y, z, { ry, cast: false }));
   // the bicycle shed: a row of mamachari in the racks, two old ones at the end
   const bikes = new LpInstances();
   for (let k = 0; k < 9; k++) if (k !== 3 && k !== 7) bikes.add('mamachari', ST.SHED.x0 + 0.7 + k * 1.05, 0.08, 21.05, { ry: (k % 2 ? 0.04 : -0.05) });
@@ -199,7 +251,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   for (const p of S.vending) t.single('vending', p.x, 0, p.z, Math.PI, { block: true }, deep);
   // the taxi on the rank by the kerb, waiting
   S.taxi = V(58.2, 12.42);
-  parkedCar('taxi_sedan', deep, { x: S.taxi.x, z: S.taxi.z, ry: -Math.PI / 2, plate: { town: '杜王', cls: '500', kana: 'あ', num: '24-61', bg: '#1d5a35', ink: '#f2f0e6', rim: '#0f3a20', hi: '#3a7a52' }, cast: false });
+  const taxi = parkedCar('taxi_sedan', deep, { x: S.taxi.x, z: S.taxi.z, ry: -Math.PI / 2, plate: { town: '杜王', cls: '500', kana: 'あ', num: '24-61', bg: '#1d5a35', ink: '#f2f0e6', rim: '#0f3a20', hi: '#3a7a52' }, cast: false });
   // street lights: two by the plaza kerb, two on the Kaikan's side (heads over the road)
   const lamps = [];
   for (const [x, z, ry] of [[43.3, 13.62, Math.PI / 2], [56.8, 13.62, Math.PI / 2], [47.6, 5.86, -Math.PI / 2], [61.2, 5.86, -Math.PI / 2]]) {
@@ -318,12 +370,13 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   setOpen(open);
 
   // ---------------- per frame: lamps by the time of day, and only what you can see
-  let lt = 0;
+  let lt = 0, bareN = 0, bareT = 0;
   const update = (dt, cam) => {
     const x = cam?.position.x ?? 0;
     deep.visible = x > 22;
     if ((lt -= dt) <= 0) {
       lt = 0.5;
+      if (deep.visible && bareT < 20) { bareN += dressBare(taxi); if (bareN) bareT++; } // (the lazy taxi: dress it as it fills in)
       const night = t._lastSky?.night ?? 0;
       const on = night > 0.3 ? Math.min(1, (night - 0.3) / 0.25) : 0;
       for (const L of lamps) L.intensity = 3.6 * on;

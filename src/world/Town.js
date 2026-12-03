@@ -2253,19 +2253,24 @@ class SkyClouds {
     const img = x.createImageData(w, h), d = img.data;
     const put = (px, py, rgb, a) => { px = ((px % w) + w) % w; if (py < 0 || py >= h) return; const o = (py * w + px) * 4; if (d[o + 3] >= a) return; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = a; };
     const TOP = [244, 239, 230], WARM = [255, 226, 184], UNDER = [141, 152, 168], MIDC = [214, 214, 210];
-    for (let i = 0; i < 13; i++) {
-      const cx = Math.floor(hash2(i, 1) * w), base = 54 - Math.floor(hash2(i, 2) * 34), W = 26 + Math.floor(hash2(i, 3) * 60), H = 4 + Math.floor(hash2(i, 4) * 8);
+    // (fair-weather cumulus: a flat grey base and a heaped top of a few rounded bumps, about twice as wide as tall on
+    // the dome (a texel is ~0.7 deg of azimuth by ~0.4 deg of height), kept low in the band: long thin streaks higher up
+    // read as bars across the sky)
+    for (let i = 0; i < 16; i++) {
+      const cx = Math.floor(hash2(i, 1) * w), base = 57 - Math.floor(hash2(i, 2) * 20), W = 16 + Math.floor(hash2(i, 3) * 26), H = 6 + Math.floor(hash2(i, 4) * 7);
+      const nb = 2 + Math.floor(hash2(i, 5) * 3), bumps = [];
+      for (let b = 0; b < nb; b++) bumps.push([(b + 0.5 + (hash2(i, 6 + b) - 0.5) * 0.5) / nb, (0.55 + 0.45 * hash2(i, 12 + b)) * (b === Math.floor(nb / 2) ? 1 : 0.8)]);
       for (let k = 0; k < W; k++) {
-        const t = k / W;
-        const env = Math.sin(t * Math.PI) ** 0.6;
-        const bumps = 0.6 + 0.4 * Math.abs(Math.sin(t * 7.3 + i)) * Math.abs(Math.sin(t * 3.1 + i * 2));
-        const hh = Math.max(1, Math.round(H * env * bumps));
+        const t = (k + 0.5) / W;
+        let top = 0;
+        for (const [bc, bh] of bumps) { const q = (t - bc) / (0.75 / nb); if (q * q < 1) top = Math.max(top, bh * Math.sqrt(1 - q * q)); }
+        const hh = Math.max(t < 0.06 || t > 0.94 ? 1 : 2, Math.round(H * top));
         for (let j = 0; j < hh; j++) {
           const py = base - j;
           let col = j < 2 ? UNDER : j < 3 ? MIDC : TOP;
-          if (j >= hh - 1 && t < 0.6) col = WARM;
-          const edge = k < 2 || k > W - 3 || j === hh - 1;
-          put(cx + k, py, col, edge ? 150 : 225);
+          if (j >= hh - 2 && t < 0.55) col = WARM; // lit from the sun's side
+          const edge = k === 0 || k === W - 1 || j === hh - 1;
+          put(cx + k, py, col, edge ? 160 : 230);
         }
       }
     }

@@ -156,6 +156,8 @@ export class Ambient {
       if ((p.blockT || 0) > 2.8 && !p.encBlocked) { p.encBlocked = true; if (this.say(p, pick(L(BLOCK, p)), 'shout')) this.stats.blocks++; }
     }
     if (enc) return;
+    // one line per look round (each passer-by gets one chance at each kind; a cooldown starts once somebody spoke)
+    let spoke = false;
     // what you're holding
     const h = this.held();
     if (h && this.cool.remark <= 0) {
@@ -163,7 +165,7 @@ export class Ambient {
       if (cand.length && Math.random() < 0.5 * k) {
         const p = pick(cand), lines = L(HELD[h], p);
         p.encRemark = true;
-        if (lines && this.say(p, pick(lines))) { this.stats.remarks++; this.cool.remark = rnd(14, 26) / k; }
+        if (lines && this.say(p, pick(lines))) { spoke = true; this.stats.remarks++; this.cool.remark = rnd(14, 26) / k; }
       }
     }
     // kids tag along when you walk the lane with a figure
@@ -172,23 +174,30 @@ export class Ambient {
       if (kids.length && Math.random() < 0.6 * k) this.startFollow(pick(kids));
       this.cool.follow = rnd(8, 14) / k;
     }
-    // the weather (only when somebody's near enough to say it to you)
-    if (this.cool.weather <= 0) {
-      const w = this.weatherKind();
-      const cand = w && L0.filter((p) => groupOf(p) !== 'kid' && this.facing(p, 4.5));
-      if (cand?.length) { this.cool.weather = rnd(40, 75) / k; if (Math.random() < 0.65 && this.say(pick(cand), pick(WEATHER[w]))) this.stats.weather++; }
-    }
     // a few words in passing about the shop, your grandfather, the lane
-    if (this.cool.aside <= 0) {
-      const cand = L0.filter((p) => p.state === 'stroll' && this.facing(p, 3.8));
-      if (cand.length) { this.cool.aside = rnd(35, 70) / k; if (Math.random() < 0.6) { const p = pick(cand); if (this.say(p, pick(L(ASIDES, p)))) { this.stats.asides++; p.lookAt = g.camera.position; setTimeout(() => { if (p.lookAt === g.camera.position) p.lookAt = null; }, 2500); } } }
+    if (!spoke && this.cool.aside <= 0) {
+      const cand = L0.filter((p) => (p.state === 'stroll' || p.state === 'errand') && !p.encAside && this.facing(p, 3.8));
+      if (cand.length) {
+        const p = pick(cand);
+        p.encAside = true;
+        if (Math.random() < 0.6 * Math.min(1, k) && this.say(p, pick(L(ASIDES, p)))) {
+          spoke = true; this.stats.asides++; this.cool.aside = rnd(35, 70) / k;
+          p.lookAt = g.camera.position; setTimeout(() => { if (p.lookAt === g.camera.position) p.lookAt = null; }, 2500);
+        }
+      }
+    }
+    // the weather (only when somebody's near enough to say it to you)
+    if (!spoke && this.cool.weather <= 0) {
+      const w = this.weatherKind();
+      const cand = w && L0.filter((p) => groupOf(p) !== 'kid' && !p.encWeather && this.facing(p, 4.5));
+      if (cand?.length) { const p = pick(cand); p.encWeather = true; if (Math.random() < 0.65 && this.say(p, pick(WEATHER[w]))) { spoke = true; this.stats.weather++; this.cool.weather = rnd(40, 75) / k; } }
     }
     // the shop, seen from the lane in front of it
-    if (this.cool.shop <= 0 && Math.abs(pl.x) < 9 && pl.z < 11) {
+    if (!spoke && this.cool.shop <= 0 && Math.abs(pl.x) < 9 && pl.z < 11) {
       this.cool.shop = rnd(30, 60) / k;
       const s = this.shopKind();
       const cand = s && L0.filter((p) => Math.abs(p.h.root.position.x) < 6 && p.h.root.position.z > 5.6 && p.h.root.position.z < 9.5 && this.facing(p, 7));
-      if (cand?.length && Math.random() < 0.6) { const p = pick(cand), lines = L(SHOP[s], p); if (lines && this.say(p, pick(lines))) this.stats.shop++; }
+      if (cand?.length && Math.random() < 0.6) { const p = pick(cand), lines = L(SHOP[s], p); if (lines && this.say(p, pick(lines))) { spoke = true; this.stats.shop++; } }
     }
     // a favour
     if (this.cool.favour <= 0 && !this.favour && !g.talk?.quickList?.length) {

@@ -478,7 +478,7 @@ export function shoeShape(spec, P) {
   const heel = k === 'pumps' ? 0.04 * H : k === 'oxford' || k === 'loafer' ? 0.012 * H : k === 'boots' ? 0.016 * H : 0;
   const collar = k === 'boots' ? 0.07 * H : k === 'tabi' ? 0.06 * H : k === 'sneaker' ? 0.012 * H : k === 'pumps' ? -0.02 * H : k === 'sandal' ? -0.03 * H : -0.006 * H;
   const toeH = k === 'pumps' ? 0.026 * H : k === 'sneaker' || k === 'comfort' || k === 'boots' ? 0.036 * H : 0.03 * H;
-  const point = k === 'pumps' ? 1.5 : k === 'oxford' ? 1.1 : 1;
+  const point = spec.shoes.point ?? (k === 'pumps' ? 1.5 : k === 'oxford' ? 1.1 : 1);
   return { sole, heel, collar, toeH, point, bare: k === 'sandal' };
 }
 

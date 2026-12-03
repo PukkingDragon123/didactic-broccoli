@@ -4,10 +4,12 @@
 // run(E, ctx) that stages it with the helper API below. The lane remembers: some come back days later (the man whose
 // wallet you handed in, the tourist you sent the wrong way), and nobody repeats too soon.
 //
-// Pacing: roughly one every few in-game hours you spend outside (Settings > Game > Random encounters: off / rare /
+// Pacing: roughly one every two in-game hours you spend outside (Settings > Game > Random encounters: off / rare /
 // normal / often), more on a busy street, fewer late at night. Never during Grandpa's tutorial and scenes, cutscenes,
 // a chat, the PC, the salon, interiors (game.places.where), the shop itself, while you carry a box or drag something,
 // mid-chore or on an odd job. At most one encounter is staged at a time; an idle system costs one timer per frame.
+// One cut short by the game (a cutscene, going inside) isn't used up: a one-off can happen again, a follow-up is put
+// back a few hours. Staged people keep this side of walls (area.inside) and find their way again when wedged.
 //
 //   game.encounters.add(def)             register an encounter (other areas push theirs; see below)
 //   game.encounters.run(id, { force, data, near })   stage one now (debug / tests)  -> Promise<outcome>
@@ -52,6 +54,8 @@
 // World & time: E.hour  E.day  E.weekday  E.weekend  E.night  E.season  E.weather ('clear' | 'hot' | 'drizzle' |
 //   'sunny' | 'cloudy' | 'windy' | 'muggy')  E.shopOpen  E.level  E.held -> { kind, id, key, name } | null
 //   E.series() (series in your machines, else licensed)  E.seriesName(id)  E.itemName(key)  E.owns(key)  E.met(id)
+//   E.spares(seriesId?) -> your spare figures [{ k, key, finish, n, name, rarity, series, value }]  E.takeSpare(k)
+//   E.value(key, finish) (what a figure is worth)  E.turnPrice(seriesId)
 //   E.spot(name) -> Vector3   E.area   E.player (pos)   await E.wait(sec)   await E.until(fn, timeout)
 // Everything a stage spawns is cleaned up when it ends (walked off and despawned; props removed).
 import * as THREE from 'three';
@@ -263,7 +267,14 @@ export class Encounters {
     const ctx = { def, area, data, day, hour: g.clock?.hours ?? 12 };
     st.promise = (async () => {
       try { await def.run(st, ctx); if (!st.result) st.result = 'done'; S.done++; } catch (e) {
-        if (e === ABORT) { st.result = st.result || 'aborted: ' + (st.abortWhy || '?'); S.aborted++; } else { console.error('encounter', def.id, e); st.result = 'error: ' + (e?.message || e); S.errors++; }
+        if (e === ABORT) {
+          st.result = st.result || 'aborted: ' + (st.abortWhy || '?'); S.aborted++;
+          // cut short by the game (a cutscene, going inside...), not by you: a one-off isn't used up, a follow-up comes back
+          if (!['slapped', 'debug', 'timeout'].includes(st.abortWhy)) {
+            if (def.once) this.s.n[def.id] = Math.max(0, (this.s.n[def.id] || 1) - 1);
+            if (def.followUp) this.later(def.id, { days: 0.25, data, window: 3 });
+          }
+        } else { console.error('encounter', def.id, e); st.result = 'error: ' + (e?.message || e); S.errors++; }
       }
       await st.cleanup();
       if (this.active === st) this.active = null;
@@ -696,6 +707,19 @@ export class Person {
       if (In.call(this.stage.area, r0)) (this.lastIn ||= new THREE.Vector3()).set(r0.x, 0, r0.z);
       else if (this.lastIn && Math.hypot(r0.x - this.lastIn.x, r0.z - this.lastIn.z) < 1.5) { r0.x = this.lastIn.x; r0.z = this.lastIn.z; }
     }
+    // wedged against a corner with somewhere to go: find the way again, then step clear of the wall
+    if (p.path.length && !p.talking && !(p.wait > 0)) {
+      if ((this.stT = (this.stT || 0) + dt) > 4) {
+        const L = this.stLast || (this.stLast = r0.clone());
+        if (Math.hypot(r0.x - L.x, r0.z - L.z) < 0.15) {
+          this.stN = (this.stN || 0) + 1;
+          const dest = p.path[p.path.length - 1];
+          p.path = this.stage.route(r0.clone(), V(dest.x, dest.z));
+          if (this.stN >= 2) this.stage.area?.nudge?.(r0);
+        } else this.stN = 0;
+        L.set(r0.x, 0, r0.z); this.stT = 0;
+      }
+    } else this.stT = 0;
     // a companion keeps to their side while they walk
     const B = this.buddy;
     if (B && !this.away && !p.talking && B.other.alive && (B.t -= dt) <= 0) {

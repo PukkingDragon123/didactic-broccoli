@@ -13,6 +13,7 @@
 //     exits?: [Vector3 | {x, z}]           where people walk off to (default: spawn points)
 //     walkable?(pos) -> bool                stricter than contains: where feet may be (the soak test's wall check)
 //     inside?(pos) -> bool                  looser: a centre still this side of every wall (brushing one is fine)
+//     nudge?(pos)                           move a point (in place) clear of the walls round it (unsticking people)
 //   }
 // Layout of the lane area (world metres, see src/world/Town.js and src/world/Park.js): the lane x∈[-28.5, 28.5],
 // z∈[5.55, 14.7]; the A2 passage x∈[9.8, 11.3] down to z=-4.93; the park's entrance plaza x∈[11.3, 16.6],
@@ -96,8 +97,9 @@ export function laneWalk(a, b) {
     const [u, w] = step > 0 ? [p0, p1] : [p1, p0];
     // already in the doorway (past its near end): don't step back out to it first
     if (i === ia) {
-      const dx = w.x - u.x, dz = w.z - u.z, t = ((a.x - u.x) * dx + (a.z - u.z) * dz) / (dx * dx + dz * dz);
-      if (t > 0.05 && t < 1) { out.push(w.clone()); continue; }
+      const dx = w.x - u.x, dz = w.z - u.z, L2 = dx * dx + dz * dz, t = ((a.x - u.x) * dx + (a.z - u.z) * dz) / L2;
+      const off = Math.abs((a.x - u.x) * dz - (a.z - u.z) * dx) / Math.sqrt(L2); // sideways from the doorway's middle
+      if (t > 0.05 && t < 1 && off < 0.45) { out.push(w.clone()); continue; }
     }
     out.push(u.clone(), w.clone());
   }
@@ -135,6 +137,8 @@ export function installLaneArea(game) {
     contains(p) { return !!regionOf(p); },
     walkable: laneWalkable,
     inside: laneInside,
+    /** Step a point (in place) clear of the walls of the part of the area it's in. */
+    nudge(p) { return laneWalkable(p) ? p : clampTo(regionOf(p) || nearestRegion(p), p); },
     region: regionOf,
     spots,
     exits,

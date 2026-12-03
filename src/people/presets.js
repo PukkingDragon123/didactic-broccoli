@@ -497,16 +497,18 @@ Object.assign(BUILD, {
 
 // ------------------------------------------------------------------ the riverside (src/npc/punk.js, src/npc/riverside.js)
 Object.assign(BUILD, {
-  // the yankii at the west underpass: a bleached pompadour, shaved-thin brows, a satin sukajan over a white tee, baggy
-  // bontan trousers and wooden-soled setta he scuffs on purpose
+  // the yankii at the west underpass: a tall bleached regent, shaved-thin brows, a long deep-purple tokkofuku (worn
+  // open over a white sarashi belly band; src/npc/tetsuLook.js paints the opening, the embroidered back and a scar, and
+  // gives him dark aviators and a cigarette), baggy black bontan and pointed black shoes
   tetsu: () => ({
-    sex: 'm', age: 'teen', H: 1.78, build: 1.04,
+    sex: 'm', age: 'teen', H: 1.8, build: 1.06,
     skin: SKIN.warm,
-    hair: { style: 'pompadour', col: [168, 106, 52], hi: [236, 196, 132] },
+    hair: { style: 'pompadour', col: [204, 156, 78], hi: [248, 222, 158], volume: 1.32 },
     face: { iris: hex(IRIS.dbrown), lid: 'mono', tilt: 0.2, eyeW: 0.9, eyeH: 0.74, browW: 0.55, browArch: 0.9, lipFull: 0.85, stubble: 0.05 },
-    top: { kind: 'jacket', col: [36, 92, 84], shirt: [238, 236, 228] },
-    bottom: { kind: 'slacks', col: [30, 30, 36], belt: [24, 22, 20], noCrease: true, wide: true },
-    shoes: { kind: 'sandal', col: [70, 46, 30] }, socks: { col: [236, 236, 232] },
+    top: { kind: 'gakuran', col: [52, 30, 72] },
+    bottom: { kind: 'slacks', col: [24, 22, 28], belt: [20, 18, 18], noCrease: true, wide: true },
+    shoes: { kind: 'oxford', col: [22, 20, 24], point: 1.75 }, socks: { col: [28, 26, 32] },
+    garb: { coat: { len: 1.0 } },
     acc: [],
     walk: { style: 'slouch' },
   }),

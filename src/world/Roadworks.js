@@ -359,15 +359,15 @@ export function buildRoadworks(game, station) {
   roadBar.forEach((z, i) => {
     lp('barricade', BX, 0, z, { ry: -PI / 2 }, site);
     const ph = i % 2;
-    lp('rw_flasher', BX, 0.955, z, { ry: -PI / 2, mat: (o) => flasherMat(o, ph) }, site);
+    lp('rw_flasher', BX - 0.06, 0.9, z, { ry: -PI / 2, mat: (o) => flasherMat(o, ph) }, site); // (on the top board: 6 cm off the frame's centre line, its top edge at 0.90 m)
     flasherPhase.push(ph);
   });
   for (const x of [37.65, 38.97, 40.29, 41.61, 42.93]) lp('barricade', x, 0, 6.0, { ry: 0 }, site);
-  lp('rw_flasher', 42.93, 0.955, 6.0, { ry: 0, mat: (o) => flasherMat(o, 1) }, site);
-  lp('rw_flasher', 37.65, 0.955, 6.0, { ry: 0, mat: (o) => flasherMat(o, 0) }, site);
+  lp('rw_flasher', 42.93, 0.9, 6.06, { ry: 0, mat: (o) => flasherMat(o, 1) }, site);
+  lp('rw_flasher', 37.65, 0.9, 6.06, { ry: 0, mat: (o) => flasherMat(o, 0) }, site);
   lp('rw_fence', BX, 0, 15.3, { ry: -PI / 2 }, site);
   lp('barricade', BX, 0, 18.15, { ry: -PI / 2 }, site);
-  lp('rw_flasher', BX, 0.955, 18.15, { ry: -PI / 2, mat: (o) => flasherMat(o, 0) }, site);
+  lp('rw_flasher', BX - 0.06, 0.9, 18.15, { ry: -PI / 2, mat: (o) => flasherMat(o, 0) }, site);
   // the notice on its posts in front of the fence, 通行止め wired to the fence
   lp('sign_posts', BX - 0.35, 0, 16.4, { ry: -PI / 2 }, site);
   const notice = SG.roadworksNotice({ when: 'Water main renewal · until finished' });
@@ -386,7 +386,7 @@ export function buildRoadworks(game, station) {
   lp('rw_hut', 40.4, 0, 1.75, { ry: 0, cast: true }, siteDeep);
   const tea = { table: V(42.3, 4.6) };
   lp('crate_wood', tea.table.x, 0, tea.table.z, { ry: 0 }, siteDeep);
-  for (const [, [x, z, ry]] of Object.entries(SEATS)) for (const y of [0, 0.254]) lp('crate_plastic2', x, y, z, { ry: ry + PI / 2 + (y ? 0.05 : 0) }, siteDeep);
+  for (const [, [x, z, ry]] of Object.entries(SEATS)) for (const y of [0, 0.254]) { const k = lp('crate_plastic2', x, y + 0.254, z, { ry: ry + PI / 2 + (y ? 0.05 : 0) }, siteDeep); k.rotation.x = PI; } // (upside down, two high: the crew's stools)
   for (const [id, x, z, ry] of [['thermos', 42.05, 4.66, 0.3], ['radio_old', 42.52, 4.56, -0.2], ['bento', 42.25, 4.75, 0.4], ['helmet', 42.62, 4.75, 0.9]]) lp(id, x, 0.35, z, { ry }, siteDeep);
   lp('rw_wheelbarrow', 37.75, 0, 4.55, { ry: 0.35 }, siteDeep);
   lp('toolbox', 43.05, 0, 2.7, { ry: 0.2 }, siteDeep);
@@ -507,8 +507,8 @@ export function buildRoadworks(game, station) {
     }
     // the breaker judders while Yasu runs it
     const run = YAS.gest === 'rw_hammer' && YAS.hammering && YAS.n.present;
-    breaker.position.set(BREAKER.x, run ? Math.abs(Math.sin(g.time * 71)) * 0.012 : 0, BREAKER.z);
-    breaker.rotation.set(0, PI / 2, run ? Math.sin(g.time * 53) * 0.01 : 0.05);
+    breaker.position.set(BREAKER.x, run ? 0.004 + Math.abs(Math.sin(g.time * 71)) * 0.012 : 0, BREAKER.z);
+    breaker.rotation.set(0, PI / 2, run ? Math.sin(g.time * 53) * 0.01 : 0);
     void dt;
   }
 
@@ -951,7 +951,7 @@ export function buildRoadworks(game, station) {
     truck.driver?.update?.(Math.min(dt, 0.05), { speed: 0 });
     truck.lineT -= dt;
     const flagging = g.held.holding('rw_flag') && (g.input?.button?.(0) || truck.auto) && !g.talk?.active && !g.uiOpen && !g.cutscene?.active;
-    if (truck.auto && (truck.state === 'wait' || truck.state === 'move')) { P.pos.x = Math.min(truck.x + 1.72 + 3.4, ST.BARRIER - 0.5); P.pos.z = truck.z + 1.5; } // (debug / tests: walk behind it, to one side)
+    if (truck.auto && (truck.state === 'wait' || truck.state === 'move')) { P.pos.x = Math.min(truck.x + 1.72 + 3.4, ST.BARRIER - 0.5); P.pos.z = truck.z + 1.5; P.yaw = Math.atan2(truck.x + 1.72 - P.pos.x, truck.z - P.pos.z) + PI; } // (debug / tests: walk behind it, to one side, facing it)
     // the flag up in your hand while you hold the button
     if (flagging !== flagUp && g.held.item) { flagUp = flagging; try { g.held.startTrans(flagging ? 'rw_flagUp' : g.held.poseFor(g.held.item), 0.2); } catch { /* */ } }
     if (truck.state !== 'wait' && truck.state !== 'move') return;
@@ -1087,7 +1087,7 @@ export function buildRoadworks(game, station) {
       if (!patchCol) patchCol = ph.addBox({ center: V((TR.x0 + TR.x1) / 2, (TR.z0 + TR.z1) / 2, -0.25), half: new THREE.Vector3((TR.x1 - TR.x0) / 2, 0.25, (TR.z1 - TR.z0) / 2), material: 'asphalt' });
     }
     station.setOpen(open);
-    if (open) { removeTruck(); tubeObj.visible = false; tubeHit.userData.disabled = true; }
+    if (open) { removeTruck(); tubeObj.visible = false; tubeHit.userData.disabled = true; shovel.visible = flag.visible = false; for (const c of crew) c.cone = null; }
   }
   function openNow(why = 'debug') {
     if (st.open) return false;
@@ -1123,7 +1123,7 @@ export function buildRoadworks(game, station) {
   }
 
   // ---------------- per frame
-  let first = true, maskT = 0, dustT = 0, hammerT = 0, flashT = 0, tick = 0;
+  let first = true, maskT = 0, dustT = 0, hammerT = 0, flashT = 0, tick = 0, lastH = hours();
   function update(dt) {
     const cam = g.camera.position;
     deep.visible = cam.x > 22;
@@ -1134,13 +1134,15 @@ export function buildRoadworks(game, station) {
     if ((maskT -= dt) <= 0 && pendingMasks.length) { maskT = 0.5; for (let i = pendingMasks.length - 1; i >= 0; i--) if (pendingMasks[i]()) pendingMasks.splice(i, 1); }
     // the crew
     const ph = phase();
+    const away = cam.x < 18 && !g.cutscene?.active; // (the camera far up the lane: nobody here is drawn, skip their bodies)
     if (st.open) {
       for (const c of crew) if (c.leaving && c.n.present && !c.n.walking && !c.n.script) { c.leaving = false; c.n.setPresent(false); }
       regularTick();
       if (!O.leaving && !O.n.talkLock) O.run.tick(dt);
-      for (const c of crew) if (c.n.present) c.n.update(dt);
+      for (const c of crew) if (c.n.present && (!away || c.n.walking)) c.n.update(dt);
     } else {
-      const far = cam.x < 18; // (out of sight: the crew just are where their day has them)
+      const hNow = hours(), jump = Math.abs(hNow - lastH) > 0.2; lastH = hNow;
+      const far = cam.x < 18 || jump; // (out of sight, or the clock jumped: the crew just are where their day has them)
       for (const c of crew) {
         if (c.n.script) { if (c.n.present) c.n.update(dt); continue; }
         if (c.phase !== ph && !c.called) startPhase(c, ph, first || far);
@@ -1148,7 +1150,7 @@ export function buildRoadworks(game, station) {
         // y: down into the trench, up into the hut
         const r = c.n.h.root.position;
         if (Math.abs(r.y - c.yGoal) > 1e-3) r.y += clamp(c.yGoal - r.y, -dt * 1.1, dt * 1.1);
-        if (c.n.present) c.n.update(dt);
+        if (c.n.present && (!away || c.n.walking || c.called)) c.n.update(dt);
       }
       first = false;
       placeTools(dt);

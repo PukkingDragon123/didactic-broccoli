@@ -84,9 +84,11 @@ class Tree:
         limb(self.S, f'limb{self.n}', pts, r0, r1, sides)
 
     def clump(self, c, rx, ry, rz=None, core_k=0.64):
+        # (no solid inner-crown mesh any more: seen from below its lofted rings read as dark boxes in the canopy (owner
+        # review). The inner crown is a deeper layer of shaded sprig cards now (src/world/foliage.js treeCardGeometry);
+        # core() and the 'core' style stay for reference.)
         rz = rx if rz is None else rz
         self.clumps.append([round(c[0], 3), round(c[1], 3), round(c[2], 3), round(rx, 3), round(ry, 3), round(rz, 3)])
-        core(self.S, f'core{len(self.clumps)}', c, (rx + rz) / 2 * core_k, ry * core_k)
 
     def reach(self, frm, c, r0, r1, sag=0.0, sides=6):
         """A branch from frm into the leaf mass centred on c (ends inside it, hidden by the sprigs)."""
