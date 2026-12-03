@@ -44,9 +44,9 @@
 //   const i = await E.ask(p, ['A', 'B', 'C'], { time: 7 })  a quick floating reply (no camera move)
 //   const i = await E.choose(objectOrPerson, ['A', 'B'], { time, prompt })   the same, floating over a thing
 //   const r = await E.talk(p, async (t) => { await t.say('...'); const i = await t.choose(['A', 'B']); }, { cast })
-//       a longer conversation, in the world (no camera cut): they stop and face you, choices with no time limit
-//       (-1: you walked off); t.as(castKey, text) for somebody else in it, t.me(text)
-//   While any choice waits, the asker's last line stays up over them (E.holdLine).
+//       the cinematic chat (src/talk/Talk.js; the step-list script format works too); t.as(castKey, text) for
+//       somebody else in it
+//   While any choice waits, the asker's last line stays up over them (E.holdLine, E.keepLines).
 //   E.me(text)   your own floating line
 // Consequences:
 //   E.cash   E.pay(yen) -> bool   E.give(yen)   E.capsule(series?) -> data   E.food(id)   E.cosmetic(id, from)
@@ -546,38 +546,44 @@ export class Stage {
     const pr = g.talk.quick(P.p, options, { time, prompt });
     let done = false, res = -1;
     pr.then((i) => { done = true; res = i; });
-    const release = this.holdLine(P);
+    const held = this.holdLine(P);
     try {
       await this.until(() => {
         if (done) return true;
+        held.tick();
         if (P.clicked) { const q = g.talk.quickList.find((x) => x.who === P.p); q?.list.pick(0); P.clicked = false; }
         if (!P.alive) { for (const q of g.talk.quickList) if (q.who === P.p) q.list.pick(-1); }
         return false;
       }, time ? time + 6 : 150);
     } finally {
-      release();
+      held.release();
       if (!done) { for (const q of g.talk.quickList) if (q.who === P.p && q.list.result === null) q.list.pick(-1); }
     }
     if (res >= 0) await this.me(options[res]);
     return res;
   }
   /** Keep P's last line up over them, typed out in full, while a question waits on you (brought back if it had
-   *  already faded; not spoken twice). Returns release(): the line then fades as usual. */
+   *  already faded or something else pushed it off; not spoken twice). Returns { tick() (every frame while it
+   *  waits), release() (the line then fades as usual) }. */
   holdLine(P) {
     const B = this.game.bubbles;
-    if (!B || !P?.alive || !P.lineText) return () => {};
-    let b = P.line?.line;
-    if (!b || b.closing || b.dead) {
-      const hook = B.onSay;
-      B.onSay = null;
-      try { P.line = B.say(P.h, P.lineText, { style: P.lineStyle, hold: true }); } finally { B.onSay = hook; }
-      b = P.line?.line;
-      if (!b) return () => {};
-    }
-    b.life = Infinity;
-    P.line.finish();
-    P.held = b;
-    return () => { if (P.held === b) P.held = null; if (!b.closing && !b.dead && b.life === Infinity) b.life = b.t + 1.6; };
+    if (!B || !P?.alive || !P.lineText) return { tick() {}, release() {} };
+    const show = () => {
+      let b = P.line?.line;
+      if (!b || b.closing || b.dead) {
+        const hook = B.onSay;
+        B.onSay = null;
+        try { P.line = B.say(P.h, P.lineText, { style: P.lineStyle, hold: true }); } finally { B.onSay = hook; }
+        b = P.line?.line;
+      }
+      if (b) { b.life = Infinity; P.line.finish(); }
+      return b;
+    };
+    let b = show();
+    return {
+      tick: () => { if (P.alive && (!b || b.closing || b.dead || b.life !== Infinity)) b = show(); },
+      release: () => { if (b && !b.closing && !b.dead && b.life === Infinity) b.life = b.t + 1.6; },
+    };
   }
   /** A quick floating choice over a person or a thing (a wallet on the ground...). -1: ignored / walked off. */
   async choose(target, options, { time = 8, prompt = '' } = {}) {
@@ -601,43 +607,57 @@ export class Stage {
     if (line) await P.say(line, { gesture: o.gesture, expr: o.expr, style: o.style });
     return this.ask(P, options, o);
   }
-  /** A conversation with them, in the world and in first person (no camera cut): their lines float over them,
-   *  yours just below your view, the choices beside whoever spoke last (their line held up above them while you
-   *  pick), with no time limit unless the script gives one. They stop and face you; anyone in opts.cast too.
-   *  script(t): t.say(text, o)  t.as(castKey, text, o)  t.me(text)  t.choose(options, { time, prompt }) -> i | -1
-   *  t.wait(sec). Resolves with the script's result. (A step-list script still goes to the cinematic talk.start.) */
+  /** The cinematic chat with them (talk.start: the over-the-shoulder two-shot); resolves with the script's result
+   *  (null if it couldn't start). In a script function, the speaker's last line stays up over them (instead of
+   *  closing once read) until the next line, so it's still there while your choices wait (keepLines). */
   async talk(P, script, opts = {}) {
     const g = this.game;
     this.check();
-    if (!P.alive) return null;
-    if (typeof script !== 'function') return this.cinematic(P, script, opts);
-    const cast = opts.cast || {};
-    const all = [P, ...Object.values(cast).filter((w) => w instanceof Person)];
-    for (const w of all) if (w.alive) { w.p.talking = true; w.p.wait = 999; w.p.path = []; }
-    let last = P;
-    const who = (w) => (w instanceof Person && w.alive ? w : P);
-    const t = {
-      say: (text, o = {}) => { last = P; return P.say(text, o); },
-      as: (key, text, o = {}) => { last = who(cast[key]); return last.say(text, o); },
-      me: (text) => this.me(text),
-      choose: (options, o = {}) => this.ask(who(last), options, { time: o.time || 0, prompt: o.prompt || '' }),
-      wait: (sec) => this.wait(sec),
-    };
-    try { return await script(t); } finally { for (const w of all) if (w.alive && !w.away) { w.p.talking = false; w.p.wait = 0; } }
-  }
-  /** The cinematic chat (talk.start: the camera cuts to a two-shot); only for step-list scripts. */
-  async cinematic(P, script, opts = {}) {
-    const g = this.game;
-    if (!g.talk) return null;
+    if (!g.talk || !P.alive) return null;
     if (g.talk.active) await this.until(() => !g.talk.active, 30);
     const p = P.p;
     p.talking = true; p.wait = 999; p.path = [];
     let res = null;
+    const sc = typeof script === 'function' ? (api) => script(this.keepLines(api)) : script;
     try {
-      res = await g.talk.start(p, script, { name: P.name, color: P.color, ...opts, cast: Object.fromEntries(Object.entries(opts.cast || {}).map(([k, w]) => [k, w?.p || w])) });
+      res = await g.talk.start(p, sc, { name: P.name, color: P.color, ...opts, cast: Object.fromEntries(Object.entries(opts.cast || {}).map(([k, w]) => [k, w?.p || w])) });
     } finally { if (P.alive) { p.talking = false; p.wait = 0; } for (const w of Object.values(opts.cast || {})) if (w?.p) { w.p.talking = false; w.p.wait = 0; } }
     this.check();
     return res;
+  }
+  /** A chat script's api (src/talk/Talk.js) whose lines stay up until the next one (or your answer): the session
+   *  closes each line once it's read; here that close is put off, so a question is still floating over whoever
+   *  asked it while the choices are up. Closed for real on the next line, on your pick, and when the script ends. */
+  keepLines(api) {
+    const s = api.session;
+    let kept = null;
+    const drop = () => { const k = kept; kept = null; k?.(); };
+    // (the session's say() makes its line synchronously, before its first wait: s.line is that line right after)
+    const keep = () => { const h = s.line; if (h) h.close = ((real) => () => { kept = real; })(h.close); };
+    const line = async (who, text, o = {}, fx = null) => {
+      drop();
+      if (fx) await s.effects(fx);
+      const pr = s.say(who, text, o);
+      if (who !== s.me) keep();
+      await pr;
+    };
+    const out = {
+      ...api,
+      say: (text, o = {}) => line(s.spk, text, o, { gesture: o.gesture, expr: o.expr, sound: o.sound }),
+      as: (key, text, o) => line(s.who(key), text, o),
+      me: (text, o) => line(s.me, text, o),
+      choose: (opts, o) => {
+        const pr = api.choose(opts, o), L = s.choice;
+        // your pick (or the time running out) is the end of their question
+        if (L) s.talk.until(() => { if (L.result === null && s.choice === L) return false; drop(); return true; });
+        else drop();
+        return pr;
+      },
+    };
+    const run = out.run;
+    out.run = (steps) => { drop(); return run(steps); };
+    s.talk.until(() => { if (!s.ended && s.talk.session === s) return false; drop(); return true; }); // (the chat's over)
+    return out;
   }
 
   // ---- people

@@ -7,9 +7,9 @@
 import * as THREE from 'three';
 import { Rng } from './rng.js';
 import { Noise, clamp, lerp, smoothstep } from './noise.js';
-import { MeshBuilder, card, tube, v3,                   } from './geom.js';
-import { vegRect, vegAspect,              } from './atlas.js';
-import { SPECIES,                } from './species.js';
+import { MeshBuilder, card, tube, v3 } from './geom.js';
+import { vegRect, vegAspect } from './atlas.js';
+import { SPECIES } from './species.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 

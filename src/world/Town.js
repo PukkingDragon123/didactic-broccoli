@@ -65,6 +65,7 @@ import { archPlace, archReady, archInstances } from './archModels.js';
 import { assetNow } from '../kit/assets.js';
 import { LP_HOUSES, archAsset } from '../kit/lowpixArch.js';
 import { treeInstances, foliageTick, Leaves, potGeometry } from './foliage.js';
+import { naturePuddle } from '../nature/water.js';
 import { trainCars } from './trainModel.js';
 import { buildMachineModel } from './machineModels.js';
 import { bannerTexture } from '../gfx/banner.js';
@@ -1600,7 +1601,7 @@ export class Town {
           totalEmissiveRadiance += mix( vec3( 0.006, 0.007, 0.009 ), vec3( 0.085, 0.08, 0.07 ), pFr ) * step( diffuseColor.r, diffuseColor.b );`);
       };
       mat.customProgramCacheKey = () => 'puddle';
-      this._puddleM = mat;
+      this._puddleM = naturePuddle(mat); // the real sky mirrored in it, rain rings (src/nature/water.js)
     }
     this.B.plane(this._puddleM, w, d, x, 0.006, z, { unit: true, ry });
   }

@@ -5949,51 +5949,19 @@
   },
   {
    "id": "rw_excavator",
-   "src": "sketchfab:84cd8adb9d104010b10f3fa89e5f6a70",
-   "h": 2.55,
-   "ppm": 120,
-   "tris": 9000,
-   "cap": 1024,
-   "name": "Excavator",
-   "style": "realistic",
-   "atlas": 1024,
-   "retouch": [
-    [
-     847,
-     206,
-     20,
-     13,
-     "#e57200"
-    ],
-    [
-     402,
-     289,
-     18,
-     13,
-     "#e57200"
-    ],
-    [
-     367,
-     421,
-     19,
-     11,
-     "#090909"
-    ],
-    [
-     422,
-     421,
-     19,
-     11,
-     "#090909"
-    ],
-    [
-     892,
-     505,
-     67,
-     15,
-     "#e57200"
-    ]
-   ]
+   "src": "art/lowpix/world/made/rw_excavator.glb",
+   "h": 2.482,
+   "cap": 2048,
+   "direct": true,
+   "name": "Mini excavator (Mini Excavator by doty_aecom, restyled: logos painted out, decimated, our own baked paint, mud and wear, art/lowpix/world/made/excavator/exc_build.py)",
+   "credit": {
+    "title": "Mini Excavator",
+    "author": "doty_aecom",
+    "authorUrl": "https://sketchfab.com/doty_aecom",
+    "license": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/mini-excavator-ff658f6d9c054dbd814233a24c70df6a",
+    "site": "Sketchfab"
+   }
   },
   {
    "id": "rw_generator",

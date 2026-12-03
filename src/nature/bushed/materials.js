@@ -1,11 +1,11 @@
-// [world3] Materials for the borrowed BUSHED trees and ground cover, re-wired to Hoot Hollow's sky and wind:
+// Materials for the borrowed BUSHED ground cover and the kit's leaves (ported from Hoot Hollow), on the kit's wind
+// (src/nature/env.js):
 // matte MeshStandardMaterials patched with BUSHED's wind (trunk sway, branch bob, leaf flutter driven by the
 // per-vertex aWind attribute), outward-bent normals and sun-through-the-leaves glow on foliage, painted moss on
 // bark (aMoss). Season tints come from instance colours (foliage) multiplied in by three.js.
 import * as THREE from 'three';
-import { wind } from '../../gfx/box.js';
+import { wind } from '../env.js';
 import { tex } from './textures.js';
-import { leafTexture } from '../foliage.js';
 
 const COMMON_V = /* glsl */ `
 attribute vec4 aWind;
@@ -118,35 +118,6 @@ export function bushedDepth(u, map) {
   };
   m.customProgramCacheKey = () => `hh-bushed-depth:${map ? 1 : 0}`;
   return m;
-}
-
-const FOLIAGE_OPTS = {
-  spruce: { translucency: 0.35, backTint: new THREE.Color(0.95, 1.0, 1.04) },
-  fir: { translucency: 0.35, backTint: new THREE.Color(1.1, 1.14, 1.12) },
-  pine: { translucency: 0.45 },
-  birch: { translucency: 0.8, backTint: new THREE.Color(1.08, 1.1, 0.95) },
-  cedar: { translucency: 0.55, backTint: new THREE.Color(1.05, 1.08, 1.0) },
-  oak: { translucency: 0.6, backTint: new THREE.Color(1.05, 1.08, 0.95) },
-};
-/** which bark each species wears (the oak, pine and cedar borrow the spruce's) */
-const BARK_TEX = { oak: 'spruce', pine: 'spruce', cedar: 'spruce' };
-
-/** A fresh bark / foliage material pair for a species. `barkSpecies` borrows another species' bark. */
-export function createTreeMaterials(species, barkSpecies = BARK_TEX[species] ?? species) {
-  const u = { uWindAmt: { value: 1 } };
-  const bark = new THREE.MeshStandardMaterial({
-    map: tex(`bark_${barkSpecies}`, { repeat: true }), normalMap: tex(`bark_${barkSpecies}_n`, { repeat: true, srgb: false }), normalScale: new THREE.Vector2(1.5, 1.5),
-    vertexColors: true, roughness: 1, metalness: 0,
-  });
-  bark.name = `bark_${barkSpecies}`;
-  patchBushed(bark, 'bark', u);
-  // [look4] the forest's crowns are leaf-card canopies on Hoot Hollow's own leaf atlas (foliage.ts); a standalone
-  // BUSHED tree (object()) wears the same atlas
-  const ftex = leafTexture();
-  const foliage = new THREE.MeshStandardMaterial({ map: ftex, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true, roughness: 1, metalness: 0 });
-  foliage.name = `foliage_${species}`;
-  patchBushed(foliage, 'foliage', u, FOLIAGE_OPTS[species]);
-  return { bark, foliage, barkDepth: bushedDepth(u), foliageDepth: bushedDepth(u, ftex), uniforms: u };
 }
 
 /** The ground-cover atlas material (grass, ferns, flowers, mushrooms, lily pads...). */

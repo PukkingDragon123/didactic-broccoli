@@ -17,6 +17,7 @@ import { townPix } from '../gfx/textures.js';
 import { archPlace } from './archModels.js';
 import { detailize, boxUV } from './surfaces.js';
 import { tiled4 } from './Town.js';
+import { parkGround, lawnGround, lotGround, dressPark } from '../nature/park.js';
 
 export const PARK = {
   ax0: 9.8, ax1: 11.3, wx: 11.45, x0: 11.6, x1: 25.6, zN: -5.8, zP: -3.5, xP: 16.6, zS: -17.6,
@@ -37,7 +38,7 @@ export function buildPark(t) {
   B.plane(mats.paving, P.xP - P.ax1, P.zP - P.zN, (P.ax1 + P.xP) / 2, 0.003, (P.zP + P.zN) / 2, { uv: [3, 1], k: 0.95 });
   B.plane(mats.dirt, P.x1 + 0.4 - P.x0, P.zN - P.zS, (P.x0 + P.x1 + 0.4) / 2, 0.003, (P.zN + P.zS) / 2, { uv: [0.3, 0.7] });
   B.plane(mats.dirt, 26 - P.xP, -3.2 - P.zN, (26 + P.xP) / 2, 0.002, (-3.2 + P.zN) / 2, { k: 0.85 }); // back gardens behind the fence
-  for (const [x0, x1, z0, z1] of [[16.6, 20.75, -6.75, -5.8], [24.9, 25.95, -17.6, -8.7], [11.6, 13.0, -17.6, -14.3]]) B.plane(m.grass, x1 - x0, z1 - z0, (x0 + x1) / 2, 0.01, (z0 + z1) / 2, { uv: [x0, z0], k: 0.95 });
+  // (the lawns, fallen leaves and moss are painted into the masa-do by the nature kit: src/nature/park.js)
   // worn paths: entrance → swings, entrance → exit (darker, compacted)
   const worn = mats.worn;
   for (const [x, z, w, d, r] of [[14.2, -6.9, 1.1, 3.6, 0.9], [17.3, -9.6, 1.0, 5.2, 0.45], [18.3, -15.6, 1.1, 3.8, 0.05]]) B.plane(worn, w, d, x, 0.004, z, { ry: r });
@@ -53,6 +54,7 @@ export function buildPark(t) {
   backStreet(t, mats);
   villa(t, mats);
   vacantLot(t, mats);
+  dressPark(t, P, mats); // grass, weeds in flower, shrubs, ferns, fallen leaves (src/nature/park.js)
 
   // second row beyond the back street (roofs over the villa from the park)
   for (const [x, w, h] of [[13.4, 5.6, 7.2], [18.9, 5.0, 6.2], [23.6, 4.4, 7.4]]) t.backHouse(x, -30.2, w, 7, h, 1);
@@ -100,7 +102,9 @@ function parkMats(t) {
   return (t._parkMats = {
     fence, flat, flatBack,
     // the park's masa-do, the sandbox sand and the plaza slabs: photo-bashed lowpix textures at 128 px/m
-    dirt: t.S('park_ground', 4, { roughness: 1 }),
+    dirt: parkGround(t.S('park_ground', 4, { roughness: 1, name: 'park_dirt' })),
+    lawn: lawnGround(t.S('park_ground', 4, { roughness: 1, name: 'park_lawn' })), // (the villa's garden)
+    lot: lotGround(t.S('park_ground', 4, { roughness: 1, name: 'park_lot' })), // (the vacant lot)
     sand: t.S('sand', 4, { roughness: 1 }),
     paving: t.S('paving', 4, { roughness: 0.92 }),
     worn: t.S('park_ground', 4, { roughness: 1, color: 0x9a8a72, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
@@ -539,7 +543,7 @@ function villa(t, mats) {
     for (const x of [X1 + 0.05, X0 - 0.05]) B.box(m.pv, 0.06, y2 + 0.1, 0.08, x, 0, -22.35, { tint: 0x9a9690 });
   }
   // ---- the front garden: lawn, stepping stones, pots, a rose hedge, a small tree, a garden lamp
-  B.plane(m.grass, X1 + 0.6 - X0, P.sz1 - 0.15 - ZF, (X0 + X1 + 0.6) / 2, 0.01, (ZF + P.sz1 - 0.15) / 2, { k: 1.05, uv: [1, 1] });
+  B.plane(mats.lawn, X1 + 0.6 - X0, P.sz1 - 0.15 - ZF, (X0 + X1 + 0.6) / 2, 0.01, (ZF + P.sz1 - 0.15) / 2, { k: 1.05, uv: [1, 1] });
   for (const [z, r] of [[-20.55, 0.1], [-21.05, -0.2]]) B.box(m.found, 0.55, 0.05, 0.4, dx + (hash2(z * 9, 1) - 0.5) * 0.1, 0, z, { ry: r, tint: 0xc8c4bc });
   for (const [x, k] of [[15.25, 'kaname'], [17.75, 'camellia']]) t.potPlant(x, 0, -21.35, 2.1, { kind: k, pot: 0xa8582e, h: 1.5 });
   t.hedge(13.6, 0, -20.45, 0, 0.62);
@@ -636,7 +640,7 @@ function inward(g) {
 // ------------------------------------------------------------------ the vacant lot (空き地): concrete pipes, weeds, a for-sale board
 function vacantLot(t, mats) {
   const B = t.B, m = t.m, P = PARK, x0 = 20.35, x1 = 26.0, z0 = -28.0, z1 = P.sz1;
-  B.plane(m.grass, x1 - x0, z1 - z0, (x0 + x1) / 2, 0.01, (z0 + z1) / 2, { uv: [2, 3], k: 0.9 });
+  B.plane(mats.lot, x1 - x0, z1 - z0, (x0 + x1) / 2, 0.01, (z0 + z1) / 2, { uv: [2, 3], k: 0.9 });
   // rope fence along the street
   // arch-begin: the rope fence along the street (posts and ropes)
   for (let x = x0 + 0.1; x <= x1 - 0.2; x += 1.35) B.box(m.pv, 0.07, 0.7, 0.07, x, 0, z1 - 0.12, { tint: 0x7a5a3a });

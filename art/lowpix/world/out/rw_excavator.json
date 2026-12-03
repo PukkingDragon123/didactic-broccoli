@@ -1,58 +1,22 @@
 {
  "id": "rw_excavator",
- "src": "sketchfab:84cd8adb9d104010b10f3fa89e5f6a70",
+ "src": "art/lowpix/world/made/rw_excavator.glb",
  "credit": {
-  "title": "Excavator",
-  "author": "RhymOne",
-  "authorUrl": "https://sketchfab.com/rhymone",
+  "title": "Mini Excavator",
+  "author": "doty_aecom",
+  "authorUrl": "https://sketchfab.com/doty_aecom",
   "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/excavator-84cd8adb9d104010b10f3fa89e5f6a70",
+  "url": "https://sketchfab.com/3d-models/mini-excavator-ff658f6d9c054dbd814233a24c70df6a",
   "site": "Sketchfab"
  },
- "tris": 8996,
- "tex": 1024,
+ "tris": 17794,
+ "tex": 2048,
  "size": [
-  4.843,
-  2.55,
-  1.258
+  1.6,
+  2.482,
+  4.756
  ],
- "colours": 8,
- "palette": {
-  "m0": [
-   "#070504",
-   "#14100e",
-   "#201c18",
-   "#827a6c",
-   "#d4d3d0"
-  ],
-  "m1": [
-   "#2e0800",
-   "#892e00",
-   "#e57200",
-   "#fbc55b",
-   "#fcf4ca"
-  ],
-  "m2": [
-   "#181313",
-   "#463f3e",
-   "#6f6d6c",
-   "#a8a8a8",
-   "#e2e2e2"
-  ],
-  "m3": [
-   "#020202",
-   "#060505",
-   "#090909",
-   "#6b6b6b",
-   "#cecece"
-  ],
-  "m4": [
-   "#12141b",
-   "#3a414d",
-   "#67717b",
-   "#a7abad",
-   "#e3e3e3"
-  ]
- },
+ "colours": 0,
+ "palette": {},
  "warnings": []
 }

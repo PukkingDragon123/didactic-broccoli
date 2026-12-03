@@ -37,12 +37,13 @@ export const NATURE = {
 };
 
 // ------------------------------------------------------------------ seasons (Tokyo-ish phenology, day of the year)
-// rows of the leaf atlas under the species' summer row: 0 summer, 1 autumn, 2 spring, 3 winter. Each key is
-// [day of year, row]; between two keys with different rows the trees turn, card by card.
+// rows of the leaf atlas under the species' summer row: 0 summer, 1 autumn, 2 spring, 3 winter, 4 none (bare wood).
+// Each key is [day of year, row]; between two keys with different rows the trees turn, card by card.
 const PHENO = {
-  keyaki: [[78, 3], [98, 2], [124, 2], [140, 0], [296, 0], [318, 1], [334, 1], [350, 3]],
+  keyaki: [[64, 3], [86, 2], [124, 2], [140, 0], [296, 0], [318, 1], [334, 1], [350, 3]],
   sakura: [[76, 3], [86, 2], [101, 2], [113, 0], [280, 0], [300, 1], [318, 1], [333, 3]],
-  kaki: [[94, 3], [108, 2], [128, 2], [145, 0], [285, 0], [304, 1], [334, 1], [348, 3]],
+  // the persimmons hang on into the new year, then the birds have them: bare until the leaves come in April
+  kaki: [[20, 3], [40, 4], [78, 4], [96, 2], [128, 2], [145, 0], [285, 0], [304, 1], [334, 1], [348, 3]],
   pine: [[45, 3], [62, 0], [96, 0], [106, 2], [134, 2], [150, 0], [292, 0], [306, 1], [330, 1], [346, 3]],
 };
 export function seasonRows(kind, doy) {

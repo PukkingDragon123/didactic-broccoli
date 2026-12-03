@@ -1,7 +1,9 @@
 // NATURE PORT MAP (for the Hoot Hollow port: grass, trees, ground and water are to be swapped; layout and colliders
 // stay as they are). Everything is built in buildRiver() into two groups: `view` ('river-view', seen from the lane
 // through the underpass) and `deep` ('river-deep', shown once you are past x -24); inView(x, z) picks between them.
-//   grass / ground  'river-ground' meshes, material `grass` (t.S('park_ground'), name 'rv_grass', + lawnShader()):
+//   grass / ground  'river-ground' meshes, material `grass` (t.S('park_ground'), name 'rv_grass', + riverGround(): the
+//                   nature kit's lawn / moss / leaves / earth blend, src/nature/river.js) + the instanced grass
+//                   'nature-grass:river' (riverGrass(), in `deep`):
 //                   the two valley strips (xsA: inner land to the near waterline, xsB: far waterline to x -128, with a
 //                   rectangular hole PX0..PX1 x PZ0..PZ1 for the pond), and the pond's surround (that rectangle minus
 //                   the POND outline). Heights: profile(x) / groundAt(x, z). Vertex colours = the low-frequency tint.
@@ -11,10 +13,10 @@
 //                   kinds keyaki / sakura / pine, the far bank's woods at x -78 .. -91
 //   undergrowth     Leaves LV (view) / LD (deep), both named 'river-leaves' (grass, weeds, ferns, moss, bamboo);
 //                   cattails: LpInstances 'rv_cattail' (`reeds`, `reedsV`) along both waterlines and round the pond
-//   river water     'river-water' (material `waterM` = waterMaterial(riverTexture()), custom strip between XR and XR2
-//                   at y R.YW with an aDepth attribute) + the glint plane (`glintM`, polygon-offset, in `view`);
-//                   per-frame offsets and sky colours in update()
-//   pond water      'river-pond' (material `pondM` = waterMaterial(...), waterSurface() over POND.pts at y -0.12,
+//   river water     'river-water' (material `waterM` = riverWater(), the nature kit's pixel water, src/nature/water.js;
+//                   custom strip between XR and XR2 at y R.YW with an aDepth attribute); flow, sky and glints come
+//                   from the kit's shared uniforms (src/nature/env.js)
+//   pond water      'river-pond' (material `pondM` = pondWater(), waterSurface() over POND.pts at y -0.12,
 //                   aDepth 0 at the shore .. 1 in the middle); lily pads 'river-lilies' sit at y -0.112 on top of it
 //   pond edge       POND (exported: outline points, centre, extents); granite edging stones (LpInstances 'rock_zen'
 //                   in `rocks` / `rocksV`); the bridge 'rv_bridge' + its giboshi ('river-giboshi') cross it at R.BZ
@@ -46,6 +48,7 @@ import { lpModel, LpInstances } from '../kit/place.js';
 import { kitMat, lathe } from '../people/wornKit.js';
 import { archPlace, archReady } from './archModels.js';
 import { hasHD, hdMap } from '../gfx/hdtex.js';
+import { riverGround, riverGrass, riverWater, pondWater } from '../nature/river.js';
 
 export const R = {
   XP: -37.05, XK: -36.6, XDE: -45.2, XDW: -48.6, XS: -53.6, YK: -2.0, XR: -57.3, XR2: -69.0, YW: -2.55, XS2: -72.4, XT2: -77.4,
@@ -102,138 +105,6 @@ function smoothNoise(x, z) {
 }
 const _c = new THREE.Color();
 
-// ------------------------------------------------------------------ painted water (pixel art, scrolled along the flow)
-function riverTexture() {
-  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d');
-  const P = ['#2e4a46', '#355450', '#3c5d57', '#46685f', '#527468', '#6a8a7c', '#8fae9e'];
-  x.fillStyle = P[1]; x.fillRect(0, 0, S, S);
-  let s = 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  // long current bands along v (the flow), in 3 tones, each a run of short hard-edged strokes
-  for (let i = 0; i < 900; i++) {
-    const u = Math.floor(r() * S), v = Math.floor(r() * S), len = 20 + Math.floor(r() * 90), w = 2 + Math.floor(r() * 4);
-    x.fillStyle = P[Math.floor(r() * 4)];
-    for (let k = 0; k < len; k += 2) x.fillRect((u + Math.round(Math.sin((v + k) / 37) * 3) + S) % S, (v + k) % S, w, 2);
-  }
-  // ripple crests: short light dashes across the flow, darker troughs under them
-  for (let i = 0; i < 520; i++) {
-    const u = Math.floor(r() * S), v = Math.floor(r() * S), w = 6 + Math.floor(r() * 22);
-    x.fillStyle = P[0]; x.fillRect(u, (v + 2) % S, w, 2);
-    x.fillStyle = r() < 0.7 ? P[4] : P[5]; x.fillRect(u + 2, v, w - 4, 2);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
-  t.repeat.set(1 / 4, 1 / 4);
-  return t;
-}
-function glintTexture() {
-  const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d');
-  let s = 11; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let i = 0; i < 260; i++) {
-    const u = Math.floor(r() * S), v = Math.floor(r() * S), w = 4 + Math.floor(r() * 14);
-    x.fillStyle = r() < 0.5 ? '#d8e8ec' : '#b0ccd0'; x.fillRect(u, v, w, 2);
-    if (r() < 0.3) { x.fillStyle = '#f2f6f2'; x.fillRect(u + 2, v, Math.max(2, w >> 2), 2); }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.repeat.set(1 / 3, 1 / 3);
-  return t;
-}
-
-// ------------------------------------------------------------------ shader patches (pixel-snapped, world-space)
-const GLSL_NOISE = `
-  float rvHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float rvNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(rvHash(i), rvHash(i + vec2(1.0, 0.0)), f.x), mix(rvHash(i + vec2(0.0, 1.0)), rvHash(i + vec2(1.0, 1.0)), f.x), f.y); }
-  float rvBayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
-  float rvBayer(vec2 p) { return rvBayer2(0.5 * p) * 0.25 + rvBayer2(p); } // 4 x 4 ordered dither, 0..1
-`;
-function worldVarying(sh) {
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRvW;')
-    .replace('#include <project_vertex>', '#include <project_vertex>\nvRvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRvW;' + GLSL_NOISE);
-}
-/**
- * The riverside lawn: the HD grass (src/gfx/hdtex.js grassFloor, 256 px/m) with its 2 m repeat broken up (each texel
- * takes either the plain sample or one turned and rescaled, chosen by a coarse noise with a dithered edge, so no seam
- * lines up), toned down to a believable lawn, and varied in pixel-stepped patches: drier, yellower grass in the open,
- * darker lush clumps. Everything is decided per world texel, so it stays crisp.
- */
-function lawnShader(m) {
-  const base = m.onBeforeCompile, key = m.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => {
-    base?.call(m, sh, r);
-    worldVarying(sh);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
-      #ifdef USE_MAP
-        vec2 wq = vRvW.xz, tx = floor(wq * 256.0);
-        float dth = rvBayer(tx) - 0.5;
-        vec4 sA = texture2D(map, vMapUv);
-        vec4 sB = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * wq * 0.37 + vec2(0.31, 0.57));
-        vec4 sC = texture2D(map, mat2(-0.6, 0.8, -0.8, -0.6) * wq * 0.61 + vec2(0.73, 0.19));
-        float n1 = rvNoise(wq * 0.45 + 3.1) + dth * 0.08, n2 = rvNoise(wq * 0.31 + 17.0) + dth * 0.08;
-        vec3 c = n1 < 0.42 ? sB.rgb : n2 < 0.4 ? sC.rgb : sA.rgb;
-        float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-        c = mix(vec3(l), c, 0.5);
-        float dry = floor(clamp((rvNoise(wq * 0.16 + 41.0) - 0.42) * 3.2, 0.0, 1.0) * 3.0 + dth * 0.9 + 0.5) / 3.0;
-        c = mix(c, c * vec3(1.22, 1.06, 0.66), dry * 0.55);
-        float lush = floor(clamp((rvNoise(wq * 0.9 + 5.0) - 0.55) * 4.0, 0.0, 1.0) * 2.0 + dth * 0.9 + 0.5) / 2.0;
-        c *= 1.0 - 0.2 * lush;
-        diffuseColor *= vec4(c, sA.a);
-      #endif
-    `);
-  };
-  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-rvlawn';
-  m.needsUpdate = true;
-}
-
-/**
- * Water (the river and the pond): the painted ripples in two layers crossing at an angle and drifting at their own
- * speeds (the flow), a depth tint from the geometry's aDepth (0 at the bank: clear and brownish over the stones; 1: deep,
- * dark green), and the sky mirrored at glancing angles (the dome's own colours, set per frame by update()), darker where
- * the banks and their trees would mirror. Stepped and dithered per world texel, so it stays pixel art.
- */
-function waterMaterial(map, { rep2 = 0.21, base = '#355450' } = {}) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: 0.82, metalness: 0, envMapIntensity: 0.25, color: 0xffffff });
-  const u = m.userData.water = {
-    uSkyUp: { value: new THREE.Color(0x8fb4d8) }, uSkyHor: { value: new THREE.Color(0xdcdccc) }, uSkyK: { value: 0.9 },
-    uOff2: { value: new THREE.Vector2() }, uRep2: { value: rep2 }, uBase: { value: new THREE.Color(base) },
-  };
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    worldVarying(sh);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDepth; varying float vDepth;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvDepth = aDepth;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDepth; uniform vec3 uSkyUp, uSkyHor, uBase; uniform float uSkyK, uRep2; uniform vec2 uOff2;')
-      .replace('#include <map_fragment>', `
-        vec2 wq = vRvW.xz; float dth = rvBayer(floor(wq * 256.0)) - 0.5;
-        vec3 w1 = texture2D(map, vMapUv).rgb;
-        vec3 w2 = texture2D(map, mat2(0.96, -0.28, 0.28, 0.96) * wq * uRep2 + uOff2).rgb;
-        vec3 wc = max(w1 + (w2 - uBase) * 0.8, vec3(0.0)); // both layers' crests and troughs
-        float dpt = floor(clamp(vDepth, 0.0, 1.0) * 4.0 + dth + 0.5) / 4.0;
-        wc *= mix(vec3(1.12, 1.04, 0.86), vec3(0.5, 0.6, 0.56), dpt);
-        diffuseColor.rgb *= wc;
-      `)
-      .replace('#include <opaque_fragment>', `
-        {
-          vec3 vd = normalize(vRvW - cameraPosition);
-          float cv = clamp(-vd.y, 0.0, 1.0);
-          float fr = 0.08 + 0.62 * pow(1.0 - cv, 3.0);
-          fr = floor(fr * 6.0 + dth + 0.5) / 6.0;
-          vec3 sky = mix(uSkyHor, uSkyUp, clamp(cv * 2.2, 0.0, 1.0));
-          float bank = floor(clamp(1.0 - vDepth * 2.2, 0.0, 1.0) * 3.0 + dth + 0.5) / 3.0; // the banks mirrored dark
-          sky = mix(sky, sky * vec3(0.32, 0.38, 0.3), bank * 0.85);
-          outgoingLight = mix(outgoingLight, sky * uSkyK, fr);
-        }
-        #include <opaque_fragment>
-      `);
-  };
-  m.customProgramCacheKey = () => 'rv-water';
-  return m;
-}
 /** A flat water surface at height y over the polygon rings (outer first): each ring [[x, z], ...] with its depth. */
 function waterSurface(rings, depths, y, mat, uvK = 1) {
   const pos = [], uv = [], dep = [], idx = [], n = rings[0].length;
@@ -382,7 +253,7 @@ export function buildRiver(game) {
   // ---------------- materials (the town's own: world-metre UVs, vertex tint)
   const grass = t.S('park_ground', 4, { roughness: 1, name: 'rv_grass' });
   if (hasHD('grassFloor')) { grass.map = hdMap('grassFloor'); grass.color.set(0xa4a88c); } else grass.color.set(0x8a9a64);
-  lawnShader(grass);
+  riverGround(grass, R); // the nature kit's lawn, moss, leaves and trodden earth (src/nature/river.js)
   const dirt = t.S('park_ground', 4, { roughness: 1, name: 'rv_dirt' });
   const gravel = t.S('sand', 4, { roughness: 1, name: 'rv_gravel', color: 0xa8a49a });
   const paving = t.S('paving', 4, { roughness: 0.95, name: 'rv_paving', color: 0xb4b0a6 });
@@ -504,11 +375,8 @@ export function buildRiver(game) {
   B.build(view); BD.build(deep);
 
   // ---------------- water: the river (scrolled along the flow) and the pond
-  const wmap = riverTexture(), gmap = glintTexture();
-  const waterM = waterMaterial(wmap);
-  const glintM = new THREE.MeshStandardMaterial({ map: gmap, roughness: 0.8, alphaTest: 0.5, transparent: false, color: 0xffffff, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  const wplane = (w, d, x, y, z, mat) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * d); const me = new THREE.Mesh(g, mat); me.position.set(x, y, z); me.updateMatrix(); me.matrixAutoUpdate = false; me.receiveShadow = true; return me; };
-  const W = R.XR - R.XR2;
+  // (the nature kit's pixel water, src/nature/water.js: flow, depth tint, the sky mirrored, shore foam, sun glints)
+  const waterM = riverWater();
   {
     // columns across the river (depth: 0 at each revetment, deepest mid-channel), rows only at the ends
     const xs = [R.XR - 0.2, R.XR - 0.9, R.XR - 1.8, R.XR - 3.0, (R.XR + R.XR2) / 2, R.XR2 + 3.0, R.XR2 + 1.8, R.XR2 + 0.9, R.XR2 + 0.2];
@@ -526,11 +394,9 @@ export function buildRiver(game) {
     const me = new THREE.Mesh(g, waterM); me.receiveShadow = true; me.matrixAutoUpdate = false; me.name = 'river-water';
     view.add(me);
   }
-  view.add(wplane(W + 0.2, ZB - ZA + 30, (R.XR + R.XR2) / 2, R.YW + 0.01, (ZA + ZB) / 2, glintM));
   // the pond: the lawn round the cut (with the outline as its hole), a muddy bank sloping in under the water, the water
   // with its own depth (shallow at the shore), lily pads and a few flowers; the stones and reeds go round it below
-  const pondMap = riverTexture(); pondMap.repeat.set(1 / 3, 1 / 3);
-  const pondM = waterMaterial(pondMap, { rep2: 0.27 });
+  const pondM = pondWater();
   {
     const P = POND.pts, c = POND.c, PB = t.batch();
     // the lawn between the cut's rectangle and the shore (UVs and tint as the valley strip's, so it joins up)
@@ -690,6 +556,7 @@ export function buildRiver(game) {
   // bamboo thickets closing both ends
   for (const z of [-21.5, 39.6]) for (let x = -38; x > -51; x -= 1.9) if (x > -44.6 || x < -49.0) LD.bush(null, [x, 1.6, z + (rr() - 0.5)], [1.1, 1.8, 0.9], { kind: 'bamboo', mix: ['keyaki', 0.2], size: 0.55, density: 0.9, seed: x * 31 + z });
   LV.build(view, { name: 'river-leaves' }); LD.build(deep, { name: 'river-leaves' });
+  deep.add(riverGrass(R, POND, profile, inPond)); // the instanced pixel grass (src/nature/river.js)
   // cattails in clumps at the water's edge
   const reeds = new LpInstances(), reedsV = new LpInstances();
   for (let z = ZA + 2; z < ZB; z += 1.4 + rr() * 2.2) for (const x0 of [R.XR + 0.3, R.XR2 - 0.3]) if (rr() < 0.6) (inView(x0, z) ? reedsV : reeds).add('rv_cattail', x0 + (rr() - 0.5) * 0.4, R.YK, z, { ry: rr() * 6.28, s: 0.8 + rr() * 0.45 });
@@ -756,16 +623,8 @@ export function buildRiver(game) {
   }
 
   // ---------------- per frame: the flow, and only what you can see
-  let flow = 0;
   const update = (dt, cam) => {
-    flow += dt;
-    wmap.offset.set(Math.sin(flow * 0.13) * 0.02, -flow * 0.055);
-    gmap.offset.set(Math.sin(flow * 0.31) * 0.03, -flow * 0.12);
-    pondM.map.offset.set(Math.sin(flow * 0.05) * 0.03, flow * 0.004);
-    waterM.userData.water.uOff2.value.set(Math.sin(flow * 0.07) * 0.05, -flow * 0.034);
-    pondM.userData.water.uOff2.value.set(flow * 0.003, Math.cos(flow * 0.04) * 0.04);
-    const su = t.skyMat?.uniforms;
-    if (su) for (const wm of [waterM, pondM]) { wm.userData.water.uSkyUp.value.copy(su.uUp.value); wm.userData.water.uSkyHor.value.copy(su.uHor.value).lerp(su.uMid.value, 0.4); wm.userData.water.uSkyK.value = 0.9 * (1 - 0.45 * (su.uNight?.value ?? 0)); }
+    // (the water's flow and sky come from the nature kit's shared uniforms: src/nature/env.js)
     const x = cam?.position.x ?? 0;
     deep.visible = x < -24;
   };

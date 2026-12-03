@@ -5,7 +5,7 @@
 // and the console stays clean. Writes shots/encounters/SOAK.txt (counts per day by area, outcomes, ambient counters).
 //   tools/slot.sh node tools/encounters-soak.mjs [days=3] [timeoutMinutes=40]
 // Or stage every encounter once, in turn (follow-ups too, at a fitting hour, random answers after 7 s) and list the
-// outcomes in shots/encounters/ALL.txt; every open choice is checked for the asker's line still up over them, and
+// outcomes in shots/encounters/ALL.txt; every open choice (quick or in a chat) is checked for the asker's line still up, and
 // passers-by for keeping clear (1.5 m, never between you and the speaker):
 //   tools/slot.sh node tools/encounters-soak.mjs all [fromIndex=0] [timeoutMinutes=40]
 // Or measure the pace in REAL time at clock speed 1 (rate: off / rare / normal / often): encounters per real minute
@@ -90,7 +90,13 @@ const driverAll = (FROM) => {
   const R = window.__all = { i: 0, ids, res: [], err: null, t: 0, cur: null, done: false, cuts: 0, q: 0, qMiss: 0, qMissList: [], qObj: 0 };
   // a choice open for a while: is the asker's last line still up over them?
   const checkLine = () => {
-    const st = E.active;
+    const st = E.active, S = g.talk.session, ch = S?.choice;
+    // the cinematic chat: whoever spoke last (them, or one of the cast) still has a line up
+    if (ch && ch.result === null && ch.t >= 2) {
+      R.q++;
+      const T = [S.spk.target, ...Object.values(S.cast || {}).map((c) => c.target)];
+      if (!g.bubbles.list.some((b) => T.includes(b.target) && !b.closing && !b.dead && b.t < b.life)) { R.qMiss++; if (R.qMissList.length < 20) R.qMissList.push([R.cur, 'chat', +ch.t.toFixed(1)]); }
+    }
     for (const q of g.talk.quickList) {
       if (q.list.result !== null || q.list.t < 2) continue;
       const P = st?.people.find((x) => x.p === q.who);

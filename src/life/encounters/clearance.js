@@ -1,6 +1,6 @@
 // Room round a conversation: while an encounter runs, a chat is on or a question floats beside somebody, the
 // passers-by (the street's pedestrians and the lane's own people) keep at least 1.5 m from you and never walk or
-// stand between you and whoever's talking to you. Walkers step round (behind you, past the far side of the
+// stand between you (in a chat: the camera over your shoulder) and whoever's talking to you. Walkers step round (behind you, past the far side of the
 // speaker, or out to the side); people standing about move off to one side and watch for a moment. The
 // encounter's own people (and whoever you're talking to) are left alone.
 //   const C = new Clearance(game, encounters); C.update(dt) every frame; C.stats (soak tests: how close anyone came,
@@ -24,7 +24,9 @@ export class Clearance {
     this.sys = sys;
     this.chkT = 0;
     this.on = false;
-    this.spk = []; // { ux, uz, L }: the way to each speaker from you, and how far
+    // per speaker: ux, uz, L (the way to them from you, how far), sx, sz (where they stand) and the strip kept free
+    // between the view and them: from ox, oz (your eyes, or the chat camera over your shoulder) along cux, cuz for cL
+    this.spk = [];
     this.push = new Map(); // mover -> { x, z } (a spot they're being eased towards)
     this.stats = { activeT: 0, minD: Infinity, nearT: 0, betweenT: 0, nearAnyT: 0, detours: 0, watchers: 0, eased: 0 };
   }
@@ -66,9 +68,9 @@ export class Clearance {
     const pl = this.game.player.pos, dx = x - pl.x, dz = z - pl.z;
     if (dx * dx + dz * dz < min * min) return 'near';
     for (const s of this.spk) {
-      const t = dx * s.ux + dz * s.uz;
-      if (t > 0 && t < s.L - 0.2 && Math.abs(dx * s.uz - dz * s.ux) < lane) return 'between';
-      if (spkR && Math.hypot(dx - s.ux * s.L, dz - s.uz * s.L) < spkR) return 'crowding';
+      const ex = x - s.ox, ez = z - s.oz, t = ex * s.cux + ez * s.cuz;
+      if (t > 0 && t < s.cL - 0.2 && Math.abs(ex * s.cuz - ez * s.cux) < lane) return 'between';
+      if (spkR && Math.hypot(x - s.sx, z - s.sz) < spkR) return 'crowding';
     }
     return null;
   }
@@ -197,6 +199,7 @@ export class Clearance {
         r.x = nx; r.z = nz;
       }
     }
+    if (this.on) this.ring(dt);
     if ((this.chkT -= dt) > 0) { if (this.on) this.measure(dt); return; }
     this.chkT = 0.15;
     const inShop = Math.abs(pl.x) < 4 && pl.z < 5.1 && pl.z > -5;
@@ -205,9 +208,12 @@ export class Clearance {
     this.on = true;
     this.area = this.sys.areaAt(pl) || g.areas?.lane || null;
     this.spk = [];
+    // in a chat the view is the camera over your shoulder (src/talk/Talk.js): nobody between it and them either
+    const eye = g.talk?.session ? g.camera.position : pl;
     for (const q of sc.pts) {
       const dx = q.x - pl.x, dz = q.z - pl.z, L = Math.hypot(dx, dz);
-      if (L > 0.4 && L < NEAR) this.spk.push({ ux: dx / L, uz: dz / L, L });
+      const ex = q.x - eye.x, ez = q.z - eye.z, cL = Math.hypot(ex, ez) || 1;
+      if (L > 0.4 && L < NEAR) this.spk.push({ ux: dx / L, uz: dz / L, L, sx: q.x, sz: q.z, ox: eye.x, oz: eye.z, cux: ex / cL, cuz: ez / cL, cL });
     }
     this.spk.sort((a, b) => a.L - b.L);
     this.list = this.movers(sc.skip);
@@ -274,6 +280,33 @@ export class Clearance {
     if (kind === 'npc') { m.faceTo(yaw); return; }
     m.face = yaw; m.lookAt = g.camera.position;
     setTimeout(() => { if (m.face === yaw) m.face = null; if (m.lookAt === g.camera.position) m.lookAt = null; }, t * 1000 + 200);
+  }
+
+  /** The last word: anyone the steering didn't keep out (a companion following their friend's line, somebody you
+   *  walked up to) is eased off at a slow walking pace: out to 1.6 m from you, out of the strip in front of a speaker. */
+  ring(dt) {
+    const pl = this.game.player.pos, k = 1.0 * dt;
+    for (const o of this.list || []) {
+      const r = o.r;
+      let dx = r.x - pl.x, dz = r.z - pl.z;
+      const d = Math.hypot(dx, dz);
+      let mx = 0, mz = 0;
+      if (d < 1.6) {
+        if (d < 1e-3) { dx = 1; dz = 0; } else { dx /= d; dz /= d; }
+        const m = Math.min(1.6 - d, k); mx = dx * m; mz = dz * m;
+      } else {
+        for (const s of this.spk) {
+          const ex = r.x - s.ox, ez = r.z - s.oz, t = ex * s.cux + ez * s.cuz, lat = ex * s.cuz - ez * s.cux;
+          if (t > 0 && t < s.cL - 0.2 && Math.abs(lat) < M_LANE + 0.1) {
+            const sd = lat >= 0 ? 1 : -1, m = Math.min(M_LANE + 0.1 - Math.abs(lat), k);
+            mx = s.cuz * sd * m; mz = -s.cux * sd * m;
+            break;
+          }
+        }
+      }
+      if (!mx && !mz) continue;
+      if (this.walkable(_v.set(r.x + mx, 0, r.z + mz)) && !this.game.crowd?.blocked?.(r.x + mx, r.z + mz, 0.2)) { r.x += mx; r.z += mz; }
+    }
   }
 
   /** Soak numbers: how close anyone not in the scene came, and for how long somebody was too close / in between. */

@@ -398,7 +398,7 @@ export const LP_WORLD = {
   rv_suzu: { size: [0.26, 1.95, 0.26], credit: "Shrine bell rope (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb) (CC0 1.0)" },
   rv_torii: { size: [0.405, 3.9, 5.374], credit: "Japanese Torii Gate by Sahir Virmani (CC BY 4.0)" },
   rw_breaker: { size: [0.617, 1, 0.228], credit: "Pneumatic breaker (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_breaker.glb) (CC0 1.0)" },
-  rw_excavator: { size: [4.843, 2.55, 1.258], credit: "Excavator by RhymOne (CC BY 4.0)" },
+  rw_excavator: { size: [1.6, 2.482, 4.756], credit: "Mini Excavator by doty_aecom (CC BY 4.0)" },
   rw_fence: { size: [3.897, 2.02, 1.066], credit: "Site fence section (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_fence.glb) (CC0 1.0)" },
   rw_flag: { size: [0.358, 0.56, 0.024], credit: "Flagman's hand flag (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_flag.glb) (CC0 1.0)" },
   rw_flasher: { size: [0.157, 0.26, 0.093], credit: "Barricade Flasher by Rocz3D (CC BY 4.0)" },

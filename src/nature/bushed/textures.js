@@ -1,6 +1,6 @@
 // [world3] Borrowed from BUSHED (the owner's lumberjack game, src/trees/textures.ts): the foliage atlas layout.
 // The bark and foliage images themselves are Poly Haven CC0 scans re-made by BUSHED's tools/forest, recoloured
-// to Hoot Hollow's calm palette and stored as WebP in public/textures/bushed/ (see docs/credits/world3.md).
+// to Hoot Hollow's calm palette and stored as WebP in public/textures/nature/ (credits: CREDITS.md, "Nature kit").
 import * as THREE from 'three';
 
 export const ATLAS = { cols: 2, rows: 4, w: 512, h: 512 };
@@ -27,16 +27,16 @@ export const CELLS = {
 
 const loader = new THREE.TextureLoader();
 const cache = new Map                       ();
-/** A texture from public/textures/bushed (cached). */
+/** A texture from public/textures/nature (cached). */
 export function tex(name, o = {}) {
   const key = name + (o.repeat ? ':r' : '') + (o.srgb === false ? ':l' : '');
   let t = cache.get(key);
   if (!t) {
-    t = loader.load(`${import.meta.env.BASE_URL}textures/bushed/${name}.webp`);
+    t = loader.load(`${import.meta.env.BASE_URL}textures/nature/${name}.webp`);
     t.colorSpace = o.srgb === false ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     if (o.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    // [light7] smooth filtering (no pixelated look), trilinear mipmaps and anisotropy
-    t.magFilter = THREE.LinearFilter;
+    // pixel art: crisp (nearest) up close, trilinear mips and anisotropy far away
+    t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.anisotropy = 8;
     cache.set(key, t);

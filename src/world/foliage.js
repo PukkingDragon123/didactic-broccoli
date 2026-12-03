@@ -4,9 +4,10 @@
 //
 //   foliageMaterial({ fog })               the alpha-cut card material (shared; wind sway; fog = fog factor scale)
 //   foliageTick(dt)                         advance the wind (Town.update calls it)
-//   treeInstances(kind, parent, list, o)    lowpix trees (art/lowpix/world_arch/_src/trees.py: the wood) + their sprig
-//       crowns, outer and shaded inner layers (src/data/treeCrowns.json), instanced: list = [{ x, y, z, ry, s }],
-//       o = { cast, lod (0 near / 1 far: fewer, bigger sprigs), fog }; kinds keyaki | sakura | pine | kaki.
+//   treeInstances(kind, parent, list, o)    lowpix trees (art/lowpix/world_arch/_src/trees.py: the wood) + their
+//       crowns in the nature kit's fluffy leaf cards (src/nature/trees.js: Hoot Hollow's canopies over the clumps of
+//       src/data/treeCrowns.json, seasonal, near / far detail by distance), instanced: list = [{ x, y, z, ry, s }],
+//       o = { cast, lod (0: near + far by distance / 1: far only), fog }; kinds keyaki | sakura | pine | kaki.
 //       Returns the meshes added, or null if the wood model is not loaded (the caller draws its fallback).
 //   new Leaves()                            a batch of world-space sprigs for one area (one draw call):
 //       leaves.bush(m4, c, r, o)            a leaf mass (ellipsoid c = [x,y,z], r = [rx,ry,rz]) in the frame m4
@@ -18,7 +19,7 @@
 import * as THREE from 'three';
 import { leafTexture, patchCard, cellUV, CELLS } from '../voxel/cards.js';
 import { archInstances } from './archModels.js';
-import CROWNS from '../data/treeCrowns.json';
+import { crownInstances } from '../nature/trees.js';
 
 // ------------------------------------------------------------------ material
 const WIND = { value: 0 };
@@ -180,38 +181,15 @@ function scatterCrown(out, clumps, o, m4 = null) {
 }
 
 // ------------------------------------------------------------------ trees
-const TREE_GEO = new Map();
-export function treeCardGeometry(kind, lod = 0) {
-  const key = kind + lod;
-  if (TREE_GEO.has(key)) return TREE_GEO.get(key);
-  const c = CROWNS[kind];
-  if (!c) return null;
-  const cards = [];
-  scatterCrown(cards, c.clumps, { kind: c.leaf, mix: c.mix, size: c.size * (lod ? 1.7 : 1), density: c.density * (lod ? 0.62 : 1), seed: kind.length * 13 + lod, tint: c.tint, flat: c.flat, core: true });
-  const g = quads(cards);
-  TREE_GEO.set(key, g);
-  return g;
-}
-
 export function treeInstances(kind, parent, list, { cast = false, lod = 0, fog = 1 } = {}) {
   if (!list.length) return [];
   const wood = archInstances('tree_' + kind, parent, list, { cast });
   if (!wood) return null;
-  const g = treeCardGeometry(kind, lod);
-  if (!g) return wood;
-  const im = new THREE.InstancedMesh(g, foliageMaterial({ fog }), list.length);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), sc = V();
-  list.forEach((it, i) => im.setMatrixAt(i, m4.compose(V(it.x, it.y ?? 0, it.z), q.setFromAxisAngle(up, it.ry ?? 0), sc.setScalar(it.s ?? 1))));
-  im.castShadow = cast; im.receiveShadow = true;
-  im.computeBoundingSphere();
-  im.name = 'leaves:' + kind;
-  im.matrixAutoUpdate = false;
-  im.userData.noRim = true;
-  parent.add(im);
-  return [...wood, im];
+  void fog;
+  return [...wood, ...crownInstances(kind, parent, list, { cast, lod })];
 }
 
-/** One lowpix tree (wood + sprig crown) in its own group, scaled by s: for a tree placed as a prop (the museum's decor
+/** One lowpix tree (wood + leaf crown) in its own group, scaled by s: for a tree placed as a prop (the museum's decor
  *  pine and cherry). null if the wood model is not loaded. */
 export function treeModel(kind, s = 1) {
   const g = new THREE.Group();

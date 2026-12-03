@@ -7300,22 +7300,22 @@
  },
  "rw_excavator": {
   "id": "rw_excavator",
-  "name": "Excavator",
-  "src": "sketchfab:84cd8adb9d104010b10f3fa89e5f6a70",
-  "title": "Excavator",
-  "author": "RhymOne",
-  "authorUrl": "https://sketchfab.com/rhymone",
+  "name": "Mini excavator (Mini Excavator by doty_aecom, restyled: logos painted out, decimated, our own baked paint, mud and wear, art/lowpix/world/made/excavator/exc_build.py)",
+  "src": "art/lowpix/world/made/rw_excavator.glb",
+  "title": "Mini Excavator",
+  "author": "doty_aecom",
+  "authorUrl": "https://sketchfab.com/doty_aecom",
   "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/excavator-84cd8adb9d104010b10f3fa89e5f6a70",
+  "url": "https://sketchfab.com/3d-models/mini-excavator-ff658f6d9c054dbd814233a24c70df6a",
   "site": "Sketchfab",
-  "tris": 8996,
-  "tex": 1024,
+  "tris": 17794,
+  "tex": 2048,
   "size": [
-   4.843,
-   2.55,
-   1.258
+   1.6,
+   2.482,
+   4.756
   ],
-  "bytes": 194532
+  "bytes": 1175876
  },
  "rw_fence": {
   "id": "rw_fence",

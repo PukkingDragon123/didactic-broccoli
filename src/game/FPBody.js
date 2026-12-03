@@ -1519,13 +1519,14 @@ export class FPBody {
         // for the wish, held through the last bow, and down again over the last a.down seconds
         const B = this.basePose(H), T = this.tgt, sx = -H.sd, t = a.t;
         const c1 = a.c1 ?? 0.55, c2 = a.c2 ?? 0.97, down = a.down ?? 0.4;
-        const G0 = 0.15, G1 = 0.012, Gm = 0.1; // apart, palms touching (PALM_C is on the palm's surface), sprung apart between the claps
+        const G0 = 0.15, G1 = 0.034, Gm = 0.11; // apart, joined (heels a thumb's width apart, cupped: the thumbs lie side by side), sprung apart between the claps
         const gap = t < c1 - 0.13 ? G0 : t < c1 ? lerp(G0, G1, smoother((t - c1 + 0.13) / 0.13))
           : t < c2 - 0.13 ? lerp(G1, Gm, outCubic((t - c1) / 0.16)) : t < c2 ? lerp(Gm, G1, smoother((t - c2 + 0.13) / 0.13)) : G1;
         const rise = t < c2 ? 0 : smooth((t - c2) / 0.5); // after the claps the joined hands come up a touch (the wish)
         const c = _v3.set(sx * gap / 2, -0.17 + 0.03 * rise, -0.33 + 0.02 * rise);
-        // (fingers straight and together: any curl brings the fingertips across into the other hand)
-        this.setGrip(H, T, c, N(-sx, 0.05, 0.12, _v4).clone(), N(sx * 0.04, 1, -0.3, _v2).clone(), [-0.05, 0, 0, 0, 0, 0], { ext: 0.3 });
+        // (fingers straight, leaning in so the fingertips meet over the cupped palms: any curl brings them across into the
+        // other hand, and palms pressed flat cross the thumbs through each other)
+        this.setGrip(H, T, c, N(-sx, 0.05, 0.12, _v4).clone(), N(-sx * 0.085, 1, -0.3, _v2).clone(), [-0.05, 0, 0, 0, 0, 0], { ext: 0.3 });
         const w = inOutCubic(t / 0.35) * (1 - inOutCubic((t - (a.dur - down)) / down));
         this.mixPose(W, B, T, w, w, w);
         return 'pray';
