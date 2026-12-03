@@ -6161,42 +6161,6 @@
    "atlas": 512
   },
   {
-   "id": "rv_rock_a",
-   "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
-   "keep": "^Object_10$",
-   "h": 0.55,
-   "ppm": 200,
-   "tris": 450,
-   "cap": 512,
-   "name": "Rocks and stones pack",
-   "style": "realistic",
-   "atlas": 512
-  },
-  {
-   "id": "rv_rock_b",
-   "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
-   "keep": "^Object_20$",
-   "h": 0.4,
-   "ppm": 200,
-   "tris": 300,
-   "cap": 512,
-   "name": "Rocks and stones pack",
-   "style": "realistic",
-   "atlas": 512
-  },
-  {
-   "id": "rv_rock_c",
-   "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
-   "keep": "^Object_14$",
-   "h": 0.9,
-   "ppm": 200,
-   "tris": 400,
-   "cap": 512,
-   "name": "Rocks and stones pack",
-   "style": "realistic",
-   "atlas": 512
-  },
-  {
    "id": "rv_saisen",
    "src": "art/lowpix/world/made/saisen_bako.glb",
    "h": 0.665,

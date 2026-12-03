@@ -4,8 +4,9 @@
 // run(E, ctx) that stages it with the helper API below. The lane remembers: some come back days later (the man whose
 // wallet you handed in, the tourist you sent the wrong way), and nobody repeats too soon.
 //
-// Pacing: roughly one every two in-game hours you spend outside (Settings > Game > Random encounters: off / rare /
-// normal / often), more on a busy street, fewer late at night. Never during Grandpa's tutorial and scenes, cutscenes,
+// Pacing, in real time out and about (Settings > Game > Random encounters): normal, one every 3-4 minutes outside;
+// rare about every 8; often about every 2 (a bit more on a busy street, fewer late at night; each def's own
+// cooldown still holds, so nothing repeats the same day). The wait counts only while one could start. Never during Grandpa's tutorial and scenes, cutscenes,
 // a chat, the PC, the salon, interiors (game.places.where), the shop itself, while you carry a box or drag something,
 // mid-chore or on an odd job. At most one encounter is staged at a time; an idle system costs one timer per frame.
 // One cut short by the game (a cutscene, going inside) isn't used up: a one-off can happen again, a follow-up is put
@@ -43,7 +44,9 @@
 //   const i = await E.ask(p, ['A', 'B', 'C'], { time: 7 })  a quick floating reply (no camera move)
 //   const i = await E.choose(objectOrPerson, ['A', 'B'], { time, prompt })   the same, floating over a thing
 //   const r = await E.talk(p, async (t) => { await t.say('...'); const i = await t.choose(['A', 'B']); }, { cast })
-//       the cinematic chat (src/talk/Talk.js; the step-list script format works too)
+//       a longer conversation, in the world (no camera cut): they stop and face you, choices with no time limit
+//       (-1: you walked off); t.as(castKey, text) for somebody else in it, t.me(text)
+//   While any choice waits, the asker's last line stays up over them (E.holdLine).
 //   E.me(text)   your own floating line
 // Consequences:
 //   E.cash   E.pay(yen) -> bool   E.give(yen)   E.capsule(series?) -> data   E.food(id)   E.cosmetic(id, from)
@@ -77,9 +80,9 @@ const V = (x, z) => new THREE.Vector3(x, 0, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ABORT = { abort: true };
-export const RATES = { off: 0, rare: 0.45, normal: 1, often: 2.1 };
+export const RATES = { off: 0, rare: 0.36, normal: 1, often: 2.3 };
 const SFX_ALIAS = { bump: 'thud', crunch: 'capsuleHit', coin: 'coinClink', rustle: 'paper', gulp: 'pour' };
-const BASE_GAP = 115; // game minutes out and about between encounters (normal rate, a quiet afternoon)
+const BASE_GAP = 150; // real seconds out and about between one encounter's end and the next (normal, an afternoon)
 // the forecast the morning mail reads out (src/room/mail.js), as a kind
 const WEATHER = ['clear', 'hot', 'drizzle', 'sunny', 'cloudy', 'windy', 'muggy'];
 
@@ -87,15 +90,18 @@ export class Encounters {
   constructor(game) {
     this.game = game;
     this.defs = new Map();
-    this.s = ensureState(game, 'encounters', { v: 1, last: {}, n: {}, flags: {}, mem: {}, follow: [], log: [], budget: 60, gap: BASE_GAP, recent: [] });
+    this.s = ensureState(game, 'encounters', { v: 2, last: {}, n: {}, flags: {}, mem: {}, follow: [], log: [], budget: 60, gap: BASE_GAP, recent: [] });
+    if ((this.s.v || 1) < 2) { this.s.v = 2; this.s.gap = BASE_GAP; this.s.budget = Math.min(this.s.budget || 0, 60); } // (v1 paced in game minutes)
     if (!Array.isArray(this.s.follow)) this.s.follow = [];
     if (!Array.isArray(this.s.log)) this.s.log = [];
     if (!Array.isArray(this.s.recent)) this.s.recent = [];
     this.active = null;
     this.checkT = 3;
-    this.lastStamp = null;
+    this.acc = 0; // real seconds since the last check
+    this.rtT = 0;
     this.auto = null; // tests: { on, pick(n) }
-    this.stats = { staged: 0, done: 0, aborted: 0, failed: 0, ignored: 0, errors: 0, byId: {}, byArea: {}, byDay: {}, outcomes: [], why: {}, maxPeople: 0, spawned: 0, despawned: 0 };
+    // outT: real seconds spent outside (an encounter running counts), startsOut: outT at each start (soak rates)
+    this.stats = { staged: 0, done: 0, aborted: 0, failed: 0, ignored: 0, errors: 0, byId: {}, byArea: {}, byDay: {}, outcomes: [], why: {}, maxPeople: 0, spawned: 0, despawned: 0, outT: 0, startsOut: [] };
   }
 
   get rate() { const r = this.game.state.settings?.encounters; return r in RATES ? r : 'normal'; }
@@ -150,21 +156,24 @@ export class Encounters {
 
   // ------------------------------------------------------------------ the clock of it all
   update(dt) {
-    if (this.active) { this.active.tick(dt); return; }
+    this.outTick(dt);
+    if (this.active) { this.active.tick(dt); this.acc = 0; return; }
+    this.acc += dt;
     if ((this.checkT -= dt) > 0) return;
     this.checkT = 1.25;
     if (this.game.pendingEncounters?.length) this.drain();
     const g = this.game, c = g.clock;
     if (!c) return;
     const now = c.stamp;
-    const dm = this.lastStamp === null ? 0 : now - this.lastStamp;
-    this.lastStamp = now;
+    // real seconds (a debug clock speed-up speeds this up too; a long hitch counts for a few seconds at most)
+    const run = Math.min(this.acc, 5) * Math.max(1, Math.min(8, c.speed || 1));
+    this.acc = 0;
     const mult = RATES[this.rate];
     if (!mult) return;
     const why = this.blocked();
     const area = why ? null : this.areaAt();
     if (why || !area) { this.stats.why[why || 'indoors'] = (this.stats.why[why || 'indoors'] || 0) + 1; return; }
-    if (dm > 0 && dm < 40) this.s.budget += dm;
+    this.s.budget += run;
     this.expireFollowUps(now);
     const gap = this.gapNow(mult);
     const due = this.dueFollowUp(area);
@@ -174,19 +183,30 @@ export class Encounters {
     if (due) this.s.follow.splice(this.s.follow.indexOf(due), 1);
     this.s.budget = 0;
     this.s.gap = BASE_GAP * rnd(0.7, 1.3);
+    const SO = this.stats.startsOut; SO.push(Math.round(this.stats.outT)); if (SO.length > 300) SO.shift();
     this.start(def, { data: due?.data || null, area });
   }
 
-  /** Game minutes outside between encounters right now. */
+  /** Real seconds outside between encounters right now. */
   gapNow(mult) {
     const g = this.game, h = (g.clock?.hours ?? 12) % 24;
     let k = 1 / mult;
-    if (h >= 22 || h < 6) k *= 2.2; else if (h >= 20) k *= 1.35;
+    if (h >= 22 || h < 6) k *= 1.6; else if (h >= 20) k *= 1.15;
     // a busy street: more people about, more chances somebody wants something
     const n = g.pedestrians?.list?.length || 0;
-    k /= 1 + Math.min(0.55, n * 0.05);
-    k /= Math.min(1.25, Math.max(0.85, g.calendar?.busy?.() ?? 1));
+    k /= 1 + Math.min(0.25, n * 0.025);
+    k /= Math.min(1.15, Math.max(0.9, g.calendar?.busy?.() ?? 1));
     return (this.s.gap || BASE_GAP) * k;
+  }
+  /** Soak numbers: real seconds spent outside (in an area, not in a scene, a menu or a building). */
+  outTick(dt) {
+    this.rtA = (this.rtA || 0) + dt;
+    if ((this.rtT -= dt) > 0) return;
+    this.rtT = 1;
+    const a = this.rtA; this.rtA = 0;
+    if (!this.areaAt()) return;
+    const why = this.active ? null : this.blocked();
+    if (!why || why === 'talk' || why === 'carrying' || why === 'chore' || why === 'dragging') this.stats.outT += a;
   }
 
   /** A weighted pick among the encounters that fit this area and moment. */
@@ -300,15 +320,15 @@ export class Encounters {
   }
 
   /** Tests: answer every floating choice by itself (pick(n) -> index; default a random one). */
-  autoAnswer(on = true, pickFn = null) { this.auto = on ? { on: true, pick: pickFn || ((n) => Math.floor(Math.random() * n)), t: 0 } : null; return on; }
+  autoAnswer(on = true, pickFn = null, delay = 0.8) { this.auto = on ? { on: true, pick: pickFn || ((n) => Math.floor(Math.random() * n)), t: 0, delay } : null; return on; }
   autoTick(dt) {
     const A = this.auto, g = this.game;
     if (!A?.on) return;
     A.t += dt;
     if (A.t < 0.9) return;
-    for (const q of g.talk?.quickList || []) if (q.list.result === null && q.list.t > 0.8) { q.list.pick(A.pick(q.list.options.length, q.list.options)); A.t = 0; return; }
+    for (const q of g.talk?.quickList || []) if (q.list.result === null && q.list.t > A.delay) { q.list.pick(A.pick(q.list.options.length, q.list.options)); A.t = 0; return; }
     const ch = g.talk?.session?.choice;
-    if (ch && ch.result === null && ch.t > 0.8) { ch.pick(A.pick(ch.options.length, ch.options)); A.t = 0; }
+    if (ch && ch.result === null && ch.t > A.delay) { ch.pick(A.pick(ch.options.length, ch.options)); A.t = 0; }
   }
 }
 
@@ -515,7 +535,8 @@ export class Stage {
     try { if (g.monologue) g.talk.speech?.speak(text, g.monologue.profile, { priority: 'self' }); } catch { /* no speech */ }
     return this.wait(Math.min(2.6, 0.8 + text.length * 0.035));
   }
-  /** A quick floating reply beside them (no camera move). -1: ignored or you walked off. Clicking them = the first. */
+  /** A quick floating reply beside them (no camera move); their last line stays up above them while it waits.
+   *  time 0: no time limit (until you walk off). -1: ignored or you walked off. Clicking them = the first. */
   async ask(P, options, { time = 8, prompt = '' } = {}) {
     const g = this.game;
     this.check();
@@ -525,18 +546,38 @@ export class Stage {
     const pr = g.talk.quick(P.p, options, { time, prompt });
     let done = false, res = -1;
     pr.then((i) => { done = true; res = i; });
+    const release = this.holdLine(P);
     try {
       await this.until(() => {
         if (done) return true;
         if (P.clicked) { const q = g.talk.quickList.find((x) => x.who === P.p); q?.list.pick(0); P.clicked = false; }
         if (!P.alive) { for (const q of g.talk.quickList) if (q.who === P.p) q.list.pick(-1); }
         return false;
-      }, time + 6);
+      }, time ? time + 6 : 150);
     } finally {
+      release();
       if (!done) { for (const q of g.talk.quickList) if (q.who === P.p && q.list.result === null) q.list.pick(-1); }
     }
     if (res >= 0) await this.me(options[res]);
     return res;
+  }
+  /** Keep P's last line up over them, typed out in full, while a question waits on you (brought back if it had
+   *  already faded; not spoken twice). Returns release(): the line then fades as usual. */
+  holdLine(P) {
+    const B = this.game.bubbles;
+    if (!B || !P?.alive || !P.lineText) return () => {};
+    let b = P.line?.line;
+    if (!b || b.closing || b.dead) {
+      const hook = B.onSay;
+      B.onSay = null;
+      try { P.line = B.say(P.h, P.lineText, { style: P.lineStyle, hold: true }); } finally { B.onSay = hook; }
+      b = P.line?.line;
+      if (!b) return () => {};
+    }
+    b.life = Infinity;
+    P.line.finish();
+    P.held = b;
+    return () => { if (P.held === b) P.held = null; if (!b.closing && !b.dead && b.life === Infinity) b.life = b.t + 1.6; };
   }
   /** A quick floating choice over a person or a thing (a wallet on the ground...). -1: ignored / walked off. */
   async choose(target, options, { time = 8, prompt = '' } = {}) {
@@ -560,11 +601,34 @@ export class Stage {
     if (line) await P.say(line, { gesture: o.gesture, expr: o.expr, style: o.style });
     return this.ask(P, options, o);
   }
-  /** The cinematic chat with them (talk.start); resolves with the script's result (null if it couldn't start). */
+  /** A conversation with them, in the world and in first person (no camera cut): their lines float over them,
+   *  yours just below your view, the choices beside whoever spoke last (their line held up above them while you
+   *  pick), with no time limit unless the script gives one. They stop and face you; anyone in opts.cast too.
+   *  script(t): t.say(text, o)  t.as(castKey, text, o)  t.me(text)  t.choose(options, { time, prompt }) -> i | -1
+   *  t.wait(sec). Resolves with the script's result. (A step-list script still goes to the cinematic talk.start.) */
   async talk(P, script, opts = {}) {
     const g = this.game;
     this.check();
-    if (!g.talk || !P.alive) return null;
+    if (!P.alive) return null;
+    if (typeof script !== 'function') return this.cinematic(P, script, opts);
+    const cast = opts.cast || {};
+    const all = [P, ...Object.values(cast).filter((w) => w instanceof Person)];
+    for (const w of all) if (w.alive) { w.p.talking = true; w.p.wait = 999; w.p.path = []; }
+    let last = P;
+    const who = (w) => (w instanceof Person && w.alive ? w : P);
+    const t = {
+      say: (text, o = {}) => { last = P; return P.say(text, o); },
+      as: (key, text, o = {}) => { last = who(cast[key]); return last.say(text, o); },
+      me: (text) => this.me(text),
+      choose: (options, o = {}) => this.ask(who(last), options, { time: o.time || 0, prompt: o.prompt || '' }),
+      wait: (sec) => this.wait(sec),
+    };
+    try { return await script(t); } finally { for (const w of all) if (w.alive && !w.away) { w.p.talking = false; w.p.wait = 0; } }
+  }
+  /** The cinematic chat (talk.start: the camera cuts to a two-shot); only for step-list scripts. */
+  async cinematic(P, script, opts = {}) {
+    const g = this.game;
+    if (!g.talk) return null;
     if (g.talk.active) await this.until(() => !g.talk.active, 30);
     const p = P.p;
     p.talking = true; p.wait = 999; p.path = [];
@@ -748,7 +812,8 @@ export class Person {
     if (gesture === 'nod') this.nod(); else if (gesture) this.gesture(gesture);
     if (expr) this.expr(expr);
     const d = dur ?? Math.max(2.4, 1.2 + String(text).length * 0.055);
-    this.game.bubbles?.say(this.h, text, { dur: d, style, onChar: this.voice });
+    const ln = this.game.bubbles?.say(this.h, text, { dur: d, style, onChar: this.voice });
+    if (ln) { this.line = ln; this.lineText = String(text); this.lineStyle = style; } // (held up while a question waits)
     return wait ? this.stage.wait(Math.min(d, 0.7 + String(text).length * 0.042)) : Promise.resolve();
   }
   shout(text, o = {}) { return this.say(text, { ...o, style: 'shout' }); }

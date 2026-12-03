@@ -1,6 +1,7 @@
 // Random encounters and a livelier street (src/life/encounters/): installs game.areas.lane, game.encounters with its
 // 40-odd encounters and their follow-ups, the ambient remarks (game.encounters.ambient), the Settings row
-// "Random encounters: Off / Rare / Normal / Often" (Settings > Game), and the debug hooks:
+// "Random encounters: Off / Rare / Normal / Often" (Settings > Game), room round a conversation (clearance.js: passers-by
+// keep 1.5 m off and out from between you and the speaker) and the debug hooks:
 //   dbg.encounters.list()          every encounter: id, area, weight, cooldown, times seen
 //   dbg.encounters.run(id, o?)     stage one now (o: { near: metres, data, force }); the outcome lands in .last
 //   dbg.encounters.stats()         staged / done / aborted / errors, by id, by area, by day, people spawned / gone,
@@ -13,6 +14,7 @@ import { Game } from '../game/Game.js';
 import { installLaneArea } from '../life/encounters/areas.js';
 import { Encounters, RATES } from '../life/encounters/system.js';
 import { Ambient } from '../life/encounters/ambient.js';
+import { Clearance } from '../life/encounters/clearance.js';
 import { STREET } from '../life/encounters/defs/street.js';
 import { SHOP } from '../life/encounters/defs/shop.js';
 import { LANE } from '../life/encounters/defs/lane.js';
@@ -30,10 +32,12 @@ export function install(game) {
   (g.pendingEncounters ||= []);
   sys.drain();
   sys.ambient = new Ambient(g, sys);
+  sys.clearance = new Clearance(g, sys); // passers-by keep out from between you and whoever's talking to you
   Game.updaters.push((gm, dt) => {
     if (!dt) return;
     sys.update(dt);
     sys.ambient.update(dt);
+    sys.clearance.update(dt);
   });
 
   // a slap ends whatever they wanted (and the lane remembers)
@@ -91,7 +95,7 @@ function debugApi(g, sys) {
     active: () => (sys.active ? { id: sys.active.def.id, t: +sys.active.t.toFixed(1), people: sys.active.people.length } : null),
     stats() {
       const S = sys.stats;
-      return { rate: sys.rate, staged: S.staged, done: S.done, aborted: S.aborted, errors: S.errors, slapped: S.slapped || 0, spawned: S.spawned, despawned: S.despawned, maxPeople: S.maxPeople, budget: Math.round(sys.s.budget), gap: Math.round(sys.gapNow(RATES[sys.rate] || 1)), byArea: S.byArea, byDay: S.byDay, byId: S.byId, why: S.why, ambient: sys.ambient?.stats, followUps: sys.s.follow.length, outcomes: S.outcomes.slice(-12) };
+      return { rate: sys.rate, staged: S.staged, done: S.done, aborted: S.aborted, errors: S.errors, slapped: S.slapped || 0, spawned: S.spawned, despawned: S.despawned, maxPeople: S.maxPeople, budget: Math.round(sys.s.budget), gap: Math.round(sys.gapNow(RATES[sys.rate] || 1)), byArea: S.byArea, byDay: S.byDay, byId: S.byId, why: S.why, ambient: sys.ambient?.stats, clearance: sys.clearance?.stats, outT: Math.round(S.outT), startsOut: S.startsOut.slice(), followUps: sys.s.follow.length, outcomes: S.outcomes.slice(-12) };
     },
     auto: (on = true, pick = null) => sys.autoAnswer(on, pick),
     due: () => sys.s.follow.map((f) => ({ id: f.id, inH: +((f.at - (g.clock?.stamp ?? 0)) / 60).toFixed(1) })),

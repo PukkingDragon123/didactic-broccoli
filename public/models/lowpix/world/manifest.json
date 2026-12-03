@@ -7187,63 +7187,6 @@
   ],
   "bytes": 85672
  },
- "rv_rock_a": {
-  "id": "rv_rock_a",
-  "name": "Rocks and stones pack",
-  "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
-  "title": "Rocks and stones pack",
-  "author": "shtran",
-  "authorUrl": "https://sketchfab.com/shtran",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637",
-  "site": "Sketchfab",
-  "tris": 450,
-  "tex": 512,
-  "size": [
-   1.054,
-   0.55,
-   1.436
-  ],
-  "bytes": 134484
- },
- "rv_rock_b": {
-  "id": "rv_rock_b",
-  "name": "Rocks and stones pack",
-  "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
-  "title": "Rocks and stones pack",
-  "author": "shtran",
-  "authorUrl": "https://sketchfab.com/shtran",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637",
-  "site": "Sketchfab",
-  "tris": 260,
-  "tex": 512,
-  "size": [
-   0.793,
-   0.4,
-   0.73
-  ],
-  "bytes": 131764
- },
- "rv_rock_c": {
-  "id": "rv_rock_c",
-  "name": "Rocks and stones pack",
-  "src": "sketchfab:aea4db45fb944e799f19c6428e014637",
-  "title": "Rocks and stones pack",
-  "author": "shtran",
-  "authorUrl": "https://sketchfab.com/shtran",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/rocks-and-stones-pack-aea4db45fb944e799f19c6428e014637",
-  "site": "Sketchfab",
-  "tris": 396,
-  "tex": 512,
-  "size": [
-   1.012,
-   0.9,
-   1.461
-  ],
-  "bytes": 99712
- },
  "rv_rod": {
   "id": "rv_rod",
   "name": "Bamboo Fishing Rod",

@@ -2247,30 +2247,34 @@ export class Town {
 /** Pixel cumulus band for the sky dome (u = azimuth, v = height above the horizon, alpha = coverage). */
 class SkyClouds {
   constructor() {
-    const w = 512, h = 64;
+    const w = 1024, h = 128;
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d');
     const img = x.createImageData(w, h), d = img.data;
     const put = (px, py, rgb, a) => { px = ((px % w) + w) % w; if (py < 0 || py >= h) return; const o = (py * w + px) * 4; if (d[o + 3] >= a) return; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = a; };
     const TOP = [244, 239, 230], WARM = [255, 226, 184], UNDER = [141, 152, 168], MIDC = [214, 214, 210];
-    // (fair-weather cumulus: a flat grey base and a heaped top of a few rounded bumps, about twice as wide as tall on
-    // the dome (a texel is ~0.7 deg of azimuth by ~0.4 deg of height), kept low in the band: long thin streaks higher up
-    // read as bars across the sky)
-    for (let i = 0; i < 16; i++) {
-      const cx = Math.floor(hash2(i, 1) * w), base = 57 - Math.floor(hash2(i, 2) * 20), W = 16 + Math.floor(hash2(i, 3) * 26), H = 6 + Math.floor(hash2(i, 4) * 7);
-      const nb = 2 + Math.floor(hash2(i, 5) * 3), bumps = [];
-      for (let b = 0; b < nb; b++) bumps.push([(b + 0.5 + (hash2(i, 6 + b) - 0.5) * 0.5) / nb, (0.55 + 0.45 * hash2(i, 12 + b)) * (b === Math.floor(nb / 2) ? 1 : 0.8)]);
+    // (a few separate fair-weather cumulus, one per slot round the sky so they never run together into a band: a short
+    // grey base rounded at the ends and a heaped top of rounded bumps, about 1.5 times as wide as tall on the dome (a
+    // texel is ~0.35 deg of azimuth by ~0.2 deg of height), 6-14 deg up. Long flat streaks read as bars across the sky,
+    // the more so through the lens's background blur.)
+    const NC = 11;
+    for (let i = 0; i < NC; i++) {
+      const W = 15 + Math.floor(hash2(i, 3) * 15), H = Math.round(W * (1.0 + hash2(i, 4) * 0.35)); // (rows are ~0.2 deg, columns ~0.35)
+      const cx = Math.floor(((i + 0.2 + hash2(i, 1) * 0.6) / NC) * w - W / 2), base = 104 - Math.floor(hash2(i, 2) * 36);
+      const nb = 3 + Math.floor(hash2(i, 5) * 2), bumps = [];
+      for (let b = 0; b < nb; b++) bumps.push([(b + 0.5 + (hash2(i, 6 + b) - 0.5) * 0.4) / nb, (0.55 + 0.3 * hash2(i, 12 + b)) * (Math.abs(b - (nb - 1) / 2) < 1 ? 1.12 : 0.72)]);
       for (let k = 0; k < W; k++) {
         const t = (k + 0.5) / W;
         let top = 0;
-        for (const [bc, bh] of bumps) { const q = (t - bc) / (0.75 / nb); if (q * q < 1) top = Math.max(top, bh * Math.sqrt(1 - q * q)); }
-        const hh = Math.max(t < 0.06 || t > 0.94 ? 1 : 2, Math.round(H * top));
-        for (let j = 0; j < hh; j++) {
+        for (const [bc, bh] of bumps) { const q = (t - bc) / (1.05 / nb); if (q * q < 1) top = Math.max(top, bh * Math.sqrt(1 - q * q)); }
+        const lift = t < 0.12 || t > 0.88 ? 2 : t < 0.22 || t > 0.78 ? 1 : 0; // (the base's rounded ends)
+        const hh = Math.max(3, Math.round(H * Math.min(1, top)));
+        for (let j = lift; j < hh; j++) {
           const py = base - j;
-          let col = j < 2 ? UNDER : j < 3 ? MIDC : TOP;
-          if (j >= hh - 2 && t < 0.55) col = WARM; // lit from the sun's side
-          const edge = k === 0 || k === W - 1 || j === hh - 1;
-          put(cx + k, py, col, edge ? 160 : 230);
+          let col = j < lift + 2 ? UNDER : j < lift + 4 ? MIDC : TOP;
+          if (j >= hh - 3 && t < 0.55) col = WARM; // lit from the sun's side
+          const edge = k === 0 || k === W - 1 || j === hh - 1 || j === lift;
+          put(cx + k, py, col, edge ? 170 : 235);
         }
       }
     }

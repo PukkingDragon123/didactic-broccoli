@@ -30,7 +30,8 @@ export function install(game) {
   const g = game;
   if (!g.garage?.town) return;
   const st = ensureState(g, 'roadworks', { v: 1, open: false, paid: false, paidDay: 0, paidAmt: 0, haggle: 0, met: false, regular: false, regularLine: 0, regularDay: -1, kentaGift: '' });
-  const owned = !!g.growth?.has?.('mall');
+  // game.growth is built two late steps after the plugins (src/plugins/growth.js), so read its save here
+  const owned = !!(g.growth?.has?.('mall') ?? g.state?.growth?.done?.mall);
   if (owned) st.open = true;
   const station = buildStation(g, { owned, open: !!st.open });
   if (!station) return;
@@ -39,14 +40,19 @@ export function install(game) {
   const P = g.player, S = station.anchors;
 
   // ---------------------------------------------------------------- the mall waits on the road
-  if (g.growth) {
+  const syncMall = () => {
+    const has = !!g.growth?.has('mall');
+    station.setOwned(has);
+    if (has && !rw.isOpen) rw.open('owned');
+  };
+  g.events.on('growth', (e) => { if (e?.id === 'mall') syncMall(); });
+  // growth installs twice deferred (src/plugins/growth.js); hook in after it
+  const hookGrowth = () => {
+    if (!g.growth) return;
     (g.growth.blocks ||= {}).mall = () => rw?.blocks() || null;
-    g.events.on('growth', (e) => {
-      if (e?.id !== 'mall') return;
-      station.setOwned(!!g.growth.has('mall'));
-      if (g.growth.has('mall') && !rw.isOpen) rw.open('owned');
-    });
-  }
+    syncMall();
+  };
+  if (g.growth) hookGrowth(); else Game.late.push(() => { Game.late.push(hookGrowth); });
 
   // ---------------------------------------------------------------- two working drink machines by the bicycle shed
   const vend = g.places?.vending;
@@ -117,9 +123,19 @@ export function install(game) {
 
   // ---------------------------------------------------------------- every frame
   let firstVisit = false;
+  // up the lane, the whole square (and what stands above the embankment) is drawn only while it is in view: off
+  // screen it would still cost its shadow and probe passes
+  const SQUARE = new THREE.Box3(new THREE.Vector3(35.4, -2, -14), new THREE.Vector3(67, 24, 29));
+  const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4();
+  const inView = () => {
+    if (cam.position.x > 30) return true;
+    cam.updateMatrixWorld();
+    _fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    return _fr.intersectsBox(SQUARE);
+  };
   Game.updaters.push((game, dt) => {
     const inPlace = !!g.places?.where;
-    station.root.visible = !inPlace;
+    station.root.visible = !inPlace && inView();
     if (inPlace) return;
     station.update(dt, g.camera);
     rw?.update(dt);
@@ -134,7 +150,7 @@ export function install(game) {
   const PLACES = {
     tunnel: [36.6, 9.6, Math.PI / 2], barrier: [42.6, 9.3, Math.PI / 2 + 0.08], pit: [43.15, 8.4, Math.PI / 2 + 0.25], yard: [41.6, 8.2, Math.PI - 0.25],
     wide: [41.4, 14.2, 2.45], plaza: [42.5, 16.4, Math.PI / 2 + 0.3], gate: [40.2, 15.2, -0.15], kaikan: [52.0, 9.8, Math.PI], door: [52.0, 4.6, Math.PI],
-    end: [62.0, 11.0, -Math.PI / 2], shed: [55.0, 15.0, 0.3], truck: [14.5, 9.4, Math.PI / 2], tube: [-14.55, 13.25, -0.62], lane: [24.0, 9.6, Math.PI / 2],
+    end: [62.0, 11.0, -Math.PI / 2], shed: [55.0, 15.0, 0.3], truck: [14.5, 9.4, Math.PI / 2], tube: [-14.55, 13.25, -0.56], lane: [24.0, 9.6, Math.PI / 2],
   };
   const slotsLoading = () => {
     let n = 0;

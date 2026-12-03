@@ -51,7 +51,15 @@ const SHOP = {
   closed: { kid: ['Awww, it\'s closed.', 'When does it open?'], adult: ['Closed today?'], old: ['Shutters down already?'] },
   soldout: { kid: ['Aww, that one\'s sold out.'], adult: ['One of the machines is empty.'], old: ['That machine\'s empty, you know.'] },
 };
-const FOLLOW = { start: ['Is that the secret one?', 'Can I see it? Just look?', 'Where did you get that?', 'Wait! What is it?'], during: ['Which one is it?', 'Can I hold it?', 'My friend has the red one.', 'Is it from the machine by the garage?'], end: ['Aww.', 'I\'m getting one of those!', 'Bye!', 'Mum\'s calling. Bye!'] };
+const FOLLOW = {
+  start: ['Is that the secret one?', 'Can I see it? Just look?', 'Where did you get that?', 'Wait! What is it?', 'Hey! Is that a new one?', 'Ooh, what\'s that one called?'],
+  during: ['Which one is it?', 'Can I hold it?', 'My friend has the red one.', 'Is it from the machine by the garage?', 'Does it come in gold?', 'How many turns did it take you?', 'I had that one but my brother sat on it.'],
+  end: ['I\'m getting one of those!', 'Bye!', 'Mum\'s calling. Bye!', 'I\'m telling everyone at school.', 'See you at the shop!'],
+  put: ['Aww.', 'Hey, I was looking at that!', 'Fine. Bye, then.'],
+};
+// "excuse me!" (somebody waving you over); and when you don't come
+const HAIL = ['Excuse me! A moment?', 'Sorry, have you got a second?', 'Ah, excuse me, young one!', 'Pardon me, can I ask you something?', 'Hello! Sorry to bother you.', 'Excuse me, you\'re from round here, aren\'t you?', 'Ah! You, from the garage! A moment?'];
+const NEVERMIND = ['...Never mind.', 'Ah, they didn\'t hear me.', 'Hm. Busy, I suppose.', 'Oh well. I\'ll ask someone else.', 'Young people, always in a hurry.'];
 // small favours somebody waves you over for: [their line, your answers, their thanks]
 const FAVOURS = [
   (g) => ['Excuse me, what time is it? My watch has stopped.', [`It's ${g.clock?.time || 'about noon'}.`, 'Sorry, no idea.'], ['Already! Thank you.', 'Never mind.']],
@@ -66,13 +74,26 @@ const FAVOURS = [
   () => ['Could you hold this a second? I\'ve got a stone in my shoe.', ['Sure, go on.', 'Sorry, my hands are full.'], ['There. Thank you. That was killing me.', 'No, no, it\'s fine.']],
   () => ['Which way is the river from here? I always come out wrong.', ['West, through the underpass by the sweet shop.', 'Somewhere west? I\'d ask at the corner.'], ['West. Thank you!', 'West. All right.']],
   () => ['Is it true you\'ve got a machine that takes the old 100-yen coins?', ['Every machine does.', 'Try it and see.'], ['Ha! I\'ve got a jar of them at home.', 'Maybe I will.']],
+  // quick questions about the shop and the neighbourhood
+  () => ['Are you open on Sunday? My grandson\'s visiting.', ['Ten till seven.', 'Sundays, yes. Bring him.'], ['Ten. I\'ll tell him. He\'ll have me there at nine.', 'I will. He\'ll empty my purse.']],
+  () => ['How much is a turn on those machines of yours?', ['One or two hundred yen, depending on the machine.', 'The price is on each one. Come and look.'], ['Two hundred! In my day a whole comic cost thirty. Thank you.', 'I might, I might.']],
+  () => ['Do you buy old toys? There\'s a box of tin robots in my attic.', ['I\'d love to see them.', 'Sorry, I only sell capsules.'], ['I\'ll bring them round one day, then. If my back lets me.', 'Ah well. They can go to my nephew.']],
+  () => ['Sorry, is there anywhere round here to sit down? My legs are gone.', ['There\'s a bench in the park, through the passage.', 'The steps by the shrine, maybe.'], ['The park. Thank you, dear.', 'The shrine steps. Yes, yes.']],
+  () => ['Is there somewhere cheap for lunch round here?', ['The soba place by the station. Quick and cheap.', 'The bakery does a good curry bread.'], ['Soba. Perfect, thank you!', 'Curry bread! Yes.']],
+  () => ['Is there a chemist on this lane? I need something for a headache.', ['Past the underpass, by the station.', 'Not that I know of, sorry.'], ['By the station. Thanks.', 'I\'ll keep looking.']],
+  () => ['Excuse me, do you know if the shrine festival is this weekend or next?', ['Next weekend, I think.', 'No idea, sorry.'], ['Next weekend. Good, my yukata\'s still at the cleaner\'s.', 'I\'ll ask the priest.']],
+  () => ['Do you sell batteries? My radio\'s died in the middle of the baseball.', ['No, but Mikawa-ya has them.', 'Sorry, only capsules.'], ['Mikawa-ya. Quick, before the ninth inning!', 'Ah, no. Never mind.']],
 ];
 // a few words in passing, from people who know the shop (or know of it)
 const ASIDES = {
-  kid: ['Are you the gacha-ya? Really?', 'My brother got a gold one from your machine!', 'When are the new ones coming?', 'My mum says I\'m not allowed any more capsules.', 'Do you get to open all the ones nobody wants?'],
-  young: ['You\'re the one who took over the garage, right?', 'My little sister won\'t shut up about your machines.', 'I walk past every day and say I\'ll try one.', 'Your shop sign\'s crooked, you know.'],
-  adult: ['Taking over from your grandfather, then? Good for you.', 'My boy spends his whole allowance at yours.', 'The lane\'s busier since you opened up again.', 'Your grandfather fixed my bicycle once. Wouldn\'t take a yen.'],
-  old: ['Your grandfather used to sweep this whole lane, you know. Every morning.', 'You look like him round the eyes.', 'How\'s your grandfather keeping? He never took a day off in his life, that man.', 'I remember when that garage sold paraffin.', 'Keep the children off the road, won\'t you.'],
+  kid: ['Are you the gacha-ya? Really?', 'My brother got a gold one from your machine!', 'When are the new ones coming?', 'My mum says I\'m not allowed any more capsules.', 'Do you get to open all the ones nobody wants?',
+    'I saw a cat asleep on top of your machine this morning.', 'Is it true the gold ones glow in the dark?', 'Gonta says he knows how to get the secret one. He doesn\'t.', 'I\'m saving up. Three more days without sweets.'],
+  young: ['You\'re the one who took over the garage, right?', 'My little sister won\'t shut up about your machines.', 'I walk past every day and say I\'ll try one.', 'Your shop sign\'s crooked, you know.',
+    'I got the same one three times last week. Three!', 'The old man used to give us the cracked capsules for free.', 'You open at ten, right? I\'ll come before cram school.', 'Do you ever get robot ones? My friend only wants robots.'],
+  adult: ['Taking over from your grandfather, then? Good for you.', 'My boy spends his whole allowance at yours.', 'The lane\'s busier since you opened up again.', 'Your grandfather fixed my bicycle once. Wouldn\'t take a yen.',
+    'My daughter has six of your little figures on her school bag.', 'Shop doing all right? Good, good.', 'Mind the corner by the tobacco stand. The delivery vans take it too fast.', 'Tell your grandfather Yoshida from the print shop says hello.'],
+  old: ['Your grandfather used to sweep this whole lane, you know. Every morning.', 'You look like him round the eyes.', 'How\'s your grandfather keeping? He never took a day off in his life, that man.', 'I remember when that garage sold paraffin.', 'Keep the children off the road, won\'t you.',
+    'He mended half the lane\'s bicycles in that garage, your grandfather.', 'Make sure you eat properly. You young people live on bread rolls.', 'My knees say rain tomorrow. They\'re never wrong.', 'Is that your radio in the mornings? Turn it up a bit, I like that programme.'],
 };
 
 export class Ambient {
@@ -84,7 +105,10 @@ export class Ambient {
     this.cool = { remark: 6, weather: 25, shop: 15, favour: 50, follow: 20, event: 0, aside: 20 };
     this.followers = [];
     this.favour = null;
-    this.stats = { remarks: 0, stares: 0, blocks: 0, follows: 0, favours: 0, favoursDone: 0, weather: 0, shop: 0, events: 0, asides: 0 };
+    // outT / nearT: real seconds out on the lane / with somebody within 8 m (soak rates)
+    this.stats = { remarks: 0, stares: 0, blocks: 0, follows: 0, favours: 0, favoursDone: 0, weather: 0, shop: 0, events: 0, asides: 0, lines: 0, outT: 0, nearT: 0 };
+    this.said = new Set(); this.saidDay = -1; // lines said today (no line twice in a game day)
+    this.accT = 0;
     const ev = game.events;
     ev.on('pull', () => this.event(PULL, 6));
     ev.on('machineRestock', () => this.event(RESTOCK, 7));
@@ -100,12 +124,22 @@ export class Ambient {
     const g = this.game;
     return !g.story?.done || g.cutscene?.active || g.talk?.active || g.pc?.active || g.dressing?.isOpen || g.places?.where || g.uiOpen || g.timeStop?.frozen;
   }
+  /** A line from the list nobody's said today (null: they've all been said; nothing then). */
+  fresh(list) {
+    if (!list?.length) return null;
+    const day = this.game.clock?.day ?? 1;
+    if (this.saidDay !== day) { this.saidDay = day; this.said = new Set(); }
+    const L = list.filter((t) => !this.said.has(t));
+    return L.length ? pick(L) : null;
+  }
   /** Say a line through the street (rate-limited); true if it was said. */
   say(p, text, style = 'say') {
     const Pd = this.game.pedestrians;
     if (!Pd || !text) return false;
     const ok = Pd.sayNear(p, text, style);
-    if (ok) { p.h.setExpression?.(/!|\?/.test(text) ? 'surprised' : 'smile', 2); if (!p.h.currentGesture && Math.random() < 0.4) p.h.gesture?.(/\?/.test(text) ? 'point' : 'talk'); }
+    if (ok) {
+      this.said.add(text);
+      this.stats.lines++; p.h.setExpression?.(/!|\?/.test(text) ? 'surprised' : 'smile', 2); if (!p.h.currentGesture && Math.random() < 0.4) p.h.gesture?.(/\?/.test(text) ? 'point' : 'talk'); }
     return ok;
   }
   /** Can p see you right now (you're in front of them and they're on your screen)? */
@@ -133,13 +167,17 @@ export class Ambient {
     for (const k in this.cool) this.cool[k] -= dt;
     this.tickFollowers(dt);
     this.tickFavour(dt);
+    this.accT += dt;
     if ((this.chkT -= dt) > 0) return;
     this.chkT = 0.3;
+    const acc = this.accT; this.accT = 0;
     const k = this.k;
     if (!k || this.quiet()) { if (this.followers.length) this.endFollow(); return; }
     const g = this.game, pl = g.player.pos, out = !!this.sys.areaAt(pl) || regionOf(pl) === 'lane';
     if (!out) { if (this.followers.length) this.endFollow(); return; }
     const L0 = this.people();
+    this.stats.outT += acc;
+    if (L0.some((p) => Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) < 8)) this.stats.nearT += acc;
     const enc = !!this.sys.active;
     // staring at someone close, or standing in their way
     const cam = g.camera;
@@ -151,9 +189,9 @@ export class Ambient {
         _v.sub(cam.position);
         const dist = _v.length() || 1;
         if (_v.dot(_f) / dist > 0.985 && this.facing(p, 4.5)) p.encStareT = (p.encStareT || 0) + 0.3; else p.encStareT = Math.max(0, (p.encStareT || 0) - 0.15);
-        if (p.encStareT > 2.4) { p.encStared = true; if (this.say(p, pick(L(STARE, p)))) { this.stats.stares++; p.h.gesture?.('shrug'); } }
+        if (p.encStareT > 2.4) { p.encStared = true; if (this.say(p, this.fresh(L(STARE, p)))) { this.stats.stares++; p.h.gesture?.('shrug'); } }
       }
-      if ((p.blockT || 0) > 2.8 && !p.encBlocked) { p.encBlocked = true; if (this.say(p, pick(L(BLOCK, p)), 'shout')) this.stats.blocks++; }
+      if ((p.blockT || 0) > 2.8 && !p.encBlocked) { p.encBlocked = true; if (this.say(p, this.fresh(L(BLOCK, p)), 'shout')) this.stats.blocks++; }
     }
     if (enc) return;
     // one line per look round (each passer-by gets one chance at each kind; a cooldown starts once somebody spoke)
@@ -165,7 +203,7 @@ export class Ambient {
       if (cand.length && Math.random() < 0.5 * k) {
         const p = pick(cand), lines = L(HELD[h], p);
         p.encRemark = true;
-        if (lines && this.say(p, pick(lines))) { spoke = true; this.stats.remarks++; this.cool.remark = rnd(14, 26) / k; }
+        if (lines && this.say(p, this.fresh(lines))) { spoke = true; this.stats.remarks++; this.cool.remark = rnd(14, 26) / k; }
       }
     }
     // kids tag along when you walk the lane with a figure
@@ -180,7 +218,7 @@ export class Ambient {
       if (cand.length) {
         const p = pick(cand);
         p.encAside = true;
-        if (Math.random() < 0.6 * Math.min(1, k) && this.say(p, pick(L(ASIDES, p)))) {
+        if (Math.random() < 0.6 * Math.min(1, k) && this.say(p, this.fresh(L(ASIDES, p)))) {
           spoke = true; this.stats.asides++; this.cool.aside = rnd(35, 70) / k;
           p.lookAt = g.camera.position; setTimeout(() => { if (p.lookAt === g.camera.position) p.lookAt = null; }, 2500);
         }
@@ -190,14 +228,14 @@ export class Ambient {
     if (!spoke && this.cool.weather <= 0) {
       const w = this.weatherKind();
       const cand = w && L0.filter((p) => groupOf(p) !== 'kid' && !p.encWeather && this.facing(p, 4.5));
-      if (cand?.length) { const p = pick(cand); p.encWeather = true; if (Math.random() < 0.65 && this.say(p, pick(WEATHER[w]))) { spoke = true; this.stats.weather++; this.cool.weather = rnd(40, 75) / k; } }
+      if (cand?.length) { const p = pick(cand); p.encWeather = true; if (Math.random() < 0.65 && this.say(p, this.fresh(WEATHER[w]))) { spoke = true; this.stats.weather++; this.cool.weather = rnd(40, 75) / k; } }
     }
     // the shop, seen from the lane in front of it
     if (!spoke && this.cool.shop <= 0 && Math.abs(pl.x) < 9 && pl.z < 11) {
       this.cool.shop = rnd(30, 60) / k;
       const s = this.shopKind();
       const cand = s && L0.filter((p) => Math.abs(p.h.root.position.x) < 6 && p.h.root.position.z > 5.6 && p.h.root.position.z < 9.5 && this.facing(p, 7));
-      if (cand?.length && Math.random() < 0.6) { const p = pick(cand), lines = L(SHOP[s], p); if (lines && this.say(p, pick(lines))) { spoke = true; this.stats.shop++; } }
+      if (cand?.length && Math.random() < 0.6) { const p = pick(cand), lines = L(SHOP[s], p); if (lines && this.say(p, this.fresh(lines))) { spoke = true; this.stats.shop++; } }
     }
     // a favour
     if (this.cool.favour <= 0 && !this.favour && !g.talk?.quickList?.length) {
@@ -228,7 +266,7 @@ export class Ambient {
     const cand = this.people().filter((p) => this.facing(p, r)).sort((a, b) => a.h.root.position.distanceTo(pl) - b.h.root.position.distanceTo(pl));
     if (!cand.length || Math.random() > 0.55 * this.k) return;
     const p = cand[0];
-    if (this.say(p, pick(L(T, p)))) { this.stats.events++; this.cool.event = rnd(20, 40) / this.k; }
+    if (this.say(p, this.fresh(L(T, p)))) { this.stats.events++; this.cool.event = rnd(20, 40) / this.k; }
   }
 
   // ---- kids following you
@@ -238,7 +276,7 @@ export class Ambient {
     p.encFollow = { t: 0, rT: 0, side: Math.random() < 0.5 ? -1 : 1, said: 0 };
     this.followers.push(p);
     this.stats.follows++;
-    this.say(p, pick(FOLLOW.start));
+    this.say(p, this.fresh(FOLLOW.start));
   }
   tickFollowers(dt) {
     if (!this.followers.length) return;
@@ -250,7 +288,7 @@ export class Ambient {
       F.t += dt;
       const r = p.h.root.position, d = Math.hypot(pl.x - r.x, pl.z - r.z);
       // the figure's put away, you went off the lane, into the shop, too far, or long enough
-      if (h !== 'toy' || regionOf(pl) !== 'lane' || pl.z < 6.0 || pl.z > 14.4 || d > 12 || F.t > rnd(22, 32) || this.sys.active) { this.release(p, h !== 'toy' ? 'Aww.' : pick(FOLLOW.end)); continue; }
+      if (h !== 'toy' || regionOf(pl) !== 'lane' || pl.z < 6.0 || pl.z > 14.4 || d > 12 || F.t > rnd(22, 32) || this.sys.active) { this.release(p, this.fresh(h !== 'toy' ? FOLLOW.put : FOLLOW.end)); continue; }
       if ((F.rT -= dt) > 0) continue;
       F.rT = 0.4;
       // half a step behind you and to one side, on the lane
@@ -260,7 +298,7 @@ export class Ambient {
       const dq = Math.hypot(q.x - r.x, q.z - r.z);
       if (dq > 0.45) { p.path = [q]; p.goSpeed = Math.min(2.6, Math.max(1.0, d > 3 ? 2.2 : 1.3)); p.face = null; } else { p.path = []; p.face = Math.atan2(pl.x - r.x, pl.z - r.z); }
       p.lookAt = g.camera.position;
-      if (F.t > 5 + F.said * 7 && F.said < 2 && d < 4) { F.said++; this.say(p, pick(FOLLOW.during)); }
+      if (F.t > 5 + F.said * 7 && F.said < 2 && d < 4) { F.said++; this.say(p, this.fresh(FOLLOW.during)); }
     }
   }
   release(p, line) {
@@ -277,13 +315,21 @@ export class Ambient {
 
   // ---- "excuse me, a moment?"
   askFavour(p) {
-    const [line, answers, thanks] = pick(FAVOURS)(this.game);
+    const day = this.game.clock?.day ?? 1;
+    if (this.favDay !== day) { this.favDay = day; this.favUsed = new Set(); }
+    const free = FAVOURS.map((f, i) => i).filter((i) => !this.favUsed.has(i));
+    if (!free.length) return;
+    const fi = pick(free);
+    this.favUsed.add(fi);
+    const [line, answers, thanks] = FAVOURS[fi](this.game);
     p.encFavour = true;
     p.wait = 14; p.path = p.path || [];
     p.face = Math.atan2(this.game.player.pos.x - p.h.root.position.x, this.game.player.pos.z - p.h.root.position.z);
     p.lookAt = this.game.camera.position;
     p.h.gesture?.('beckon');
-    this.game.pedestrians.say(p.h, 'Excuse me! A moment?', 2.4);
+    const hail = this.fresh(HAIL) || 'Excuse me!';
+    this.said.add(hail);
+    this.game.pedestrians.say(p.h, hail, 2.4);
     this.favour = { p, line, answers, thanks, t: 0, asked: false };
     this.stats.favours++;
   }
@@ -299,9 +345,12 @@ export class Ambient {
       if (d < 2.8 && !g.talk?.active && !g.talk?.quickList?.length && !this.sys.active) {
         F.asked = true;
         p.wait = 20;
-        Pd.say(p.h, F.line, Math.max(3, 1 + F.line.length * 0.05));
+        // (their question stays up over them until you answer)
+        const ln = g.bubbles?.say(p.h, F.line, { hold: true, style: 'say', onChar: Pd.voiceOf(p.h) });
         p.h.gesture?.('talk');
         g.talk.quick(p, F.answers, { time: 9 }).then((i) => {
+          const b = ln?.line;
+          if (b && !b.closing && !b.dead) b.life = b.t + 1.2;
           if (!Pd.list.includes(p)) { this.favour = null; return; }
           if (i >= 0) {
             const at = () => { g.camera.getWorldDirection(_v); return g.camera.position.clone().addScaledVector(_v, 0.9).add(new THREE.Vector3(0, -0.3, 0)); };
@@ -309,13 +358,14 @@ export class Ambient {
             setTimeout(() => { if (Pd.list.includes(p)) { Pd.say(p.h, F.thanks[i] || F.thanks[0], 2.6); p.h.nod?.(0.6); } }, 1100);
             this.stats.favoursDone++;
             g.progress?.addXP?.(2, 'favour');
-          } else Pd.say(p.h, '...Never mind.', 2);
+          } else { const nm = this.fresh(NEVERMIND); if (nm) { this.said.add(nm); Pd.say(p.h, nm, 2); } else p.h.gesture?.('shrug'); }
           p.wait = 2.2; p.lookAt = null; p.face = null;
           this.favour = null;
         });
       } else if (F.t > 10 || this.quiet()) {
         // you didn't come over
-        Pd.say(p.h, pick(['...Never mind.', 'Ah, they didn\'t hear me.']), 2);
+        const nm = this.fresh(NEVERMIND);
+        if (nm) { this.said.add(nm); Pd.say(p.h, nm, 2); } else p.h.gesture?.('shrug');
         p.wait = 0; p.lookAt = null; p.face = null;
         this.favour = null;
       }

@@ -98,7 +98,8 @@ export function tetsuPaint(h) {
   });
   // a stitched scar from under his right eye down across the cheek
   const L = h.face.L, s = h.face.s;
-  faceScar(h, [L.cx - L.eyeX - L.ew * 0.2, L.eyeY + L.eh * 1.6], [L.cx - L.eyeX + L.ew * 0.9, L.eyeY + 15 * s]);
+  // (through the left brow and down the cheek: the ends show above and below the shades)
+  faceScar(h, [L.cx - L.eyeX - L.ew * 0.55, L.eyeY - L.eh * 2.2 - 4 * s], [L.cx - L.eyeX - L.ew * 1.05, L.eyeY + 17 * s]);
   // the back: 河原連合 in gold thread, once DotGothic16 has loaded (the person is drawn in the meantime)
   const text = '河原連合';
   const draw = () => { try { embroider(h, text); } catch { /* no canvas (headless build) */ } };
@@ -140,9 +141,9 @@ function faceScar(h, a, b) {
     const t = ((x - a[0]) * dx + (y - a[1]) * dy) / (len * len);
     if (t < -0.05 || t > 1.05) continue;
     const dist = Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / len;
-    const w = 0.9 * s * (1 - Math.abs(t - 0.5) * 0.7);
+    const w = 1.15 * s * (1 - Math.abs(t - 0.5) * 0.6);
     let col = null, al = 0;
-    if (dist < w) { col = [206, 136, 124]; al = 0.9; } else if (dist < w + 0.9) { col = [140, 74, 68]; al = 0.6; }
+    if (dist < w) { col = [224, 160, 146]; al = 0.95; } else if (dist < w + 1.1) { col = [128, 64, 58]; al = 0.7; }
     const st = (t * len) / (3.0 * s);
     if (!col && dist < w + 2.2 * s && Math.abs(st - Math.round(st)) < 0.12 && t > 0.1 && t < 0.9) { col = [132, 72, 66]; al = 0.65; }
     if (!col) continue;
@@ -224,6 +225,7 @@ export function tetsuDress(h) {
     const x = h.root.position.x, fill = x < -25.6 && x > -36.5 ? 0.3 : 0;
     h.mat.emissiveIntensity += (fill - h.mat.emissiveIntensity) * Math.min(1, dt * 3);
     if (h.seatY > 0 && h.seatH <= 0.32) yankii(h, smooth(h.sitK));
+    if (h.expr === 'neutral') h.setExpression('angry'); // (his resting face: the sneer, a lip curled under the shades)
   };
 }
 

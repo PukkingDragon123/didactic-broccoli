@@ -121,7 +121,7 @@ export const SHOP = [
         if (mine.length) opts.push(`I have a spare one. ${E.yen(offer)}?`);
         opts.push('I restock on weekdays, first thing.', 'Between us, the odds in those machines are rigged.', 'Not that I know of.');
         const k = await t.choose(opts);
-        return mine.length ? k : k + 1;
+        return k < 0 || mine.length ? k : k + 1;
       });
       if (r === 0 && mine.length) {
         E.takeSpare(mine[0].k); E.give(offer); E.xp(20);

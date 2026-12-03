@@ -404,7 +404,7 @@ export function buildRoadworks(game, station) {
   const vanObs = P.addObstacle(37.85, 39.45, 0.95, 4.45, 'rw-van');
 
   // ---------------- the drawing tube, lost on the lane by the west drink machines (quest step 2)
-  const tubeAt = V(-15.25, 14.32);
+  const tubeAt = V(-15.08, 14.1); // (on the pavement, clear of the machine's foot)
   const tubeObj = lpModel('rw_tube', tubeAt.x, 0, tubeAt.z, { ry: 0.45, cast: false });
   tubeObj.visible = false; g.scene.add(tubeObj);
   const tubeHit = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.3, 0.36), new THREE.MeshBasicMaterial({ visible: false }));
@@ -1176,7 +1176,7 @@ export function buildRoadworks(game, station) {
   }
 
   // ---------------- the player's raised flag (first person)
-  POSES.rw_flagUp ||= { pos: new THREE.Vector3(0.17, 0.02, -0.44), rot: new THREE.Euler(0.25, -0.2, 0.25) };
+  POSES.rw_flagUp ||= { pos: new THREE.Vector3(0.3, 0.05, -0.64), rot: new THREE.Euler(0.15, -0.55, -0.3) }; // (up and out to the right, clear of the view)
 
   syncQuest();
   g.events.on('sideQuest', (e) => { if (e?.id === QUEST) syncQuest(); });
