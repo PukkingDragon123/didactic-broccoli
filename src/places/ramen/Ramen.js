@@ -280,7 +280,7 @@ export class Ramen {
   buildMaster() {
     const spec = makeSpec('construction', 808);
     Object.assign(spec, {
-      name: 'Master', H: 1.74, build: 1.12, belly: 0.25,
+      name: 'Master', body: 'average', H: 1.74, build: 1.12, belly: 0.25,
       hair: { style: 'buzz', col: hex(0x2a2428), hi: [120, 120, 140] },
       hat: { kind: 'headband', col: [240, 240, 236] },
       top: { kind: 'tee', col: hex(0x1e1e22), print: 'none', col2: hex(0xf0f0ec), sleeve: 'short' },

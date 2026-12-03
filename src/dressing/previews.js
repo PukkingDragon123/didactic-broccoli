@@ -12,7 +12,7 @@ import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
 import { hasPrint, printOf, loadPrint } from '../cosmetics/prints.js';
 import { assetReady, preloadAssets } from '../kit/assets.js';
 
-const BASE = ['body', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol'];
+const BASE = ['body', 'shape', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol'];
 const KEEP = 32; // people kept built (the cards in view and the ones just scrolled past)
 const FOV = 26;
 // how a piece worn by you is framed: [y0, y1] as fractions of your height, half width, a turn to start from
@@ -25,7 +25,7 @@ const CROP = {
   back: { y: [0.36, 0.96], w: 0.3, turn: Math.PI - 0.4 },
   full: { y: [-0.01, 1.04], w: 0.32 },
 };
-const CROP_OF = { hair: 'head', hairCol: 'head', eyes: 'face', brows: 'face', cheeks: 'face', eyeCol: 'face', top: 'torso', topCol: 'torso', bottom: 'legs', botCol: 'legs', body: 'full', skin: 'full', hat: 'head', face: 'head', outfit: 'full', bag: 'back', shoes: 'feet' };
+const CROP_OF = { hair: 'head', hairCol: 'head', eyes: 'face', brows: 'face', cheeks: 'face', eyeCol: 'face', top: 'torso', topCol: 'torso', bottom: 'legs', botCol: 'legs', body: 'full', shape: 'full', skin: 'full', hat: 'head', face: 'head', outfit: 'full', bag: 'back', shoes: 'feet' };
 /** A hat / glasses piece painted onto you (no model of its own): shown on you. */
 const painted = (c) => typeof c.spec === 'function' && !c.preview && !c.wear;
 /** Is this card's picture you (slow to build) rather than a model on its own? */
@@ -72,7 +72,7 @@ export class Previews {
     if (item.kind === 'cos') {
       const c = item.c;
       if ((c.slot === 'hat' || c.slot === 'face') && !painted(c)) return item.uid;
-      return `${item.uid}|${['body', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol'].map((k) => L[k]).join(',')}`;
+      return `${item.uid}|${['body', 'shape', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol'].map((k) => L[k]).join(',')}`;
     }
     return `${item.uid}|${BASE.map((k) => (k === item.key ? '' : L[k] ?? '')).join(',')}`;
   }

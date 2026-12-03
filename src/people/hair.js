@@ -160,7 +160,7 @@ export function hairSegments(spec, P, J) {
         x = lerp(x, Math.sign(x) * Math.min(Math.abs(x) * 1.05, P.hw * 1.25), k2);
         // and lies on the back below the shoulders
         const k3 = smooth((P.shoulderY - y) / (0.06 * H));
-        z = lerp(z, Math.min(z, -P.chestZ * 0.95 - 0.006 * H), k3);
+        z = lerp(z, Math.min(z, -P.chestZ * 0.95 - 0.006 * H - (P.hump || 0)), k3);
       }
       if (Aa > 2.0 && y < skullBase) z = Math.min(z, neckBack - th * 0.6);
       return [x, y, z];

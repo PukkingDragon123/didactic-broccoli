@@ -95,10 +95,25 @@ export function makePainters(spec, P) {
     knit: P.hipY + 0.012 * H, jacket: P.hipY + 0.01 * H, workjacket: P.hipY + 0.005 * H,
     onesie: P.crotchY - 0.006 * H, happi: P.hipY - 0.012 * H, // costumes (cosmetics.js)
   }[T.kind] ?? (T.tuck ? waist : P.hipY + 0.022 * H);
-  const sleeve = T.sleeve || (['tee', 'aloha', 'polo'].includes(T.kind) ? 'short' : 'long');
-  const cuffY = sleeve === 'short' ? P.elbowY + (T.kind === 'tee' && T.fitted ? 0.085 : 0.065) * H : sleeve === 'mid' ? P.elbowY - 0.055 * H : P.wristY + 0.008 * H;
+  const sleeve = T.sleeve || (T.kind === 'tank' ? 'none' : ['tee', 'aloha', 'polo'].includes(T.kind) ? 'short' : 'long');
+  const cuffY = sleeve === 'none' ? P.shoulderY + 0.02 * H : sleeve === 'short' ? P.elbowY + (T.kind === 'tee' && T.fitted ? 0.085 : 0.065) * H : sleeve === 'mid' ? P.elbowY - 0.055 * H : P.wristY + 0.008 * H;
   const skirt = Bt.kind === 'skirt';
   const botHem = Bt.kind === 'shorts' ? P.kneeY + (spec.age === 'kid' ? 0.075 : 0.05) * H : skirt ? Infinity : P.ankleY + 0.01 * H;
+  // a sleeveless running shirt (tank): straps over the shoulders, a deep U at the front, armholes down to the armpit
+  const tank = T.kind === 'tank' ? (() => {
+    const si = 0.25 * hu * Math.sqrt(P.neckK || 1), so = si + 0.024 * H, yTop = P.shoulderY + 0.01 * H, yA = P.bustY + 0.014 * H;
+    const R = Math.max(0.02 * H, P.bustX * 1.35 - so), dF = 0.052 * H, dB = 0.02 * H;
+    const scoopY = (ax, z) => P.neckBase - (dB + (dF - dB) * clamp01(0.5 + z / (P.chestZ * 1.2))) * (1 - (ax / si) ** 2);
+    const edgeX = (y) => (y < yA ? Infinity : y >= yTop ? so : so + R * (1 - Math.sqrt(Math.max(0, 1 - ((yTop - y) / (yTop - yA)) ** 2))));
+    const edgeY = (ax) => (ax <= so ? Infinity : ax >= so + R ? yA : yTop - (yTop - yA) * Math.sqrt(Math.max(0, 1 - (1 - (ax - so) / R) ** 2)));
+    /** >0: bare skin; <0: cloth, with |d| ~ the distance to the nearest edge (metres) */
+    return (c) => {
+      const ax = Math.abs(c.x);
+      const dS = ax < si ? c.y - scoopY(ax, c.z) : -Infinity;
+      const ex = edgeX(c.y), dA = c.y < yA ? -Infinity : ax > ex ? Math.min(ax - ex, c.y - edgeY(ax)) : -Math.min(ex - ax, edgeY(ax) - c.y);
+      return Math.max(dS, dA);
+    };
+  })() : null;
   const sockTop = spec.legs === 'kneesocks' ? P.kneeY - 0.025 * H : spec.legs === 'loosesocks' ? P.ankleY + 0.11 * H : spec.socks ? P.ankleY + 0.055 * H : 0;
   const bootTop = spec.shoes.kind === 'tabi' ? P.ankleY + 0.08 * H : spec.shoes.kind === 'boots' ? P.ankleY + 0.035 * H : 0;
   const bagStrap = spec.acc.find((a) => a.kind === 'shoulderbag' || a.kind === 'tote');
@@ -345,6 +360,11 @@ export function makePainters(spec, P) {
     shadeInto(o, col, kk);
     // hem shadow (top overhangs the trousers) + hem line
     if (!arm && Math.abs(c.y - topHem) < c.px * 1.5 && k !== 'sailor' && k !== 'onesie') over(o, INK, 0.25);
+    if (k === 'tank' && !arm) { // fine cotton rib; a bound edge round the neck and armholes
+      const d = tank(c);
+      scaleO(o, c.i % 2 ? 0.95 : 1.03);
+      if (d > -0.007 * H) { scaleO(o, 0.95); if (d > -c.px * 0.9) over(o, INK, 0.32); else if (Math.abs(d + 0.006 * H) < c.px * 0.6 && dash(c.i + c.j)) scaleO(o, 0.86); }
+    }
     if (k === 'onesie' && T.spots && vnoise(around(c) * (T.spotF || 34) + (arm ? 7 : 0), c.y * (T.spotF || 34), 5) > (T.spotT || 0.72)) shadeInto(o, T.spots, kk * (T.spotK || 1));
     if (k === 'happi' && arm && c.y - cuffY < 0.02 * H) { shadeInto(o, T.col3, kk); if (Math.abs(c.y - cuffY - 0.02 * H) < c.px * 0.7) over(o, INK, 0.3); }
     if (arm && sleeve === 'short' && c.y - cuffY < 0.012 * H) { if (k === 'polo' || k === 'tee') { scaleO(o, c.i % 2 ? 0.92 : 1.02); } if (Math.abs(c.y - cuffY - 0.012 * H) < c.px * 0.6) over(o, INK, 0.25); }
@@ -365,7 +385,7 @@ export function makePainters(spec, P) {
     // side seams; a back yoke on shirts and blouses; the armhole seams where the sleeves are set in
     if (Math.abs(c.nx) > 0.9 && Math.abs(c.e) < 0.08) over(o, INK, 0.16);
     if (bk && ['shirt', 'blouse', 'flannel', 'workjacket', 'aloha', 'polo'].includes(k) && Math.abs(c.y - (P.shoulderY - 0.032 * H)) < c.px * 0.6) over(o, INK, 0.22);
-    if (c.y > P.bustY && Math.abs(ax - (P.chestTopX * 1.02 - (P.shoulderY - c.y) * 0.12)) < c.px * 0.55 && Math.abs(c.nx) < 0.9 && k !== 'knit' && k !== 'tee' && k !== 'onesie') over(o, INK, 0.14);
+    if (c.y > P.bustY && Math.abs(ax - (P.chestTopX * 1.02 - (P.shoulderY - c.y) * 0.12)) < c.px * 0.55 && Math.abs(c.nx) < 0.9 && k !== 'knit' && k !== 'tee' && k !== 'onesie' && k !== 'tank') over(o, INK, 0.14);
     if (bk && ax < c.px * 0.5 && (k === 'suit' || k === 'blazer' || k === 'gakuran')) over(o, INK, 0.25);
     // ---- per garment fronts
     const yN = P.neckBase, yB = P.bustY;
@@ -797,7 +817,9 @@ export function makePainters(spec, P) {
       return;
     }
     // torso
-    if (y > topHem - (c.tube ? 0.0017 * H : 0)) { topPx(c, o); if (!under) tailor(c, o, true); if (under && y < topHem + 0.001 * H) scaleO(o, 0.66); }
+    const bare = tank ? tank(c) : -1;
+    if (bare > 0) { skinPx(c, o); if (bare < 0.004 * H) scaleO(o, 0.86 + 0.035 * bare / (0.001 * H)); } // (the tank's edge shades the skin)
+    else if (y > topHem - (c.tube ? 0.0017 * H : 0)) { topPx(c, o); if (!under) tailor(c, o, true); if (under && y < topHem + 0.001 * H) scaleO(o, 0.66); }
     else { bottomPx(c, o); tailor(c, o, false); }
     if (T.haramaki || T.braces) periodPx(c, o);
     if (apron) apronBib(c, o);

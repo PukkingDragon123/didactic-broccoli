@@ -4,6 +4,7 @@
 import { seg } from './body.js';
 import { ptube, vtube } from './anatomy.js';
 import { headShape } from './blocky.js';
+import { torsoFront } from './bodyTypes.js';
 
 export function accSegments(spec, P, J) {
   const S = [], H = P.H, hu = P.hu;
@@ -26,7 +27,11 @@ export function accSegments(spec, P, J) {
   if (spec.bottom.wide && false) add('wideShin', 'shinL', P.ankleY + 0.01 * H, P.kneeY + 0.02 * H, [lx, 0.002 * H, tw * 0.86, tw * 0.9], [lx, 0, tw * 0.74, tw * 0.78], { ch: 0.38, mirror: true, caps: 'bot' });
   for (const a of spec.acc) {
     const k = a.kind;
-    if (k === 'apron') add('apron', 'skirt', P.kneeY + 0.02 * H, P.pelvisY + 0.004 * H, [0, P.hipsZ + 0.012 * H, P.hipsX * 1.02, 0.004 * H], [0, P.waistZ + 0.012 * H, P.waistX * 1.1, 0.004 * H], { caps: 'bot' });
+    if (k === 'apron') {
+      // (tied under a belly: its top stands off the body as far as it does on the average body)
+      const yt = P.pelvisY + 0.004 * H, out = P.avg ? Math.max(0, torsoFront(P, yt) - torsoFront(P.avg, yt) - (P.waistZ - P.avg.waistZ)) : 0;
+      add('apron', 'skirt', P.kneeY + 0.02 * H, yt, [0, P.hipsZ + 0.012 * H, P.hipsX * 1.02, 0.004 * H], [0, P.waistZ + 0.012 * H + out, P.waistX * 1.1 + (P.bellyW || 0), 0.004 * H], { caps: 'bot' });
+    }
     else if (k === 'briefcase' || k === 'handbag' || k === 'ecobag') {
       const [w, h, d] = k === 'briefcase' ? [0.21, 0.29, 0.045] : k === 'handbag' ? [0.13, 0.2, 0.05] : [0.17, 0.34, 0.06];
       const x = P.shX + 0.01 * H, top = P.tipY + 0.02;
@@ -49,13 +54,13 @@ export function accSegments(spec, P, J) {
       add(k, 'bag', y1 - h, y1, [x, -0.01, d, w], [x, -0.01, d * 0.9, w * 0.96], { ch: 0.25, dens: 1.2 });
     } else if (k === 'camera') {
       J.bag = [0, P.neckBase + 0.01 * H, 0.02];
-      const z = P.chestZ + P.bust + 0.045, y = P.bustY - 0.01 * H;
+      const z = P.chestZ + P.bust + Math.max(0, (P.pec || 0) - 0.003 * H) + 0.045, y = P.bustY - 0.01 * H;
       add('camera', 'bag', y - 0.04, y + 0.045, [0, z, 0.065, 0.035], null, { ch: 0.2, dens: 1.6 });
       add('lens', 'bag', y - 0.032, y + 0.028, [0, z + 0.05, 0.028, 0.03], null, { ch: 0.45, dens: 1.6, rot: { p: [0, y, z + 0.05], e: [Math.PI / 2, 0, 0] } });
     } else if (k === 'backpack' || k === 'randoseru') {
       const rs = k === 'randoseru';
       const y0 = rs ? P.waistY - 0.03 * H : P.waistY - 0.05 * H, y1 = rs ? P.shoulderY + 0.015 * H : P.shoulderY - 0.01 * H;
-      const zb = -P.chestZ - (P.belly ? 0 : 0), d = rs ? 0.1 : 0.085, w = rs ? 0.12 : 0.15;
+      const zb = -P.chestZ - (P.hump || 0) * 0.85, d = rs ? 0.1 : 0.085, w = rs ? 0.12 : 0.15;
       add(k, 'chest', y0, y1, [0, zb - d, w, d], [0, zb - d + 0.01, w * 0.95, d * 0.9], { ch: rs ? 0.25 : 0.35 });
       if (!rs) add('packPocket', 'chest', y0 + 0.01, y0 + (y1 - y0) * 0.5, [0, zb - 2 * d - 0.02, w * 0.7, 0.03], [0, zb - 2 * d - 0.01, w * 0.68, 0.025], { ch: 0.4 });
       if (a.poster) add('poster', 'chest', y1 - 0.05, y1 + 0.22, [w * 0.55, zb - d * 0.8, 0.022, 0.022], null, { ch: 0.5, rot: { p: [w * 0.55, y1, zb - d], e: [-0.2, 0, -0.25] } });
@@ -76,7 +81,7 @@ export function accSegments(spec, P, J) {
         return { hx: nx * (1.3 + 0.55 * b), hzF: nz * (1.25 + 0.5 * b), hzB: nz * (1.3 + 0.55 * b), cz: -0.012 * H, p: 2.2, mod: (x, z, a) => { const r = Math.hypot(x, z) || 1, d = 0.002 * H * Math.sin(a * 7 + t * 4); return [x / r * d, z / r * d]; } };
       }, () => [['chest', 1]]));
       for (const sx of [-1, 1]) {
-        const x = sx * 0.05, zt = P.chestZ * 0.62 + 0.014 * H, zb = P.chestZ + P.bust + 0.012 * H;
+        const x = sx * 0.05, zt = P.chestZ * 0.62 + 0.014 * H, zb = P.chestZ + P.bust + Math.max(0, (P.pec || 0) * (1 + (P.shape?.pecUp || 0)) - 0.003 * H) + 0.012 * H;
         S.push(ptube({ part: 'towelEnd', mat: 'acc', N: 4, lodMinN: 9, dens: 1.0, meta: { kind: 'towel' } }, [
           { c: [x, P.neckBase - 0.004 * H, zt - 0.01 * H], s: { hx: 0.032, hzF: 0.006, hzB: 0.006, p: 6 }, w: [['chest', 1]] },
           { c: [x * 1.05, (P.neckBase + P.bustY) / 2, (zt + zb) / 2], s: { hx: 0.033, hzF: 0.006, hzB: 0.006, p: 6 }, w: [['chest', 1]] },

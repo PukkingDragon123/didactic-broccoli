@@ -5,6 +5,8 @@
 // knees and calves, shoes with real soles and heels, skirts. Clothes are part of the same surface: a sleeve, a shirt
 // tail or a trouser leg sits a little proud of the body (ease) and ends in a real hem lip.
 // Rest pose (metres): feet on y = 0, facing +z, +x = the character's LEFT; limbs are authored on the left and mirrored.
+import { keepClear } from './bodyTypes.js';
+
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -117,8 +119,8 @@ export function garmentLines(spec, P) {
     knit: P.hipY + 0.012 * H, jacket: P.hipY + 0.01 * H, workjacket: P.hipY + 0.005 * H,
     onesie: P.crotchY - 0.006 * H, happi: P.hipY - 0.012 * H,
   }[T.kind] ?? (T.tuck ? waist : P.hipY + 0.022 * H);
-  const sleeve = T.sleeve || (['tee', 'aloha', 'polo'].includes(T.kind) ? 'short' : 'long');
-  const cuffY = sleeve === 'short' ? P.elbowY + (T.kind === 'tee' && T.fitted ? 0.085 : 0.065) * H : sleeve === 'mid' ? P.elbowY - 0.055 * H : P.wristY + 0.008 * H;
+  const sleeve = T.sleeve || (T.kind === 'tank' ? 'none' : ['tee', 'aloha', 'polo'].includes(T.kind) ? 'short' : 'long');
+  const cuffY = sleeve === 'none' ? P.shoulderY + 0.02 * H : sleeve === 'short' ? P.elbowY + (T.kind === 'tee' && T.fitted ? 0.085 : 0.065) * H : sleeve === 'mid' ? P.elbowY - 0.055 * H : P.wristY + 0.008 * H;
   const skirt = Bt.kind === 'skirt';
   const botHem = Bt.kind === 'shorts' ? P.kneeY + (spec.age === 'kid' ? 0.075 : 0.05) * H : skirt ? Infinity : P.ankleY + 0.01 * H;
   const heavy = ['suit', 'blazer', 'gakuran', 'jacket', 'workjacket', 'cardigan', 'happi', 'onesie'].includes(T.kind);
@@ -541,12 +543,14 @@ export function skirtTube(spec, P) {
   const N = pleats ? 16 : 12;
   // an untucked top hangs over the skirt's waistband: the skirt then hugs the body under it (no poke-through at the hem)
   const g = garmentLines(spec, P), under = g.topHem < yt, k1 = under ? 0.94 : 1.08, k2 = under ? 0.95 : 1.1;
-  const tb = table([
-    [hem - 0.002 * H, P.hipsX * flare, P.hipsZ * (flare + 0.12), P.hipsZ * (flare + 0.12)],
-    [yh, P.hipsX * (under ? 0.98 : 1.08), P.hipsZ * (under ? 0.96 : 1.12), P.hipsZ * (under ? 1.04 : 1.2)],
-    [P.pelvisY, (P.hipsX + P.waistX) / 2 * k2, P.waistZ * (under ? 1.02 : 1.14) + P.belly * 0.75, P.waistZ * (under ? 0.98 : 1.1)],
-    [yt, P.waistX * k1, P.waistZ * (under ? 1.0 : 1.1) + P.belly * 0.7, P.waistZ * (under ? 0.95 : 1.08)],
+  const rowsOf = (Q) => table([
+    [hem - 0.002 * H, Q.hipsX * flare, Q.hipsZ * (flare + 0.12), Q.hipsZ * (flare + 0.12)],
+    [yh, Q.hipsX * (under ? 0.98 : 1.08), Q.hipsZ * (under ? 0.96 : 1.12), Q.hipsZ * (under ? 1.04 : 1.2)],
+    [P.pelvisY, (Q.hipsX + Q.waistX) / 2 * k2, Q.waistZ * (under ? 1.02 : 1.14) + Q.belly * 0.75, Q.waistZ * (under ? 0.98 : 1.1)],
+    [yt, Q.waistX * k1, Q.waistZ * (under ? 1.0 : 1.1) + Q.belly * 0.7, Q.waistZ * (under ? 0.95 : 1.08)],
   ]);
+  // (a body type keeps the skirt as clear of its belly / hips as it sits on the average body: bodyTypes.js keepClear)
+  const tbP = rowsOf(P), tbA = P.avg ? rowsOf(P.avg) : tbP, tb = (y) => (y > hem ? keepClear(P, y, tbP(y), -0.004 * H, tbA(y)) : tbP(y));
   const ys = uniq([hem - 0.002 * H, (hem + yh) / 2, yh, yt]);
   return vtube({ part: 'skirt', mat: 'acc', N, box: pleats ? null : 0.5, lodMinN: 99, double: 0, dens: 0.95, meta: { hem, yt, pleats }, partAt: (c) => (c.y > yh + 0.004 * H ? 'skirtUp' : 'skirt') }, ys, (y) => {
     const [hx, hzF, hzB] = tb(y);

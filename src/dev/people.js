@@ -7,6 +7,10 @@
 //   ?show=turn           presets from several angles                       (&preset=a,b &angs=0,1.57 &zoom=head|upper)
 //   ?show=bubbles        a little street scene with people chatting        (&t=2.5 &replace=1 &cz=2.4 &cx=-1)
 //   ?show=atlas          the painted 256x256 atlases (&face=1: face block)  (&presets=a,b &scale=3 &expr=happy)
+//   ?show=bodies         body types (bodyTypes.js) on one person, a row per angle; sized to fill 1920x1080
+//                        (&sex=m|f &outfit=own|tee|tank|blouse &types=a,b &preset=kid &angs=0,0.7,1.57 &zoom=upper
+//                         &looks=buff:tank:m,heavy:own:m  one column per type:outfit:sex instead of &types)
+//   ?show=street         a street crowd (weighted presets, seeded body mix) with a tally of the body types (&n=40)
 //   ?show=perf           20 random humans: creation / paint / update timings (window.__perf)
 //   &hair=bob,long,..    cycle hair styles over the humans built; &nohat=1 removes hats
 //   &q=high|medium|low   post-processing quality (default medium)          &w=.. &h=.. tile size
@@ -14,6 +18,7 @@ import * as THREE from 'three';
 import { Renderer } from '../core/renderer.js';
 import { createHuman as mkHuman, HUMAN_PRESETS, Bubbles, Human } from '../people/index.js';
 import { makeSpec } from '../people/presets.js';
+import { BODY_IDS, bodyHeight, bodyIdOf } from '../people/bodyTypes.js';
 import { Pix } from '../gfx/pix.js';
 
 let hairI = 0;
@@ -276,6 +281,61 @@ else if (show === 'crowd') {
   const out = `${N} people: update ${(tu / F).toFixed(2)} ms + render ${(tr / F).toFixed(2)} ms per frame (${((tu + tr) / F).toFixed(2)} ms avg, median ${best.toFixed(2)}), ${(tris / N).toFixed(0)} tris each near, ${drawn} tris drawn last frame`;
   tile(W, Hh, out, '', () => { only(hs); camera.position.set(0, 1.6, 2.5); camera.lookAt(0, 1.0, -8); camTarget.set(0, 1.0, -8); });
   console.log(out); window.__perf = out;
+}
+else if (show === 'bodies') {
+  const sexQ = Q.get('sex') || 'm', outQ = Q.get('outfit') || 'own';
+  const OUT = {
+    own: () => {},
+    tee: (s) => { s.top = { kind: 'tee', col: [176, 62, 54], col2: [240, 236, 226], print: 'none', sleeve: 'short' }; s.bottom = { kind: 'jeans', col: [58, 74, 110] }; },
+    tank: (s) => { s.top = { kind: 'tank', col: [238, 236, 228], tuck: true }; s.bottom = { kind: 'slacks', col: [74, 70, 62], belt: [50, 36, 26] }; },
+    blouse: (s) => { s.top = { kind: 'blouse', col: [238, 232, 220], sleeve: 'short', tuck: true }; s.bottom = { kind: 'skirt', cut: 'aline', col: [58, 58, 72] }; },
+  };
+  const looks = Q.get('looks') ? Q.get('looks').split(',').map((l) => { const [type, outfit = outQ, sex = sexQ] = l.split(':'); return { type, outfit, sex }; })
+    : (Q.get('types') ? Q.get('types').split(',') : BODY_IDS).map((type) => ({ type, outfit: outQ, sex: sexQ }));
+  // rows: one per angle (the same people turned), or with &outfits=own,tank one per outfit at &yaw
+  const outs = Q.get('outfits') ? Q.get('outfits').split(',') : null;
+  const angs = outs ? outs.map(() => num('yaw', 0.6)) : Q.get('angs') ? Q.get('angs').split(',').map(Number) : [0, 0.7, 1.57];
+  const n = looks.length, rows = angs.length;
+  const w = num('w', Math.floor((1920 - 10 * (n + 1)) / n)), h = num('h', Math.floor((1080 - 10 * (rows + 1) - rows * 19) / rows));
+  grid.style.gridTemplateColumns = `repeat(${n}, ${w}px)`;
+  const build = (L, outfit, i, k) => {
+    const kid = ['kid', 'heavy_kid', 'schoolboy', 'schoolgirl'].includes(Q.get('preset'));
+    const s = makeSpec(Q.get('preset') || (L.sex === 'f' ? 'office_lady' : 'salaryman'), seed);
+    s.body = L.type; s.build = 1; s.belly = 0; s.hat = null; s.acc = [];
+    if (L.type === 'stooped') s.age = 'elder';
+    OUT[outfit]?.(s);
+    s.H = (kid ? (s.age === 'kid' ? 1.24 : 1.6) : s.sex === 'f' ? 1.56 : 1.69) * bodyHeight(s, 0.5);
+    const hm = place(new Human(s, { lazy: false }), i * 3, k * 3);
+    settle(hm, 1.5);
+    return hm;
+  };
+  const grid2 = outs ? outs.map((o, k) => looks.map((L, i) => build(L, o, i, k))) : null;
+  const one = outs ? null : looks.map((L, i) => build(L, L.outfit, i, 0));
+  const all = grid2 ? grid2.flat() : one, ref = Math.max(...all.map((hm) => hm.height)) * 1.04;
+  angs.forEach((a, k) => (grid2 ? grid2[k] : one).forEach((hm) => tile(w, h, bodyIdOf(hm.spec), `${outs ? outs[k] + ' · ' : ''}${hm.height.toFixed(2)} m · ${hm.tris} tris`, () => {
+    only([hm]);
+    if (Q.get('zoom')) frameBody(hm, a, num('pitch', 0.05)); else frameBody({ height: ref, root: hm.root }, a, num('pitch', 0.05), 0.96);
+  })));
+}
+else if (show === 'street') {
+  // the street crowd's body mix: seeded passers-by in staggered rows facing the camera
+  const N = num('n', 40), cols = 8, hs = [], tally = {};
+  for (let i = 0; i < N; i++) {
+    const row = Math.floor(i / cols), col = i % cols;
+    const hm = place(createHuman({ seed: num('seed', 700) + i, lazy: false }), (col - 3.5) * 1.05 + (row % 2) * 0.5, -row * 1.9);
+    hm.root.rotation.y = Math.sin(i * 2.3) * 0.55;
+    settle(hm, 1.2 + (i % 5) * 0.13);
+    const b = bodyIdOf(hm.spec); tally[b] = (tally[b] || 0) + 1;
+    hs.push(hm);
+  }
+  const W = num('w', 1900), Hh = num('h', 1040);
+  grid.style.gridTemplateColumns = `${W}px`;
+  const txt = Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ');
+  tile(W, Hh, `street crowd, ${N} people`, txt, () => {
+    only(hs); camera.fov = 30; camera.updateProjectionMatrix();
+    camera.position.set(0.3, 2.3, 8.2); camTarget.set(0.3, 0.95, -3.6); camera.lookAt(camTarget);
+  });
+  console.log(txt); window.__tally = tally;
 }
 else if (show === 'atlas') {
   const sc = num('scale', 3);

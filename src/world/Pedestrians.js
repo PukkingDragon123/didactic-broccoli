@@ -243,14 +243,14 @@ export class Pedestrians {
     const kind = h.spec.id;
     const rush = u.arch === 'commuter' ? 1.06 : 1;
     const p = {
-      h, path: [V(dir * LANE_END, laneZ)], state: 'stroll', speed: rnd(A.speed[0], A.speed[1]) * rush * (h.height < 1.35 ? 1.15 : 1), t: 0, chatT: rnd(4, 14),
+      h, path: [V(dir * LANE_END, laneZ)], state: 'stroll', speed: rnd(A.speed[0], A.speed[1]) * rush * (h.height < 1.35 ? 1.15 : 1) * (h.pace ?? 1), t: 0, chatT: rnd(4, 14),
       lane: { z: laneZ, x0: -LANE_END, x1: LANE_END }, visited: false, flyer: false, wait: 0,
       kind, name: `the ${(h.spec.name || 'customer').toLowerCase()}`, patience: rnd(0.3, 1), mood: 0, voice: talk(h), tts: h.tts, asked: false, lodT: Math.random() * 0.2, acc: 0,
       arch: u.arch, dir, laneZ, sex: h.spec.sex, local: LOCAL.has(kind) || u.arch === 'local' || u.arch === 'dogwalker', young: YOUNG.has(kind), surname: pick(SURNAMES),
       ambient: role === 'ambient', props: [], claims: [], plan: [], job: null, jobW: null, face: null, lookAt: null, focus: false,
     };
     // steering, awareness
-    p.a = this.steer.agent(r.position, { r: u.arch === 'cyclist' ? 0.42 : 0.24, kind: 'ped', owner: p });
+    p.a = this.steer.agent(r.position, { r: u.arch === 'cyclist' ? 0.42 : 0.24 * (1 + ((h.girth ?? 1) - 1) * 0.6), kind: 'ped', owner: p });
     p.aw = this.aware.add({
       h, pos: r.position, yaw: () => r.rotation.y, local: p.local, young: p.young, polite: ELDER.has(kind),
       busy: () => p.talking || !!p.leaveT || u.arch === 'cyclist',

@@ -9,15 +9,17 @@ import { Pix } from '../gfx/pix.js';
 import { FacePainter, exprParams, EXPRESSIONS } from './face.js';
 import { paintAtlas, paintAtlasJob, paintAtlasFlat } from './paint.js';
 import { GESTURES, FIDGETS, gesturePose } from './gestures.js';
+import { resolveBody } from './bodyTypes.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ALIAS = { wow: 'surprised', love: 'happy', annoyed: 'angry', mad: 'angry', joy: 'happy', shock: 'surprised', tired: 'sleepy' };
-// gait styles: step length, bounce, arm swing, knee bend, forward lean, hunch, arm spread
+// gait styles: step length, bounce, arm swing, knee bend, forward lean, hunch, arm spread; sway (the pelvis rocking over
+// the stance leg, with the torso), twist (shoulders turning against the hips), pace (preferred walking speed, x: h.pace)
 const STYLE = {
-  normal: { step: 1, bounce: 1, swing: 1, knee: 0.01, lean: 0.03, hunch: 0, spread: 0.07 },
+  normal: { step: 1, bounce: 1, swing: 1, knee: 0.01, lean: 0.03, hunch: 0, spread: 0.07, sway: 1, twist: 1, pace: 1 },
   brisk: { step: 1.06, bounce: 0.9, swing: 0.9, knee: 0.008, lean: 0.05, hunch: 0, spread: 0.06 },
   dainty: { step: 0.82, bounce: 0.8, swing: 0.6, knee: 0.006, lean: 0.02, hunch: 0, spread: 0.045 },
   young: { step: 1.02, bounce: 1.2, swing: 1.1, knee: 0.008, lean: 0.02, hunch: 0, spread: 0.07 },
@@ -25,7 +27,15 @@ const STYLE = {
   elder: { step: 0.7, bounce: 0.5, swing: 0.45, knee: 0.03, lean: 0.06, hunch: 0.2, spread: 0.1 },
   slouch: { step: 0.92, bounce: 0.8, swing: 0.6, knee: 0.014, lean: 0.03, hunch: 0.1, spread: 0.09 },
   heavy: { step: 1, bounce: 0.9, swing: 0.85, knee: 0.016, lean: 0.03, hunch: 0.03, spread: 0.12 },
+  // the body types' own gaits (src/people/bodyTypes.js), blended over the preset's walk (initAnim)
+  waddle: { step: 0.78, bounce: 0.7, swing: 0.7, knee: 0.02, lean: 0.0, hunch: 0, spread: 0.12, sway: 2.6, twist: 0.8, pace: 0.86 }, // heavy: short rocking steps
+  plod: { step: 0.9, bounce: 0.85, swing: 0.85, knee: 0.014, lean: 0.02, hunch: 0.02, spread: 0.09, sway: 1.6, twist: 0.9, pace: 0.95 }, // chubby
+  swagger: { step: 1.04, bounce: 0.9, swing: 1.25, knee: 0.01, lean: 0.01, hunch: -0.02, spread: 0.1, sway: 1.1, twist: 2.4, pace: 1 }, // buff: rolling shoulders
+  stocky: { step: 0.92, bounce: 0.85, swing: 0.95, knee: 0.016, lean: 0.03, hunch: 0.02, spread: 0.1, sway: 1.3, twist: 1.5, pace: 0.98 },
+  lanky: { step: 1.16, bounce: 1.15, swing: 0.9, knee: 0.012, lean: 0.035, hunch: 0.09, spread: 0.06, sway: 0.9, twist: 1, pace: 1.04 }, // long stride, a slight stoop
+  quick: { step: 0.82, bounce: 1.1, swing: 1.05, knee: 0.008, lean: 0.03, hunch: 0, spread: 0.06, sway: 0.9, twist: 1, pace: 1 }, // petite: quick little steps
 };
+const STYLE_KEYS = Object.keys(STYLE.normal);
 
 // body language per expression: head pitch, chest pitch, bounce
 const MOOD = { neutral: [0, 0, 0], smile: [0, 0, 0], sad: [0.16, 0.06, 0], sleepy: [0.12, 0.04, 0], surprised: [-0.1, -0.05, 0], angry: [0.06, 0.03, 0], happy: [-0.06, -0.03, 1] };
@@ -256,7 +266,14 @@ export class Human {
   initAnim() {
     const P = this.P, sp = this.spec;
     this.style = { ...STYLE.normal, ...(STYLE[sp.walk?.style] || {}) };
+    // the body type's gait over the preset's own walk (a heavy kid still walks like a kid, only rocking)
+    const BT = resolveBody(sp), gait = BT.gait && STYLE[BT.gait] && BT.gait !== sp.walk?.style ? BT.gait : null;
+    if (gait) {
+      const G = { ...STYLE.normal, ...STYLE[gait] }, k = ['kid', 'elder', 'dainty'].includes(sp.walk?.style) ? 0.6 : 0.85;
+      for (const key of STYLE_KEYS) this.style[key] = lerp(this.style[key], G[key], key === 'pace' ? 1 : k);
+    }
     if (sp.walk?.hunch) this.style.hunch += sp.walk.hunch * 0.15;
+    if (BT.stoop) this.style.hunch += BT.stoop * 0.15;
     this.t = Math.random() * 100;
     this.phase = 0.05;
     this.spd = 0; this.walkW = 0; this.walkV = 0;
@@ -402,8 +419,8 @@ export class Human {
     const sway = Math.cos(Math.PI * 2 * (this.phase - 0.3)) * W;
     const fwdL = (this.feet[0].z - this.feet[1].z) / Math.max(0.05, 2 * half);
     const hipsYaw = -0.12 * fwdL * W * Math.min(1, 0.3 + this.spd) + D.rot[1];
-    const hipsRoll = 0.035 * sway + sh * 0.04 + D.rot[2];
-    const hipsX = (0.014 * sway + sh * 0.024) * (H / 1.7) + D.hips[0];
+    const hipsRoll = 0.035 * sway * st.sway + sh * 0.04 + D.rot[2];
+    const hipsX = (0.014 * sway * st.sway + sh * 0.024) * (H / 1.7) + D.hips[0];
     const hunch = st.hunch;
     // hip height: the highest that keeps both legs reachable (gives the natural bob) + a style bounce
     let hy = this.J.hips[1] - st.knee * H - hunch * 0.03 * H;
@@ -463,10 +480,12 @@ export class Human {
     const talkNod = this.talkAmt * Math.sin(this.t * 5.3) * 0.025;
     // big turns are shared with the chest
     const chestYawN = lookYaw * 0.08 + (lookYaw > 0.8 ? lookYaw - 0.8 : lookYaw < -0.8 ? lookYaw + 0.8 : 0) * 0.7;
-    setQ(b.spine, 0.02 + lean + hunch * 0.5 + breath * 0.008 + 0.0, -hipsYaw * 0.4 + lookYaw * 0.04, -hipsRoll * 0.55 + tip * 0.07);
-    setQ(b.chest, 0.01 + hunch * 0.55 + this.mood[1] - breath * 0.012, -hipsYaw * 1.15 + chestYawN, -hipsRoll * 0.4 - this.yawRate * this.spd * 0.03);
+    // (a waddle rocks the whole torso with the pelvis; a swagger turns and rolls the shoulders against the hips)
+    const rk = 1 / Math.max(1, st.sway), tw = 1.15 + 0.5 * (st.twist - 1), roll = (st.twist - 1) * 0.03 * W * Math.sin(Math.PI * 2 * this.phase) * Math.min(1, this.spd);
+    setQ(b.spine, 0.02 + lean + hunch * 0.5 + breath * 0.008 + 0.0, -hipsYaw * 0.4 + lookYaw * 0.04, -hipsRoll * 0.55 * rk + tip * 0.07);
+    setQ(b.chest, 0.01 + hunch * 0.55 + this.mood[1] - breath * 0.012, -hipsYaw * tw + chestYawN, -hipsRoll * 0.4 * rk - this.yawRate * this.spd * 0.03 + roll);
     // head stabilised against the torso, then turned toward the look target
-    const torsoYaw = hipsYaw * (1 - 0.4 - 1.15) + lookYaw * 0.04 + chestYawN;
+    const torsoYaw = hipsYaw * (1 - 0.4 - tw) + lookYaw * 0.04 + chestYawN;
     const headYaw = clamp(lookYaw - torsoYaw, -1.0, 1.0);
     const torsoPitch = hipsPitch + 0.03 + lean + hunch * 1.05 + this.mood[1];
     const bob = W * Math.sin(this.phase * Math.PI * 4 + 0.6) * 0.015 * st.bounce;
@@ -499,7 +518,7 @@ export class Human {
       const hold = side === 'L' ? this.holdL : null;
       if (hold === 'case') swing *= 0.5;
       const fw = otherFwd * swing;
-      const abd = st.spread + (hold === 'case' ? 0.1 : 0) + breath * 0.008 + (P.belly ? P.belly * 2 : 0) - sh * sd * 0.03;
+      const abd = st.spread + (hold === 'case' ? 0.1 : 0) + breath * 0.008 + (P.avg ? P.avg.belly : P.belly) * 2 + (P.armOut || 0) - sh * sd * 0.03;
       const elbow = 0.14 + hunch * 0.5 + Math.max(0, fw) * 0.85 + Math.max(0, -fw) * 0.1 + (hold === 'case' ? -0.1 : 0) + jk * W * 1.15;
       setQ(b['arm' + side], -(fw + 0.03 + hunch * 0.3), sd * -0.1 * (1 - W * 0.5), sd * abd, 'ZXY');
       b['arm' + side].position.copy(R['arm' + side]); b['arm' + side].position.y += breath * 0.0015 * H + flinA * 0.03 * H / 1.7;
@@ -552,6 +571,11 @@ export class Human {
     b.prop.updateMatrixWorld(true);
   }
 
+  /** Preferred walking-speed factor for this body (heavy people walk a little slower): callers scale their speed. */
+  get pace() { return this.style?.pace ?? 1; }
+  /** How much wider than average this body is (the crowd's personal space). */
+  get girth() { return this.P.girth || 1; }
+
   get holdL() {
     if (this._holdL === undefined) this._holdL = this.spec.acc.some((a) => ['briefcase', 'handbag', 'ecobag'].includes(a.kind)) ? 'case' : this.spec.acc.some((a) => a.kind === 'cane') ? 'cane' : null;
     return this._holdL;
@@ -583,7 +607,10 @@ export class Human {
     const b = this.b, P = this.P;
     const up = b['arm' + side], fore = b['fore' + side], hand = b['hand' + side];
     const a = P.shoulderY - P.elbowY, c = P.elbowY - P.wristY;
-    _v.set(A.t[0], A.t[1], A.t[2]).sub(up.position); // shoulder -> wrist
+    _v.set(A.t[0], A.t[1], A.t[2]);
+    // a deeper chest / belly than the average body the poses are made on: hands in front of the torso clear it
+    if (P.fwd && _v.z > -0.02 && Math.abs(_v.x) < P.shX * 1.15 && _v.y > P.hipY - P.waistY - 0.05 && _v.y < P.shoulderY - P.waistY + 0.05) _v.z += P.fwd;
+    _v.sub(up.position); // shoulder -> wrist
     const dn = _v2.copy(_v).normalize();
     const l = clamp(_v.length(), (a + c) * 0.25, (a + c) * 0.999);
     const cosA = clamp((a * a + l * l - c * c) / (2 * a * l), -1, 1), sinA = Math.sqrt(1 - cosA * cosA);

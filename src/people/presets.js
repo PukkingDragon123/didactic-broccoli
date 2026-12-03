@@ -1,8 +1,13 @@
-// The street cast: preset outfits + seeded variation (skin, hair, clothes colours, accessories, build).
+// The street cast: preset outfits + seeded variation (skin, hair, clothes colours, accessories, build, body type).
 // makeSpec(presetId, seed, height) -> a plain spec object that the body / paint / face builders read.
+// spec.body: the body type (src/people/bodyTypes.js: average, slim, lanky, petite, stocky, buff, bigchest, chubby, heavy,
+// pear, stooped), seeded per preset from its street mix (its own random stream, so faces / clothes never reshuffle), or
+// fixed by a named character's look; its height factor scales spec.H unless an explicit height was asked for. A caller
+// can still set spec.body after makeSpec (the shape follows; the height stays).
 import { rng } from '../core/util.js';
 import { hex, mixc } from './paintlib.js';
 import { applyFaceType } from './faceTypes.js';
+import { pickBody, bodyHeight } from './bodyTypes.js';
 
 export const HUMAN_PRESETS = [
   { id: 'salaryman', name: 'Salaryman' }, { id: 'office_lady', name: 'Office Lady' },
@@ -20,9 +25,11 @@ export const HUMAN_PRESETS = [
   { id: 'kappa', name: 'Kappa' }, { id: 'tanuki', name: 'Tanuki' }, { id: 'yurei', name: 'Yurei' }, { id: 'ninja', name: 'Not a Ninja' },
   // the riverside past the west underpass (src/npc/punk.js, src/npc/riverside.js): never picked for the street either
   { id: 'tetsu', name: 'Tetsu' }, { id: 'kannushi', name: 'Mr. Mizuno' }, { id: 'tsuribito', name: 'Old Sasaki' }, { id: 'jogger', name: 'Haruka' },
+  // a heavy-set schoolkid (the kid's clothes on a chubby or heavy body)
+  { id: 'heavy_kid', name: 'Heavy Kid' },
 ];
 // how often each preset shows up on the street (randomHuman)
-export const STREET_WEIGHTS = { salaryman: 3, office_lady: 2.5, schoolgirl: 2, schoolboy: 2, grandma: 2, grandpa: 2, kid: 1.6, tourist: 1.4, otaku: 1.2, gyaru: 1, mom: 1.6, delivery: 0.9, construction: 0.7, shopkeeper: 0 };
+export const STREET_WEIGHTS = { salaryman: 3, office_lady: 2.5, schoolgirl: 2, schoolboy: 2, grandma: 2, grandpa: 2, kid: 1.6, tourist: 1.4, otaku: 1.2, gyaru: 1, mom: 1.6, delivery: 0.9, construction: 0.7, shopkeeper: 0, heavy_kid: 0.3 };
 
 const SKIN = { fair: 0xf3d6c0, light: 0xecc8aa, medium: 0xe0b48e, warm: 0xd6a37a, tan: 0xc08a60, deep: 0xa06a46, pale: 0xf6dccc, brown: 0x8c5a3c, dark: 0x5e3a28 };
 const HAIR = { black: 0x2a2428, soft: 0x352a26, dbrown: 0x4a3226, brown: 0x6a4228, chestnut: 0x8a5632, caramel: 0xa8743e, blonde: 0xd8b878, ash: 0xb8aa94, grey: 0x9a9690, silver: 0xc4c0ba, white: 0xe2ded6, ginger: 0xa85a2c, lavgrey: 0xb0a8b6 };
@@ -37,6 +44,11 @@ export function makeSpec(id, seed = 1, height) {
   const base = { id, name: (HUMAN_PRESETS.find((p) => p.id === id) || { name: id }).name, seed };
   const s = BUILD[id] ? BUILD[id]({ r, pick, ch, rr, jit }) : BUILD.salaryman({ r, pick, ch, rr, jit });
   const spec = { ...base, build: 1, belly: 0, acc: [], hat: null, glasses: null, socks: null, legs: 'skin', walk: { style: 'normal' }, ...s };
+  // the body type: its own seeded stream (adding it changed nobody's face or clothes), and its height range
+  const rb = rng((seed * 2654435761) ^ hashStr(id + '#body'));
+  if (!spec.body) spec.body = pickBody(id, rb) || 'average';
+  const hk = bodyHeight(spec, rb());
+  if (!s.body || s.bodyH) spec.H *= hk; // (a named character's fixed body keeps its fixed height)
   if (height) spec.H = height;
   // shared derived face defaults
   const F = spec.face = { iris: hex(IRIS.dbrown), lid: ch(0.45) ? 'double' : 'mono', tilt: rr(0.4, 1.0), ...(spec.face || {}) };
@@ -149,7 +161,7 @@ const BUILD = {
       face: { wrinkles: 1, spots: 1, mustache: ch(0.3), stubble: rr(0, 0.3), browW: 1.2, lipFull: 0.75 },
       glasses: ch(0.55) ? { kind: pick(['horn', 'round', 'round']), col: pick([[150, 120, 70], [40, 34, 30], [70, 44, 30]]), thick: 1.2 } : null,
       hat,
-      top: look === 'haramaki' ? { kind: 'tee', col: [240, 238, 230], print: 'none', tuck: true, haramaki: jit(pick([0xb89a6a, 0x8a3a30, 0x6a6a4a, 0x8a8a84])) }
+      top: look === 'haramaki' ? { kind: 'tank', col: [240, 238, 230], print: 'none', tuck: true, haramaki: jit(pick([0xb89a6a, 0x8a3a30, 0x6a6a4a, 0x8a8a84])) }
         : look === 'jacket' ? { kind: 'jacket', col: jit(pick([0x8a7a5a, 0x6a6a5e, 0x5a5a64, 0x6a5440])), shirt: jit(pick([0xe8e4dc, 0xc8d0d8])) }
         : { kind: 'shirt', col: jit(pick([0xe8e4d6, 0xc8d4dc, 0xd8ccb0, 0xb8c0a8, 0xe0d8d0])), sleeve: 'short', tuck: true, braces: ch(0.6) ? jit(pick([0x3a3a40, 0x5a3a2a, 0x6a2a2a])) : null },
       bottom: { kind: 'slacks', col: look === 'haramaki' ? jit(pick([0xd8d0bc, 0x8a8070])) : jit(pick([0x5a5a5a, 0x6a5e4e, 0x4a4a54, 0x7a7060])), belt: [50, 36, 26], wide: true },
@@ -257,7 +269,7 @@ const BUILD = {
       hair: { style: pick(['short', 'buzz', 'buzz']), col: pick([HAIR.black, HAIR.soft]) },
       face: { stubble: rr(0.3, 0.8), browW: 1.25 },
       hat: !vest && ch(0.7) ? { kind: 'hardhat', col: jit(pick([0xf0f0ec, 0xf0c838, 0xf0f0ec]), 0.03) } : { kind: 'headband', col: [240, 240, 236] },
-      top: vest ? { kind: 'tee', col: [236, 234, 226], print: 'none', tuck: true, haramaki: jit(pick([0xb89a6a, 0x8a8a7a, 0x6a6a4a])) } : { kind: 'workjacket', col: jit(pick([0x8a8060, 0x3a4458, 0x6a6a68, 0x4a5a3a])), sleeve: 'long' },
+      top: vest ? { kind: 'tank', col: [236, 234, 226], print: 'none', tuck: true, haramaki: jit(pick([0xb89a6a, 0x8a8a7a, 0x6a6a4a])) } : { kind: 'workjacket', col: jit(pick([0x8a8060, 0x3a4458, 0x6a6a68, 0x4a5a3a])), sleeve: 'long' },
       bottom: { kind: 'tobi', col: jit(pick([0x2a3048, 0x8a8060, 0x4a4a4e, 0x1e1e22, 0x6a5a4a])) },
       shoes: { kind: 'tabi', col: jit(pick([0x1e2230, 0x1e1e1e, 0x3a3a40])) },
       acc: [{ kind: 'towel', col: [240, 240, 236] }],
@@ -282,7 +294,14 @@ const BUILD = {
   },
 };
 
+// a heavy-set kid: the street kid's clothes on a chubby or heavy body (its mix: bodyTypes.js)
+BUILD.heavy_kid = (o) => ({ ...BUILD.kid(o), walk: { style: 'kid' } });
+
+/** A fixed look from another module (never on the street: no STREET_WEIGHTS entry). fn({ r, pick, ch, rr, jit }) -> spec. */
+export function registerPreset(id, fn) { BUILD[id] = fn; }
+
 // ------------------------------------------------------------------ named characters (fixed looks, no dice)
+// (their body is 'average' unless their look says otherwise: Okuyasu buff, the tanuki heavy)
 // The finishing touches the painted clothes can't do (Rohan's cropped top, Okuyasu's open jacket and scar, pins,
 // headband, sketchbook) are added by src/npc/looks.js; spec.garb asks hair.js for a long coat's skirts (garb.js).
 Object.assign(BUILD, {
@@ -313,7 +332,7 @@ Object.assign(BUILD, {
   }),
   // his best friend: stocky, rough buzzed spikes, a scar, the jacket worn open, baggy trousers
   okuyasu: () => ({
-    sex: 'm', age: 'teen', H: 1.82, build: 1.16,
+    sex: 'm', age: 'teen', H: 1.82, build: 1.1, body: 'buff', bodyMod: { neck: 1.12 }, // (the stand collar's pins stay put)
     skin: SKIN.warm,
     hair: { style: 'spiky', col: [52, 56, 70], hi: [150, 158, 186] },
     face: { iris: hex(IRIS.dbrown), lid: 'mono', tilt: 0.05, eyeW: 0.92, eyeH: 0.78, browW: 1.7, browArch: 0.2, lipFull: 1.0, stubble: 0.08 },
@@ -427,7 +446,7 @@ Object.assign(BUILD, {
   }),
   // a tanuki passing as a businessman: round belly, dark eye patches, a Shigaraki straw hat
   tanuki: () => ({
-    sex: 'm', age: 'adult', H: 1.56, build: 1.12, belly: 1.4,
+    sex: 'm', age: 'adult', H: 1.56, build: 1.04, belly: 0.4, body: 'heavy',
     skin: [198, 152, 106],
     hair: { style: 'short', col: [86, 62, 44] },
     face: { iris: [60, 36, 20], lid: 'mono', tilt: 0.1, eyeW: 1.15, eyeH: 1.05, browW: 1.3, lipFull: 0.9, blush: 0.45, stubble: 0.2, makeup: { liner: 0.7, lash: 0, shadow: [72, 52, 40] } },

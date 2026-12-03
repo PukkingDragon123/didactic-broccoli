@@ -5,6 +5,7 @@
 // Used by the menu (third person) and the first-person body, so both always match.
 import { Human } from './Human.js';
 import { makeSpec } from './presets.js';
+import { bodyHeight } from './bodyTypes.js';
 import { hex, mixc } from './paintlib.js';
 import { applyCosmeticSpec, dressHuman, COSMETICS, COSMETIC_BY_ID, SLOTS } from './cosmetics.js';
 import '../cosmetics/catalog.js'; // the bigger wardrobe: more hats, glasses, outfits, bags, shoes, photo-print tees
@@ -15,6 +16,12 @@ export { COSMETICS, COSMETIC_BY_ID };
 // ------------------------------------------------------------------ base look options (free)
 export const LOOK = {
   body: [{ id: 'm', name: 'Type A' }, { id: 'f', name: 'Type B' }],
+  // body type (bodyTypes.js): the same rig, a different build and height
+  shape: [
+    { id: 'average', name: 'Regular' }, { id: 'slim', name: 'Slim' }, { id: 'lanky', name: 'Tall and thin' }, { id: 'petite', name: 'Short' },
+    { id: 'stocky', name: 'Stocky' }, { id: 'buff', name: 'Buff' }, { id: 'bigchest', name: 'Big chest' }, { id: 'chubby', name: 'Chubby' },
+    { id: 'heavy', name: 'Heavy' }, { id: 'pear', name: 'Pear' },
+  ],
   skin: [
     { id: 'fair', col: 0xf3d6c0 }, { id: 'light', col: 0xecc8aa }, { id: 'medium', col: 0xe0b48e }, { id: 'warm', col: 0xd6a37a },
     { id: 'tan', col: 0xc08a60 }, { id: 'brown', col: 0x8c5a3c }, { id: 'deep', col: 0x5e3a28 },
@@ -70,7 +77,7 @@ const opt = (list, id) => list.find((o) => o.id === id) || list[0];
 /** A brand-new save's character: Grandpa's grandkid in a tee and jeans. hat / outfit / face / bag / shoes: equipped cosmetic ids. */
 export const AVATAR_DEFAULT = {
   v: 1, seed: 7,
-  body: 'm', skin: 'light', hair: 'messy', hairCol: 'black', top: 'tee', topCol: 'tomato', bottom: 'jeans',
+  body: 'm', shape: 'average', skin: 'light', hair: 'messy', hairCol: 'black', top: 'tee', topCol: 'tomato', bottom: 'jeans',
   botCol: 'auto', eyes: 'classic', brows: 'soft', cheeks: 'none', eyeCol: 'brown',
   hat: null, outfit: null, face: null, bag: null, shoes: null,
   owned: [],
@@ -95,7 +102,9 @@ export function avatarSpec(a) {
     glasses: null, hat: null, legs: 'skin', socks: { col: [240, 240, 238] },
     walk: { style: 'young' },
     acc: [],
+    body: opt(LOOK.shape, a.shape).id, bodyMod: null,
   });
+  spec.H *= bodyHeight(spec, 0.5);
   spec.skin = hex(col(LOOK.skin, a.skin));
   const hc = hex(col(LOOK.hairCol, a.hairCol));
   spec.hair = { style: a.hair, col: hc, part: 1, volume: 1 };

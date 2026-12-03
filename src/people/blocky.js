@@ -8,6 +8,7 @@
 // Rest pose (metres): feet on y = 0, facing +z, +x = the character's LEFT; limbs are authored on the left and mirrored.
 import { boxSection, garmentLines, handTubes, shoeTubes, skirtTube } from './anatomy.js';
 import { headShape, headTubes } from './head.js';
+import { torsoRows, torsoAt } from './bodyTypes.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -50,21 +51,12 @@ export function blockyTubes(spec, P, J) {
   const S = [], H = P.H, hu = P.hu, f = P.f, kid = P.kid, g = garmentLines(spec, P), h = H;
   const elder = spec.age === 'elder';
   void J;
-  // ---------------- torso: B's hips / spine / chest / traps blocks as one box tube (crotch to the neck)
+  // ---------------- torso: B's hips / spine / chest / traps blocks as one box tube (crotch to the neck); its sections come
+  // from the body type (bodyTypes.js torsoRows: B's symmetric depth about a centre the belly / bust push forward, a
+  // belly line and a shelf under the bust / pecs where the type has them)
   {
-    const belly = P.belly, bust = P.bust;
-    const tb = lin([
-      // y, hx, hz, cz (B: symmetric depth about a centre that the belly / bust push forward)
-      [P.crotchY - 0.012 * h, P.hipsX * 0.9, P.hipsZ * 0.92, -0.004 * h],
-      [P.hipY + 0.012 * h, P.hipsX, P.hipsZ, -0.003 * h],
-      [P.pelvisY, (P.hipsX + P.waistX) / 2, P.waistZ + belly / 2, 0.002 * h + belly / 2],
-      [P.waistY + 0.003 * h, P.waistX, P.waistZ + belly / 3, 0.002 * h + belly / 3],
-      [P.bustY, P.bustX, P.chestZ + bust / 2, 0.006 * h + bust / 2],
-      [P.bustY + (P.shoulderY - P.bustY) * 0.6, (P.bustX + P.chestTopX * 1.04) / 2 * 1.02, P.chestZ * 0.92, 0.001 * h],
-      [P.shoulderY, P.chestTopX * 1.04, P.chestZ * 0.8, -0.004 * h],
-      [P.neckBase + 0.006 * h, hu * 0.3, P.chestZ * 0.55, -0.009 * h],
-    ]);
-    const ys = [P.crotchY - 0.012 * h, P.hipY + 0.012 * h, P.pelvisY, P.waistY + 0.003 * h, P.bustY, P.bustY + (P.shoulderY - P.bustY) * 0.6, P.shoulderY, P.neckBase + 0.006 * h];
+    const R = P._torso || torsoRows(P), tb = torsoAt(P);
+    const ys = R.map((r) => r[0]), upperY = R.find((r) => r[4] === 'upper')[0];
     const hem = g.topHem, lip = 0.0016 * H;
     const hemRings = hem > P.crotchY && hem < P.waistY + 0.02 * H ? [hem - lip, hem, hem + 0.012 * H] : [];
     const ease = (y) => {
@@ -79,10 +71,16 @@ export function blockyTubes(spec, P, J) {
       if (y < P.waistY + 0.03 * H) return WB('spine', 'chest', (y - P.waistY + 0.025 * H) / (0.055 * H));
       return W1('chest');
     };
+    const pec = P.pec ?? (!f && !kid ? 0.003 * H : 0), pecUp = P.shape?.pecUp || 0, hump = (elder ? 0.006 * H : 0) + (P.hump || 0);
+    // (over a big chest the cloth hangs from the pec / bust line instead of tucking under it; a tank top clings)
+    const underY = R.find((r) => r[4] === 'under')?.[0], drape = spec.top.kind === 'tank' || spec.top.fitted ? 0.3 : 0.65;
+    const sag = underY === undefined ? 0 : (Math.max(0, pec - 0.003 * H) + (P.bust || 0) * 0.5) * drape;
     const mod = (y) => (x, z) => {
       let dz = 0;
-      if (!f && !kid && z > 0 && Math.abs(y - (P.bustY + 0.015 * H)) < 0.03 * H) dz += 0.003 * H * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.4); // pecs
-      if (elder && z < 0 && y > P.bustY) dz -= 0.006 * H * smooth((y - P.bustY) / (P.shoulderY - P.bustY)); // a rounded upper back
+      if (pec && z > 0 && Math.abs(y - (P.bustY + 0.015 * H)) < 0.03 * H) dz += pec * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.4); // pecs
+      if (pec && pecUp && z > 0 && Math.abs(y - upperY) < 1e-6) dz += pec * pecUp * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.3); // (a big chest carries up)
+      if (sag && z > 0 && Math.abs(y - underY) < 1e-6) dz += sag * (Math.abs(x) < P.bustX * 0.8 ? 1 : 0.4);
+      if (hump && z < 0 && y > P.bustY) dz -= hump * smooth((y - P.bustY) / (P.shoulderY - P.bustY)); // a rounded upper back
       return [0, dz];
     };
     const rows = uniq([...ys, ...hemRings]).map((y) => {
@@ -96,12 +94,15 @@ export function blockyTubes(spec, P, J) {
     S.push(btube({ part: 'torso', mat: 'body', N: 12, box: 0.42, dens: 1, partAt: (c) => (c.y < P.hipY ? 'hipsLo' : c.y < P.pelvisY ? 'hipsUp' : c.y < P.waistY ? 'spine' : c.y < P.bustY ? 'chestLo' : c.y < P.shoulderY - 0.004 * H ? 'chestHi' : 'traps') }, rows));
   }
   // ---------------- neck (B: a box, a little narrower at the top; its top runs up inside the skull, under the skull base)
+  // (a body type's thicker neck: full girth at the base, easing towards the head: neckK)
+  const neckY0 = P.neckBase - 0.03 * H, neckY3 = P.chin + 0.15 * hu;
+  const neckK = (y) => lerp(P.neckK ?? 1, P.neckTopK ?? 1, smooth((y - neckY0) / (neckY3 - neckY0)));
   {
     const nw = hu * (f ? 0.205 : kid ? 0.215 : 0.245), nd = hu * (f ? 0.215 : 0.23);
-    const y0 = P.neckBase - 0.03 * H, y3 = P.chin + 0.15 * hu, y4 = P.noseY + 0.05 * hu;
+    const y0 = neckY0, y3 = neckY3, y4 = P.noseY + 0.05 * hu;
     const w = (y) => (y < P.neckBase - 0.012 * H ? W1('chest') : y > y3 + 1e-6 ? WB('neck', 'head', 0.85) : y > P.chin + 0.05 * hu ? WB('neck', 'head', 0.6) : W1('neck'));
     S.push(btube({ part: 'neck', mat: 'skin', N: 8, box: 0.45 }, [y0, P.neckBase - 0.004 * H, (P.neckBase + P.chin) / 2, y3, y4].map((y, i) => {
-      const t = clamp((y - y0) / (y3 - y0), 0, 1), k = i === 4 ? 0.74 : 1;
+      const t = clamp((y - y0) / (y3 - y0), 0, 1), k = (i === 4 ? 0.74 : 1) * neckK(y);
       return { y, hx: nw * (1.04 - 0.1 * t) * k, hzF: nd * (0.95 - 0.06 * t) * k, hzB: nd * (1.0 - 0.04 * t) * k, cz: lerp(-0.012 * H, -0.007 * H, t), w: w(y), keep: i === 0 || i === 4 };
     })));
   }
@@ -113,7 +114,7 @@ export function blockyTubes(spec, P, J) {
     if (top) {
       const nw = hu * (f ? 0.205 : kid ? 0.215 : 0.245), nd = hu * (f ? 0.215 : 0.23), y0 = base - 0.012 * H, stand = k === 'gakuran';
       S.push(btube({ part: 'collar', mat: 'collar', N: 12, box: 0.5, dens: 1.1, double: 0.0016 * H }, [y0, base, top].map((y, i) => {
-        const t = (y - y0) / (top - y0), spread = stand ? 1.06 : lerp(1.3, 1.08, smooth(t * 1.4));
+        const t = (y - y0) / (top - y0), spread = (stand ? 1.06 : lerp(1.3, 1.08, smooth(t * 1.4))) * neckK(y);
         return { y, hx: nw * spread + 0.004 * H, hzF: nd * spread * (stand ? 1.0 : 0.96) + 0.004 * H, hzB: nd * spread + 0.004 * H, cz: lerp(-0.012 * H, -0.009 * H, t), w: y < base + 0.004 * H ? W1('chest') : WB('chest', 'neck', 0.45), keep: true, ch: 0.5 };
       })));
     }
@@ -124,17 +125,21 @@ export function blockyTubes(spec, P, J) {
   {
     const ax = P.shX, aw = P.armX;
     const cuff = g.cuffY, es = g.easeSleeve, lip = 0.0014 * H;
-    const tb = lin([
+    // body type: forearm / wrist relative to the upper arm, bigger deltoid caps, a biceps bulge (buff)
+    const fo = P.foreK ?? 1, wr = P.wristK ?? 1, dl = P.deltK ?? 1, bi = P.bicep || 0, yBi = (P.elbowY + P.shoulderY) / 2 - 0.006 * H;
+    const arow = [
       // y, hx (lateral), hzF, hzB, cx offset, cz
-      [P.wristY - 0.004 * H, aw * 0.48, aw * 0.6, aw * 0.6, 0, 0.004 * h],
-      [P.elbowY - 0.012 * H, aw * 0.72, aw * 0.78, aw * 0.78, 0, 0.001 * h],
+      [P.wristY - 0.004 * H, aw * 0.48 * wr, aw * 0.6 * wr, aw * 0.6 * wr, 0, 0.004 * h],
+      [P.elbowY - 0.012 * H, aw * 0.72 * fo, aw * 0.78 * fo, aw * 0.78 * fo, 0, 0.001 * h],
       [P.elbowY + 0.012 * H, aw * 0.76, aw * 0.8, aw * 0.8, 0, 0],
-      [P.shoulderY - 0.034 * H, aw * 0.98, aw * 1.04, aw * 1.04, 0, -0.001 * h],
-      [P.shoulderY - 0.012 * H, aw * 1.0, aw * 1.06, aw * 1.06, -aw * 0.04, -0.001 * h],
-      [P.shoulderY + 0.002 * H, aw * 0.82, aw * 0.9, aw * 0.9, -aw * 0.12, -0.002 * h],
-      [P.shoulderY + 0.006 * H, aw * 0.58, aw * 0.68, aw * 0.68, -aw * 0.24, -0.002 * h],
-    ]);
-    const ys = [P.wristY - 0.004 * H, P.elbowY - 0.012 * H, P.elbowY + 0.012 * H, P.shoulderY - 0.034 * H, P.shoulderY - 0.012 * H, P.shoulderY + 0.002 * H, P.shoulderY + 0.006 * H];
+      ...(bi ? [[yBi, aw * (0.87 + 0.03 * bi), aw * (0.92 + 0.13 * bi), aw * (0.92 - 0.02 * bi), 0, 0.002 * h * bi]] : []),
+      [P.shoulderY - 0.034 * H, aw * 0.98 * dl, aw * 1.04 * dl, aw * 1.04 * dl, 0, -0.001 * h],
+      [P.shoulderY - 0.012 * H, aw * 1.0 * dl, aw * 1.06 * dl, aw * 1.06 * dl, -aw * 0.04, -0.001 * h],
+      [P.shoulderY + 0.002 * H, aw * 0.82 * dl, aw * 0.9 * dl, aw * 0.9 * dl, -aw * 0.12, -0.002 * h],
+      [P.shoulderY + 0.006 * H, aw * 0.58 * dl, aw * 0.68 * dl, aw * 0.68 * dl, -aw * 0.24, -0.002 * h],
+    ];
+    const tb = lin(arow);
+    const ys = arow.map((r) => r[0]);
     const hemR = cuff > P.wristY && cuff < P.shoulderY - 0.02 * H ? [cuff - lip, cuff] : [];
     const ease = (y) => (y >= cuff ? es + (y < cuff + 0.01 * H ? 0.001 * H * (1 - (y - cuff) / (0.01 * H)) : 0) * (g.sleeve === 'short' ? 1.6 : 0.8) : 0);
     const wt = (y) => (y > P.elbowY + 0.022 * H ? W1('armL') : y < P.elbowY - 0.022 * H ? W1('foreL') : WB('foreL', 'armL', (y - P.elbowY + 0.022 * H) / (0.044 * H)));
@@ -152,13 +157,15 @@ export function blockyTubes(spec, P, J) {
   {
     const lx = P.hipX, tw = P.thighX;
     const hem = g.botHem, eb = g.easeBot, lip = 0.0016 * H, mid = P.kneeY - 0.1 * H;
+    // body type: calves / ankles relative to the thigh (the knee halfway)
+    const cf = P.calfK ?? 1, an = P.ankleK ?? 1, kn = (1 + cf) / 2;
     const tb = lin([
       // y, hx, hzF, hzB, cx, cz
-      [P.ankleY - 0.012 * H, tw * 0.36, tw * 0.4, tw * 0.4, lx, 0],
-      [P.ankleY + 0.02 * H, tw * 0.4, tw * 0.42, tw * 0.46, lx, -0.001 * h],
-      [mid, tw * 0.62, tw * 0.6, tw * 0.78, lx, -0.004 * h],
-      [P.kneeY - 0.014 * H, tw * 0.6, tw * 0.64, tw * 0.62, lx, 0],
-      [P.kneeY + 0.012 * H, tw * 0.64, tw * 0.7, tw * 0.66, lx + 0.001 * h, 0.001 * h],
+      [P.ankleY - 0.012 * H, tw * 0.36 * an, tw * 0.4 * an, tw * 0.4 * an, lx, 0],
+      [P.ankleY + 0.02 * H, tw * 0.4 * an, tw * 0.42 * an, tw * 0.46 * an, lx, -0.001 * h],
+      [mid, tw * 0.62 * cf, tw * 0.6 * cf, tw * 0.78 * cf, lx, -0.004 * h],
+      [P.kneeY - 0.014 * H, tw * 0.6 * kn, tw * 0.64 * kn, tw * 0.62 * kn, lx, 0],
+      [P.kneeY + 0.012 * H, tw * 0.64 * kn, tw * 0.7 * kn, tw * 0.66 * kn, lx + 0.001 * h, 0.001 * h],
       [P.crotchY, tw * 0.96, tw * 0.98, tw * 1.0, lx + 0.003 * h, -0.001 * h],
       [P.hipY + 0.03 * H, tw, tw * 1.02, tw * 1.02, lx + 0.004 * h, -0.002 * h],
     ]);

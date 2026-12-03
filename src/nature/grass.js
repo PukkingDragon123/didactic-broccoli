@@ -19,6 +19,8 @@ export { FG };
 const SHARE = { verylow: 0, low: 0.35, medium: 0.7, high: 1, ultra: 1 };
 const FAR = { verylow: 0, low: 18, medium: 30, high: 42, ultra: 55 };
 const uFar = { value: 30 };
+/** the 3D plants' hand-off distances (src/nature/plants.js): [tall ones, flowers]; their cards sink inside it */
+export const uPlantNear = { value: new THREE.Vector2(0, 0) };
 
 let tex = null;
 function grassTexture() {
@@ -34,11 +36,12 @@ function grassTexture() {
 }
 
 const BLOOM = FLOWERS.map((c) => `abs(cellI - ${c.toFixed(1)}) < 0.5`).join(' || ');
+const IS = (cells) => cells.map((c) => `abs(iData.y - ${c.toFixed(1)}) < 0.5`).join(' || ');
 const VERT_PARS = /* glsl */ `
 attribute vec4 iPos;    // xyz, rotation
 attribute vec3 iData;   // size, cell, tint
 uniform float uTime, uFar, uBloom, uLitter;
-uniform vec2 uGWind;
+uniform vec2 uGWind, uPlantNear;
 uniform vec4 uPush[4];
 varying float vGH;
 varying float vGT;
@@ -52,6 +55,9 @@ const VERT_BEGIN = /* glsl */ `
   // sink into the ground towards the far edge of the field (no popping)
   float gd = distance(cameraPosition.xz, (modelMatrix * vec4(iPos.xyz, 1.0)).xz);
   float gk = 1.0 - smoothstep(uFar * 0.65, uFar, gd);
+  // nearer in, the 3D plants (src/nature/plants.js) take over from the cattail, reed, foxtail and flower cards
+  float pn = (${IS([FG.cattail, FG.reed, FG.foxtail])}) ? uPlantNear.x : (${IS(FLOWERS)}) ? uPlantNear.y : 0.0;
+  if (pn > 0.0) gk *= smoothstep(pn - 1.0, pn, gd);
   transformed.y *= gk;
   transformed += iPos.xyz;
   // wind: travelling waves across the field, gusts
@@ -91,7 +97,7 @@ function grassMaterial() {
   const m = new THREE.MeshLambertMaterial({ map: grassTexture(), alphaTest: 0.5, side: THREE.DoubleSide });
   m.name = 'nature-grass';
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uTime: NATURE.uTime, uGWind: NATURE.uGWind, uPush: NATURE.uPush, uBloom: NATURE.uBloom, uLitter: NATURE.uLitter, uFar, uGTint: NATURE.uGTint, uWet: NATURE.uWet });
+    Object.assign(sh.uniforms, { uTime: NATURE.uTime, uGWind: NATURE.uGWind, uPush: NATURE.uPush, uBloom: NATURE.uBloom, uLitter: NATURE.uLitter, uFar, uPlantNear, uGTint: NATURE.uGTint, uWet: NATURE.uWet });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + VERT_PARS)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n' + UV)
@@ -124,7 +130,7 @@ for (let q = 0; q < 2; q++) {
   I.push(o, o + 1, o + 2, o, o + 2, o + 3);
 }
 
-const FIELDS = [];
+export const FIELDS = [];
 /** An instanced field of crossed-quad clumps, chunked so off-screen parts are culled. */
 export function makeGrass(items, { chunk = 8, name = 'nature-grass' } = {}) {
   const grp = new THREE.Group();
@@ -136,7 +142,7 @@ export function makeGrass(items, { chunk = 8, name = 'nature-grass' } = {}) {
     if (!bins.has(key)) bins.set(key, []);
     bins.get(key).push(it);
   }
-  for (const list of bins.values()) {
+  for (const [key, list] of bins) {
     // shuffle, so any share of the chunk is an even scatter
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(hash(i, list.length) * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     const g = new THREE.InstancedBufferGeometry();
@@ -161,6 +167,7 @@ export function makeGrass(items, { chunk = 8, name = 'nature-grass' } = {}) {
     m.matrixAutoUpdate = false;
     m.userData.noRim = true;
     m.userData.full = n;
+    m.userData.items = list; m.userData.key = key; // (in instance order: the 3D plants find their cards by these)
     m.name = name;
     grp.add(m);
   }

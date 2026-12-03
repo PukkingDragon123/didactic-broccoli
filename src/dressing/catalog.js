@@ -27,9 +27,9 @@ export const TABS = [
 ];
 export const TAB_BY_ID = Object.fromEntries(TABS.map((t) => [t.id, t]));
 /** Which tab a cosmetic slot or base key lives in. */
-export const TAB_OF = { hat: 'hats', outfit: 'tops', face: 'glasses', bag: 'bags', shoes: 'shoes', hair: 'hair', hairCol: 'hairCol', skin: 'skin', top: 'tops', topCol: 'tops', bottom: 'bottoms', botCol: 'bottoms', body: 'body', eyes: 'face', brows: 'face', cheeks: 'face', eyeCol: 'face' };
+export const TAB_OF = { hat: 'hats', outfit: 'tops', face: 'glasses', bag: 'bags', shoes: 'shoes', hair: 'hair', hairCol: 'hairCol', skin: 'skin', top: 'tops', topCol: 'tops', bottom: 'bottoms', botCol: 'bottoms', body: 'body', shape: 'body', eyes: 'face', brows: 'face', cheeks: 'face', eyeCol: 'face' };
 /** Where on you a change shows (fraction of your height), for the magic. */
-export const AT_KEY = { hair: 0.95, hairCol: 0.95, eyes: 0.9, brows: 0.92, cheeks: 0.88, eyeCol: 0.9, skin: 0.6, top: 0.66, topCol: 0.66, bottom: 0.36, botCol: 0.36, body: 0.5, hat: 1.0, face: 0.91, outfit: 0.62, bag: 0.66, shoes: 0.05 };
+export const AT_KEY = { hair: 0.95, hairCol: 0.95, eyes: 0.9, brows: 0.92, cheeks: 0.88, eyeCol: 0.9, skin: 0.6, top: 0.66, topCol: 0.66, bottom: 0.36, botCol: 0.36, body: 0.5, shape: 0.5, hat: 1.0, face: 0.91, outfit: 0.62, bag: 0.66, shoes: 0.05 };
 
 const NAMES = {
   skin: { fair: 'Fair', light: 'Light', medium: 'Medium', warm: 'Warm', tan: 'Tan', brown: 'Brown', deep: 'Deep' },
@@ -94,7 +94,7 @@ export function sections(tab, look, game, owned) {
     case 'hats': return cosmeticSections('hat', owned, 'No hat');
     case 'glasses': return cosmeticSections('face', owned, 'Nothing');
     case 'bags': return cosmeticSections('bag', owned, 'No bag');
-    case 'body': return [{ title: 'Build', kind: 'cards', items: LOOK.body.map((o) => base('body', o)) }];
+    case 'body': return [{ title: 'Build', kind: 'cards', items: LOOK.body.map((o) => base('body', o)) }, { title: 'Body', kind: 'cards', items: LOOK.shape.map((o) => base('shape', o)) }];
     default: return [];
   }
 }

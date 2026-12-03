@@ -4,6 +4,7 @@
 import { hairSegments } from './hair.js';
 import { accSegments } from './acc.js';
 import { blockyTubes } from './blocky.js';
+import { resolveBody, shapeBody } from './bodyTypes.js';
 
 // [bone, parent]. Extra bones: skirt (skirts / aprons / coat tails), tailL/R (ponytails, spring-driven),
 // bag (shoulder bag / camera on a strap, pendulum), prop (phone or camera in the right hand), box (carried box).
@@ -15,12 +16,13 @@ export const BONES = [
 ];
 export const BONE_INDEX = Object.fromEntries(BONES.map(([b], i) => [b, i]));
 
-/** Landmark heights / widths in metres for a spec ({ H, sex, age, build, belly }). */
+/** Landmark heights / widths in metres for a spec ({ H, sex, age, build, belly, body }). The body type (spec.body,
+ *  src/people/bodyTypes.js) then reshapes the widths / depths: same landmarks heights, same skeleton. */
 export function proportions(s) {
   const H = s.H, f = s.sex === 'f';
   const a = s.age === 'kid' ? 0 : s.age === 'teen' ? 0.72 : 1; // adulthood
-  // heads to the body height (the remake: realistic adult proportions, ~1 : 7.5)
-  const ht = s.age === 'kid' ? 6.1 : s.age === 'teen' ? 7.1 : s.age === 'elder' ? 7.25 : f ? 7.4 : 7.5;
+  // heads to the body height (the remake: realistic adult proportions, ~1 : 7.5; petite bodies a slightly bigger head)
+  const ht = (s.age === 'kid' ? 6.1 : s.age === 'teen' ? 7.1 : s.age === 'elder' ? 7.25 : f ? 7.4 : 7.5) * resolveBody(s).ht;
   const hu = H / ht; // head height (crown to chin)
   const k = (kid, adult) => H * (kid + (adult - kid) * a);
   const w = s.build || 1;
@@ -46,7 +48,7 @@ export function proportions(s) {
   const fy = (kid, adult) => P.chin + hu * (kid + (adult - kid) * a);
   P.eyeY = fy(0.43, 0.5); P.browY = fy(0.53, 0.6); P.noseY = fy(0.26, 0.29); P.mouthY = fy(0.16, 0.18); P.hairY = fy(0.8, 0.86);
   P.earTop = P.browY + hu * 0.02; P.earBot = P.noseY + hu * 0.01; P.napeY = P.chin + hu * 0.12;
-  return P;
+  return shapeBody(P, s);
 }
 
 /** Rest-pose joint positions (absolute, metres). */

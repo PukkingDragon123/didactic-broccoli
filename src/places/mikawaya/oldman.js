@@ -15,7 +15,7 @@ export function makeOldMan(mats = null) {
   void mats; // (kept for callers: nothing he wears needs the voxel material set any more)
   const spec = makeSpec('grandpa', 1937);
   Object.assign(spec, {
-    name: 'Mikawa-san', H: 1.95, build: 1.22, belly: 0.12, age: 'elder',
+    name: 'Mikawa-san', body: 'average', H: 1.95, build: 1.22, belly: 0.12, age: 'elder',
     skin: hex(0xe6bf9a),
     hair: { style: 'short', col: hex(0xe8e6e0), hi: [252, 252, 250], grey: 1 },
     glasses: null, hat: null,

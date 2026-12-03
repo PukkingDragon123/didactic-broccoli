@@ -164,7 +164,7 @@ export class Ambient {
 
   update(dt) {
     this.t += dt;
-    for (const k in this.cool) this.cool[k] -= dt;
+    for (const k in this.cool) if (k !== 'pace') this.cool[k] -= dt;
     this.tickFollowers(dt);
     this.tickFavour(dt);
     this.accT += dt;
@@ -177,7 +177,8 @@ export class Ambient {
     if (!out) { if (this.followers.length) this.endFollow(); return; }
     const L0 = this.people();
     this.stats.outT += acc;
-    if (L0.some((p) => Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) < 8)) { this.stats.nearT += acc; if (!this.sys.active) this.stats.nearFreeT += acc; }
+    // (the shared gap only runs down while somebody's about and nothing else is on: an empty lane saves nothing up)
+    if (L0.some((p) => Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) < 8)) { this.stats.nearT += acc; if (!this.sys.active) { this.stats.nearFreeT += acc; this.cool.pace -= acc; } }
     const enc = !!this.sys.active;
     // staring at someone close, or standing in their way
     const cam = g.camera;
@@ -246,7 +247,7 @@ export class Ambient {
       const cand = L0.filter((p) => p.state === 'stroll' && !p.mate && !p.encFavour && groupOf(p) !== 'kid' && this.facing(p, 9) && Math.hypot(p.h.root.position.x - pl.x, p.h.root.position.z - pl.z) > 2.5);
       if (cand.length && Math.random() < 0.7 && this.askFavour(pick(cand))) { this.cool.favour = rnd(100, 170) / k; spoke = true; }
     }
-    if (spoke) this.cool.pace = rnd(40, 58) / k;
+    if (spoke) this.cool.pace = rnd(36, 52) / k;
   }
 
   weatherKind() {

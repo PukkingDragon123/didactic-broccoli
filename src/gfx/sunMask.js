@@ -75,7 +75,9 @@ float ggEdgeFade( float s, vec4 sc ) {
 #endif
 `;
 
-// three's 5-tap PCF (sampler2DShadow, Vogel disc rotated per pixel) as a loop over the preset's tap count
+// three's 5-tap PCF (sampler2DShadow, Vogel disc rotated per pixel) as a loop over the preset's tap count. The four
+// outermost taps go first: where they agree (fully lit or fully in shadow, most of the frame) the rest are skipped, so
+// only the penumbra pays for the wider kernel.
 const PCF5 = /shadow = \(\s*texture\( shadowMap, vec3\( shadowCoord\.xy \+ vogelDiskSample\( 0, 5, phi \) \* radius, shadowCoord\.z \) \) \+[\s\S]*?\) \* 0\.2;/;
 function softKernel(C) {
   const k = 'shadowmap_pars_fragment';
@@ -89,11 +91,20 @@ uniform int ggShadowTaps;
 #endif
 ` + C[k].replace(PCF5, `shadow = 0.0;
 				int ggN = clamp( GG_TAPS, 1, 16 );
-				for ( int ggI = 0; ggI < 16; ggI ++ ) {
-					if ( ggI >= ggN ) break;
-					shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ggI, ggN, phi ) * radius, shadowCoord.z ) );
+				int ggK = min( 4, ggN );
+				for ( int ggI = 0; ggI < 4; ggI ++ ) {
+					if ( ggI >= ggK ) break;
+					shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ggN - 1 - ggI, ggN, phi ) * radius, shadowCoord.z ) );
 				}
-				shadow /= float( ggN );`) + EDGE;
+				if ( ggN > ggK && shadow > 0.001 && shadow < float( ggK ) - 0.001 ) {
+					for ( int ggI = 0; ggI < 12; ggI ++ ) {
+						if ( ggI >= ggN - ggK ) break;
+						shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ggI, ggN, phi ) * radius, shadowCoord.z ) );
+					}
+					shadow /= float( ggN );
+				} else {
+					shadow /= float( ggK );
+				}`) + EDGE;
 }
 
 installSunMask();

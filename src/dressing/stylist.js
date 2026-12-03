@@ -141,7 +141,7 @@ const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 export function stylistSpec() {
   const s = makeSpec('office_lady', 58);
   Object.assign(s, {
-    id: 'haiko', name: STYLIST.name, sex: 'f', age: 'adult', H: 1.64, build: 0.95, bust: 0.85, belly: 0,
+    id: 'haiko', name: STYLIST.name, body: 'average', sex: 'f', age: 'adult', H: 1.64, build: 0.95, bust: 0.85, belly: 0,
     skin: [242, 212, 192],
     hair: { style: 'long', col: [178, 120, 70], hi: [248, 214, 156], part: -1, volume: 1.2 },
     top: { kind: 'blouse', col: [232, 150, 172], sleeve: 'long', cardigan: null },
