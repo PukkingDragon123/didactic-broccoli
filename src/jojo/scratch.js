@@ -12,7 +12,8 @@ import { audio, SOUNDS } from '../core/audio.js';
 // a scratch: a few dry clicks of latex
 SOUNDS.jjScratch ||= (a, t, o) => { for (let i = 0; i < 3; i++) a.burst(o, t + i * 0.025, { dur: 0.02, vol: 0.05, type: 'bandpass', f: 2600 + Math.random() * 1800, q: 2 }); };
 
-const W = 200, H = 116; // the card in art pixels
+const W = 200, H = 136; // the card in art pixels
+const BAN = 92; // the strip under the panels: how to play, then the WINNER banner
 const BOX = [[66, 44], [108, 44], [150, 44]], BW = 38, BH = 44; // the three panels (art px)
 const C = {
   ink: '#1c1418', cream: '#f2e4c2', cream2: '#e4d0a4', red: '#c43a2c', red2: '#8e2620', gold: '#f0c04a', gold2: '#b8862c',
@@ -32,7 +33,7 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
   el.appendChild(cv);
   document.body.appendChild(el);
   const x = cv.getContext('2d');
-  const k = Math.max(2, Math.floor(Math.min((innerWidth * 0.84) / W, (innerHeight * 0.74) / H)));
+  const k = Math.max(2, Math.floor(Math.min((innerWidth * 0.84) / W, (innerHeight * 0.86) / H)));
   // the lettering's grid multiples: small type and the big GG Display words (whole multiples of the 16 px grids)
   const ts = Math.max(1, Math.round(k / 3)), tb = Math.max(1, Math.round(k / 2));
   cv.width = W * k; cv.height = H * k;
@@ -78,8 +79,11 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
       const note = pkCanvas('note10000', 0, 1);
       if (note.width > 1) { const sk = Math.max(1, Math.floor(((BW - 4) * k) / note.width)); x.imageSmoothingEnabled = false; x.drawImage(note, Math.round((bx + BW / 2) * k - (note.width * sk) / 2), (by + 30) * k, note.width * sk, note.height * sk); }
     });
+    // how to play (the WINNER banner covers it once you've won)
+    const how = 'SCRATCH OFF ALL THREE PANELS WITH A COIN', hw = textWPx(how, ts);
+    drawPx(x, how, (W / 2 + 26) * k - hw / 2, (BAN + 9) * k, { s: ts, col: C.red2 });
     // the small print
-    drawPx(x, 'MORIO CITY LOTTERY  -  DRAW CLOSES 31 AUG', 56 * k, (H - 19) * k, { s: ts, col: '#6a5a48' });
+    drawPx(x, 'MORIO CITY LOTTERY  -  DRAW CLOSES 31 AUG', 56 * k, (H - 17) * k, { s: ts, col: '#6a5a48' });
   };
 
   const paintLatex = () => {
@@ -103,8 +107,8 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
   const draw = () => { card(); paintLatex(); if (won) banner(); };
 
   const banner = () => {
-    const t1 = 'WINNER!', s = tb, w = ggdWidth(t1, s), cx = (W / 2 + 26) * k, y = (H - 43) * k;
-    R(56, H - 48, W - 66, 26, C.ink); R(57, H - 47, W - 68, 24, C.gold); R(57, H - 24, W - 68, 1, C.gold2);
+    const t1 = 'WINNER!', s = tb, w = ggdWidth(t1, s), cx = (W / 2 + 26) * k, y = (BAN + 7) * k;
+    R(56, BAN, W - 66, 26, C.ink); R(57, BAN + 1, W - 68, 24, C.gold); R(57, BAN + 24, W - 68, 1, C.gold2);
     drawGgd(x, t1, cx - w / 2 + tb * 2, y + tb * 2, { s, col: C.gold2 });
     drawGgd(x, t1, cx - w / 2, y, { s, col: C.red });
   };

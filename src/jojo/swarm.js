@@ -58,6 +58,8 @@ export class Swarm {
     const W = A.wall, F = this.meshes.length;
     for (const m of this.meshes) m.count = 0;
     for (const b of this.bugs) {
+      // the boy was put somewhere new (he came round the corner, a scene cut): they're simply with him again
+      if (b.placed && Math.hypot(b.p.x - A.pos.x, b.p.z - A.pos.z) > 8) { b.placed = false; b.wall = false; b.t = null; b.wait = rnd(0, 1); }
       if (!b.placed) { const a = Math.random() * 6.28, r = rnd(0.3, 1.2); b.p.set(A.pos.x + Math.cos(a) * r, 0, A.pos.z + Math.sin(a) * r); if (W) { const k = W.axis === 'z' ? 'z' : 'x'; b.p[k] = W.at + W.n * Math.max(0.04, (b.p[k] - W.at) * W.n); } b.placed = true; }
       // the boy walked off: the stragglers catch up at a run
       const far = !b.wall && Math.hypot(b.p.x - A.pos.x, b.p.z - A.pos.z) > this.radius[1] + 1.2;
@@ -67,7 +69,7 @@ export class Swarm {
       if (b.wait > 0) b.wait -= dt;
       else {
         if (!b.t) this.retarget(b, A);
-        const T = b.t, sp = (far ? 1.1 : b.speed) * dt;
+        const T = b.t, sp = (far ? 1.6 : b.speed) * dt;
         if (T.wall && W) {
           if (!b.wall) {
             // run to the foot of the wall first, then climb

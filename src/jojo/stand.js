@@ -21,6 +21,7 @@ import { audio } from '../core/audio.js';
 import { ensureState } from '../game/stateExt.js';
 import { drawGgd, ggdWidth } from '../gfx/ggd.js';
 
+const VM_Y = -1.88; // the first-person arms' root under the camera (the shoulders sit at 1.63 m)
 const MM = 0.01; // the Stand is modelled 210 mm tall: 2.1 m in the world
 const GIANT = 1.2; // the trap's height (m)
 const TRAP_TIME = 8;
@@ -267,7 +268,9 @@ export class StandSys {
     V.root.scale.setScalar(MM);
     ditherStand(V.root, this.U);
     V.root.traverse((o) => { if (o.isMesh) { o.visible = /^(upper|fore|flap)_/.test(o.name); o.castShadow = false; o.receiveShadow = false; } });
-    V.root.position.set(0, -1.6, 0.5);
+    // shoulders a quarter metre under your eye and just behind it: a straight arm (barrage) lands at the screen's
+    // sides, the overhand throw sweeps up through the top right
+    V.root.position.set(0, VM_Y, 0.1);
     V.root.rotation.y = Math.PI;
     V.root.visible = false;
     g.camera.add(V.root);
@@ -490,7 +493,7 @@ export class StandSys {
       if (this.vmT > 0) this.vmT -= dt;
       const show = this.fade > 0.3 && (this.vmT > 0 || this.rushing) && !scene;
       V.root.visible = show;
-      if (show) { V.update(dt); V.root.position.y = -1.6 + Math.sin(this.U.time.value * 30) * (this.rushing ? 0.01 : 0); }
+      if (show) { V.update(dt); V.root.position.y = VM_Y + Math.sin(this.U.time.value * 30) * (this.rushing ? 0.01 : 0); }
       if (!this.rushing && V.cur === 'throw' && V.left() <= 0) V.play('idle', { fade: 0.15 });
     }
     // the item itself stays out of your hand (your hands are free; the Stand does the work)

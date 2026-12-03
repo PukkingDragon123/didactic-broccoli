@@ -1,7 +1,8 @@
 // Your Stand, GACHA GARAGE (src/jojo/stand.js), how you get it (Mr. Pike and "The Arrow", src/jojo/oldman.js), and the
 // troublemakers it's for (src/jojo/enemies.js, staged through the random-encounter system).
 // dbg.arrow: quest(step) (0..3, 'reset'), awaken() (the cutscene + card + the Stand), card(), pike(dist), state()
-// dbg.stand: give(), select(), spawnEnemy(kind: thief | scalpers | punks | robber), trap(), throw(n), show(on), state()
+// dbg.stand: give(), select(), spawnEnemy(kind: thief | scalpers | punks | robber), trap(), throw(n), barrage(sec), view(),
+//   fp(clip, u), show(on), state()
 import * as THREE from 'three';
 import { Game } from '../game/Game.js';
 import { installStand } from '../jojo/stand.js';
@@ -105,6 +106,17 @@ export function install(game) {
         return cam.toArray();
       },
       end() { return false; },
+      /** Freeze the first-person arms on a clip at u (0..1 of it) for shots; fp(null) lets them go. */
+      fp(clip = 'throw', u = 0.6) {
+        const V = S.vm;
+        if (!V) return 'no vm';
+        if (!clip) { S.vmT = 0; V.play('idle', { fade: 0.1 }); return false; }
+        const a = V.play(clip, { loop: false, fade: 0 });
+        if (!a) return 'no clip ' + clip;
+        a.time = a.getClip().duration * u; a.paused = true; V.mixer.update(0);
+        S.vmT = 1e6;
+        return +a.time.toFixed(3);
+      },
       throw(n = 1) { for (let i = 0; i < n; i++) setTimeout(() => S.throwOne(i % 2 ? 1 : -1), i * 90); return n; },
       /** Keep the Stand out even in cutscenes / without holding it (for shots). */
       show(on = true) { S.showInCine = !!on; if (on) S.load(); return on; },

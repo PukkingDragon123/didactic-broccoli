@@ -150,18 +150,22 @@ const OUTSIDE = [
   // ---- round 2, the passage: more pots along the low walls
   ['dcx_cactus_pot', 9.725, 1.37, 3.45, 0.5, { ...P_, scale: 0.75 }],
   ['dcx_pot_small', 9.725, 1.37, 2.45, 0.9, P_],
-  ['dcx_clay_pot', 11.375, 1.37, 3.8, 1.0, { ...P_, scale: 0.85 }],
-  ['dcx_cactus_pot', 11.375, 1.37, 3.4, 0.2, { ...P_, scale: 0.7 }],
   // ---- round 2, the plaza (Josuke's and Okuyasu's spots by the machines kept clear): a can dropped by the can bin, a pot
   // by the ashtray
   ['dcx_pot_small', 12.25, 0, -3.72, 0.4, P_],
+  ['lp_plant_pot1', 14.0, 0, -6.6, 2.1, { ...PB, scale: 0.85 }],
+  ['dc_water_jar', 14.62, 0, -6.62, 0.6, { ...PB, scale: 0.8 }],
+  ['dcx_clay_pot', 13.5, 0, -6.65, 0.2, P_],
+  ['dcx_cactus_pot', 13.62, 0, -6.3, 1.2, P_],
   ['dc_can', 13.62, 0, -3.75, 0.8, P_],
   // ---- round 2, the back street: a row of planter boxes along the park fence; laundry out on a pole in the villa's
   // garden (its ground is 0.17 up)
-  ['dcx_planter', 12.2, 0, -18.12, 0, PB],
-  ['dcx_planter', 15.1, 0, -18.12, 0, PB],
-  ['dcx_planter', 16.05, 0, -18.12, 0, PB],
-  ['dcx_planter', 17.0, 0, -18.12, 0, PB],
+  ['dcx_planter', 12.2, 0, -18.12, 0, { ...PB, rack: true }],
+  ['dcx_planter', 15.1, 0, -18.12, 0, { ...PB, rack: true }],
+  ['dcx_planter', 16.05, 0, -18.12, 0, { ...PB, rack: true }],
+  ['dcx_planter', 17.0, 0, -18.12, 0, { ...PB, rack: true }],
+  // (tomatoes and herbs in them: the box's floor is 6 cm up)
+  ...[12.2, 15.1, 16.05, 17.0].flatMap((x, i) => [['dcx_tomato', x - 0.21, 0.06, -18.12, i * 0.9, P_], [i % 2 ? 'dcx_tomato' : 'dcx_tomato2', x + 0.22, 0.06, -18.12, 1.3 + i, { ...P_, scale: i % 2 ? 1 : 0.85 }]]),
   ['dcx_laundry_pole', 16.5, 0.17, -20.95, 0, { ...P_, scale: 0.85 }],
   ['dcx_shirt', 16.0, 1.04, -20.95, 0, { ...P_, scale: 0.85, hang: true }],
   ['dcx_tee', 16.5, 1.12, -20.95, 0.05, { ...P_, scale: 0.85, hang: true }],
@@ -183,7 +187,8 @@ const OUTSIDE = [
   // the east lane end: rubbish bags and a planter on the south side
   ['dcx_trash_bag', 19.75, 0, 5.62, 0.2],
   ['dcx_trash_bag_b', 20.35, 0, 5.6, 0.6],
-  ['dc_planter2', 18.6, 0, 5.6, 0, { block: true }],
+  ['dc_planter2', 18.6, 0, 5.6, 0, { block: true, rack: true }],
+  ['dcx_tomato', 18.22, 0.06, 5.6, 0.3], ['dcx_tomato2', 18.6, 0.06, 5.6, 1.1, { scale: 0.85 }], ['dcx_tomato', 18.98, 0.06, 5.6, 2.2],
 ];
 
 // ------------------------------------------------------------------ prints on the walls
@@ -377,6 +382,7 @@ const mallFloor = (n) => {
   items.push(...[-12.1, -11.65, -11.2].map((x, i) => ['gumball_own', x, 0, 8.62, PI + (i - 1) * 0.12, B_]), ['capsulereturn', -10.7, 0, 8.66, PI, B_]);
   if (n === 1) {
     items.push(['coinchanger', -2.75, 0, 8.6, PI, B_], ['coinchanger', 2.75, 0, 8.6, PI, B_], ['gumball_own', 3.3, 0, 8.65, PI, B_],
+      ['mk_ice_freezer', -3.65, 0, 8.55, PI, B_],
       ['room_boxes', 8.75, 0, 8.65, 0.1, B_], ['hand_truck', 9.75, 0, 8.45, 0.2, B_]);
   } else {
     items.push(['showcase', 10.3, 0, 7.15, PI, B_], ['cash_register', 10.65, 0.96, 7.15, PI, { s: 0.55 }],
@@ -588,7 +594,7 @@ function audit(game) {
   const items = OUTSIDE.filter(([id]) => hasProp(id)).map(([id, x, y, z, ry, o = {}]) => {
     const sz = propSize(id), s = o.scale || 1, c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
     const ex = (sz.x * c + sz.z * sn) * s / 2, ez = (sz.x * sn + sz.z * c) * s / 2;
-    return { id, x, y, z, x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, y1: y + sz.y * s, hang: !!o.hang };
+    return { id, x, y, z, x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, y1: y + sz.y * s, hang: !!o.hang, rack: !!o.rack };
   });
   const hit = (a, b) => a.x0 < b.x1 - tol && a.x1 > b.x0 + tol && a.z0 < b.z1 - tol && a.z1 > b.z0 + tol;
   // the lane walkers (src/world/Pedestrians.js spawn): eastbound z 6.75..7.55 (a partner 0.62 further out), westbound
@@ -600,7 +606,7 @@ function audit(game) {
       if (mine.has(o) || !o.enabled || o.maxX - o.minX > 30 || o.maxZ - o.minZ > 30) continue;
       if (hit(a, { x0: o.minX, x1: o.maxX, z0: o.minZ, z1: o.maxZ })) out.push(`${a.id} @${a.x},${a.z} in obstacle ${o.tag || ''} [${o.minX.toFixed(2)},${o.maxX.toFixed(2)}]x[${o.minZ.toFixed(2)},${o.maxZ.toFixed(2)}]`);
     }
-    for (const b of items) if (b !== a && !a.hang && !b.hang && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${a.id} @${a.x},${a.z} overlaps ${b.id} @${b.x},${b.z}`);
+    for (const b of items) if (b !== a && !a.hang && !b.hang && !(b.rack && a.y > b.y + 0.03) && !(a.rack && b.y > a.y + 0.03) && b.id + b.x + b.z > a.id + a.x + a.z && hit(a, b) && a.y < b.y1 - tol && b.y < a.y1 - tol) out.push(`${a.id} @${a.x},${a.z} overlaps ${b.id} @${b.x},${b.z}`);
     if (a.y < 1.8) for (const [z0, z1] of bands) if (a.x1 > -LX && a.x0 < LX && a.z0 < z1 && a.z1 > z0) out.push(`${a.id} @${a.x},${a.z} in the walkers' band z ${z0.toFixed(2)}..${z1.toFixed(2)}`);
   }
   // the NPC walks (town.paths) and standing spots: 0.3 m of room round each

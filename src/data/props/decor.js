@@ -68,4 +68,6 @@ export default {
   dc_planter2: M('dc_planter2'),
   dc_seed_tray: M('dc_seed_tray'),
   dc_metal_stool: M('dc_metal_stool'),
+  dcx_tomato: M('tomato_plant'),
+  dcx_tomato2: M('tomato_plant2'),
 };

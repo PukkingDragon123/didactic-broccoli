@@ -48,7 +48,7 @@ for (const sp of SPECIES) {
   TOOLS[id] = { name, icon: id, prop: id, desc, hand, pose: id };
   PROPS[id] = { id, mesh: () => { const m = new THREE.Mesh(bunchGeometry(sp), bunchMaterial()); m.castShadow = true; m.receiveShadow = true; return m; } };
   // held up in the right hand by the stalk, the head at about eye level (the bunch lies along x: z turns it upright)
-  POSES[id] = { pos: new THREE.Vector3(0.1, -0.2 + 0.2 * hand, -0.36), rot: new THREE.Euler(-0.25, 0.6, Math.PI / 2 + 0.42) };
+  POSES[id] = { pos: new THREE.Vector3(0.11, -0.17 + 0.2 * hand, -0.36), rot: new THREE.Euler(-0.25, 0.6, Math.PI / 2 + 0.42) };
 }
 
 // ------------------------------------------------------------------ icons (stills while the turning model renders)
