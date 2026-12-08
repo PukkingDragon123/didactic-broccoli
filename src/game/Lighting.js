@@ -94,7 +94,7 @@ export class Lighting {
     // the town's practical lights (lit windows, lanterns, the street lamp and its pools) come on through dusk, before
     // full night (night itself still drives the stars and the skyline)
     const lamps = Math.max(L.night, Math.min(1, Math.max(0, (8 - sun.alt) / 14)));
-    g.garage.town?.applySky?.({ ...L, lamps, sunDir: this.sunDir, moonDir: this.moonDir, sunK: Math.min(1, S.sunI / 2.6), moonK: Math.min(1, L.night * 1.2), twinkle: this.twinkle, power });
+    g.garage.town?.applySky?.({ ...L, lamps, dusk: S.dusk, sunDir: this.sunDir, moonDir: this.moonDir, sunK: Math.min(1, S.sunI / 2.6), moonK: Math.min(1, L.night * 1.2), twinkle: this.twinkle, power });
     // fog, sky behind everything
     const fog = g.scene.fog;
     // (aerial perspective, not a milky haze: clear by day, closing in a little at dusk and night)

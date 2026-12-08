@@ -2105,6 +2105,10 @@ export class Town {
     const night = L.night;
     if (u) {
       u.uZen.value.copy(L.zen); u.uUp.value.copy(L.up); u.uMid.value.copy(L.mid); u.uHor.value.copy(L.hor); u.uGlow.value.copy(L.glow);
+      // golden hour (L.dusk, src/game/Lighting.js): the low sky warms in bands, blue zenith, lavender, peach, an orange
+      // horizon; 0 by day and at night, so neither changes
+      const dk = L.dusk || 0;
+      if (dk > 0) { u.uUp.value.lerp(L.mid, 0.4 * dk); u.uMid.value.lerp(L.hor, 0.55 * dk); u.uHor.value.lerp(L.glow, 0.35 * dk); }
       u.uSun.value.copy(L.sunDir);
       u.uSunCol.value.copy(L.sun).lerp(_c.setRGB(1, 0.86, 0.62), 0.5);
       u.uSunK.value = L.sunK;
