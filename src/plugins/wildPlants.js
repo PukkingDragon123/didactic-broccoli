@@ -212,7 +212,7 @@ export function install(game) {
 
   // ---------------------------------------------------------------- the hand round the stalk
   let gripHooked = false;
-  const _c = new THREE.Vector3(), _ax = new THREE.Vector3();
+  const _c = new THREE.Vector3(), _ax = new THREE.Vector3(), _pn = new THREE.Vector3();
   function hookGrip() {
     const fp = game.fp;
     if (!fp?.gripPose || gripHooked) return;
@@ -226,7 +226,11 @@ export function install(game) {
         fp.frame(obj);
         const m = obj.children?.[0], B = fp.B;
         _c.set(B.min.x + GRIP_U * (B.max.x - B.min.x), m ? m.position.y : 0, m ? m.position.z : 0).multiplyScalar(fp.IS).applyQuaternion(fp.IQ).add(fp.IP);
-        fp.barGrip(Hd, W, _c, fp.idir(1, 0, 0, _ax), [0.9, 0, 0.72, 0.55, 0, 0.12]);
+        // like holding a torch: palm toward your middle, thumb up along the stalk, so the fingers come round the far
+        // side and close over the near side, the stalk hidden in the fist and standing out above and below it
+        const bar = fp.idir(1, 0, 0, _ax);
+        _pn.set(-1, 0, 0.25).addScaledVector(bar, -_pn.dot(bar)).normalize();
+        fp.setGrip(Hd, W, _c, _pn, bar, [0.93, 0, 0.75, 0.55, 0, 0.1], { axis: true, at: fp.FIST });
         return 'stalk';
       }
       return grip(obj, kind, data, pose, Hd, W);

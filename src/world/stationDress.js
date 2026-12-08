@@ -153,18 +153,19 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
   }
 
   // ---------------- the taxi rank: its sign on a pole at the kerb, the second car in the queue
+  let taxi2 = null;
   {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.1, 8), frameMat); pole.name = 'stn_taxi_pole';
     place(pole, 53.95, 1.05, 13.62, 0);
     place(SG.taxiSign({ nightGlow }), 53.95, 2.3, 13.62 - 0.012, PI); place(SG.taxiSign({ nightGlow }), 53.95, 2.3, 13.62 + 0.012, 0);
     obstacle(53.85, 54.05, 13.52, 13.72);
-    parkedCar('taxi_sedan', deep, { x: 60.6, z: 12.42, ry: -PI / 2, plate: { town: '杜王', cls: '500', kana: 'あ', num: '31-07', bg: '#1d5a35', ink: '#f2f0e6', rim: '#0f3a20', hi: '#3a7a52' }, cast: false });
+    taxi2 = parkedCar('taxi_sedan', deep, { x: 60.6, z: 12.42, ry: -PI / 2, plate: { town: '杜王', cls: '500', kana: 'あ', num: '31-07', bg: '#1d5a35', ink: '#f2f0e6', rim: '#0f3a20', hi: '#3a7a52' }, cast: false });
     obstacle(58.3, 62.9, 11.57, 13.27);
   }
   // the bus stop's timetable on its pole, planters along the kerb
   place(SG.busTimetable(), S.busStop.x, 1.32, S.busStop.z + 0.035, 0);
   lp('flower_bed', 39.6, 0, 14.05, 0); obstacle(39.2, 40.0, 13.7, 14.4);
-  for (const x of [45.55, 46.85]) { lp('planter_box', x, 0, 13.85, 0); obstacle(x - 0.47, x + 0.47, 13.63, 14.07); }
+  for (const [x, ry] of [[45.55, 0.3], [46.85, -0.4]]) { lp('flower_bed', x, 0, 13.88, ry); obstacle(x - 0.42, x + 0.42, 13.5, 14.26); } // (hydrangeas in their beds)
   // bikes overflowing the shed onto the square
   {
     const bk = new LpInstances();
@@ -201,5 +202,5 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
   }
   setOwned(!!st.owned);
   const setOpen = (open) => { for (const o of shopGoods) o.visible = !!open; };
-  return { setOwned, setOpen, glass };
+  return { setOwned, setOpen, glass, taxi2 };
 }

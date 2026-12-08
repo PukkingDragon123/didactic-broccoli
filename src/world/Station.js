@@ -65,15 +65,22 @@ function dressBare(root) {
     if (!o.isMesh || o.userData.bareDone) return;
     o.userData.bareDone = true;
     const mats = [].concat(o.material);
-    const bare = (m) => m && !m.map && !m.transparent && m.isMeshStandardMaterial && !m.onBeforeCompile?.toString().includes('diffuseColor');
-    if (!mats.some(bare) || mats.some((m) => m?.map)) return; // (a mesh that already has painted parts keeps its UVs)
+    const flat = (m) => { // (a small part whose UVs all sit on one texel: its map reads as one flat colour)
+      const w = m?.map?.image?.width, uv = o.geometry.attributes.uv;
+      if (!w || !uv) return false;
+      let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+      for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); }
+      return Math.max(b - a, d - c) * w < 3;
+    };
+    const bare = (m) => m && ((!m.map && !m.transparent && m.isMeshStandardMaterial && !m.onBeforeCompile?.toString().includes('diffuseColor')) || flat(m));
+    if (!mats.some(bare) || mats.some((m) => m?.map && !flat(m))) return; // (a mesh that already has painted parts keeps its UVs)
     const sc = new THREE.Vector3(); o.getWorldScale(sc);
     o.geometry = o.geometry.clone();
     if (!metreUVs(o.geometry, () => true, sc)) return;
     const out = mats.map((m) => {
       if (!bare(m)) return m;
       if (!BARE.has(m)) {
-        const c = m.color.clone(), l = c.getHSL({}).l;
+        const c = m.map ? new THREE.Color(0xb8b6b0) : m.color.clone(), l = c.getHSL({}).l; // (a flat-mapped bit: worn light metal)
         if (l < 0.12) c.setHSL(c.getHSL({}).h, c.getHSL({}).s, 0.12); // (pure black: a dark rubber / plastic, still textured)
         const d = m.clone(); d.map = hdMap('sf_detail_metal'); d.color = c; d.name = (m.name || 'bare') + '_hd';
         BARE.set(m, d);
@@ -389,7 +396,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
     deep.visible = x > 22;
     if ((lt -= dt) <= 0) {
       lt = 0.5;
-      if (deep.visible && bareT < 20) { bareN += dressBare(taxi); if (bareN) bareT++; } // (the lazy taxi: dress it as it fills in)
+      if (deep.visible && bareT < 20) { bareN += dressBare(taxi) + dressBare(dress.taxi2); if (bareN) bareT++; } // (the lazy taxis: dress them as they fill in)
       const night = t._lastSky?.night ?? 0;
       const on = night > 0.3 ? Math.min(1, (night - 0.3) / 0.25) : 0;
       for (const L of lamps) L.intensity = 3.6 * on;

@@ -98,7 +98,8 @@ export class Lighting {
     // fog, sky behind everything
     const fog = g.scene.fog;
     // (aerial perspective, not a milky haze: clear by day, closing in a little at dusk and night)
-    if (fog) { fog.color.copy(L.fog); fog.near = 32 - 10 * L.night; fog.far = 175 - 55 * L.night; }
+    // (at dusk a warm evening haze down the lane, the colour of the horizon)
+    if (fog) { fog.color.copy(L.fog).lerp(L.hor, 0.45 * S.dusk); fog.near = 32 - 10 * L.night - 6 * S.dusk; fog.far = 175 - 55 * L.night - 45 * S.dusk; }
     if (g.scene.background?.isColor) g.scene.background.copy(L.fog);
     // god rays from the sun only, in its colour
     const r = g.renderer;
@@ -106,7 +107,11 @@ export class Lighting {
       r.outline.uniforms.uShaftCol.value.copy(L.sun).lerp(_c.setRGB(1, 0.72, 0.42), 0.5);
       this.shaftBase = 0.4 * Math.min(1, S.sunI / 2.6) * (S.sunI >= S.moonI * 4 ? 1 : 0); // (faded per frame in update; light, so they never haze the frame)
     }
-    if (r.grade) r.grade.uniforms.uWarm.value = L.warm + 0.012 * S.dusk;
+    if (r.grade) {
+      r.grade.uniforms.uWarm.value = L.warm + 0.012 * S.dusk;
+      // golden hour: the picture's white balance warms (daylight-balanced, as a camera would see it); neutral by day and night
+      r.grade.uniforms.uWB.value.setRGB(1 + 0.12 * S.dusk, 1 + 0.03 * S.dusk, 1 - 0.12 * S.dusk);
+    }
     // the sky's light for the environment (a time skip re-renders it at once)
     try {
       this.skyEnv ||= new SkyEnv(r.renderer);
@@ -169,7 +174,7 @@ export class Lighting {
     if (look) {
       L.hemi.color.copy(look.hs); L.hemi.groundColor.copy(look.hg);
       // (at dusk the fill takes on the low sun's glow: warm light off the sky round the horizon and the lit facades)
-      if (dk > 0) { L.hemi.color.lerp(look.glow, 0.35 * dk); L.hemi.groundColor.lerp(look.glow, 0.25 * dk); }
+      if (dk > 0) { L.hemi.color.lerp(look.glow, 0.5 * dk); L.hemi.groundColor.lerp(look.glow, 0.35 * dk); }
     }
     // the sky's fill light (the cartoon look leans on it: the shade side of everything stays light); the garage's own
     // light switch only takes a little of it away

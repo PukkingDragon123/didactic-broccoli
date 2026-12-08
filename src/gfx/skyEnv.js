@@ -31,6 +31,7 @@ const SkyShader = {
       col = mix(col, uUp, smoothstep(0.12, 0.4, h));
       col = mix(col, uZen, smoothstep(0.35, 0.95, h));
       col = mix(col, uHor, uDusk * 0.3 * (1.0 - smoothstep(0.1, 0.7, h)));
+      col = mix(col, uGlow * 0.8, uDusk * 0.12);
       float hl = max(length(d.xz), 1e-4);
       float sunK = max(0.0, dot(d.xz / hl, normalize(uSun.xz + vec2(1e-5))));
       col = mix(col, uGlow, pow(sunK, 4.0) * (1.0 - smoothstep(0.0, 0.3, h)) * 0.9);

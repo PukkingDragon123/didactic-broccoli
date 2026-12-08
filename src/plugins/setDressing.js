@@ -126,7 +126,7 @@ const OUTSIDE = [
   // (round 2: two more dumped televisions, more drums, cement bags by the gate, a rusty bike against the
   // fence, cans and a rubbish heap)
   ['dc_tv2', 21.95, 0.01, -23.3, 0.7, P_],
-  ['dcx_tv', 20.6, 0.01, -23.6, -0.4, P_],
+  ['dc_tv2', 20.6, 0.01, -23.6, -0.4, P_],
   ['dc_barrel', 25.55, 0.01, -24.7, 0.2, P_],
   ['dc_cement_bag', 20.55, 0.01, -21.25, 0.15, P_],
   ['dc_cement_bag', 20.57, 0.19, -21.27, 0.3, P_],
@@ -160,23 +160,18 @@ const OUTSIDE = [
   ['dcx_planter', 15.1, 0, -18.12, 0, { ...PB, rack: true }],
   ['dcx_planter', 16.05, 0, -18.12, 0, { ...PB, rack: true }],
   ['dcx_planter', 17.0, 0, -18.12, 0, { ...PB, rack: true }],
-  // (tomatoes and herbs in them: the box's floor is 6 cm up)
-  ...[12.2, 15.1, 16.05, 17.0].flatMap((x, i) => [['dcx_tomato', x - 0.21, 0.06, -18.12, i * 0.9, P_], [i % 2 ? 'dcx_tomato' : 'dcx_tomato2', x + 0.22, 0.06, -18.12, 1.3 + i, { ...P_, scale: i % 2 ? 1 : 0.85 }]]),
+  // (tomato plants in them: the box's floor is 6 cm up)
+  ...[12.2, 15.1, 16.05, 17.0].flatMap((x, i) => [['dcx_tomato', x - 0.21, 0.06, -18.12, i * 0.9, P_], ['dcx_tomato', x + 0.22, 0.06, -18.12, 1.3 + i, { ...P_, scale: i % 2 ? 1 : 0.85 }]]),
   ['dcx_laundry_pole', 16.5, 0.17, -20.95, 0, { ...P_, scale: 0.85 }],
   ['dcx_shirt', 16.0, 1.04, -20.95, 0, { ...P_, scale: 0.85, hang: true }],
-  ['dcx_tee', 16.5, 1.12, -20.95, 0.05, { ...P_, scale: 0.85, hang: true }],
+  ['dcx_shirt', 16.5, 1.04, -20.95, 0.05, { ...P_, scale: 0.85, hang: true }],
   ['dcx_shirt', 17.0, 1.04, -20.95, -0.05, { ...P_, scale: 0.85, hang: true }],
-  // ---- round 2b. The vacant lot: an army-surplus crate and a gas bottle by the railway wall, a rusty wheel rim by the
-  // tyres, another cement bag, oil cans by the chair
+  // ---- round 2b. The vacant lot: an army-surplus crate and a gas bottle by the railway wall, another cement bag, a can
+  // by the chair
   ['dc_mil_crate', 24.9, 0.01, -23.6, H + 0.08, P_],
   ['dc_propane', 25.6, 0.01, -23.55, 0.5, P_],
-  ['dc_rim', 22.0, 0.01, -25.0, 0.35, P_],
   ['dc_cement_bag', 21.3, 0.01, -21.2, 1.4, P_],
-  ['dc_gallon', 22.6, 0.01, -21.15, 0.3, P_],
-  ['dc_gallon', 22.78, 0.01, -21.32, -0.5, P_],
-  // the back street: seed trays on the styrofoam boxes along the villa's wall
-  ['dc_seed_tray', 14.95, 0.612, -19.72, 0.1, P_],
-  ['dc_seed_tray', 15.42, 0.612, -19.72, -0.05, P_],
+  ['dc_can', 22.6, 0.01, -21.15, 0.3, P_],
   // the west lane end: rubbish bags out on the south side
   ['dcx_trash_bag', -20.65, 0, 5.62, 0.3],
   ['dcx_trash_bag_b', -20.05, 0, 5.6, -0.4],
@@ -184,7 +179,7 @@ const OUTSIDE = [
   ['dcx_trash_bag', 19.75, 0, 5.62, 0.2],
   ['dcx_trash_bag_b', 20.35, 0, 5.6, 0.6],
   ['dc_planter2', 18.6, 0, 5.6, 0, { block: true, rack: true }],
-  ['dcx_tomato', 18.18, 0.06, 5.6, 0, { scale: 0.85 }], ['dcx_tomato2', 18.6, 0.06, 5.6, 0, { scale: 0.85 }], ['dcx_tomato', 19.02, 0.06, 5.6, 0, { scale: 0.85 }],
+  ['dcx_tomato', 18.18, 0.06, 5.6, 0, { scale: 0.85 }], ['dcx_tomato', 18.6, 0.06, 5.6, 1.6, { scale: 0.8 }], ['dcx_tomato', 19.02, 0.06, 5.6, 0, { scale: 0.85 }],
 ];
 
 // ------------------------------------------------------------------ prints on the walls
@@ -237,7 +232,7 @@ const LEVELS = {
   shelf_steel: [0.13, 0.64, 1.15, 1.65, 2.13], shelf_steel2: [0.13, 0.64, 1.15, 1.65, 2.13], rack_worn: [0.43, 0.92, 1.41, 1.9],
   mk_shelf: [0.06, 0.46, 0.84, 1.22, 1.6, 2.0], dc_shelf01: [0.14, 0.38, 0.66, 0.94, 1.22, 1.51, 1.79],
 };
-const STOCK = [['box_cardboard', 0.62], ['toy_box2', 0.78], ['mk_snack_carton', 0.68], ['room_boxes', 0.5], ['crate_plastic', 0.85], ['box_cardboard', 0.5], ['toy_box2', 0.62]];
+const STOCK = [['mk_snack_carton', 0.68], ['toy_box2', 0.78], ['mk_snack_carton', 0.55], ['toy_box2', 0.62], ['mk_snack_carton', 0.62]];
 function stocked(id, x, z, ry, seed = 0, o = {}) {
   const [W, , D] = LP_WORLD[id]?.size || [1, 2, 0.5], lv = LEVELS[id] || [], c = Math.cos(ry), sn = Math.sin(ry);
   const out = [[id, x, 0, z, ry, { block: true, rack: true, ...o }]];
@@ -287,8 +282,7 @@ const INSIDE = {
       ['kamidana_own', -2.85, 2.0, 0.4, H],
       ['dc_clock_tel', 2.95, 2.0, 0.45, -H],
       ['umbrella_stand', 0.95, 0, 2.2, 0.3, B_],
-      ['room_trash', -2.0, 0, 2.25, 0, B_],
-      ['rice_bowl2', 2.6, 0.86, -2.28, 0.2], ['rice_bowl2', 2.6, 0.94, -2.28, 0.6], ['bowl_empty', 2.6, 1.02, -2.28, 0],
+      ['rice_bowl2', 2.6, 0.86, -2.28, 0.2], ['rice_bowl2', 2.6, 0.94, -2.28, 0.6], ['rice_bowl2', 2.6, 1.02, -2.28, -0.3],
       ['pots_pans', -0.05, 1.98, -2.36, 0, { s: 0.55 }],
     ],
     prints: [
@@ -313,20 +307,18 @@ const INSIDE = {
       ['dc_frame_painting', -1.55, 1.45, -2.875, 0], // (the painted wall strips stand 1 cm off the wall: z -2.89)
       ['radio_old', 1.15, 0.881, 2.55, H + 0.2],
       // (round 2, the six yellow slots and the walk in front of them kept clear) a change machine between the shelf and
-      // the counter, stock boxes by the back door, a bin in the back corner, a wet-floor sign by the shutter, a ceiling
-      // fan, the AC over the shelf, a long shelf of stock over the left-wall slots, conduit round the walls, a camera
+      // the counter, stock boxes by the back door, a wet-floor sign by the counter, a ceiling fan, the AC over the shelf,
+      // a long shelf of stock over the left-wall slots and more on top of the old shelf unit, conduit round the walls
       ['coinchanger', 2.2, 0, 1.8, -H, B_],
       ['room_boxes', 2.15, 0, -1.5, -H + 0.1, B_],
-      ['trash_basket', -1.4, 0, -2.6, 0, B_],
       ['dc_wet_sign', 1.05, 0, 1.9, 0.3],
       ['dc_ceiling_fan', 0.55, 2.184, 0.05, 0, { hang: true }],
       ['room_ac', 2.33, 2.25, 0.1, -H],
       ['shelf_long', -2.3, 2.05, 0.0, H, { s: 0.9 }],
-      ['box_cardboard', -2.3, 2.185, -0.6, H, { s: 0.5 }], ['toy_box2', -2.3, 2.185, -0.15, H], ['mk_snack_carton', -2.3, 2.185, 0.35, H, { s: 0.6 }], ['box_cardboard', -2.3, 2.185, 0.75, H + 0.1, { s: 0.45 }],
+      ['toy_box2', -2.3, 2.185, -0.6, H + 0.1, { s: 0.8 }], ['toy_box2', -2.3, 2.185, -0.15, H], ['mk_snack_carton', -2.3, 2.185, 0.35, H, { s: 0.6 }], ['mk_snack_carton', -2.3, 2.185, 0.75, H + 0.1, { s: 0.5 }],
       ...[-1.6, -0.6, 0.4].map((x) => ['gk_conduit', x, 2.55, -2.86, 0]),
       ...[-2.0, -1.0, 0.0, 1.0].map((z) => ['gk_conduit', -2.415, 2.55, z, H]),
-      ['dc_cctv', 2.21, 2.45, 2.55, PI + 0.6],
-      ['box_cardboard', 2.27, 2.04, -0.95, -H + 0.08, { s: 0.5 }], ['toy_box2', 2.27, 2.04, -0.6, -H - 0.1, { s: 0.6 }], ['box_cardboard', 2.27, 2.04, 0.95, -H - 0.05, { s: 0.45 }],
+      ['mk_snack_carton', 2.27, 2.04, -0.95, -H + 0.08, { s: 0.5 }], ['toy_box2', 2.27, 2.04, -0.6, -H - 0.1, { s: 0.6 }], ['mk_snack_carton', 2.27, 2.04, 0.95, -H - 0.05, { s: 0.45 }],
     ],
     prints: [
       ['promo', 'promo:reopen', 0.36, -0.15, 1.5, -2.876, 0, 0.01], ['promo', 'promo:secret', 0.3, 1.0, 1.25, -2.876, 0, -0.02],
@@ -345,14 +337,14 @@ const mallFloor = (n) => {
   const plant = (x, z, ry) => ['plant_pot1', x, 0, z, ry, { h: 1.05, block: true }];
   const items = [
     plant(-12.45, -5.75, 2.6),
-    ['trash_basket', -12.62, 0, -6.95, 0, B_],
+    ['trash_jp', -12.55, 0, -6.95, 0, B_],
   ];
   if (n === 1) {
     items.push(
       ['bench_station', -7.0, 0, 8.42, PI, B_], plant(-8.42, 8.55, 0.8), plant(-5.58, 8.55, -0.6),
-      ['trash_basket', -4.55, 0, 8.62, 0, B_], ['ashtray_stand', -9.15, 0, 8.66, 0.4, B_],
+      ['trash_jp', -4.55, 0, 8.62, PI, B_], ['ashtray_stand', -9.15, 0, 8.66, 0.4, B_],
       ['plant_monstera', 10.65, 0, 8.4, -0.5, { s: 0.9, block: true }], ['plant_monstera', 4.05, 0, 8.42, 0.7, { s: 0.85, block: true }],
-      ['trash_basket', 6.5, 0, 5.05, 0, B_], ['ashtray_stand', 6.92, 0, 5.05, -0.3, B_],
+      ['trash_jp', 6.5, 0, 5.05, 0, B_], ['ashtray_stand', 6.92, 0, 5.05, -0.3, B_],
     );
   } else {
     items.push(plant(-8.62, 8.5, 0.5), plant(-5.38, 8.5, 2.2), plant(5.38, 8.5, -1.1), plant(8.62, 8.5, 1.4));
@@ -360,24 +352,21 @@ const mallFloor = (n) => {
   // (round 2) more route machines: a back-to-back island west of the promenade (clear of the lift doors) and one east
   // (clear of the east-wall spots), a third mid-left on 1F and 4F (where no escalator lands), capsule return bins at
   // their ends; a change machine by the east island; the staff counter at the front right (1F: behind the info counter)
-  // with its stool, till, two stock shelves full of boxes, stock boxes and a hand truck; seats, an ice-cream freezer, a fan
+  // with its stool, till, a stock shelf full of boxes, stock boxes and a hand truck; seats, an ice-cream freezer
   // and a sweets rack against the front wall upstairs, change machines by the 1F doors, gumball machines in the front
-  // corner; a wet-floor sign, air conditioners over the back wall's machines, conduit, cameras
-  const ROUTE = ['route_red', 'route_blue', 'route_yellow', 'route_pink', 'route_green', 'route_black'];
+  // corner; air conditioners over the back wall's machines
+  const ROUTE = ['route_red', 'route_blue', 'route_yellow', 'route_red', 'route_blue', 'route_yellow'];
   const island = (cx, cz, k, c0) => Array.from({ length: k }, (_, i) => cx + (i - (k - 1) / 2) * 0.9).flatMap((x, i) => [
     [ROUTE[(c0 + i) % 6], x, 0, cz - 0.245, PI, B_], [ROUTE[(c0 + i + 3) % 6], x, 0, cz + 0.245, 0, B_]]);
   items.push(
     ...island(-7.4, 0, 3, n), ['capsulereturn', -8.94, 0, 0, H, B_],
     ...island(8.55, -0.9, 3, n + 2), ['capsulereturn', 10.12, 0, -0.9, -H, B_],
     ['coinchanger', 6.95, 0, -0.9, -H, B_],
-    ['dc_wet_sign', 2.4, 0, 6.2, 0.4],
     ...[-3, 6.6, 9.6].map((x) => ['room_ac', x, 2.6, -8.88, 0]),
-    ...[-12, -11, -10].map((x) => ['gk_conduit', x, 3.3, -8.97, 0]), ...[-4, -3, -2, -1, 0, 1, 2].map((x) => ['gk_conduit', x, 3.3, -8.97, 0]),
-    ['dc_cctv', -12.6, 3.2, 8.6, PI * 0.75], ['dc_cctv', 12.6, 3.2, -8.6, -PI * 0.25],
   );
   if (n === 1 || n === 4) items.push(...island(-4.1, -1.6, 3, n + 4), ['capsulereturn', -2.48, 0, -1.6, -H, B_]);
   const sx = n === 1 ? 7.5 : 10.3;
-  items.push(['stool_retro', sx, 0, 7.85, 0.2, B_], ...stocked('mk_shelf', sx, 8.72, PI, n + 3), ...stocked('shelf_steel2', n === 1 ? 11.45 : 9.25, 8.7, PI, n));
+  items.push(['stool_retro', sx, 0, 7.85, 0.2, B_], ...stocked('mk_shelf', sx, 8.72, PI, n + 3));
   // gumball machines and a capsule bin in the front-left corner
   items.push(...[-12.1, -11.65, -11.2].map((x, i) => ['gumball_own', x, 0, 8.62, PI + (i - 1) * 0.12, B_]), ['capsulereturn', -10.7, 0, 8.66, PI, B_]);
   if (n === 1) {
@@ -387,8 +376,8 @@ const mallFloor = (n) => {
   } else {
     items.push(['showcase', 10.3, 0, 7.15, PI, B_], ['cash_register', 10.65, 0.96, 7.15, PI, { s: 0.55 }],
       ['room_boxes', 11.55, 0, 8.65, -0.1, B_],
-      ['bench_station', -1.0, 0, 8.6, PI, B_], ['bench_station', 1.0, 0, 8.6, PI, B_], ['trash_basket', 0, 0, 8.65, 0, B_],
-      ['mk_ice_freezer', -3.3, 0, 8.55, PI, B_], ['fan_floor', -4.5, 0, 8.6, PI + 0.4, B_],
+      ['bench_station', -1.0, 0, 8.6, PI, B_], ['bench_station', 1.0, 0, 8.6, PI, B_], ['trash_jp', 0, 0, 8.65, PI, B_],
+      ['mk_ice_freezer', -3.3, 0, 8.55, PI, B_],
       ['dagashirack', 3.0, 0, 8.7, PI, B_], ['gumball_own', 4.1, 0, 8.65, PI + 0.1, B_], ['gumball_own', 4.55, 0, 8.65, PI - 0.15, B_]);
   }
   // the escalators (bottom landings and their run-up, wells and top landings), the lift doors, the 1F entrance, the

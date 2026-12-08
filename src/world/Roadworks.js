@@ -392,7 +392,7 @@ export function buildRoadworks(game, station) {
   lp('rw_wheelbarrow', 37.75, 0, 4.55, { ry: 0.35 }, siteDeep);
   lp('toolbox', 43.05, 0, 2.7, { ry: 0.2 }, siteDeep);
   lp('jerrycan_metal', 43.75, 0, 0.75, { ry: 0.1 }, siteDeep);
-  for (const [x, z, rz] of [[42.482, 2.25, 0.22], [42.482, 2.6, 0.18]]) { const s = lp('rw_shovel', x, 0, z, {}, siteDeep); s.rotation.set(-rz, PI / 2, 0, 'YXZ'); } // leaning on the hut
+  for (const [x, y, z, rz] of [[42.482, -0.042, 2.25, 0.22], [42.482, 0, 2.6, 0.18]]) { const s = lp('rw_shovel', x, y, z, {}, siteDeep); s.rotation.set(-rz, PI / 2, 0, 'YXZ'); } // leaning on the hut
   // inside the hut (floor 0.321; walls x 38.73..42.12, z 0.55..2.77): the desk with its phone under the calendar, the
   // folding chair, the kettle and mugs on a shelf, the fan, helmets on the coat rail's hooks, the schedule on the wall;
   // the company's board over the door outside
