@@ -33,6 +33,7 @@ const [W, H] = flag('size', '960x540').split('x').map(Number);
 const VIEWS = {
   lane_day: 'dbg.time(11); dbg.view(3, 9.6, Math.PI / 2, 0.02);',
   lane_night: 'dbg.time(21.5); dbg.view(3, 9.6, Math.PI / 2, 0.02);',
+  station_day: 'dbg.roadworks.open(); dbg.time(11); dbg.station.go("gate"); dbg.step(2);', // the forecourt past the east underpass
   garage: `dbg.time(14); game.gachaDebug.setup(); dbg.view(0.6, 3.4, 0.35, -0.12);
     const P = game.pedestrians; P.open = true;
     for (let i = 0; i < 3; i++) { P.spawn(); const p = P.list[P.list.length - 1]; p.h.root.position.set(-0.6 + i * 0.7, 0, 6.2); p.path = []; P.routeIn(p, game.machines[i]); }

@@ -451,10 +451,10 @@ function makeFolk(game, parent, S, st) {
     lady = new Npc(game, parent, { id: 'stn_kiosk_lady', name: 'Kiosk lady', look: 'grandma', seed: 29, base: '_clasp' });
     lady.place(V(46.2, 16.2), Math.PI);
     lady.noBase = false;
-    LOOKS.slice(0, 4).forEach(([look, seed], i) => {
+    LOOKS.forEach(([look, seed], i) => {
       const n = new Npc(game, parent, { id: 'stn_walker' + i, name: '', look, seed: seed + 40, speed: rnd(1.0, 1.25) });
       n.setPresent(false);
-      n.walkerT = 2 + i * 5;
+      n.walkerT = 1 + i * 2.6;
       list.push(n);
     });
   };

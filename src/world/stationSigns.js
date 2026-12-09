@@ -231,6 +231,17 @@ export function kioskSign(o = {}) {
   }, { glow: [0.05, 0.85], name: 'stn_kiosk', ...o });
 }
 
+/** The tin plates on the kiosk's ice-cream chest freezer: ICE CREAM / アイスクリーム (long side), アイス (end). */
+export function freezerLabel(small = false, o = {}) {
+  const [w, h] = small ? [0.6, 0.2] : [0.9, 0.26];
+  return signPlane(w, h, 256, (g, W, H) => {
+    board(g, W, H, { bg: '#2462a8', rim: '#0c2240', lip: '#5a92d0', seed: small ? 73 : 71, wear: 0.6, bolts: false });
+    if (small) { txt(g, 'アイス', W / 2, 9, { s: 2, col: '#fff8ec', sh: '#0c2a52', align: 'center' }); return; }
+    txt(g, 'ICE CREAM', W / 2, 6, { s: 2, col: '#fff8ec', sh: '#0c2a52', align: 'center' });
+    txt(g, 'アイスクリーム', W / 2, H - 24, { s: 1, col: '#ffe08a', align: 'center' });
+  }, { name: 'stn_freezer_label', rough: 0.5, ...o });
+}
+
 /** The kissa across the end of the road (facing -x: the quad is turned by the caller). */
 export function kissaSign(o = {}) {
   return signPlane(11.0, 0.66, 96, (g, W, H) => {

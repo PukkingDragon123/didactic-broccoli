@@ -410,6 +410,21 @@ export function buildRoadworks(game, station) {
     const cal = SG.wallCalendar(); cal.position.set(41.3, 1.66, 0.5575); siteDeep.add(cal);
     const sch = SG.scheduleBoard(); sch.position.set(38.7395, 1.66, 1.62); sch.rotation.y = PI / 2; siteDeep.add(sch);
     const nb = SG.hutBoard(); nb.position.set(40.424, 2.354, 2.842); siteDeep.add(nb);
+    // the lining seen close: HD plywood sheets on the back and side walls, Shōwa vinyl tiles on the floor (256 px/m,
+    // UVs in metres), 2 mm proud of the model's own baked lining
+    const X0 = 38.734, X1 = 42.115, Z0 = 0.553, Z1 = 2.768, TOP = 2.539;
+    const lining = (key, w, h, x, y, z, ry, rx = 0, rough = 0.82) => {
+      const geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w + x + z, uv.getY(i) * h + y);
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: hdMap(key), roughness: rough, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      m.name = 'rw_hut_lining'; m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); m.receiveShadow = true;
+      siteDeep.add(m);
+    };
+    const wh = TOP - F, ym = (F + TOP) / 2;
+    lining('sf_plywood', X1 - X0, wh, (X0 + X1) / 2, ym, Z0 + 0.002, 0);
+    lining('sf_plywood', Z1 - Z0, wh, X0 + 0.002, ym, (Z0 + Z1) / 2, PI / 2);
+    lining('sf_plywood', Z1 - Z0, wh, X1 - 0.002, ym, (Z0 + Z1) / 2, -PI / 2);
+    lining('pTile', X1 - X0, Z1 - Z0, (X0 + X1) / 2, F + 0.0015, (Z0 + Z1) / 2, 0, -PI / 2, 0.6);
   }
 
   // the crew's hand props (placed in the world every frame from their hands)

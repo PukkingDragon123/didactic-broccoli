@@ -134,6 +134,7 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
     const goods = new THREE.Mesh(mergeGeometries(parts), mat);
     goods.name = 'stn_kiosk_goods'; goods.userData.noRim = true; add(goods); shopGoods.push(goods);
     lp('mk_ice_freezer', 44.32, 0, 16.0, PI / 2);
+    place(SG.freezerLabel(), 43.925, 0.56, 16.0, -PI / 2); place(SG.freezerLabel(true), 44.32, 0.56, 15.411, PI); // (its tin plates)
     obstacle(43.9, 44.75, 15.4, 16.6);
     shopGoods.push(lp('drink_cans_own', 46.95, 1.0, 15.38, PI));
     const sc = t.single('scooter', 48.35, 0, 15.95, 0.06, {}, deep); if (sc) obstacle(47.95, 48.75, 15.0, 16.9);
@@ -164,8 +165,11 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
   }
   // the bus stop's timetable on its pole, planters along the kerb
   place(SG.busTimetable(), S.busStop.x, 1.32, S.busStop.z + 0.035, 0);
-  lp('flower_bed', 39.6, 0, 14.05, 0); obstacle(39.2, 40.0, 13.7, 14.4);
-  for (const [x, ry] of [[45.55, 0.3], [46.85, -0.4]]) { lp('flower_bed', x, 0, 13.88, ry); obstacle(x - 0.42, x + 0.42, 13.5, 14.26); } // (hydrangeas in their beds)
+  // hydrangeas in wooden planter boxes along the kerb (squeezed in, standing on the box's floor)
+  for (const x of [39.6, 45.55, 46.85]) {
+    lp('planter_box', x, 0, 13.88, 0); lp('flower_bed', x, 0.064, 13.88, x > 46 ? PI : 0, { size: [0.84, 0.72, 0.36], fit: 'stretch' });
+    obstacle(x - 0.47, x + 0.47, 13.66, 14.1);
+  }
   // bikes overflowing the shed onto the square
   {
     const bk = new LpInstances();
