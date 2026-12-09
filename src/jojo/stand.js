@@ -21,7 +21,9 @@ import { audio } from '../core/audio.js';
 import { ensureState } from '../game/stateExt.js';
 import { drawGgd, ggdWidth } from '../gfx/ggd.js';
 
-const VM_Y = -1.75; // the first-person arms' root under the camera (the shoulders sit at 1.63 m: 12 cm under your eye)
+// the first-person fists: two copies of the Stand's right arm (the left one mirrored), at 0.7 scale, shoulders low and
+// out beside you, so the punches come in from the lower corners and land a third of the way in (tools: scratchpad vmsim)
+const VM = { y: -1.48, z: -0.14, sc: 0.7, x: 0.24, spread: 0.3 };
 const MM = 0.01; // the Stand is modelled 210 mm tall: 2.1 m in the world
 const GIANT = 1.2; // the trap's height (m)
 const TRAP_TIME = 8;
@@ -262,20 +264,24 @@ export class StandSys {
     W.root.name = 'jj-stand';
     g.scene.add(W.root);
     W.play('idle');
-    // in first person: only its arms, swinging in at the screen edges when it throws (the viewmodel pass draws them
-    // over the scene, like your own hands)
-    const V = this.vm = rigOf(a);
-    V.root.scale.setScalar(MM);
-    ditherStand(V.root, this.U);
-    V.root.traverse((o) => { if (o.isMesh) { o.visible = /^(upper|fore|flap)_/.test(o.name); o.castShadow = false; o.receiveShadow = false; } });
-    // shoulders just under your eye and behind it: the barrage's punches land in from both sides toward the middle,
-    // the overhand throw sweeps through the right of the screen as it lets go
-    V.root.position.set(0, VM_Y, 0.15);
-    V.root.rotation.y = Math.PI;
-    V.root.visible = false;
-    g.camera.add(V.root);
-    g.renderer?.vmRoots?.add(V.root);
-    V.play('idle');
+    // in first person: only its arms, punching in from the lower corners when it throws (the viewmodel pass draws them
+    // over the scene, like your own hands); their own fade, solid when in, a quick dither out after
+    this.UV = { fade: { value: 0 }, edge: { value: 0 }, time: this.U.time };
+    this.vms = [1, -1].map((sx) => {
+      const V = rigOf(a);
+      V.root.scale.set(sx * MM * VM.sc, MM * VM.sc, MM * VM.sc);
+      ditherStand(V.root, this.UV);
+      V.root.traverse((o) => { if (o.isMesh) { o.visible = /^(upper|fore|flap)_r/.test(o.name); o.castShadow = false; o.receiveShadow = false; } });
+      V.root.position.set(sx * VM.x, VM.y, VM.z);
+      V.root.rotation.y = Math.PI - sx * VM.spread;
+      V.root.visible = false;
+      V.sx = sx;
+      g.camera.add(V.root);
+      g.renderer?.vmRoots?.add(V.root);
+      V.play('idle');
+      return V;
+    });
+    this.vm = this.vms[0];
   }
 
   get held() { return !!this.game.held?.holding('jj_stand'); }
@@ -316,7 +322,8 @@ export class StandSys {
     try { audio.play('whoosh', { vol: 0.35, dur: 0.12 }); } catch { /* */ }
     // its arm swings in at the edge of the screen
     this.vmT = 0.55;
-    if (!this.rushing && this.vm) this.vm.play('throw', { loop: false, fade: 0.05 });
+    const V = this.vms?.find((v) => v.sx === side);
+    if (!this.rushing && V) { V.play('throw', { loop: false, fade: 0.05 }); V.thrown = true; }
     return shot;
   }
 
@@ -423,7 +430,8 @@ export class StandSys {
     const g = this.game;
     if (!this.rushing) {
       this.rushing = true; this.side = 1;
-      this.vm?.play('barrage', { fade: 0.08, speed: 1.4 });
+      // the two fists out of step: one lands while the other draws back
+      for (const V of this.vms || []) { const b = V.play('barrage', { fade: 0.08, speed: 1.4 }); if (b && V.sx < 0) b.time = b.getClip().duration / 2; }
       (this.rush ||= new Rush()).spawn('GACHA GACHA GACHA!', true);
       try { g.jojo?.kana.spawn({ kind: 'do', screen: [0.86, 0.32], n: 3, dur: 2.2, side: 1 }); } catch { /* */ }
     }
@@ -435,7 +443,7 @@ export class StandSys {
   endRush() {
     this.rushing = false;
     this.heat = 0;
-    this.vm?.play('idle', { fade: 0.2 });
+    for (const V of this.vms || []) V.play('idle', { fade: 0.2 });
   }
 
   update(dt) {
@@ -488,13 +496,19 @@ export class StandSys {
       W.update(dt);
     }
     // the first-person arms: in while it throws
-    const V = this.vm;
-    if (V) {
+    if (this.vms) {
       if (this.vmT > 0) this.vmT -= dt;
-      const show = this.fade > 0.3 && (this.vmT > 0 || this.rushing) && !scene;
-      V.root.visible = show;
-      if (show) { V.update(dt); V.root.position.y = VM_Y + Math.sin(this.U.time.value * 30) * (this.rushing ? 0.01 : 0); }
-      if (!this.rushing && V.cur === 'throw' && V.left() <= 0) V.play('idle', { fade: 0.15 });
+      const want = this.fade > 0.3 && (this.vmT > 0 || this.rushing) && !scene;
+      const F = this.UV.fade;
+      F.value = want ? Math.min(1, F.value + dt / 0.06) : Math.max(0, F.value - dt / 0.22);
+      for (const V of this.vms) {
+        // a fist only while it's busy: the thrower's side for a throw, both for the barrage
+        const on = F.value > 0.01 && (this.rushing || V.thrown);
+        V.root.visible = on;
+        if (on) { V.update(dt); V.root.position.y = VM.y + Math.sin(this.U.time.value * 30) * (this.rushing ? 0.008 : 0); }
+        if (!this.rushing && V.cur === 'throw' && V.left() <= 0) { V.play('idle', { fade: 0.15 }); V.thrown = false; }
+        if (F.value <= 0.01) V.thrown = false;
+      }
     }
     // the item itself stays out of your hand (your hands are free; the Stand does the work)
     const it = g.held?.item;

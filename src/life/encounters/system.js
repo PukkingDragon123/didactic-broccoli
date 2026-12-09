@@ -369,6 +369,8 @@ export class Stage {
     // things that end an encounter early (a chat with one of them keeps it going)
     const g = this.game;
     const why = g.places?.where ? 'went inside' : g.cutscene?.active ? 'cutscene' : g.pc?.active ? 'pc' : g.dressing?.isOpen ? 'salon' : this.t > (this.def.timeout || 240) ? 'timeout' : null;
+    // (a stage can hold on through a cutscene: someone shut in a giant capsule stays shut in; src/jojo/enemies.js)
+    if (why === 'cutscene' && this.holdCutscene?.()) return;
     if (why && !(g.talk?.active && this.people.some((P) => g.talk.with === P.p))) this.abort(why);
   }
   abort(why) {

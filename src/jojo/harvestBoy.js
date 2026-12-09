@@ -1,5 +1,5 @@
 // Ken-chan and his Harvest (an homage to a certain manga's coin-collecting swarm; the boy, his lines and his look are
-// our own, only the swarm's name is borrowed). Ken'ichi Ōba, 14, from the lane: a big, cheerful lad in an open gakuran
+// our own, only the swarm's name is borrowed). Ken'ichi Ōba, 14, from the lane: a big, heavyset, cheerful lad in a striped tee
 // who hangs about the north pavement after school with a swarm of 4 cm gold critters scurrying round his feet and up the
 // wall behind him (src/jojo/swarm.js; the critter: art/blender/jojo/harvest.py).
 // Quest "Lost Harvest": five of them wandered off with a coin each: under the vending machine, up on the capsule machine,
@@ -74,7 +74,7 @@ PROPS.jj_lotto = {
 
 // ------------------------------------------------------------------ the boy
 const KEN = {
-  id: 'jj_ken', name: 'Ken-chan', role: 'Middle-schooler (lane)', stranger: 'the boy in the open gakuran', color: KEN_COLOR,
+  id: 'jj_ken', name: 'Ken-chan', role: 'Middle-schooler (lane)', stranger: 'the big lad in the striped tee', color: KEN_COLOR,
   build: () => new Human(makeSpec('jj_ken', 14), { lazy: true }), voice: { base: 262, duty: 0.25 }, tts: { pitch: 1.15, rate: 1.08 }, speed: 0.95,
   door: [25.5, 9.4], spots: [[-4.6, 13.9, Math.PI], [3.5, 13.85, Math.PI], [7.0, 13.7, Math.PI]],
   hours: [[15.0, 18.9, 'spot'], [18.9, 15.0, 'home']],

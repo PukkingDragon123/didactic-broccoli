@@ -1,6 +1,6 @@
 // The looks of the bizarre homage's people (fixed presets for makeSpec, never on the street): the Harvest boy, the old
 // tourist in the disguise, the troublemakers the Stand deals with and the officer from the koban. All original.
-//   jj_ken       Ken'ichi Ōba ("Ken-chan"), 14: a big, cheerful lad, gakuran worn open over a mustard tee, a messy mop
+//   jj_ken       Ken'ichi Ōba ("Ken-chan"), 14: a big, heavyset, cheerful lad, striped tee, spiky tufted hair
 //   jj_tourist   Harlan Pike: tall, broad, white beard, a fedora, a long khaki trench over a tweed waistcoat, a cane
 //   jj_thief     the snatch thief: dark windbreaker, a surgical mask, a black cap pulled low
 //   jj_scalper   the scalpers: caps, short-sleeved shirts and big packed rucksacks (seed picks the colours)
@@ -12,11 +12,14 @@ import { registerPreset } from '../people/presets.js';
 const hexc = (n) => [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 
 registerPreset('jj_ken', () => ({
-  sex: 'm', age: 'teen', H: 1.62, body: 'heavy', build: 1.08, belly: 0.9,
+  // a big, heavyset lad: round belly over the belt, thick arms and neck, broad; spiky tufts of black hair, small eyes in
+  // full cheeks, a little mouth, a striped tee (summer uniform's off: it's after school)
+  sex: 'm', age: 'teen', H: 1.63, body: 'heavy', bodyMod: { belly: 2.5, waistD: 1.46, arm: 1.5, jowl: 1.4 }, build: 1.2, belly: 1.55,
   skin: [234, 198, 166],
-  hair: { style: 'messy', col: [34, 30, 34], part: 1 },
-  face: { iris: hexc(0x3a2418), lid: 'double', tilt: 0.2, eyeW: 1.02, eyeH: 1.06, browW: 1.2, browArch: 0.9, lipFull: 1.0, blush: 0.55 },
-  top: { kind: 'gakuran', col: [26, 28, 40], open: true },
+  hair: { style: 'spiky', col: [30, 26, 30], part: 0, volume: 0.62 },
+  face: { iris: hexc(0x3a2418), lid: 'single', eyeShape: 'round', browShape: 'soft', nose: 'button', mouthShape: 'small', jaw: 'wide',
+    chinW: 1.18, cheekK: 1.14, eyeW: 0.74, eyeH: 0.86, browW: 1.15, browArch: 0.7, lipFull: 0.9, blush: 0.7, cheekLine: 0.7, ink: 1.15 },
+  top: { kind: 'tee', col: [236, 226, 196], col2: [58, 112, 92], print: 'stripes' },
   bottom: { kind: 'slacks', col: [26, 28, 40], belt: [24, 22, 20], noCrease: true, wide: true },
   shoes: { kind: 'sneaker', col: [238, 236, 228], col2: [214, 150, 40] }, socks: { col: [238, 238, 238] },
   acc: [{ kind: 'shoulderbag', col: [120, 98, 62], side: -1, school: true }],

@@ -108,14 +108,20 @@ export function install(game) {
       end() { return false; },
       /** Freeze the first-person arms on a clip at u (0..1 of it) for shots; fp(null) lets them go. */
       fp(clip = 'throw', u = 0.6) {
-        const V = S.vm;
-        if (!V) return 'no vm';
-        if (!clip) { S.vmT = 0; V.play('idle', { fade: 0.1 }); return false; }
-        const a = V.play(clip, { loop: false, fade: 0 });
-        if (!a) return 'no clip ' + clip;
-        a.time = a.getClip().duration * u; a.paused = true; V.mixer.update(0);
+        if (!S.vms) return 'no vm';
+        if (!clip) { S.vmT = 0; for (const V of S.vms) V.play('idle', { fade: 0.1 }); return false; }
+        let t = null;
+        for (const V of S.vms) {
+          // the throw on the right fist only; the barrage on both, out of step
+          if (clip === 'throw' && V.sx < 0) { V.play('idle', { fade: 0 }); V.thrown = false; continue; }
+          const a = V.play(clip, { loop: false, fade: 0 });
+          if (!a) return 'no clip ' + clip;
+          const d = a.getClip().duration;
+          a.time = (d * (u + (V.sx < 0 ? 0.5 : 0))) % d; a.paused = true; V.mixer.update(0);
+          V.thrown = true; t ??= a.time;
+        }
         S.vmT = 1e6;
-        return +a.time.toFixed(3);
+        return +t.toFixed(3);
       },
       throw(n = 1) { for (let i = 0; i < n; i++) setTimeout(() => S.throwOne(i % 2 ? 1 : -1), i * 90); return n; },
       /** Keep the Stand out even in cutscenes / without holding it (for shots). */

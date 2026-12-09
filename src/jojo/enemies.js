@@ -40,6 +40,9 @@ function trappable(E, P, kind, lines) {
     onOpen: (tr) => { T.open = true; res(tr); },
   });
   T.stop = () => S.removeTarget(t);
+  // a cutscene doesn't end the stage while someone in it is shut in a capsule (it pauses nothing: the trap just holds)
+  const hold = E.holdCutscene;
+  E.holdCutscene = () => (T.trapped && !T.open && T.tr?.state !== 'free') || !!hold?.();
   // the stage ending (however it ends) drops the target
   E.until(() => false, Infinity, true).catch(() => T.stop());
   return T;

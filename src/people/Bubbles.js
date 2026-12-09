@@ -16,6 +16,8 @@ import * as THREE from 'three';
 import './bubbles.css';
 
 const MAX_DIST = 18; // metres: farther speakers are not shown
+// the HUD's own text: speech never sits on the goal card, the side quests or a subtitle (it slides aside or down)
+const HUD_KEEP = ['#guide.on .g-card', '#sidequests.on', '#cutscene .sub'];
 const EDGE_DIST = 7; // speakers this close but off screen talk from the screen edge
 const _v = new THREE.Vector3(), _c = new THREE.Vector3(), _cs = new THREE.Vector3();
 const STEPS_IN = 3, STEPS_OUT = 4; // stepped fades
@@ -42,6 +44,21 @@ export class Bubbles {
       this.resize();
     };
     document.addEventListener('fullscreenchange', this._onFs);
+  }
+
+  /** Where the HUD's text boxes are (layer pixels), refreshed a few times a second. */
+  hudRects(dt) {
+    if ((this.hudT = (this.hudT || 0) - dt) > 0 && this.hud) return this.hud;
+    this.hudT = 0.25;
+    const out = this.hud = [], L = this.layer.getBoundingClientRect();
+    for (const sel of HUD_KEEP) for (const el of document.querySelectorAll(sel)) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || !el.textContent.trim() || +getComputedStyle(el).opacity < 0.1) continue;
+      const box = [r.left - L.left, r.top - L.top, r.right - L.left, r.bottom - L.top];
+      box.hud = true;
+      out.push({ r: box, t: null });
+    }
+    return out;
   }
 
   resize() {
@@ -176,6 +193,7 @@ export class Bubbles {
     for (let i = 0; i < vis.length; i++) if (vis[i].edge && ++edges > 2) { this.hide(vis[i]); vis.splice(i--, 1); }
     const placed = this.placed;
     placed.length = 0;
+    for (const o of this.hudRects(dt)) placed.push(o);
     for (const b of vis) {
       const bw = b.w, bh = b.h;
       // base box: above the head (or beside it for cinematic lines), stacked lines above the newer ones
@@ -198,13 +216,14 @@ export class Bubbles {
       for (let n = 0; n < 20 && queue.length; n++) {
         const [dx, lift, depth] = queue.shift();
         const r = rect(dx, lift), o = hit(r);
-        const cost = Math.abs(dx) + lift * 1.5;
+        const cost = Math.abs(dx) + Math.abs(lift) * 1.5;
         if (!o) { if (cost < bestCost) { bestCost = cost; best = [dx, lift]; } continue; }
         if (depth > 3 || cost >= bestCost) continue;
         const right = dx + (o[2] + 5 - r[0]), left = dx - (r[2] - (o[0] - 5));
         if (Math.abs(right) < bw * 0.6) queue.push([right, lift, depth + 1]);
         if (Math.abs(left) < bw * 0.6) queue.push([left, lift, depth + 1]);
         queue.push([dx, lift + (r[3] - (o[1] - 4)), depth + 1]);
+        if (o.hud) queue.push([dx, lift - (o[3] + 4 - r[1]), depth + 1]);
       }
       if (bestCost === Infinity) best = [0, 0];
       b.dx += (best[0] - b.dx) * Math.min(1, dt * 10);
