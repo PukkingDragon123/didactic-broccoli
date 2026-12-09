@@ -333,8 +333,8 @@ export function buildRiver(game) {
   B.box(m.found, R.XP - R.XDE, 0.12, 0.16, (R.XP + R.XDE) / 2, -0.06, 6.0, { tint: 0xc8c4b8 });
   B.box(m.found, R.XP - R.XDE, 0.12, 0.16, (R.XP + R.XDE) / 2, -0.06, 13.2, { tint: 0xc8c4b8 });
   // (the levee path runs right up to the precinct kerb: no thin strip of lawn between them)
-  for (const [z0, z1] of [[ZA, 6.0], [13.2, ZB]]) Bf((z0 + z1) / 2).plane(dirt, 3.55, z1 - z0, -46.78, 0.008, (z0 + z1) / 2, { uv: [0.7, 0.2], tint: 0xd8ccb4 });
-  B.plane(dirt, 3.55, 7.2, -46.78, 0.009, 9.6, { uv: [0.7, 0.2], tint: 0xc8bca4 });
+  // (one strip in three pieces that meet edge to edge: one height, one tint, UVs in world metres (v = -z), so no seams)
+  for (const [z0, z1] of [[ZA, 6.0], [6.0, 13.2], [13.2, ZB]]) Bf((z0 + z1) / 2).plane(dirt, 3.55, z1 - z0, -46.78, 0.009, (z0 + z1) / 2, { uv: [0.7, -z1], tint: 0xd8ccb4 });
   for (const [z0, z1] of [[ZA, -3], [-3, 22], [22, ZB]]) Bf((z0 + z1) / 2).plane(gravel, 1.4, z1 - z0, -55.0, R.YK + 0.008, (z0 + z1) / 2, { uv: [0.2, 0.6], tint: 0xc4bcae });
   // the precinct: raked gravel from the torii back to the hall, a stone-flag sandō down the middle
   BD.plane(gravel, R.XK - R.XDE - 0.4, 22.5, (R.XK + R.XDE) / 2 - 0.2, 0.007, -8.0, { uv: [0.3, 0.1] });
