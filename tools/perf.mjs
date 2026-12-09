@@ -10,6 +10,7 @@
 // Usage:
 //   node tools/perf.mjs [--q low,medium,high,ultra] [--views lane_day,lane_night,garage,park,mikawaya,ramen,pc]
 //                       [--frames 24] [--sync 6] [--out shots/perf/run.json] [--shots shots/perf/before] [--profile medium]
+//                       [--extra "&nodecor"]  (URL flags for the page)
 //                       [--size 1280x720]
 // --profile <q>: also record a sampled CPU profile per view at that quality and print the top self-time functions.
 // --lane <s>: a lane run instead of the views: <s> seconds of game time on the lane by day at a fixed step (--dt, default
@@ -27,6 +28,7 @@ const QS = flag('q', 'low,medium,high').split(',');
 const VIEWS_ON = flag('views', 'lane_day,lane_night,garage,park,mikawaya,ramen,pc').split(',');
 const FRAMES = +flag('frames', 12), SYNC = +flag('sync', 4), SETTLE = +flag('settle', 4);
 const OUT = flag('out', 'shots/perf/run.json'), SHOTS = flag('shots', ''), PROFILE = flag('profile', '');
+const EXTRA = flag('extra', ''); // (appended to the page URL, e.g. '&nodecor' for a before run)
 const [W, H] = flag('size', '960x540').split('x').map(Number);
 
 // views: setup (in page, with window.dbg) run once; everything settles for a few simulated seconds before measuring
@@ -64,7 +66,7 @@ try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = cre
 const root = resolve(import.meta.dirname, '..');
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.js'), server: { port: 0, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' });
 await server.listen();
-const url = `http://127.0.0.1:${server.httpServer.address().port}/index.html?autotest&q=${QS[0]}`;
+const url = `http://127.0.0.1:${server.httpServer.address().port}/index.html?autotest&q=${QS[0]}${EXTRA}`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info'] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H } });
 // a save with a quality set, so the first-run auto quality never switches presets under us (and the shop is running)

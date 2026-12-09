@@ -163,9 +163,9 @@ const OUTSIDE = [
   // (tomato plants in them: the box's floor is 6 cm up)
   ...[12.2, 15.1, 16.05, 17.0].flatMap((x, i) => [['dcx_tomato', x - 0.21, 0.06, -18.12, i * 0.9, P_], ['dcx_tomato', x + 0.22, 0.06, -18.12, 1.3 + i, { ...P_, scale: i % 2 ? 1 : 0.85 }]]),
   ['dcx_laundry_pole', 16.5, 0.17, -20.95, 0, { ...P_, scale: 0.85 }],
-  ['dcx_shirt', 16.0, 1.04, -20.95, 0, { ...P_, scale: 0.85, hang: true }],
+  ['dcx_shirt', 15.95, 1.04, -20.95, 0, { ...P_, scale: 0.85, hang: true }],
   ['dcx_shirt', 16.5, 1.04, -20.95, 0.05, { ...P_, scale: 0.85, hang: true }],
-  ['dcx_shirt', 17.0, 1.04, -20.95, -0.05, { ...P_, scale: 0.85, hang: true }],
+  ['dcx_shirt', 17.05, 1.04, -20.95, -0.05, { ...P_, scale: 0.85, hang: true }],
   // ---- round 2b. The vacant lot: an army-surplus crate and a gas bottle by the railway wall, another cement bag, a can
   // by the chair
   ['dc_mil_crate', 24.9, 0.01, -23.6, H + 0.08, P_],
@@ -337,7 +337,7 @@ const mallFloor = (n) => {
   const plant = (x, z, ry) => ['plant_pot1', x, 0, z, ry, { h: 1.05, block: true }];
   const items = [
     plant(-12.45, -5.75, 2.6),
-    ['trash_jp', -12.55, 0, -6.95, 0, B_],
+    ['trash_jp', -12.55, 0, -6.9, 0, B_],
   ];
   if (n === 1) {
     items.push(
@@ -407,7 +407,7 @@ INSIDE.home103 = {
     ['box_cardboard', -1.05, 2.1, 2.6, PI + 0.1, { s: 0.45 }], ['basket', -0.5, 2.1, 2.6, PI - 0.1],
     ['rag', -0.4, 0.0, 1.9, H + 0.05],
     ['ladles_wood', 0.3, 1.2, 2.74, PI],
-    ['clock_wall', 0.726, 1.62, 2.0, -H],
+    ['clock_wall', 0.726, 1.62, 2.0, H], // (the model's face is its -z side)
     ['shelf_wall', 0.92, 1.2, 2.3, H, { s: 0.5 }], ['salon_bottles', 0.92, 1.275, 2.2, H], ['sponge', 0.93, 1.275, 2.45, H + 0.3],
     ['shelf_wall', 1.95, 1.05, 0.37, 0, { s: 0.45 }], ['salon_bottles', 1.82, 1.118, 0.37, 0.1], ['spray_bottle', 2.12, 1.118, 0.37, -0.3],
     ['laundry_basket', 1.15, 0, 0.55, 0.3],
@@ -543,9 +543,11 @@ function dressInside(game, where, spec) {
   for (const m of printMeshes(pr, kit.mat, where.length)) { m.userData.decor = where; kit.group.add(m); meshes.push(m); }
   // (the instanced meshes are added as each model loads: name them for the audits)
   const tag = () => kit.group.children.forEach((c) => { if (!before.has(c) && c.name?.startsWith('lp:') && !c.userData.decor) { c.userData.decor = where; meshes.push(c); } });
-  setTimeout(tag, 3000); setTimeout(tag, 15000);
+  taggers.push(tag); setTimeout(tag, 3000); setTimeout(tag, 15000);
   return true;
 }
+const taggers = []; // (each room's: the audits and the A/B toggle run them first, for models that loaded late)
+const tagAll = () => taggers.forEach((t) => t());
 
 export function install(game) {
   if (DECOR_OFF) return;
@@ -568,6 +570,7 @@ export function install(game) {
 /** Shows or hides everything this pass added (taken out of and put back into its parent), for a perf A/B in one scene. */
 const parked = new Map();
 function toggle(on) {
+  if (!on) tagAll();
   for (const m of meshes) {
     if (!on && m.parent) { parked.set(m, m.parent); m.removeFromParent(); } else if (on && parked.has(m)) { parked.get(m).add(m); parked.delete(m); }
   }
@@ -640,6 +643,7 @@ function audit(game) {
  *  meshes' instance boxes; walls, slabs and the people left out), the player obstacles this pass did not add (floor
  *  pieces), the other pieces and the spec's keep-clear rects (floor pieces). One line per clash. */
 function auditIn(game, where) {
+  tagAll();
   const spec = INSIDE[where], kit = placeKit(game, where), out = [], tol = 0.02;
   if (!spec || !kit) return [`${where}: not here`];
   const O = spec.origin || kit.origin;
