@@ -1699,12 +1699,260 @@ def sf_cblock():
     return cblocks(px(4), px(4), px(0.4), px(0.2), rng, '#a09c94', mortar='#7c7972')
 
 
+# ------------------------------------------------------------------ packed earth (the park's masa-do, the levee path)
+def _pnoise(n, cyc, rng):
+    """Periodic smooth noise on an n x n tile, about `cyc` blobs across it (white noise low-passed in Fourier space, so
+    it wraps exactly), unit variance."""
+    f = np.fft.fftfreq(n) * n
+    r2 = f[:, None] ** 2 + f[None, :] ** 2
+    a = np.real(np.fft.ifft2(np.fft.fft2(rng.normal(size=(n, n))) * np.exp(-r2 / (cyc * cyc))))
+    return ((a - a.mean()) / a.std()).astype(np.float32)
+
+
+def _plates(n, cell, rng, warp):
+    """Dried-mud plates: a periodic Voronoi of ~`cell` px cells over warped coordinates (the cracks wander).
+    -> (gap: d2 - d1 in px, plate id)."""
+    m = max(2, int(round(n / cell)))
+    g = np.stack(np.meshgrid(np.arange(m), np.arange(m)), -1).reshape(-1, 2)
+    pts = (g + rng.uniform(0.15, 0.85, g.shape)) * (n / m)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    X, Y = (xx + warp[0]) % n, (yy + warp[1]) % n
+    d1 = np.full((n, n), 1e9, np.float32)
+    d2 = d1.copy()
+    pid = np.zeros((n, n), np.int32)
+    R = int(n / m * 1.9)
+    for i, (qx, qy) in enumerate(pts):
+        ys = (np.arange(-R, R + 1) + int(qy)) % n
+        xs = (np.arange(-R, R + 1) + int(qx)) % n
+        sx, sy = X[np.ix_(ys, xs)], Y[np.ix_(ys, xs)]
+        d = np.hypot((sx - qx + n / 2) % n - n / 2, (sy - qy + n / 2) % n - n / 2)
+        a1, a2 = d1[np.ix_(ys, xs)], d2[np.ix_(ys, xs)]
+        p0 = pid[np.ix_(ys, xs)]
+        near = d < a1
+        d2[np.ix_(ys, xs)] = np.where(near, a1, np.minimum(a2, d))
+        d1[np.ix_(ys, xs)] = np.where(near, d, a1)
+        pid[np.ix_(ys, xs)] = np.where(near, i, p0)
+    return d2 - d1, pid
+
+
+LIGHT = np.array([-0.5, -0.62, 0.6], np.float32) / np.linalg.norm([-0.5, -0.62, 0.6])  # pixel-art key: top-left
+
+
+def _ramp(c, k):
+    """A hue-shifted tone of rgb `c`: k < 1 darker and cooler, k > 1 lighter and warmer."""
+    c = np.array(c, np.float32) * k
+    c *= np.array([0.97, 0.99, 1.06], np.float32) if k < 1 else np.array([1.03, 1.01, 0.95], np.float32) if k > 1 else 1
+    return np.clip(c, 0, 1)
+
+
+def packed_earth(n, rng, base, blend, mean):
+    """Trodden earth as a pixel artist paints it at 256 px/m: a photo's grain for the ground tone (quantized, cleaned),
+    dry patches crazed into curled plates, damp dark hollows, then hand-placed parts with hard 1 px shading under a
+    top-left key and a cast pixel shadow: grit, pebbles of six stones, twigs, leaf bits. Every part wraps."""
+    W = n
+    # ---- the ground tone: the photo's grain, a broad wander in tone and hue, dry patches and damp hollows
+    a = surface(base, W, W, rng, std=0.11, flat=0.35, sat=0.75, blend=(blend, 0.45))
+    a = L.grade(a, gain=(1.08, 1.02, 0.9))
+    a *= (1 + 0.025 * _pnoise(W, 2.5, rng) + 0.03 * _pnoise(W, 8, rng))[..., None]
+    hue = 0.015 * _pnoise(W, 3.5, rng)
+    a[..., 0] *= 1 + hue
+    a[..., 2] *= 1 - hue
+    dryN = _pnoise(W, 4.5, rng) + 0.22 * _pnoise(W, 22, rng) + 0.12 * _pnoise(W, 70, rng)
+    dry = dryN > 0.55
+    damp = (_pnoise(W, 5, rng) + 0.25 * _pnoise(W, 26, rng)) > 1.15
+    damp &= ~dry
+    warp = (_pnoise(W, 12, rng) * 7 + _pnoise(W, 40, rng) * 2.2, _pnoise(W, 12, rng) * 7 + _pnoise(W, 40, rng) * 2.2)
+    gap, pid = _plates(W, 52, rng, warp)
+    gap2, _ = _plates(W, 21, rng, (warp[1] * 0.8 + _pnoise(W, 60, rng) * 1.2, warp[0] * 0.8 + _pnoise(W, 60, rng) * 1.2))
+    part = _pnoise(W, 30, rng) > 0.35  # (the finer crazing only here and there: dead-ending cracks)
+    ptone = rng.uniform(0.94, 1.08, pid.max() + 1).astype(np.float32)
+    lm = L.lum(a)[..., None]
+    pale = (lm + (a - lm) * 0.9) * np.array([1.07, 1.05, 1.0], np.float32) * ptone[pid][..., None]
+    a = np.where(dry[..., None], pale, a)
+    # (a plate's rim, curled up, a step lighter; its middle a little darker where it still holds damp)
+    rim = dry & (gap < 3.2) & (gap >= 1.1)
+    a = np.where(rim[..., None], a * 1.05, a)
+    a = np.where(damp[..., None], a * np.array([0.92, 0.91, 0.9], np.float32), a)
+    a = L.grade(a, mean=mean)
+    img, pal = L.pixel_art(a, k=30, seed=7, paint=0, clean_passes=2)
+    A = f32(img)
+    ov = np.zeros((W, W), bool)  # hand-placed pixels (kept as drawn: no clean-up)
+
+    def put(ys, xs, col, mul=False):
+        ys, xs = ys % W, xs % W
+        A[ys, xs] = A[ys, xs] * col if mul else col
+        ov[ys, xs] = True
+
+    # ---- the cracks between the plates: a dark 1 px line, the far wall (lower right) catching the light
+    crack = dry & (((gap < 1.05) & (dryN > 0.62)) | ((gap2 < 0.95) & part & (dryN > 0.75)))
+    cy, cx = np.nonzero(crack)
+    put(cy, cx, np.array([0.56, 0.53, 0.52], np.float32), mul=True)
+    lit = np.roll(np.roll(crack, 1, 0), 1, 1) & ~crack & dry
+    ly, lx = np.nonzero(lit & (rng.random((W, W)) < 0.7))
+    put(ly, lx, np.array([1.1, 1.09, 1.06], np.float32), mul=True)
+    occ = np.zeros((W, W), bool)
+    gravel = _pnoise(W, 6, rng) + 0.5 * _pnoise(W, 18, rng)
+
+    def where(nn, bias=0.0):
+        """`nn` spots, thick where the gravel field is (fewer on the plates)."""
+        out = []
+        while len(out) < nn:
+            x, y = rng.uniform(0, W, 2)
+            g = gravel[int(y), int(x)] + bias - (0.9 if dry[int(y), int(x)] else 0)
+            if rng.random() < 1 / (1 + np.exp(-1.6 * g)):
+                out.append((x, y))
+        return out
+
+    # ---- grit: single grains and pairs, a lit grain throwing a 1 px shadow
+    grains = [(0.8, 0.77, 0.7), (0.72, 0.68, 0.6), (0.4, 0.38, 0.35), (0.66, 0.56, 0.42), (0.55, 0.56, 0.57)]
+    for x, y in where(5200, -0.2):
+        c = grains[rng.choice(5, p=[0.3, 0.25, 0.2, 0.15, 0.1])]
+        xi, yi = int(x), int(y)
+        if occ[yi % W, xi % W]:
+            continue
+        two = rng.random() < 0.3
+        xs = np.array([xi, xi + 1] if two and rng.random() < 0.5 else [xi])
+        ys = np.array([yi, yi + 1] if two and len(xs) == 1 else [yi] * len(xs))
+        if sum(c) / 3 > 0.5:
+            put(ys + 1, xs + 1, np.array([0.72, 0.71, 0.72], np.float32), mul=True)
+        put(ys, xs, _ramp(c, rng.uniform(0.92, 1.06)))
+        occ[ys % W, xs % W] = True
+
+    # ---- pebbles: six stones, irregular, a 5-step lit ramp, dark lower-right rim, cast shadow; no two overlap
+    stones = [((0.63, 0.62, 0.59), 0.3), ((0.77, 0.75, 0.69), 0.17), ((0.67, 0.56, 0.41), 0.2), ((0.41, 0.4, 0.38), 0.12),
+              ((0.61, 0.46, 0.36), 0.08), ((0.5, 0.53, 0.55), 0.13)]
+    sp = np.array([w for _, w in stones])
+    peb = []
+    for x, y in where(2100):
+        u = rng.random()
+        r = rng.uniform(1.3, 2.0) if u < 0.42 else rng.uniform(2.0, 3.6) if u < 0.78 else rng.uniform(3.6, 6.2) if u < 0.96 else rng.uniform(6.2, 10)
+        peb.append((x, y, r))
+    peb.sort(key=lambda p: -p[2])
+    shapes = []
+    for x, y, r in peb:
+        R = int(r * 1.3) + 2
+        ys, xs = np.mgrid[-R:R + 1, -R:R + 1].astype(np.float32)
+        ang, ell = rng.uniform(0, np.pi), rng.uniform(0.6, 1.0)
+        u = (xs * np.cos(ang) + ys * np.sin(ang)) / r
+        v = (-xs * np.sin(ang) + ys * np.cos(ang)) / (r * ell)
+        th = np.arctan2(v, u)
+        ph = rng.uniform(0, 6.28, 3)
+        d = np.hypot(u, v) * (1 + 0.1 * np.sin(2 * th + ph[0]) + 0.08 * np.sin(3 * th + ph[1]) + 0.05 * np.sin(5 * th + ph[2]))
+        ins = d <= 1.0
+        if ins.sum() < 2:
+            continue
+        Y, X = (ys.astype(int) + int(y)) % W, (xs.astype(int) + int(x)) % W
+        if occ[Y[ins], X[ins]].sum() > (0 if r > 2 else 1):
+            continue
+        occ[Y[ins], X[ins]] = True
+        shapes.append((r, ins, Y, X, xs, ys, d))
+    for r, ins, Y, X, xs, ys, d in shapes:  # shadows first, so none falls on a stone drawn later
+        o = 1 if r < 3.6 else 2
+        sh = np.roll(np.roll(ins, o, 0), o, 1) & ~ins
+        put(Y[sh], X[sh], np.array([0.62, 0.61, 0.63], np.float32), mul=True)
+    for r, ins, Y, X, xs, ys, d in shapes:
+        c = stones[rng.choice(6, p=sp / sp.sum())][0]
+        c = np.array(c, np.float32) * rng.uniform(0.94, 1.06)
+        nz = np.sqrt(np.clip(1 - np.clip(d, 0, 1) ** 2, 0, 1)) * (1.6 if r > 3 else 1.2)
+        nrm = np.stack([xs / max(r, 1), ys / max(r, 1), nz], -1)
+        nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+        s = nrm @ LIGHT
+        tone = np.where(s > 0.92, 1.3, np.where(s > 0.74, 1.13, np.where(s > 0.45, 1.0, np.where(s > 0.12, 0.82, 0.64))))
+        if r < 3.6:
+            tone = np.where(s > 0.5, 1.15, np.where(s > 0.05, 0.95, 0.7))
+        edge = ins & ~(np.roll(ins, -1, 0) & np.roll(ins, -1, 1) & np.roll(ins, 1, 0) & np.roll(ins, 1, 1))
+        lowr = edge & ((xs + ys) > 0)
+        tone = np.where(lowr, np.minimum(tone, 0.62), tone)
+        for k in np.unique(tone[ins]):
+            m = ins & (tone == k)
+            put(Y[m], X[m], _ramp(c, float(k)))
+        if r > 3.6:  # a few flecks in the bigger stones (granite, grit in the sandstone)
+            iy, ix = np.nonzero(ins & ~edge)
+            for j in rng.choice(len(iy), min(len(iy), int(r * 0.8)), replace=False):
+                put(Y[iy[j], ix[j]], X[iy[j], ix[j]], _ramp(c, float(rng.choice([0.7, 1.22]))))
+
+    # ---- twigs: a thin wandering stick, lit along its top edge, dark below, a cast shadow; now and then a side shoot
+    def stick(x, y, ang, length, w, col):
+        pts = []
+        for i in range(int(length)):
+            pts.append((int(round(x)), int(round(y))))
+            ang += rng.normal(0, 0.05)
+            x += np.cos(ang)
+            y += np.sin(ang)
+        pts = list(dict.fromkeys(pts))
+        P = np.array(pts)
+        for o in range(1, w + 1):
+            put(P[:, 1] + o, P[:, 0] + o, np.array([0.6, 0.6, 0.62], np.float32), mul=True)
+        for t in range(w):
+            put(P[:, 1] + t, P[:, 0], _ramp(col, 1.0 if t == 0 else 0.72))
+        hi = P[rng.random(len(P)) < 0.55]
+        put(hi[:, 1] - (1 if w == 1 else 0), hi[:, 0], _ramp(col, 1.45))
+        nod = P[rng.random(len(P)) < 0.08]
+        put(nod[:, 1], nod[:, 0], _ramp(col, 0.66))
+        return pts
+
+    twig = [(0.4, 0.31, 0.22), (0.33, 0.27, 0.21), (0.5, 0.42, 0.32)]
+    for x, y in where(28, 0.6):
+        col = twig[rng.integers(3)]
+        ang = rng.uniform(0, 6.28)
+        pts = stick(x, y, ang, rng.uniform(22, 80), 2 if rng.random() < 0.3 else 1, col)
+        if rng.random() < 0.45:
+            bx, by = pts[rng.integers(len(pts) // 4, len(pts) * 3 // 4)]
+            stick(bx, by, ang + rng.choice([-1, 1]) * rng.uniform(0.5, 0.9), rng.uniform(6, 18), 1, col)
+
+    # ---- leaf bits: lens-shaped dead leaves (some torn), a midrib, the lit half, a dark lower rim and a shadow
+    leafc = [((0.47, 0.33, 0.21), 0.3), ((0.66, 0.5, 0.27), 0.25), ((0.72, 0.62, 0.46), 0.15), ((0.34, 0.27, 0.2), 0.15), ((0.5, 0.47, 0.29), 0.15)]
+    lp = np.array([w for _, w in leafc])
+    for x, y in where(230, 0.3):
+        u0 = rng.random()
+        Lh = rng.uniform(2.5, 7.5) if u0 < 0.62 else rng.uniform(1.6, 2.6) if u0 < 0.9 else rng.uniform(9, 14)
+        Wd = Lh * rng.uniform(0.38, 0.55)
+        R = int(Lh) + 2
+        ys, xs = np.mgrid[-R:R + 1, -R:R + 1].astype(np.float32)
+        ang = rng.uniform(0, np.pi)
+        u = (xs * np.cos(ang) + ys * np.sin(ang)) / Lh
+        v = (-xs * np.sin(ang) + ys * np.cos(ang)) / Wd
+        ins = (np.abs(v) <= (1 - u * u)) & (np.abs(u) <= 1)
+        if rng.random() < 0.4:  # torn
+            ta = rng.uniform(0, 6.28)
+            ins &= (xs * np.cos(ta) + ys * np.sin(ta)) < rng.uniform(0, Lh * 0.5)
+        if ins.sum() < 3:
+            continue
+        Y, X = (ys.astype(int) + int(y)) % W, (xs.astype(int) + int(x)) % W
+        c = leafc[rng.choice(5, p=lp / lp.sum())][0]
+        sh = np.roll(np.roll(ins, 1, 0), 1, 1) & ~ins
+        put(Y[sh], X[sh], np.array([0.64, 0.63, 0.65], np.float32), mul=True)
+        side = (-np.sin(ang) * LIGHT[0] + np.cos(ang) * LIGHT[1])  # which half faces the key
+        tone = np.where(v * np.sign(side + 1e-6) > 0.15, 1.16, 0.92)
+        edge = ins & ~(np.roll(ins, -1, 0) & np.roll(ins, -1, 1))
+        tone = np.where(edge, 0.7, tone)
+        tone = np.where(ins & (np.abs(v) < 0.16) & (Lh > 3.5), 0.74, tone)
+        for k in np.unique(tone[ins]):
+            m = ins & (tone == k)
+            put(Y[m], X[m], _ramp(c, float(k)))
+        if Lh > 8:  # a whole leaf: its stalk
+            t = np.arange(1, int(Lh * 0.35) + 1)
+            sx, sy = x + np.cos(ang) * (Lh + t), y + np.sin(ang) * (Lh + t)
+            put(np.round(sy).astype(int) + 1, np.round(sx).astype(int) + 1, np.array([0.66, 0.65, 0.67], np.float32), mul=True)
+            put(np.round(sy).astype(int), np.round(sx).astype(int), _ramp(c, 0.8))
+
+    # ---- one palette: the ground's 30 tones and up to 30 for the hand-placed parts, nothing else
+    A = L.grade(A, mean=mean)
+    if ov.any():
+        opal = L.palette(A[ov][:, None, :], k=30, seed=9)
+        allp = np.concatenate([L.palette(A[~ov][:, None, :], k=30, seed=8), opal])
+        lab = L.assign(A, allp)
+        lab = np.where(ov, lab, L.clean(lab, len(allp), 1))
+        return (allp[lab] * 255 + 0.5).astype(np.uint8)
+    return to8(A)
+
+
 @recipe('sf_park_ground', (4, 4))
 def sf_park_ground():
+    """The park's masa-do and the levee path's trodden earth (and the town's ground under its tint): the dirt photo's grain
+    with brown_mud_dry's clods, crazed dry patches, damp hollows, grit, pebbles, twigs and leaf bits, 56-60 colours."""
     rng = np.random.default_rng(1003)
-    a = surface('rocky_trail_02', px(4), px(4), rng, std=0.1, sat=0.8, blend=('dirt', 0.2))
-    a = L.grade(a, gain=(1.08, 1.02, 0.92), mean=(0.56, 0.53, 0.47))
-    return finish(a, None, (0.56, 0.53, 0.47), k=26, paint=1)
+    return packed_earth(px(4), rng, 'dirt', 'brown_mud_dry', (0.56, 0.53, 0.47))
 
 
 @recipe('sf_sand', (4, 4))

@@ -179,6 +179,28 @@ export function makeGrass(items, { chunk = 8, name = 'nature-grass' } = {}) {
 function hash(a, b) { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }
 function rngOf(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
+/** Nothing roots on trodden dirt: bare(x, z) -> 0..1 is the ground's own path / earth mask. Flowers, seed heads and
+ *  the stems that turn into 3D plants (src/nature/plants.js) stay where it is under `plant` (off the path and its
+ *  frayed rim), plain grass cards where it is under `card` (they may lean in from the edge). Returns the survivors. */
+const ROOTED = new Set([...FLOWERS, FG.cattail, FG.reed, FG.foxtail, FG.clock, FG.plantain, FG.horsetail, FG.susuki]);
+export function clearBare(items, bare, plant = 0.3, card = 0.6) {
+  return items.filter((it) => !(it.size > 0) || bare(it.x, it.z) < (ROOTED.has(it.cell) ? plant : card));
+}
+
+/** Keep clumps on the soil side of a kerb at x = edge (side +1: the soil is at x > edge; -1: at x < edge; only clumps
+ *  within `near` of it): each card's crossed quads (half-width 0.5 size, turned by rot) must clear it, so a clump near
+ *  the stone shrinks, or goes. */
+export function clearKerb(items, edge, side, near = 2.5) {
+  return items.filter((it) => {
+    if (!(it.size > 0) || Math.abs(it.x - edge) > near) return true;
+    const th = 0.3 - it.rot, reach = 0.5 * Math.max(Math.abs(Math.cos(th)), Math.abs(Math.sin(th)));
+    const room = (it.x - edge) * side;
+    if (room >= reach * it.size) return true;
+    it.size = room / reach;
+    return it.size >= 0.24;
+  });
+}
+
 /** Fill an area with clumps (jittered grid, thinned by at(x, z)). */
 export function scatterGrass(o) {
   const r = rngOf(o.seed ?? 1), out = [];

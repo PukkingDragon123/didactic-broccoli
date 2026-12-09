@@ -3369,6 +3369,7 @@ Modelled for the game as lowpix specs (art/lowpix/world_arch/, CC0) and built wi
 - worn_corrugated_iron: https://polyhaven.com/a/worn_corrugated_iron (CC0 1.0)
 - asphalt_01: https://polyhaven.com/a/asphalt_01 (CC0 1.0)
 - rocky_trail_02: https://polyhaven.com/a/rocky_trail_02 (CC0 1.0)
+- brown_mud_dry: https://polyhaven.com/a/brown_mud_dry (CC0 1.0)
 - sand_01: https://polyhaven.com/a/sand_01 (CC0 1.0)
 - rectangular_paving: https://polyhaven.com/a/rectangular_paving (CC0 1.0)
 - plywood: https://polyhaven.com/a/plywood (CC0 1.0)

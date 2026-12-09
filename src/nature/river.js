@@ -10,7 +10,7 @@
 //                                       the river and the pond (src/nature/petals.js)
 //   riverWater(), pondWater()           the water materials (src/nature/water.js), flowing / still, mirrored
 import { groundMask, natureGround, noise2 } from './ground.js';
-import { makeGrass, scatterGrass, FG } from './grass.js';
+import { makeGrass, scatterGrass, clearBare, clearKerb, FG } from './grass.js';
 import * as THREE from 'three';
 import { natureWater } from './water.js';
 import { driftOnWater } from './petals.js';
@@ -18,6 +18,12 @@ import { driftOnWater } from './petals.js';
 export { wetBank } from './water.js';
 
 const sat = (x) => Math.max(0, Math.min(1, x));
+/** the trodden earth either side of the floodplain's gravel path (the ground's earth layer) */
+const trodden = (x, z) => (Math.abs(x - (-55.0)) < 1.25 && Math.abs(x - (-55.0)) > 0.55 ? sat((noise2(x * 3, z * 1.2) - 0.35) * 3) : 0);
+/** the levee path's dirt ('rv_dirt', src/world/River.js: planes 3.55 m wide at x -46.78, the valley's whole length):
+ *  0 on the lawn, 1 on the dirt, the plants' threshold 0.1 m out on the grass */
+const LEVEE = [-46.78 - 1.775, -46.78 + 1.775];
+const bareAt = (x, z) => Math.max(sat(0.7 + Math.min(x - LEVEE[0], LEVEE[1] - x) * 4), trodden(x, z));
 
 export function riverGround(m, R) {
   const paint = (x, z) => {
@@ -26,8 +32,7 @@ export function riverGround(m, R) {
     const moss = sat(Math.max(water * (0.6 + 0.6 * n), (x > -44.8 && x < -37.2 && z > -19.4 && z < -15.6 ? 0.9 : 0) * n * 1.4, x > R.XS - 0.6 && x < R.XS + 0.5 ? 0.5 * n : 0) - 0.15);
     const grove = x > -45.2 && x < -36.6 && z > 13.4 ? 1 : 0;
     const litter = sat(Math.max(grove * (noise2(x * 0.7 + 3, z * 0.7) - 0.35) * 2.2, x < -79 ? (noise2(x * 0.5, z * 0.5 + 7) - 0.3) * 2 : 0));
-    const path = Math.abs(x - (-55.0)) < 1.25 && Math.abs(x - (-55.0)) > 0.55 ? sat((noise2(x * 3, z * 1.2) - 0.35) * 3) : 0;
-    return [1, litter, moss, path];
+    return [1, litter, moss, trodden(x, z)];
   };
   return natureGround(m, groundMask({ x0: -130, z0: -50, x1: -36, z1: 70, ppm: 2, paint }));
 }
@@ -55,14 +60,14 @@ export function riverGrass(R, POND, profile, inPond) {
     at: (x, z) => {
       const dp = Math.abs(x + 55.0);
       if (dp < 0.62) return noise2(x * 7, z * 7) > 0.78 ? { w: 0.8, y: R.YK, cell: FG.purse, size: 0.16 } : 0; // (a few in the gravel)
-      if (x < R.XR + 0.6) return { w: 0.95, y: R.YK, cell: noise2(x * 4, z * 2) > 0.42 ? FG.cattail : FG.reed, size: 0.62 + 0.3 * noise2(x * 9, z * 9) };
+      if (x < R.XR + 0.42) return 0; // (nothing roots on the revetment's coping: the soil starts behind it)
+      if (x < R.XR + 1.05) return { w: 0.95, y: R.YK, cell: noise2(x * 4, z * 2) > 0.42 ? FG.cattail : FG.reed, size: 0.62 + 0.3 * noise2(x * 9, z * 9) };
       return { w: 0.92, y: R.YK, size: dp < 0.95 ? 0.26 : undefined }; // (shorter right by the path)
     },
   }));
-  // the levee path's two edges: the weeds the mower misses
-  for (const [xa, xb, sd] of [[R.XDW - 0.05, R.XDW + 0.35, 21], [R.XDE - 0.4, R.XDE + 0.02, 22]]) {
-    items.push(...scatterGrass({ x0: xa, x1: xb, z0: Z0, z1: Z1, density: 46, seed: sd, cells: EDGE, size: [0.26, 0.5], at: (x, z) => 0.55 + 0.45 * noise2(x * 4, z * 1.5) }));
-  }
+  // the levee path's bank-side edge: the weeds the mower misses, on the grass beside the dirt (the precinct kerb, the
+  // strip and the grove's tall edge grass line its other side)
+  items.push(...scatterGrass({ x0: LEVEE[0] - 0.42, x1: LEVEE[0] + 0.02, z0: Z0, z1: Z1, density: 46, seed: 21, cells: EDGE, size: [0.26, 0.5], at: (x, z) => ({ w: 0.55 + 0.45 * noise2(x * 4, z * 1.5), y: profile(x) }) }));
   // the grove round the pond (not in the water, not on the bridge): a shady lawn, ferns and tall grass at its edges,
   // cattails and reeds round the pond's shore
   items.push(...scatterGrass({
@@ -99,11 +104,14 @@ export function riverGrass(R, POND, profile, inPond) {
   // the far bank (seen across the water): the meadow, thinner; cattails and reeds at its waterline
   items.push(...scatterGrass({
     x0: R.XT2, x1: R.XR2 - 0.05, z0: Z0, z1: Z1, density: 26, seed: 15, cells: [...BANK, [FG.reed, 0.6]], size: [0.4, 0.62],
-    at: (x, z) => ({ w: 0.92, y: profile(x), cell: x > R.XR2 - 0.6 ? (noise2(x * 4, z * 2) > 0.45 ? FG.cattail : FG.reed) : undefined, size: x > R.XR2 - 0.6 ? 0.7 : undefined }),
+    at: (x, z) => (x > R.XR2 - 0.42 ? 0 : { w: 0.92, y: profile(x), cell: x > R.XR2 - 1.05 ? (noise2(x * 4, z * 2) > 0.45 ? FG.cattail : FG.reed) : undefined, size: x > R.XR2 - 1.05 ? 0.7 : undefined }),
   }));
   const g = new THREE.Group();
   g.name = 'nature-river';
-  g.add(makeGrass(items, { chunk: 8, name: 'nature-grass:river' }));
+  // nothing on the levee path or the trodden earth; every clump behind the revetments' coping (0.36 m of concrete
+  // along the top of each bank, src/world/River.js), none leaning through the stone
+  const grow = clearKerb(clearKerb(clearBare(items, bareAt), R.XR + 0.38, 1), R.XR2 - 0.38, -1);
+  g.add(makeGrass(grow, { chunk: 8, name: 'nature-grass:river' }));
   // petals and leaves drifting on the river and circling on the pond
   const yW = R.YW;
   g.add(driftOnWater({ x0: R.XR2 + 0.7, x1: R.XR - 0.7, z0: R.Z0 - 28, z1: R.Z1 + 30, y: yW, flow: [0, -0.32], n: 420, seed: 5 }));

@@ -1,7 +1,7 @@
 // The children's park, the villa's front garden and the vacant lot in the nature kit (src/world/Park.js calls these):
 // the park is a lush lawn (layered like Hoot Hollow's glade: korai-shiba and taller tufts, clover, dandelions,
-// fleabane, speedwell, henbit, violets) round masa-do play areas and trodden earth paths, weeds in the gravel's cracks,
-// tall weeds and foxtails along the fences and walls, fallen leaves and moss in the shady corner under the keyaki, ferns
+// fleabane, speedwell, henbit, violets) round bare masa-do play areas and trodden earth paths (nothing grows on the
+// dirt), tall weeds and foxtails along the fences and walls, fallen leaves and moss in the shady corner under the keyaki, ferns
 // at the wall's foot, azalea and boxwood shrubs in the corners and the back gardens. The vacant lot goes to seed:
 // foxtail, silver grass, fleabane over bare earth.
 //
@@ -10,7 +10,7 @@
 //   dressPark(town, P, mats)      grass fields, shrubs, ferns, fallen leaves; adds colliders only for the shrubs
 import * as THREE from 'three';
 import { groundMask, natureGround, noise2 } from './ground.js';
-import { makeGrass, scatterGrass, FG } from './grass.js';
+import { makeGrass, scatterGrass, clearBare, FG } from './grass.js';
 import { canopyBuilder, buildLeafGeo, leafMaterial, LEAF } from './foliage.js';
 import { MeshBuilder } from './bushed/geom.js';
 import { swordFern, flats } from './bushed/protos.js';
@@ -98,7 +98,6 @@ export function lawnGround(m) { return natureGround(m, null); }
 // ------------------------------------------------------------------ dressing
 const LAWN_CELLS = [[FG.short, 5], [FG.mid, 3.4], [FG.tall, 0.5], [FG.trefoil, 1.4], [FG.clover, 0.7], [FG.dandelion, 0.45], [FG.speedwell, 0.6], [FG.henbit, 0.4], [FG.sorrel, 0.35], [FG.plantain, 0.35], [FG.fleabane, 0.2], [FG.violet, 0.18], [FG.purse, 0.15]];
 const EDGE_CELLS = [[FG.mid, 3], [FG.tall, 2.6], [FG.plantain, 1], [FG.dandelion, 0.8], [FG.foxtail, 1.6], [FG.susuki, 0.3], [FG.fleabane, 0.5], [FG.purse, 0.5], [FG.horsetail, 0.4], [FG.clock, 0.3]];
-const CRACK_CELLS = [FG.short, FG.plantain, FG.purse, FG.clover, FG.short, FG.dandelion, FG.trefoil];
 const LOT_CELLS = [[FG.mid, 3], [FG.tall, 2.5], [FG.dry, 1.6], [FG.foxtail, 1.6], [FG.fleabane, 1.1], [FG.susuki, 0.5], [FG.purse, 0.6], [FG.dandelion, 0.5], [FG.clock, 0.4], [FG.horsetail, 0.4], [FG.plantain, 0.6]];
 
 const PUDDLES = [[21.0, -7.0, 1.0, 0.6, 0.3], [14.4, -16.3, 1.4, 0.8, -0.2], [23.4, -19.4, 1.3, 0.7, 0.1]];
@@ -121,12 +120,14 @@ export function dressPark(t, P, mats) {
         const tall = noise2(x * 0.6 + 11, z * 0.6);
         return tall > 0.64 ? { w: l, cell: noise2(x * 6, z * 6) > 0.55 ? FG.tall : undefined, size: 0.42 + 0.2 * noise2(x * 7, z * 7) } : l;
       }
-      // the masa-do: a few weeds in the cracks and along its ragged edges, none in the sandbox or on the paths
-      if (rect(x, z, 13.2, 16.6, -10.8, -7.5, 0.05) > 0.5 || wornAt(x, z) > 0.4) return 0;
-      const rim = l > 0.05 ? 0.35 : noise2(x * 2.6, z * 2.6) > 0.72 ? 0.12 : 0.025;
-      return { w: rim, cell: CRACK_CELLS[Math.floor(noise2(x * 9.1, z * 9.1) * CRACK_CELLS.length) % CRACK_CELLS.length], size: 0.16 + 0.1 * noise2(x * 5, z * 5) };
+      // the masa-do, the sandbox and the trodden paths stay bare earth
+      return 0;
     },
   });
+  // nothing roots on the bare dirt the ground shows: flowers and the 3D plants keep to the lawn proper, grass cards to
+  // its ragged rim (the ground's own lawn and earth masks, parkPaint)
+  const kept = clearBare(items, (x, z) => Math.max(parkPaint(x, z)[3], sat((0.62 - lawnAt(x, z)) / 0.5)));
+  items.length = 0; items.push(...kept);
   // under the keyaki: shade grass and leaves, thinner
   for (const it of items) {
     const d = Math.hypot(it.x - KEYAKI[0], it.z - KEYAKI[1]);
