@@ -43,7 +43,7 @@ Object.assign(TOOLS, {
   okamochi: { name: 'Okamochi', icon: 'okamochi', prop: 'okamochi', desc: "Ramen Yamada's delivery box. Keep it level.", hand: 0.4, pose: 'okamochi', keep: true },
 });
 // carried low in front in both hands, front towards you (the bowls come out of it on your side)
-POSES.okamochi = { pos: new THREE.Vector3(0.06, -0.32, -0.58), rot: new THREE.Euler(0.38, -0.1, 0) };
+POSES.okamochi = { pos: new THREE.Vector3(0.1, -0.28, -0.6), rot: new THREE.Euler(0.42, 0.3, 0) };
 GRIP_AS.iggy_leash = { tool: 'trash_bag' };
 if (!SUPPLY_BY_ID.coffee_gum) {
   const s = { id: 'coffee_gum', tool: 'coffee_gum', name: 'Coffee Gum', price: 60, desc: 'Coffee chewing gum, five sticks. Sugar, not sugar-free.', uses: 5 };
@@ -82,7 +82,7 @@ function icon(name, rows, legend) { defineIcon(name, { rows, legend }); }
 }
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
-const F_FIST = [0.9, 0, 0.72, 0.5, 0, 0], F_FLAT = [0.18, 0.3, 0.15, 0.1, 0, 0.3], F_KNOT = [0.75, 0.2, 0.9, 0.3, 0, 0.6], F_BOWL = [0.3, 0.35, 0.2, 0.12, 0, 0.4], _F = [0, 0, 0, 0, 0, 0];
+const F_FIST = [0.9, 0, 0.72, 0.5, 0, 0], F_SIDE = [0.3, 0.3, 0.25, 0.15, 0, 0.35], F_KNOT = [0.75, 0.2, 0.9, 0.3, 0, 0.6], F_BOWL = [0.3, 0.35, 0.2, 0.12, 0, 0.4], _F = [0, 0, 0, 0, 0, 0];
 const EXT6 = { ext: 0.6 }, EXT7 = { ext: 0.7 }, _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3();
 
 export function install(game) {
@@ -153,7 +153,7 @@ class IggyPorch {
     const g = this.game, d = this.dog = new WalkDog(g, 'iggy');
     d.pos.copy(IGGY.porch); d.heading = 0; d.pose = 'sit'; d.wag = 0.15; d.pant = 0.3;
     this.addHit();
-    this.tie = new Leash(g, { color: 0x8a302a, length: 0.95 });
+    this.tie = new Leash(g, { kind: 'leather', length: 0.95 });
     return d;
   }
   addHit() {
@@ -227,17 +227,25 @@ function hookHands(g) {
   const fp = g.fp, H = g.held;
   if (!fp || fp._sideHooked) return;
   fp._sideHooked = true;
-  // the okamochi: a fist on the top handle, the other hand flat on its top
+  // the okamochi: a fist round the handle's grip sleeve, the other hand steadying its left side
   const grip = fp.gripPose.bind(fp);
   fp.gripPose = (obj, kind, data, pose, Hd, W) => {
     if (kind === 'tool' && data?.id === 'okamochi') {
       const R = Hd.h === 1;
       fp.frame(obj);
-      if (R) { fp.ip(0.5, 0.985, 0.5, _A); fp.barGrip(Hd, W, _A, fp.idir(1, 0, 0, _B), F_FIST); return 'okamochi'; }
-      // the free hand flat on the lid top (0.757: the body's top under the tall handle), steadying it
-      fp.ip(0.14, 0.757, 0.62, _A);
-      fp.setGrip(Hd, W, _A, fp.idir(0, -1, 0, _B), fp.idir(1, 0, -0.35, _C), F_FLAT, EXT7);
+      // 0.977: the bar's centre in the box + handle bbox (the body's top is at 0.7455)
+      if (R) { fp.ip(0.5, 0.977, 0.5, _A); fp.barGrip(Hd, W, _A, fp.idir(1, 0, 0, _B), F_FIST); return 'okamochi'; }
+      // the free hand's palm against the left side, near the front, fingers along it and a little down
+      fp.ip(0, 0.64, 0.72, _A); _A.x -= 0.003;
+      fp.setGrip(Hd, W, _A, fp.idir(1, 0, 0, _B), fp.idir(0, -0.25, -1, _C), F_SIDE, EXT7);
       return 'okamochi';
+    }
+    // the tied poop bag: pinched by its knot from above, palm down, so it hangs in view under the fingers
+    if (kind === 'tool' && data?.id === 'poop_bag_full' && Hd.h === 1) {
+      fp.frame(obj);
+      fp.ip(0.5, 0.96, 0.5, _A);
+      fp.setGrip(Hd, W, _A, fp.idir(-0.3, -1, 0.1, _B), fp.idir(-0.15, -0.2, -1, _C), F_KNOT, { at: fp.PINCH, ext: 0.5 });
+      return 'knot';
     }
     return grip(obj, kind, data, pose, Hd, W);
   };

@@ -1,0 +1,21 @@
+{
+ "id": "poop_bag_own",
+ "src": "art/lowpix/world/made/poop_bag_own.glb",
+ "credit": {
+  "title": "Tied dog-waste bag (our own model, hand-painted pixel art)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/poop_bag_own.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1900,
+ "tex": 256,
+ "size": [
+  0.085,
+  0.126,
+  0.074
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

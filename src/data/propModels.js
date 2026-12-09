@@ -298,7 +298,7 @@ export const PROP_MODELS = {
   manhole: { id: 'lowpix/world/manhole' },
   leash_handle: { id: 'lowpix/world/dog_leash' },
   poop_bags: { id: 'lowpix/world/plastic_bag' },
-  poop_bag_full: { id: 'lowpix/world/plastic_bag' },
+  poop_bag_full: { id: 'lowpix/world/poop_bag_own', own: true }, // our own tied dog-waste bag (art/lowpix/world/made/poop_bag.py)
   litter_paper: { id: 'lowpix/world/paper_crumpled' },
   grandpa_notebook: { id: 'lowpix/world/notebook_own' },
   rm_sink: { id: 'lowpix/world/sink_round' },

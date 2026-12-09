@@ -282,8 +282,8 @@ export class RamenRun {
       // (the lid's gap: its right half, clear of your wrist on the handle and your hand on the top)
       const k = Math.random(), vent = k < 0.4;
       this.boxPoint(obj, vent ? (k < 0.2 ? -0.01 : 1.01) : 0.58 + Math.random() * 0.34, vent ? 0.66 : 0.76, vent ? 0.45 + Math.random() * 0.3 : 0.97, _v);
-      fx.emit({ sprite: 'steam', pos: _v, vx: (Math.random() - 0.5) * 0.03, vy: 0.05 + this.heat * 0.08, vz: Math.max(0, S.f) * 0.2, drag: 0.6,
-        gravity: -0.02, color: 0xffffff, life: 0.6 + this.heat * 0.8, size: 0.03 + this.heat * 0.025, seq: STEAM_SEQ, fade: 0.3 });
+      fx.emit({ sprite: 'steam_hd', pos: _v, vx: (Math.random() - 0.5) * 0.03, vy: 0.05 + this.heat * 0.08, vz: Math.max(0, S.f) * 0.2, drag: 0.6,
+        gravity: -0.02, color: 0xffffff, life: 0.6 + this.heat * 0.8, size: 0.04 + this.heat * 0.035, seq: STEAM_SEQ, fade: 0.3 });
     }
   }
 
@@ -346,11 +346,11 @@ export class RamenRun {
   splash(at, color) {
     const fx = this.vmFx();
     if (!fx) return;
-    fx.emit({ sprite: 'splash', pos: at, color, life: 0.32, size: 0.05, fade: 0.25, flip: true });
+    fx.emit({ sprite: 'splash_hd', pos: at, color, life: 0.32, size: 0.07, fade: 0.25, flip: true });
     for (let k = 0; k < 4; k++) {
       const a = Math.random() * Math.PI * 2, sp = 0.12 + Math.random() * 0.2;
-      fx.emit({ sprite: 'bead', x: at.x, y: at.y + 0.005, z: at.z, vx: Math.cos(a) * sp, vy: 0.35 + Math.random() * 0.4, vz: Math.sin(a) * sp,
-        gravity: 9.81, color, life: 0.3 + Math.random() * 0.2, size: 0.006, seq: BEAD_SEQ, fade: 0.2 });
+      fx.emit({ sprite: 'bead_hd', x: at.x, y: at.y + 0.005, z: at.z, vx: Math.cos(a) * sp, vy: 0.35 + Math.random() * 0.4, vz: Math.sin(a) * sp,
+        gravity: 9.81, color, life: 0.3 + Math.random() * 0.2, size: 0.008, seq: BEAD_SEQ, fade: 0.2 });
     }
   }
 

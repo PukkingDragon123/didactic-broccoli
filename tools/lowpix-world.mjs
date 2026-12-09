@@ -234,7 +234,7 @@ async function gameReady(it, dir) {
   const done = new Map();
   for (const m of root.listMaterials()) {
     m.setExtension('KHR_materials_unlit', null);
-    m.setRoughnessFactor(it.rough ?? 0.88).setMetallicFactor(0);
+    m.setRoughnessFactor(it.rough ?? 0.88).setMetallicFactor(it.metal ?? 0);
     if (!it.alpha) m.setAlphaMode('OPAQUE'); else m.setAlphaMode('MASK').setAlphaCutoff(0.5).setDoubleSided(true);
     const t = m.getBaseColorTexture();
     if (t && !done.has(t)) {

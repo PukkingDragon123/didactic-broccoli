@@ -2787,8 +2787,8 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Nobori flag pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/nobori_pole.glb), CC0 1.0. Shipped as `models/lowpix/world/nobori_pole.glb`
 - Notice board (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/notice_board.glb), CC0 1.0. Shipped as `models/lowpix/world/notice_board.glb`
 - Offering box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/saisen_bako.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_saisen.glb`
-- Okamochi sliding front (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/okamochi_lid_own.glb), CC0 1.0. Shipped as `models/lowpix/world/okamochi_lid_own.glb`
-- Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/okamochi_own.glb), CC0 1.0. Shipped as `models/lowpix/world/okamochi_own.glb`
+- Okamochi sliding front with the shop name (our own model, hand-painted pixel art) by Gacha Garage (made for the game, art/lowpix/world/made/okamochi_lid_own.glb), CC0 1.0. Shipped as `models/lowpix/world/okamochi_lid_own.glb`
+- Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted pixel art) by Gacha Garage (made for the game, art/lowpix/world/made/okamochi_own.glb), CC0 1.0. Shipped as `models/lowpix/world/okamochi_own.glb`
 - Old patched teddy bear (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/teddy_old.glb), CC0 1.0. Shipped as `models/lowpix/world/teddy2.glb`
 - Open display shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_open.glb), CC0 1.0. Shipped as `models/lowpix/world/shelf_open.glb`
 - Open shelf unit (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/open_shelf5.glb), CC0 1.0. Shipped as `models/lowpix/world/open_shelf5.glb`
@@ -2859,6 +2859,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - T-shirt on a hanger (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/laundry_tee.glb), CC0 1.0. Shipped as `models/lowpix/world/laundry_tee.glb`
 - Teddy bear with a red bow (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/teddy.glb), CC0 1.0. Shipped as `models/lowpix/world/teddy.glb`
 - Terracotta flower pot (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/clay_pot.glb), CC0 1.0. Shipped as `models/lowpix/world/clay_pot.glb`
+- Tied dog-waste bag (our own model, hand-painted pixel art) by Gacha Garage (made for the game, art/lowpix/world/made/poop_bag_own.glb), CC0 1.0. Shipped as `models/lowpix/world/poop_bag_own.glb`
 - Tiled ofuro with a hinoki rim (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ofuro_own.glb), CC0 1.0. Shipped as `models/lowpix/world/ofuro_own.glb`
 - Tortoiseshell cutting comb (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_comb.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_comb.glb`
 - tube box by Gacha Garage (made for the game, art/lowpix/world/made/tubebox.glb), CC0 1.0. Shipped as `models/lowpix/world/tubebox.glb`
@@ -3404,7 +3405,9 @@ textures (copies in `art/lowpix/photos/`):
 ## 3D models: animals (lowpix)
 
 - "3d modelling my cat: Fripouille" by guillaume bolis (https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Reposed, decimated with lowpix, repainted as pixel-art coats (calico and tabby), eyes, eyelids and mouth added; used in `models/lowpix/animals/mikan.glb` and `stray.glb` (Mikan, the stray, the prop cats).
-- Iggy the Boston terrier (`models/lowpix/animals/dog_iggy.glb`): own sculpt (art/lowpix/animals/boston.py, hand-painted by bostonpaint.py), no third-party mesh or photo.
+- Iggy the Boston terrier (`models/lowpix/animals/dog_iggy.glb`): own sculpt (art/lowpix/animals/boston.py, hand-painted by bostonpaint.py), no third-party mesh. His short-coat brushwork is laid over a photo-bash of crops of these photos (art/lowpix/animals/photos/make.py: the hair's fine detail and the brindle mottling):
+  - "BOSTON TERRIER, Vingårdens Essi von Richards" by Svenska Mässan (https://www.flickr.com/people/36333395@N06, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:BOSTON_TERRIER,_Ving%C3%A5rdens_Essi_von_Richards_(23995273800).2.jpg), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/): the black flank sheen and the white chest
+  - "Boston Terrier DSC 0004" by Pets Adviser (http://www.petsadviser.com, as the photographer asks; via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Boston_Terrier_DSC_0004_(16399046489).2.jpg), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/): the brindle streaks
 
 [print15:start]
 ## Printed matter, phase 15 (posters, display cards, packaging, paper)

@@ -2,32 +2,20 @@
  "id": "okamochi_own",
  "src": "art/lowpix/world/made/okamochi_own.glb",
  "credit": {
-  "title": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted)",
+  "title": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted pixel art)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/okamochi_own.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original"
  },
- "tris": 1760,
- "tex": 512,
+ "tris": 4628,
+ "tex": 1024,
  "size": [
-  0.345,
-  0.489,
-  0.254
+  0.35,
+  0.494,
+  0.261
  ],
- "colours": 8,
- "palette": {
-  "m0": [
-   "#37483d",
-   "#4b5b4f",
-   "#5f6d62",
-   "#757e76",
-   "#8c8e8c",
-   "#9d9d9d",
-   "#acacac",
-   "#bcbcbc",
-   "#cccccc"
-  ]
- },
+ "colours": 0,
+ "palette": {},
  "warnings": []
 }

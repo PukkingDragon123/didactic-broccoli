@@ -109,7 +109,7 @@ export class IggyWalk {
       g.held.giveTool('poop_bags', { job: 'iggy' });
       g.held.giveTool('iggy_leash', { job: 'iggy' });
       this.porch?.untie();
-      this.leash = new Leash(g, { color: 0x8a302a, length: LEASH + 0.1 });
+      this.leash = new Leash(g, { kind: 'leather', length: LEASH + 0.1 });
       this.stage = 'walk';
       d.pose = 'stand'; d.wag = 0.3;
       sfx('whine', { pos: d.pos, vol: 0.35, pitch: 0.8 });

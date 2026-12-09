@@ -6568,20 +6568,31 @@
   {
    "id": "okamochi_own",
    "src": "art/lowpix/world/made/okamochi_own.glb",
-   "h": 0.4895,
-   "ppm": 900,
-   "tris": 1800,
-   "cap": 512,
-   "name": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted)"
+   "h": 0.4936,
+   "cap": 1024,
+   "direct": true,
+   "rough": 0.5,
+   "metal": 0.65,
+   "name": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted pixel art)"
   },
   {
    "id": "okamochi_lid_own",
    "src": "art/lowpix/world/made/okamochi_lid_own.glb",
    "h": 0.322,
-   "ppm": 900,
-   "tris": 120,
+   "cap": 512,
+   "direct": true,
+   "rough": 0.5,
+   "metal": 0.65,
+   "name": "Okamochi sliding front with the shop name (our own model, hand-painted pixel art)"
+  },
+  {
+   "id": "poop_bag_own",
+   "src": "art/lowpix/world/made/poop_bag_own.glb",
+   "h": 0.1256,
    "cap": 256,
-   "name": "Okamochi sliding front (our own model, hand-painted)"
+   "direct": true,
+   "rough": 0.38,
+   "name": "Tied dog-waste bag (our own model, hand-painted pixel art)"
   },
   {
    "id": "coffee_gum_own",

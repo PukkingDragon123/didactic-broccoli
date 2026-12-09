@@ -14,13 +14,15 @@ Object.assign(TOOLS, {
   open_sign: { name: 'OPEN Sign', icon: 'open_sign', prop: 'open_sign_prop', desc: "Grandpa's old sign. It hangs on the hook by the shutter.", hand: 0.36, pose: 'box', keep: true },
   leash: { name: "Pochi's Leash", icon: 'leash', prop: 'leash_handle', desc: 'Walk Pochi round the lane and back to her gate.', hand: 0.11, pose: 'bag', keep: true },
   poop_bags: { name: 'Poop Bags', icon: 'poop_bag', prop: 'poop_bags', desc: 'Click a mess to scoop it.', hand: 0.07, keep: true },
-  poop_bag_full: { name: 'Full Poop Bag', icon: 'poop_bag', prop: 'poop_bag_full', desc: 'Bin it: a trash can or the garbage station.', hand: 0.08, pose: 'bag' },
+  poop_bag_full: { name: 'Full Poop Bag', icon: 'poop_bag', prop: 'poop_bag_full', desc: 'Bin it: a trash can or the garbage station.', hand: 0.12, pose: 'dangle' },
   sponge: { name: 'Sponge', icon: 'sponge', prop: 'sponge', desc: 'Dip it in the bucket, then hold click on the dirt.', hand: 0.12, keep: true },
   ladle: { name: 'Water Ladle', icon: 'ladle', prop: 'ladle', desc: 'Scoop water from the bucket and rinse the soap off.', hand: 0.3, pose: 'squeegee', keep: true },
   squeegee: { name: 'Squeegee', icon: 'squeegee', prop: 'squeegee', desc: 'Hold click and drag across wet glass.', hand: 0.27, pose: 'squeegee', keep: true },
   spray: { name: 'Spray Bottle', icon: 'spray', prop: 'spray_bottle', desc: 'Click a dirty window to wet it.', hand: 0.17, keep: true },
 });
 
+// a small tied bag dangling from the fist by its knot, up where you can see it (the full poop bag)
+POSES.dangle = { pos: new THREE.Vector3(0.12, -0.1, -0.46), rot: new THREE.Euler(0.05, -0.25, 0.03) };
 // held upright in front and to the right (handles, a squeegee, the ladle)
 POSES.squeegee = { pos: new THREE.Vector3(0.17, -0.16, -0.44), rot: new THREE.Euler(0.25, -0.35, 0.08) };
 

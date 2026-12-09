@@ -6239,39 +6239,39 @@
  },
  "okamochi_lid_own": {
   "id": "okamochi_lid_own",
-  "name": "Okamochi sliding front (our own model, hand-painted)",
+  "name": "Okamochi sliding front with the shop name (our own model, hand-painted pixel art)",
   "src": "art/lowpix/world/made/okamochi_lid_own.glb",
-  "title": "Okamochi sliding front (our own model, hand-painted)",
+  "title": "Okamochi sliding front with the shop name (our own model, hand-painted pixel art)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/okamochi_lid_own.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 116,
-  "tex": 256,
+  "tris": 132,
+  "tex": 512,
   "size": [
    0.316,
    0.322,
-   0.009
+   0.01
   ],
-  "bytes": 24672
+  "bytes": 13524
  },
  "okamochi_own": {
   "id": "okamochi_own",
-  "name": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted)",
+  "name": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted pixel art)",
   "src": "art/lowpix/world/made/okamochi_own.glb",
-  "title": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted)",
+  "title": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted pixel art)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/okamochi_own.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 1760,
-  "tex": 512,
+  "tris": 4628,
+  "tex": 1024,
   "size": [
-   0.345,
-   0.489,
-   0.254
+   0.35,
+   0.494,
+   0.261
   ],
-  "bytes": 124836
+  "bytes": 127968
  },
  "open_shelf5": {
   "id": "open_shelf5",
@@ -6863,6 +6863,24 @@
    0.959
   ],
   "bytes": 84060
+ },
+ "poop_bag_own": {
+  "id": "poop_bag_own",
+  "name": "Tied dog-waste bag (our own model, hand-painted pixel art)",
+  "src": "art/lowpix/world/made/poop_bag_own.glb",
+  "title": "Tied dog-waste bag (our own model, hand-painted pixel art)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/poop_bag_own.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1900,
+  "tex": 256,
+  "size": [
+   0.085,
+   0.126,
+   0.074
+  ],
+  "bytes": 43384
  },
  "post_box": {
   "id": "post_box",

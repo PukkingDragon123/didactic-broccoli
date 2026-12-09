@@ -51,12 +51,21 @@ export const DOG_BONES = [
 ];
 const BI = Object.fromEntries(DOG_BONES.map(([n], i) => [n, i]));
 const J = Object.fromEntries(DOG_BONES.map(([n, , p]) => [n, p]));
-// Per-breed rigs: Iggy, the Boston terrier (art/lowpix/animals/boston.py), is sculpted on the Shiba's frame and pressed
-// to a square build (z x IGGY_SQUASH, as bostonpaint.py does), with big bat ears and a short, low screw tail.
-export const IGGY_SQUASH = 0.82;
+// Per-breed rigs: Iggy, the Boston terrier (art/lowpix/animals/boston.py), is sculpted at his own proportions (36 cm
+// at the shoulder, short-coupled, deep-chested, a short thick neck, a big square head, bat ears, a short low screw
+// tail) and carries his own joints: all of DOG_BONES, the spine's ends, toes and feet, the collar on his neck
+// (c: centre, a: the neck's axis, kx / ku: its half-width / depth against the Shiba's), how far he drops to sit.
+export const IGGY_SQUASH = 1;
 const BREED = {
-  iggy: { squash: IGGY_SQUASH, neck: [1.12, 1.1], lead: [0, -0.012, 0.062], nose: [0, 0.004, 0.08],
-    joints: { earL: [0.042, 0.486, 0.232], earR: [-0.042, 0.486, 0.232], tail0: [0, 0.362, -0.196], tail1: [0, 0.356, -0.22], tail2: [0.009, 0.344, -0.236], tail3: [0.005, 0.329, -0.245] } },
+  iggy: { squash: IGGY_SQUASH, lead: [0, -0.002, 0.07], nose: [0, 0, 0.125], sit: 0.15,
+    spine: [[0, 0.3, -0.19], [0, 0.43, 0.25]], tailTip: [-0.007, 0.274, -0.2],
+    toes: { F: [0.05, 0.012, 0.125], B: [0.052, 0.012, -0.11] }, feet: { F: [0.05, 0, 0.11], B: [0.052, 0, -0.13] },
+    collar: { c: [0, 0.366, 0.14], a: [0, 0.92, 0.39], kx: 1.16, ku: 0.9 },
+    joints: { body: [0, 0.29, -0.06], chest: [0, 0.3, 0.06], neck: [0, 0.335, 0.13], head: [0, 0.4, 0.155], jaw: [0, 0.37, 0.185],
+      earL: [0.046, 0.44, 0.166], earR: [-0.046, 0.44, 0.166],
+      legFL: [0.048, 0.27, 0.11], legFR: [-0.048, 0.27, 0.11], armFL: [0.054, 0.175, 0.075], armFR: [-0.054, 0.175, 0.075], pawFL: [0.05, 0.042, 0.09], pawFR: [-0.05, 0.042, 0.09],
+      legBL: [0.05, 0.275, -0.125], legBR: [-0.05, 0.275, -0.125], shinBL: [0.058, 0.175, -0.085], shinBR: [-0.058, 0.175, -0.085], pawBL: [0.052, 0.07, -0.165], pawBR: [-0.052, 0.07, -0.165],
+      tail0: [0, 0.318, -0.174], tail1: [0, 0.312, -0.194], tail2: [0.008, 0.3, -0.204], tail3: [0.005, 0.288, -0.209] } },
 };
 const sz = (kind, p) => (BREED[kind] ? [p[0], p[1], p[2] * BREED[kind].squash] : p);
 const JK = {};
@@ -260,8 +269,9 @@ const tail = () => {
 };
 /** The collar: a band round the neck (an ellipse round the neck axis) and its tag. */
 function collar(kind) {
-  const C = new THREE.Vector3(0, 0.39, 0.205), A = new THREE.Vector3(0, 0.655, 0.756).normalize(), U = new THREE.Vector3(0, 0.756, -0.655), S = new THREE.Vector3(1, 0, 0);
-  const B = BREED[kind], kx = B ? B.neck[0] : 1, ku = B ? B.neck[1] : 1, Z = (v) => (B ? v.setZ(v.z * B.squash) : v);
+  const K = BREED[kind]?.collar, C = new THREE.Vector3(...(K?.c || [0, 0.39, 0.205])), A = new THREE.Vector3(...(K?.a || [0, 0.655, 0.756])).normalize();
+  const U = new THREE.Vector3(0, A.z, -A.y), S = new THREE.Vector3(1, 0, 0);
+  const B = BREED[kind], kx = K ? K.kx : 1, ku = K ? K.ku : 1, Z = (v) => (B ? v.setZ(v.z * B.squash) : v);
   const Ab = B ? Z(A.clone()).normalize() : A;
   const n = 28, secs = [];
   for (let k = 0; k <= n; k++) {
@@ -282,20 +292,22 @@ export function dogAssets(kind = 'pochi') {
   const C = COATS[kind] || COATS.pochi;
   const M = SCULPT[kind] || SCULPT.pochi;
   if (M) {
-    const J = joints(SCULPT[kind] ? kind : 'pochi'), Q = (p) => sz(SCULPT[kind] ? kind : 'pochi', p);
+    const J = joints(SCULPT[kind] ? kind : 'pochi'), Q = (p) => sz(SCULPT[kind] ? kind : 'pochi', p), Br = SCULPT[kind] ? BREED[kind] : null;
     // the sculpt, skinned part by part (polylines through the joints, blended across each joint)
     const b = (n) => BI[n], g = new THREE.BufferGeometry();
     for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, M.geometry.attributes[k]);
     g.setIndex(M.geometry.index);
     const pos = g.attributes.position, part = M.geometry.attributes._part, n = pos.count;
-    const leg = (k, front, s) => polySkin([[J['leg' + k][0] * 0.6, J['leg' + k][1] + 0.07, J['leg' + k][2]], J['leg' + k], J[(front ? 'arm' : 'shin') + k], J['paw' + k], Q(front ? [s * 0.048, 0.012, 0.18] : [s * 0.051, 0.012, -0.15])],
+    const toe = (front, s) => (Br?.toes ? [s * Br.toes[front ? 'F' : 'B'][0], ...Br.toes[front ? 'F' : 'B'].slice(1)] : Q(front ? [s * 0.048, 0.012, 0.18] : [s * 0.051, 0.012, -0.15]));
+    const leg = (k, front, s) => polySkin([[J['leg' + k][0] * 0.6, J['leg' + k][1] + 0.07, J['leg' + k][2]], J['leg' + k], J[(front ? 'arm' : 'shin') + k], J['paw' + k], toe(front, s)],
       [b(front ? 'chest' : 'body'), b('leg' + k), b((front ? 'arm' : 'shin') + k), b('paw' + k)], front ? [0.035, 0.022, 0.016] : [0.05, 0.024, 0.016]);
     const SK = {
-      body: polySkin([Q([0, 0.34, -0.26]), J.chest, J.neck, J.head, Q([0, 0.46, 0.27])], [b('body'), b('chest'), b('neck'), b('head')], [0.05, 0.03, 0.025]),
+      body: polySkin([Br?.spine ? Br.spine[0] : Q([0, 0.34, -0.26]), J.chest, J.neck, J.head, Br?.spine ? Br.spine[1] : Q([0, 0.46, 0.27])], [b('body'), b('chest'), b('neck'), b('head')], [0.05, 0.03, 0.025]),
       head: () => [[b('head'), 1]], nose: () => [[b('head'), 1]], jaw: () => [[b('jaw'), 1]],
+      eye_l: () => [[b('head'), 1]], eye_r: () => [[b('head'), 1]], lid_l: () => [[b('head'), 1]], lid_r: () => [[b('head'), 1]],
       ear_l: () => [[b('earL'), 1]], ear_r: () => [[b('earR'), 1]],
       fore_l: leg('FL', true, 1), fore_r: leg('FR', true, -1), hind_l: leg('BL', false, 1), hind_r: leg('BR', false, -1),
-      tail: polySkin([Q([0, 0.35, -0.18]), J.tail0, J.tail1, J.tail2, J.tail3, kind === 'iggy' ? Q([-0.008, 0.312, -0.235]) : [0.03, 0.446, -0.126]], [b('body'), b('tail0'), b('tail1'), b('tail2'), b('tail3')], 0.02),
+      tail: polySkin([Q([0, 0.35, -0.18]), J.tail0, J.tail1, J.tail2, J.tail3, Br?.tailTip || [0.03, 0.446, -0.126]], [b('body'), b('tail0'), b('tail1'), b('tail2'), b('tail3')], 0.02),
     };
     const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), p = [0, 0, 0];
     for (let i = 0; i < n; i++) {
@@ -360,7 +372,9 @@ export class Dog {
     }
     this.b = Object.fromEntries(this.bones.map((x) => [x.name, x]));
     this.rest = Object.fromEntries(this.bones.map((x) => [x.name, x.position.clone()]));
-    this.legs = LEGS.map(([a, m, p, hind, side]) => legChain(J, [a, m, p], sz(Br ? kind : 'pochi', hind ? [side * 0.051, 0, -0.17] : [side * 0.048, 0, 0.158]), hind, side));
+    const foot = (hind, side) => (Br?.feet ? [side * Br.feet[hind ? 'B' : 'F'][0], ...Br.feet[hind ? 'B' : 'F'].slice(1)] : sz(Br ? kind : 'pochi', hind ? [side * 0.051, 0, -0.17] : [side * 0.048, 0, 0.158]));
+    this.legs = LEGS.map(([a, m, p, hind, side]) => legChain(J, [a, m, p], foot(hind, side), hind, side));
+    this.sitDrop = Br?.sit ?? 0.1;
     this.mesh = new THREE.SkinnedMesh(A.geometry, this.mat);
     this.mesh.add(this.bones[0]);
     this.mesh.updateMatrixWorld(true);
@@ -400,7 +414,7 @@ export class Dog {
     this.yawRate = lerp(this.yawRate, clamp(Math.atan2(Math.sin(yaw - this.prevYaw), Math.cos(yaw - this.prevYaw)) / dt, -10, 10), 1 - Math.exp(-dt * 8)); this.prevYaw = yaw;
     // trunk
     const ph = this.phase, trot = sm(0.5, 0.9, v);
-    let y = -0.1 * sit - 0.07 * squat + (Math.abs(Math.sin(ph)) - 0.5) * 0.008 * mov * (0.5 + trot), pitch = -0.62 * sit - 0.28 * squat + 0.06 * sniff;
+    let y = -this.sitDrop * sit - 0.07 * squat + (Math.abs(Math.sin(ph)) - 0.5) * 0.008 * mov * (0.5 + trot), pitch = -0.62 * sit - 0.28 * squat + 0.06 * sniff;
     pitch += Math.sin(ph * 2) * 0.025 * mov * trot;
     b.body.position.set(R.body.x, R.body.y + y, R.body.z - 0.02 * sit);
     b.body.quaternion.setFromEuler(_e.set(pitch, 0, Math.sin(ph) * 0.03 * mov, 'YXZ'));

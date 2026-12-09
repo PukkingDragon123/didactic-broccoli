@@ -2,7 +2,7 @@
 // lane (src/animals/dog.js) that barks, a leash (a little verlet rope drawn as a smooth tube), keeping a dog out of
 // walls, and the business on the ground with its poop bag: click it with the bags in hand to scoop it (optionally with
 // the first-person scoop: crouch, hand in the bag, grab, turn it inside out, tie it off; src/plugins/sidejobs.js).
-//   new WalkDog(game, kind)   new Leash(game, { color, length })   collideDog(game, p)   dropPoop(game, at, o)
+//   new WalkDog(game, kind)   new Leash(game, { kind: 'nylon' | 'leather', length })   collideDog(game, p)   dropPoop(game, at, o)
 //   planPath(game, from, to) -> [[x, z], ...] round the collision boxes (legs that start wherever the dog is)
 import * as THREE from 'three';
 import { Dog } from '../../animals/dog.js';
@@ -35,19 +35,37 @@ export class WalkDog extends Dog {
   }
 }
 
-/** The leash: verlet points from your hand to the collar, drawn as a round nylon lead (a tube rebuilt in place). */
+// The leads' pixel-painted strips (art/lowpix/world/made/leash_paint.py): u round the tube, v down the lead, one
+// 128 px strip per 27.7 cm (~460 px/m). nylon: Pochi's red braided rope; leather: Iggy's rolled, stitched lead.
+const LEASH_TEX = { nylon: { rough: 0.72 }, leather: { rough: 0.5 } }, TEX_LEN = 0.277;
+function leashMap(kind) {
+  const L = LEASH_TEX[kind] ?? LEASH_TEX.nylon;
+  if (!L.map) {
+    const t = L.map = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}img/tex/leash_${kind in LEASH_TEX ? kind : 'nylon'}.png`);
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter;
+  }
+  return L;
+}
+
+/** The leash: verlet points from your hand to the collar, drawn as a round lead (a tube rebuilt in place). */
 export class Leash {
-  constructor(game, { color = 0xc8282a, length = 2.3, rough = 0.65 } = {}) {
+  constructor(game, { kind = 'nylon', length = 2.3 } = {}) {
     this.game = game;
     this.len = length;
     this.p = Array.from({ length: NSEG + 1 }, () => ({ x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0 }));
-    const g = new THREE.BufferGeometry(), S = TUBE_S, rings = NSEG * 3 + 1, idx = [];
-    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(rings * S * 3), 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(rings * S * 3), 3));
-    for (let i = 0; i < rings - 1; i++) for (let k = 0; k < S; k++) { const a = i * S + k, b2 = i * S + ((k + 1) % S); idx.push(a, b2, a + S, b2, b2 + S, a + S); }
+    // S + 1 vertices a ring (the first one repeated at u = 1, so the strip wraps once round without a reversed face)
+    const g = new THREE.BufferGeometry(), S = TUBE_S, S1 = S + 1, rings = NSEG * 3 + 1, idx = [];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(rings * S1 * 3), 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(rings * S1 * 3), 3));
+    const uv = new Float32Array(rings * S1 * 2);
+    for (let i = 0; i < rings; i++) for (let k = 0; k < S1; k++) { const j = (i * S1 + k) * 2; uv[j] = k / S; uv[j + 1] = (i / (rings - 1)) * length / TEX_LEN; }
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    for (let i = 0; i < rings - 1; i++) for (let k = 0; k < S; k++) { const a = i * S1 + k, b2 = a + 1; idx.push(a, b2, a + S1, b2, b2 + S1, a + S1); }
     g.setIndex(idx);
     this.curve = new THREE.CatmullRomCurve3(Array.from({ length: NSEG + 1 }, () => new THREE.Vector3()));
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: rough }));
+    const L = leashMap(kind);
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: L.map, roughness: L.rough }));
     this.mesh.frustumCulled = false; this.rings = rings;
     this.mesh.castShadow = true;
     game.scene.add(this.mesh);
@@ -84,8 +102,8 @@ export class Leash {
       const u = i / (this.rings - 1);
       C.getPoint(u, _v); C.getTangent(u, _t0);
       _nx.crossVectors(Math.abs(_t0.y) > 0.95 ? _up : _upY, _t0).normalize(); _ny.crossVectors(_t0, _nx);
-      for (let k = 0; k < TUBE_S; k++) {
-        const a2 = (k / TUBE_S) * Math.PI * 2, cx = Math.cos(a2), sy = Math.sin(a2), j = i * TUBE_S + k;
+      for (let k = 0; k <= TUBE_S; k++) {
+        const a2 = (k / TUBE_S) * Math.PI * 2, cx = Math.cos(a2), sy = Math.sin(a2), j = i * (TUBE_S + 1) + k;
         _v2.copy(_nx).multiplyScalar(cx).addScaledVector(_ny, sy);
         nrm.setXYZ(j, _v2.x, _v2.y, _v2.z);
         pos.setXYZ(j, _v.x + _v2.x * TUBE_R, _v.y + _v2.y * TUBE_R, _v.z + _v2.z * TUBE_R);
@@ -95,7 +113,7 @@ export class Leash {
     this.mesh.geometry.computeBoundingSphere();
   }
 
-  dispose() { this.mesh.parent?.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+  dispose() { this.mesh.parent?.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); } // the shared map stays
 }
 
 /** Keep a dog (or anything round, radius r) out of walls (the player's collision boxes). */
