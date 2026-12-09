@@ -39,4 +39,8 @@ export default {
   lp_clock_wall: M('clock_wall', { h: 0.3 }),
   lp_lamp_caged: M('lamp_caged'),
   lp_chalkboard: M('chalkboard', { h: 0.9 }),
+  // ---------------------------------------------------------------- side jobs (src/plugins/sidejobs.js; our own models)
+  okamochi: M('okamochi_own'), // Ramen Yamada's delivery box
+  okamochi_lid: M('okamochi_lid_own'), // its sliding front
+  coffee_gum_pack: M('coffee_gum_own'), // Iggy's coffee gum (Mikawa-ya, by the till)
 };

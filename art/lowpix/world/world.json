@@ -6564,6 +6564,32 @@
    "tris": 5000,
    "atlas": 1024,
    "name": "Station ticket gates"
+  },
+  {
+   "id": "okamochi_own",
+   "src": "art/lowpix/world/made/okamochi_own.glb",
+   "h": 0.4895,
+   "ppm": 900,
+   "tris": 1800,
+   "cap": 512,
+   "name": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted)"
+  },
+  {
+   "id": "okamochi_lid_own",
+   "src": "art/lowpix/world/made/okamochi_lid_own.glb",
+   "h": 0.322,
+   "ppm": 900,
+   "tris": 120,
+   "cap": 256,
+   "name": "Okamochi sliding front (our own model, hand-painted)"
+  },
+  {
+   "id": "coffee_gum_own",
+   "src": "art/lowpix/world/made/coffee_gum_own.glb",
+   "h": 0.01,
+   "name": "KISSA coffee gum pack (our own model; label photo Coffee Beans by Pen Waggener, CC BY 2.0)",
+   "cap": 256,
+   "direct": true
   }
  ]
 }

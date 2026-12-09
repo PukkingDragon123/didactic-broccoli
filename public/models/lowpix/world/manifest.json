@@ -1732,6 +1732,24 @@
   ],
   "bytes": 7712
  },
+ "coffee_gum_own": {
+  "id": "coffee_gum_own",
+  "name": "KISSA coffee gum pack (our own model; label photo Coffee Beans by Pen Waggener, CC BY 2.0)",
+  "src": "art/lowpix/world/made/coffee_gum_own.glb",
+  "title": "KISSA coffee gum pack (our own model; label photo Coffee Beans by Pen Waggener, CC BY 2.0)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/coffee_gum_own.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 60,
+  "tex": 256,
+  "size": [
+   0.073,
+   0.01,
+   0.021
+  ],
+  "bytes": 7624
+ },
  "coin_float": {
   "id": "coin_float",
   "name": "Rusty Cash box",
@@ -6218,6 +6236,42 @@
    0.76
   ],
   "bytes": 259192
+ },
+ "okamochi_lid_own": {
+  "id": "okamochi_lid_own",
+  "name": "Okamochi sliding front (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/okamochi_lid_own.glb",
+  "title": "Okamochi sliding front (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/okamochi_lid_own.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 116,
+  "tex": 256,
+  "size": [
+   0.316,
+   0.322,
+   0.009
+  ],
+  "bytes": 24672
+ },
+ "okamochi_own": {
+  "id": "okamochi_own",
+  "name": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/okamochi_own.glb",
+  "title": "Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/okamochi_own.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1760,
+  "tex": 512,
+  "size": [
+   0.345,
+   0.489,
+   0.254
+  ],
+  "bytes": 124836
  },
  "open_shelf5": {
   "id": "open_shelf5",

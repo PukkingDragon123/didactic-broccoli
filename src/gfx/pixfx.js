@@ -81,6 +81,15 @@ art('puff', [
   ['..b..bb.', '.ba.ab..', 'b.aa..bc', '.a...b.c', 'b.ab..cd', '..c.cd..', '...d....'],
   ['.c....c.', '....c...', 'c......d', '...c....', '.d...c..', '.....d..', '..d.....'],
 ]);
+// --- steam: a thin wisp off something hot, curling up as it rises, thinning and breaking up (tinted white / grey)
+art('steam', [
+  ['.a.', 'ab.', '.b.'],
+  ['..a.', '.ab.', '.b..', '.bc.', '..c.'],
+  ['..aa.', '.a...', '.ab..', '..bc.', '...c.', '..c..'],
+  ['...a.', '..a..', '.ab..', '.b...', '..bc.', '...c.', '..c..'],
+  ['..b..', '...b.', '..b..', '.c...', '..c..', '...d.', '.....'],
+  ['...c.', '.....', '..c..', '.....', '..d..', '.....', '.....'],
+]);
 // --- confetti: a paper square tumbling (face on, tipping, edge on, the other way)
 art('confetti', [['aab', 'abb'], ['ab.', 'bc.', '...'], ['a', 'c'], ['.ab', 'abc'], ['abb'], ['b', 'b', 'c']]);
 // --- sakura petal tumbling

@@ -1,0 +1,21 @@
+{
+ "id": "coffee_gum_own",
+ "src": "art/lowpix/world/made/coffee_gum_own.glb",
+ "credit": {
+  "title": "KISSA coffee gum pack (our own model; label photo Coffee Beans by Pen Waggener, CC BY 2.0)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/coffee_gum_own.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 60,
+ "tex": 256,
+ "size": [
+  0.073,
+  0.01,
+  0.021
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

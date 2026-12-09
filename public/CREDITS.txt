@@ -1098,7 +1098,7 @@ brands, wordmarks and mascots round them are original drawings.
 - Source: https://www.flickr.com/photos/epw/2876377014 (Open Images ID 4457f8e171d138e6)
 - Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)
 - Attribution: "Coffee Beans" by Pen Waggener, licensed under CC BY 2.0
-- Shipped as: `img/photos/products/beans.jpg` (Bancho Black can)
+- Shipped as: `img/photos/products/beans.jpg` (Bancho Black can; the KISSA coffee gum label, `models/lowpix/world/coffee_gum_own.glb`)
 
 #### Day 304: Cappuccino Dragon
 
@@ -2016,6 +2016,7 @@ by `tools/pixelart.py`.
 - House mailbox (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mailbox.glb), CC0 1.0 (models/lowpix/world/mailbox.glb)
 - Inverted-Fuji fluorescent fixture (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_fluoro.glb), CC0 1.0 (models/lowpix/world/gk_fluoro.glb)
 - Kamidana (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/kamidana_own.glb), CC0 1.0 (models/lowpix/world/kamidana_own.glb)
+- KISSA coffee gum pack (our own model; label photo Coffee Beans by Pen Waggener, CC BY 2.0) by Gacha Garage (made for the game, art/lowpix/world/made/coffee_gum_own.glb), CC0 1.0 (models/lowpix/world/coffee_gum_own.glb)
 - Kitchen extractor hood (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/range_fan.glb), CC0 1.0 (models/lowpix/world/range_fan.glb)
 - Kitchen sink unit (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/kitchen_unit.glb), CC0 1.0 (models/lowpix/world/kitchen_unit.glb)
 - Kitchen wall cupboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/wall_cupboard.glb), CC0 1.0 (models/lowpix/world/wall_cupboard.glb)
@@ -2047,6 +2048,8 @@ by `tools/pixelart.py`.
 - Nobori flag pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/nobori_pole.glb), CC0 1.0 (models/lowpix/world/nobori_pole.glb)
 - Notice board (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/notice_board.glb), CC0 1.0 (models/lowpix/world/notice_board.glb)
 - Offering box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/saisen_bako.glb), CC0 1.0 (models/lowpix/world/rv_saisen.glb)
+- Okamochi sliding front (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/okamochi_lid_own.glb), CC0 1.0 (models/lowpix/world/okamochi_lid_own.glb)
+- Okamochi, Ramen Yamada's aluminium delivery box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/okamochi_own.glb), CC0 1.0 (models/lowpix/world/okamochi_own.glb)
 - Old patched teddy bear (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/teddy_old.glb), CC0 1.0 (models/lowpix/world/teddy2.glb)
 - Open display shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_open.glb), CC0 1.0 (models/lowpix/world/shelf_open.glb)
 - Open shelf unit (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/open_shelf5.glb), CC0 1.0 (models/lowpix/world/open_shelf5.glb)
@@ -2647,6 +2650,7 @@ textures photo-bashed from CC0 Poly Haven textures)
 
 [animals]
 - 3d modelling my cat: Fripouille by guillaume bolis, CC BY 4.0: https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c (animals/mikan, animals/stray)
+- Iggy the Boston terrier: own sculpt, no third-party mesh or photo (models/lowpix/animals/dog_iggy.glb)
 
 [print15:start]
 ## Printed matter, phase 15 (posters, display cards, packaging, paper)

@@ -1,0 +1,33 @@
+{
+ "id": "okamochi_lid_own",
+ "src": "art/lowpix/world/made/okamochi_lid_own.glb",
+ "credit": {
+  "title": "Okamochi sliding front (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/okamochi_lid_own.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 116,
+ "tex": 256,
+ "size": [
+  0.316,
+  0.322,
+  0.009
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#465062",
+   "#5f6b7d",
+   "#7b8894",
+   "#9aa2a8",
+   "#b8bcbe",
+   "#c4c5c5",
+   "#cecece",
+   "#d7d7d7",
+   "#e0e0e0"
+  ]
+ },
+ "warnings": []
+}

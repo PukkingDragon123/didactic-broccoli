@@ -4,103 +4,21 @@
 // drags you towards him), and does her business: scoop it with a poop bag and bin it. Then tie her back at her gate.
 // Pochi and Kuro are real shibas (src/animals/dog.js); the leash is a little verlet rope drawn as a smooth tube.
 import * as THREE from 'three';
-import { Dog } from '../../animals/dog.js';
-import { propMesh } from '../../world/props.js';
 import { audio } from '../../core/audio.js';
+import { WalkDog, Leash, collideDog, dropPoop } from './walkKit.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const GATE = V(8.78, 0, 5.78);
 const TURN = V(-21.5, 0, 9.4); // the walk's far end, by the west tunnel
 const KURO = V(-18.6, 0, 14.25);
 const SNIFF = [[-6.3, 14.0], [2.6, 14.0], [10.0, 14.0], [-12.0, 6.0], [-24.0, 6.4], [5.4, 5.6], [-16.3, 13.9]];
-const LEASH = 2.3, NSEG = 12, TUBE_R = 0.0055, TUBE_S = 6;
-const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 0, 1);
+const LEASH = 2.3;
+const _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const _hand = new THREE.Vector3(), _col = new THREE.Vector3(), _want = new THREE.Vector3(), _toP = new THREE.Vector3();
 
-// ------------------------------------------------------------------ the shiba (src/animals/dog.js: one skinned mesh)
-/** A shiba with a rig: walk / trot, tail wag, sniffing, sitting, squatting, barking (the jaw opens). */
-export class Shiba extends Dog {
-  constructor(game, kind = 'pochi') {
-    super(kind);
-    this.game = game;
-    this.pant = 1;
-    game.scene.add(this.root);
-  }
-
-  bark(pitch = 1) {
-    this.barkT = 0.35;
-    audio.play('bark', { pos: this.nose(_v), vol: 0.9, pitch });
-    this.game.effects.mark({ pos: this.nose(_v2).add(V(0, 0.12, 0)), sprite: 'bang', size: 0.05, life: 0.6 });
-  }
-
-  update(dt) {
-    this.root.rotation.y = this.heading;
-    super.update(dt);
-  }
-}
-
-// ------------------------------------------------------------------ the leash (verlet points, drawn as a tube)
-class Leash {
-  constructor(game) {
-    this.game = game;
-    this.p = Array.from({ length: NSEG + 1 }, () => ({ x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0 }));
-    // a round nylon lead: a tube through the rope's points (Catmull-Rom), rebuilt in place each frame
-    const g = new THREE.BufferGeometry(), S = TUBE_S, rings = NSEG * 3 + 1, idx = [];
-    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(rings * S * 3), 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(rings * S * 3), 3));
-    for (let i = 0; i < rings - 1; i++) for (let k = 0; k < S; k++) { const a = i * S + k, b2 = i * S + ((k + 1) % S); idx.push(a, b2, a + S, b2, b2 + S, a + S); }
-    g.setIndex(idx);
-    this.curve = new THREE.CatmullRomCurve3(Array.from({ length: NSEG + 1 }, () => new THREE.Vector3()));
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc8282a, roughness: 0.65 }));
-    this.mesh.frustumCulled = false; this.rings = rings;
-    this.mesh.castShadow = true;
-    game.scene.add(this.mesh);
-    this.init = false;
-  }
-
-  update(dt, a, b) {
-    const P = this.p, n = P.length, seg = LEASH / NSEG;
-    if (!this.init) { this.init = true; for (let i = 0; i < n; i++) { const t = i / (n - 1); const q = P[i]; q.x = q.ox = a.x + (b.x - a.x) * t; q.y = q.oy = a.y + (b.y - a.y) * t; q.z = q.oz = a.z + (b.z - a.z) * t; } }
-    const g = 9.8 * dt * dt;
-    for (let i = 1; i < n - 1; i++) {
-      const q = P[i], vx = (q.x - q.ox) * 0.96, vy = (q.y - q.oy) * 0.96, vz = (q.z - q.oz) * 0.96;
-      q.ox = q.x; q.oy = q.y; q.oz = q.z;
-      q.x += vx; q.y += vy - g; q.z += vz;
-    }
-    for (let it = 0; it < 6; it++) {
-      P[0].x = a.x; P[0].y = a.y; P[0].z = a.z;
-      P[n - 1].x = b.x; P[n - 1].y = b.y; P[n - 1].z = b.z;
-      for (let i = 0; i < n - 1; i++) {
-        const q = P[i], r = P[i + 1];
-        const dx = r.x - q.x, dy = r.y - q.y, dz = r.z - q.z, d = Math.hypot(dx, dy, dz) || 1e-6;
-        if (d <= seg) continue;
-        const c = (d - seg) / d * 0.5;
-        const wq = i === 0 ? 0 : 1, wr = i + 1 === n - 1 ? 0 : 1, s = wq + wr || 1;
-        q.x += dx * c * 2 * wq / s; q.y += dy * c * 2 * wq / s; q.z += dz * c * 2 * wq / s;
-        r.x -= dx * c * 2 * wr / s; r.y -= dy * c * 2 * wr / s; r.z -= dz * c * 2 * wr / s;
-      }
-      for (let i = 1; i < n - 1; i++) if (P[i].y < 0.012) P[i].y = 0.012;
-    }
-    const C = this.curve, pos = this.mesh.geometry.attributes.position, nrm = this.mesh.geometry.attributes.normal;
-    for (let i = 0; i < n; i++) C.points[i].set(P[i].x, P[i].y, P[i].z);
-    const t0 = new THREE.Vector3(), nx = new THREE.Vector3(), ny = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-    for (let i = 0; i < this.rings; i++) {
-      const u = i / (this.rings - 1);
-      C.getPoint(u, _v); C.getTangent(u, t0);
-      nx.crossVectors(Math.abs(t0.y) > 0.95 ? _up : up, t0).normalize(); ny.crossVectors(t0, nx);
-      for (let k = 0; k < TUBE_S; k++) {
-        const a = (k / TUBE_S) * Math.PI * 2, cx = Math.cos(a), sy = Math.sin(a), j = i * TUBE_S + k;
-        _v2.copy(nx).multiplyScalar(cx).addScaledVector(ny, sy);
-        nrm.setXYZ(j, _v2.x, _v2.y, _v2.z);
-        pos.setXYZ(j, _v.x + _v2.x * TUBE_R, _v.y + _v2.y * TUBE_R, _v.z + _v2.z * TUBE_R);
-      }
-    }
-    pos.needsUpdate = true; nrm.needsUpdate = true;
-    this.mesh.geometry.computeBoundingSphere();
-  }
-
-  dispose() { this.mesh.parent?.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
-}
+// the shiba and her leash: src/life/jobs/walkKit.js (shared with Iggy's walk)
+export { WalkDog as Shiba };
+const Shiba = WalkDog;
 
 // ------------------------------------------------------------------ the job
 export class DogWalk {
@@ -292,41 +210,13 @@ export class DogWalk {
   }
 
   /** Keep the dog out of walls (the player's collision boxes). */
-  collide(p) {
-    const r = 0.18;
-    for (const o of this.game.player.obstacles) {
-      if (!o.enabled) continue;
-      const cx = Math.max(o.minX, Math.min(p.x, o.maxX)), cz = Math.max(o.minZ, Math.min(p.z, o.maxZ));
-      const dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
-      if (d2 >= r * r) continue;
-      if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x += dx / d * (r - d); p.z += dz / d * (r - d); }
-    }
-  }
+  collide(p) { collideDog(this.game, p); }
 
   dropPoop() {
-    const g = this.game, d = this.dog;
+    const d = this.dog;
     const p = d.root.localToWorld(V(0, 0, -0.3));
-    const m = propMesh('dog_poop', { fallbackSize: [0.08, 0.06, 0.08], fallbackColor: 0x6a4422 });
-    m.position.set(p.x, 0.003, p.z);
-    g.scene.add(m);
-    this.poop = m;
-    audio.play('plop', { pos: p, vol: 0.7 });
-    g.effects.puff({ pos: p.clone().setY(0.1), count: 3, color: 0x8a9a6a, size: 0.03, speed: 0.1, up: 0.15 });
     this.stage = 'poop';
-    g.interaction.add(m, {
-      reach: 2.4,
-      hint: () => (g.held.holding('poop_bags') ? { key: 'LMB', text: 'Scoop it up', sub: 'Hand in the bag, grab, turn it inside out' } : { key: '', text: "Pochi's business", sub: 'Hold the poop bags' }),
-      use: () => {
-        if (!g.held.holding('poop_bags')) return false;
-        g.interaction.remove(m); m.parent?.remove(m);
-        this.poop = null;
-        g.held.consume();
-        g.held.giveTool('poop_bag_full', { job: 'dog' });
-        audio.play('bagRustle', { vol: 0.8 });
-        this.stage = 'back';
-        return false;
-      },
-    });
+    this.poop = dropPoop(this.game, p, { name: 'Pochi', onScoop: () => { this.poop = null; this.stage = 'back'; } });
   }
 
   finish() {

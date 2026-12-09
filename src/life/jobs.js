@@ -14,6 +14,8 @@ import { DogWalk } from './jobs/dog.js';
 import { CarWash } from './jobs/carwash.js';
 import { WindowWash } from './jobs/windows.js';
 import { StreetSweep } from './jobs/sweep.js';
+import { IggyWalk } from './jobs/iggy.js';
+import { RamenRun } from '../places/ramen/delivery.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const BOARD = { x: -5.05, z: 5.5 };
@@ -24,6 +26,9 @@ export const JOBS = [
   { id: 'car', title: 'CAR WASH', name: "Wash Mr. Tanaka's car", who: 'Mr. Tanaka', pay: 1500, xp: 30, cls: CarWash, msg: "My car's filthy and my back's gone. Bucket and sponge are by it. ¥1,500, cash." },
   { id: 'windows', title: 'WINDOWS', name: "Clean Mikawa-ya's windows", who: 'Mikawa-ya', pay: 1000, xp: 20, cls: WindowWash, msg: "Can't see out of my own shop windows. Squeegee's by the door. ¥1,000 and a ramune." },
   { id: 'street', title: 'CLEAN-UP', name: 'Sweep the lane', who: 'Neighbourhood Assoc.', pay: 900, xp: 20, cls: StreetSweep, msg: 'Lane clean-up! Petals and litter between the tunnels. Bring a broom. ¥900 from the association fund.', needs: 'broom' },
+  // hidden: not on the board or the messenger, taken in person once their side quest is done (src/plugins/sidejobs.js)
+  { id: 'iggy', title: 'IGGY', name: 'Walk Iggy the Boston terrier', who: 'Mr. Okubo', pay: 700, xp: 20, cls: IggyWalk, hidden: true },
+  { id: 'ramen', title: 'DELIVERY', name: 'Lunch deliveries for Ramen Yamada', who: 'Ramen Yamada', pay: 600, xp: 25, cls: RamenRun, hidden: true },
 ];
 export const JOB_BY_ID = Object.fromEntries(JOBS.map((j) => [j.id, j]));
 
@@ -76,14 +81,14 @@ export class Jobs {
       reach: 2.6,
       hint: () => {
         if (this.active) return { key: 'RMB', text: `On a job: ${this.active.def.name}`, sub: 'Right click to give it up' };
-        const n = JOBS.filter((j) => this.available(j.id)).length;
+        const n = JOBS.filter((j) => !j.hidden && this.available(j.id)).length;
         return { key: '', text: 'Neighbourhood notice board', sub: n ? `${n} odd job${n > 1 ? 's' : ''} pinned up` : 'No jobs right now. Check again tomorrow' };
       },
       use: () => false,
       alt: () => { if (this.active) this.cancel(); },
     });
     // the flyers, pinned in a row (made once, shown while the job's on offer)
-    JOBS.forEach((J, i) => {
+    JOBS.filter((J) => !J.hidden).forEach((J, i) => {
       const tex = jobFlyerPix(J.id, J.title, formatYen(J.pay)).texture();
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
       m.position.set(BOARD.x - 0.4 + (i % 3) * 0.19 + (i >= 3 ? 0.09 : 0), 1.52 - (i >= 3 ? 0.22 : 0) + (i % 2) * 0.02, BOARD.z + 0.046);
@@ -114,8 +119,10 @@ export class Jobs {
     this.active = job;
     const m = this.flyers.get(id);
     if (m) m.visible = false;
-    audio.play('paper', { vol: 0.9 });
-    g.fp?.live && g.fp.play('tap', 0.45, { at: g.fp.toAnchor(m?.getWorldPosition(V(0, 0, 0)) || g.camera.position, V(0, 0, 0)), hand: g.fp.freeHand() });
+    if (m) {
+      audio.play('paper', { vol: 0.9 });
+      g.fp?.live && g.fp.play('tap', 0.45, { at: g.fp.toAnchor(m.getWorldPosition(V(0, 0, 0)), V(0, 0, 0)), hand: g.fp.freeHand() });
+    }
     job.start();
     g.news(`Job: ${J.name}`, `${J.who} · ${formatYen(J.pay)}`, 5000);
     g.guide?.pulse?.();
@@ -123,25 +130,27 @@ export class Jobs {
     return true;
   }
 
-  /** The job is done: cash in hand, XP, the board updated. */
-  finish(pay = this.active?.def.pay, at = null) {
+  /** The job is done: cash in hand, XP, the board updated (silent: a side quest's own run pays through its reward). */
+  finish(pay = this.active?.def.pay, at = null, { silent = false } = {}) {
     const g = this.game, job = this.active;
     if (!job) return;
     const J = job.def;
     job.dispose?.();
     this.active = null;
-    g.addMoney(pay, false, `Job: ${J.name}`);
+    if (!silent) g.addMoney(pay, false, `Job: ${J.name}`);
     g.progress?.addXP(J.xp, 'job');
-    if (at) g.effects.coinBurst({ pos: at, count: 10, up: 1.4, spread: 0.5, life: 1.4 });
+    if (at && !silent) g.effects.coinBurst({ pos: at, count: 10, up: 1.4, spread: 0.5, life: 1.4 });
     this.s.done[J.id] = (this.s.done[J.id] || 0) + 1;
     this.s.last[J.id] = g.clock?.day ?? 1;
     this.s.lastT[J.id] = g.state.playTime || 0;
-    this.s.earned += pay;
+    if (!silent) this.s.earned += pay;
     this.s.count++;
-    audio.play('register', { vol: 0.6 });
-    audio.play('task', { vol: 0.6 });
-    g.news(`${J.who}: thank you!`, `+${formatYen(pay)} for the job`, 5500);
-    g.events.emit('jobDone', { id: J.id, pay });
+    if (!silent) {
+      audio.play('register', { vol: 0.6 });
+      audio.play('task', { vol: 0.6 });
+      g.news(`${J.who}: thank you!`, `+${formatYen(pay)} for the job`, 5500);
+    }
+    g.events.emit('jobDone', { id: J.id, pay: silent ? 0 : pay });
     this.refreshBoard();
     g.save();
   }
@@ -177,7 +186,7 @@ export class Jobs {
     const day = g.clock?.day ?? 1;
     if (this.s.posted === day) return;
     this.s.posted = day;
-    const open = JOBS.filter((j) => this.s.last[j.id] !== day);
+    const open = JOBS.filter((j) => !j.hidden && this.s.last[j.id] !== day);
     if (!open.length) return;
     const J = open[(day * 7) % open.length];
     this.thread.post({ from: 'them', text: `${J.who}: ${J.msg}`, choices: [{ label: "I'll do it", value: 'job:' + J.id }, { label: 'Not today', value: 'no' }], delay: 2 });

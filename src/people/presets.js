@@ -25,6 +25,8 @@ export const HUMAN_PRESETS = [
   { id: 'kappa', name: 'Kappa' }, { id: 'tanuki', name: 'Tanuki' }, { id: 'yurei', name: 'Yurei' }, { id: 'ninja', name: 'Not a Ninja' },
   // the riverside past the west underpass (src/npc/punk.js, src/npc/riverside.js): never picked for the street either
   { id: 'tetsu', name: 'Tetsu' }, { id: 'kannushi', name: 'Mr. Mizuno' }, { id: 'tsuribito', name: 'Old Sasaki' }, { id: 'jogger', name: 'Haruka' },
+  // Sakura Heights 103 (src/npc/okubo.js): Iggy's owner, never picked for the street either
+  { id: 'okubo', name: 'Mr. Okubo' },
   // a heavy-set schoolkid (the kid's clothes on a chubby or heavy body)
   { id: 'heavy_kid', name: 'Heavy Kid' },
 ];
@@ -412,6 +414,19 @@ Object.assign(BUILD, {
     shoes: { kind: 'boots', col: hex(0x3a2a20) }, socks: { col: [60, 60, 50] },
     acc: [{ kind: 'pouch', col: hex(0x3a3a2a) }],
     walk: { style: 'heavy' },
+  }),
+  // the night-shift taxi driver from 103: white uniform shirt under a navy vest, dark trousers, greying side part,
+  // a day's stubble, tired eyes
+  okubo: () => ({
+    sex: 'm', age: 'adult', H: 1.7, build: 0.98, belly: 0.3,
+    skin: SKIN.medium,
+    hair: { style: 'sidepart', col: [92, 86, 82], part: -1 },
+    face: { stubble: 0.6, browW: 1.2, eyeH: 0.82 },
+    top: { kind: 'polo', col: hex(0xeceae2), vest: hex(0x2a3246), sleeve: 'long' },
+    bottom: { kind: 'slacks', col: hex(0x2a2c34) },
+    shoes: { kind: 'oxford', col: hex(0x1e1a18) }, socks: { col: [30, 30, 36] },
+    acc: [],
+    walk: { style: 'normal' },
   }),
   // the biologist: an adult woman in field clothes: a sage polo under a khaki vest, cargo trousers, boots, a ponytail
   kusaka: () => ({
