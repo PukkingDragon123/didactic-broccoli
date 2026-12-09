@@ -167,7 +167,7 @@ export class ArrowSys {
     const crate = assetSlot(lpAsset('junk_box'));
     crate.position.set(CASE_AT.x, 0, CASE_AT.z); crate.rotation.y = 0.12;
     const box = assetSlot(lpAsset('mk_cigar_box'));
-    box.position.set(CASE_AT.x - 0.05, 0.396, CASE_AT.z + 0.02); box.rotation.y = -0.4;
+    box.position.set(CASE_AT.x - 0.05, 0.267, CASE_AT.z + 0.02); box.rotation.y = -0.4; // (in the open crate, on its junk)
     grp.add(crate, box);
     g.scene.add(grp);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.4), new THREE.MeshBasicMaterial({ visible: false }));

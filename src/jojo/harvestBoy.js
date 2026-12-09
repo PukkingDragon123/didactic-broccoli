@@ -189,20 +189,23 @@ class Hero {
     try { g.effects.mark({ sprite: 'note', pos: this.root.position.clone().add(new THREE.Vector3(0, 0.08, 0)), life: 1.2, size: 0.03 }); } catch { /* */ }
     try { audio.play('pickup', { vol: 0.5 }); } catch { /* */ }
     sys.caught(this);
-    // then it runs home: off along the ground, away from you, and it's gone
-    setTimeout(() => {
-      if (this.state !== 'home') return;
-      const p = g.player.pos;
-      _v.subVectors(this.root.position, p).setY(0).normalize();
-      if (!Number.isFinite(_v.x)) _v.set(1, 0, 0);
-      const to = this.root.position.clone().addScaledVector(_v, 4);
-      to.y = 0;
-      this.move = { from: this.root.position.clone(), to, t: 0, dur: 3.2, hop: this.root.position.y > 0.05 ? 0.05 : 0, drop: true, home: true };
-      this.rig.play('scurry', { speed: 2 });
-    }, 1300);
+    // then (after its little wave) it runs home: off along the ground, away from you, and it's gone
+    this.homeT = 1.3;
+  }
+
+  runHome() {
+    if (this.state !== 'home') return;
+    const p = this.game.player.pos;
+    _v.subVectors(this.root.position, p).setY(0).normalize();
+    if (!Number.isFinite(_v.x)) _v.set(1, 0, 0);
+    const to = this.root.position.clone().addScaledVector(_v, 4);
+    to.y = 0;
+    this.move = { from: this.root.position.clone(), to, t: 0, dur: 3.2, hop: this.root.position.y > 0.05 ? 0.05 : 0, drop: true, home: true };
+    this.rig.play('scurry', { speed: 2 });
   }
 
   update(dt) {
+    if (this.homeT > 0 && (this.homeT -= dt) <= 0) this.runHome();
     const g = this.game;
     this.rig.update(dt);
     if (this.state === 'gone') return;

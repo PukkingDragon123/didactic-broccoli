@@ -95,7 +95,7 @@ export function showStandCard(g, { render = null, user = null } = {}) {
   drawPx(x, user || playerName?.() || 'The shopkeeper', NX * k, 41 * k, { s: ts, col: C.cream });
 
   // ---- the chart: six axes, rings for E..A, the stats as a dithered polygon
-  const cx = NX + 62, cy = 90, rr = 28;
+  const cx = NX + 62, cy = 86, rr = 26; // (small enough that the bottom grade clears the frame)
   const ang = (i) => -Math.PI / 2 + (i * Math.PI * 2) / 6;
   const pt = (i, v) => [cx + Math.cos(ang(i)) * rr * v, cy + Math.sin(ang(i)) * rr * v];
   for (let ring = 1; ring <= 5; ring++) for (let i = 0; i < 6; i++) { const a = pt(i, ring / 5), b = pt((i + 1) % 6, ring / 5); line(R, a[0], a[1], b[0], b[1], ring === 5 ? C.tin : C.grid); }

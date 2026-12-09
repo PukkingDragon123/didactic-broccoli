@@ -168,7 +168,20 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
   try { g.input.unlock(); } catch { /* */ }
   loadPixelKit().then(draw);
   draw();
-  open = { promise, close, el, hold: false, reveal(hold = false) { open.hold = hold; latex.forEach((L) => L.fill(0)); left.fill(0); if (!won) win(); draw(); } };
+  // reveal(hold, part): scratch `part` panels off (2.5: two and the top half of the third, a coin's ragged line)
+  open = {
+    promise, close, el, hold: false,
+    reveal(hold = false, part = 3) {
+      open.hold = hold;
+      latex.forEach((L, i) => {
+        const f = Math.max(0, Math.min(1, part - i)), rows = Math.round(f * BH);
+        if (f >= 1) { L.fill(0); left[i] = 0; return; }
+        for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) if (y < rows + ((x * 7) % 5) - 2 && L[y * BW + x]) { L[y * BW + x] = 0; left[i]--; }
+      });
+      if (!won && left.every((n) => n === 0)) win();
+      draw();
+    },
+  };
   return promise;
 }
 
