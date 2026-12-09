@@ -329,10 +329,11 @@ export class FPBody {
     arms.updateMatrixWorld(true);
     arms.bind(new THREE.Skeleton(bones));
     Object.assign(h.mat, { emissive: new THREE.Color(0xffffff), emissiveMap: h.tex, emissiveIntensity: 0.12 });
-    arms.frustumCulled = false; arms.castShadow = false; arms.receiveShadow = false;
+    // (they receive the world's shadows: in the shade of a house or your own body your hands are in shade too)
+    arms.frustumCulled = false; arms.castShadow = false; arms.receiveShadow = true;
     this.rig.add(arms);
     this.rig.scale.setScalar(this.bs);
-    this.arms = arms; this.bones = bones;
+    this.arms = arms; this.bones = bones; this.fillK = NaN; // (update sets the fill for the new materials)
     this.hb = ['L', 'R'].map((s, hi) => ({ arm: bones[BONE_INDEX['arm' + s]], fore: bones[BONE_INDEX['fore' + s]], hand: bones[BONE_INDEX['hand' + s]], tA: bones[twistBone(hi, 0)], tB: bones[twistBone(hi, 1)] }));
     this.calibrate();
     // the little props a hand can carry: the wrench rides in the right fist for repairs; the flyer being handed out is
@@ -661,6 +662,10 @@ export class FPBody {
     dt = Math.min(dt, 0.05);
     this.t += dt; this.dt = dt;
     const anchor = g.held.anchor, cam = g.camera, P = g.player;
+    // the hands' small emissive fill follows the light around you (src/game/Lighting.js fpFill): unchanged indoors and by
+    // day, gone at dusk and night outdoors, so they never glow peach against a dark street
+    const fk = g.lighting?.fpFill ?? 1;
+    if (fk !== this.fillK && this.arms) { this.fillK = fk; this.arms.material.emissiveIntensity = 0.13 * fk; if (this.human?.mat) this.human.mat.emissiveIntensity = 0.12 * fk; }
     // hands + body only while you're in control of your own eyes: not in the menu, fly-ins, cutscenes or at the PC;
     // coming back, the hands (and what they hold) rise into view
     this.updateRecoils(dt);

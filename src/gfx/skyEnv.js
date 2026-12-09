@@ -17,21 +17,18 @@ const SkyShader = {
   uniforms: {
     uZen: { value: new THREE.Color() }, uUp: { value: new THREE.Color() }, uMid: { value: new THREE.Color() },
     uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() },
-    uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 1 }, uGround: { value: new THREE.Color() }, uK: { value: 1 }, uDusk: { value: 0 },
+    uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunK: { value: 1 }, uGround: { value: new THREE.Color() }, uK: { value: 1 },
   },
   vertexShader: /* glsl */`varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */`
-    uniform vec3 uZen, uUp, uMid, uHor, uGlow, uSunCol, uSun, uGround; uniform float uSunK, uK, uDusk;
+    uniform vec3 uZen, uUp, uMid, uHor, uGlow, uSunCol, uSun, uGround; uniform float uSunK, uK;
     varying vec3 vD;
     void main() {
       vec3 d = normalize(vD);
       float h = d.y;
-      // (at dusk the warm horizon band widens and the low sky pales toward it: the golden hour's warm fill)
-      vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.14 + 0.3 * uDusk, h));
+      vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.14, h));
       col = mix(col, uUp, smoothstep(0.12, 0.4, h));
       col = mix(col, uZen, smoothstep(0.35, 0.95, h));
-      col = mix(col, uHor, uDusk * 0.3 * (1.0 - smoothstep(0.1, 0.7, h)));
-      col = mix(col, uGlow * 0.8, uDusk * 0.12);
       float hl = max(length(d.xz), 1e-4);
       float sunK = max(0.0, dot(d.xz / hl, normalize(uSun.xz + vec2(1e-5))));
       col = mix(col, uGlow, pow(sunK, 4.0) * (1.0 - smoothstep(0.0, 0.3, h)) * 0.9);
@@ -41,7 +38,7 @@ const SkyShader = {
       col = mix(col, uGround, smoothstep(0.02, -0.06, h));
       // (the painted sky is bluer than the light a real sky sheds: a little less saturated as light, so shade under it
       // reads cool, not dyed blue)
-      col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 0.72 + 0.2 * uDusk);
+      col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 0.72);
       gl_FragColor = vec4(col * uK, 1.0);
     }`,
 };
@@ -69,7 +66,7 @@ export class SkyEnv {
    * Re-render the sky light for a look (skyLook output) and the sun direction, if it has moved on enough.
    * sunK: how much the sun's disc and halo show (0 at night). Returns true when it re-rendered.
    */
-  update(L, sunDir, { force = false, sunK = 1, dusk = 0, now = performance.now() / 1000 } = {}) {
+  update(L, sunDir, { force = false, sunK = 1, now = performance.now() / 1000 } = {}) {
     if (!L) return false;
     const alt = Math.asin(THREE.MathUtils.clamp(sunDir.y, -1, 1)) * 180 / Math.PI;
     const S = this.last;
@@ -83,9 +80,6 @@ export class SkyEnv {
     u.uSunK.value = sunK;
     // the ground: the hemisphere's ground colour (already the time of day's), lit by the sun when it is up
     u.uGround.value.copy(L.hg).multiplyScalar(0.35 + 0.45 * sunK).lerp(_c.copy(L.fog).multiplyScalar(0.3), 0.25);
-    // (at dusk: the sunlit facades and roofs bounce the low sun's glow back down)
-    u.uGround.value.lerp(_c.copy(L.glow).multiplyScalar(0.5), 0.45 * dusk);
-    u.uDusk.value = dusk;
     const r = this.gl, prevRT = r.getRenderTarget(), prevXR = r.xr.enabled;
     r.xr.enabled = false;
     if (this.cam.coordinateSystem !== r.coordinateSystem) { this.cam.coordinateSystem = r.coordinateSystem; this.cam.updateCoordinateSystem(); }

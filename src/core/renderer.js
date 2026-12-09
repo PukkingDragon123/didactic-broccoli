@@ -39,8 +39,6 @@ const GradeShader = {
     uSaturation: { value: 1.0 },
     uContrast: { value: 1.06 },
     uWarm: { value: 0.004 },
-    // white balance (a camera left on daylight at golden hour: warm; src/game/Lighting.js sets it from the time of day)
-    uWB: { value: new THREE.Color(1, 1, 1) },
     // the floor the shadows are lifted to (linear, added to the darkest tones and fading out by the mid-tones; 0: real blacks)
     uLift: { value: new THREE.Color(0, 0, 0) },
     uFlash: { value: new THREE.Color(0, 0, 0) },
@@ -60,7 +58,7 @@ const GradeShader = {
     uniform sampler2D tDiffuse, tAdapt;
     uniform float uTime, uVignette, uGrain, uSaturation, uContrast, uWarm, uAberration, uExposure, uAdaptOn;
     uniform float uTired, uLid, uDouble, uWobble;
-    uniform vec3 uFlash, uLift, uWB;
+    uniform vec3 uFlash, uLift;
     varying vec2 vUv;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
@@ -79,7 +77,7 @@ const GradeShader = {
         col = mix(col, texture2D(tDiffuse, uv + d2).rgb, 0.42 * min(1.0, uDouble * 1.6));
       }
       if (any(isnan(col)) || any(isinf(col))) col = vec3(0.0); // (never a NaN into the frame: see the black-frame guard)
-      col *= uExposure * (uAdaptOn > 0.5 ? texture2D(tAdapt, vec2(0.5)).r : 1.0) * uWB;
+      col *= uExposure * (uAdaptOn > 0.5 ? texture2D(tAdapt, vec2(0.5)).r : 1.0);
       // saturation (tired: duller)
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(vec3(l), col, uSaturation * (1.0 - 0.35 * uTired));

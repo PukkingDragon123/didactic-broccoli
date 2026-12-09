@@ -688,7 +688,7 @@ export class Town {
       S.lanterns = new THREE.Mesh(mergeGeometries(geos), mat);
       S.lanterns.name = 'lanterns';
       this.add(S.lanterns);
-      S.glow = new THREE.PointLight(0xff9a60, 2.4, 6.5, 1.6);
+      S.glow = new THREE.PointLight(0xffa95a, 2.4, 6.5, 2); // (2700 K through the paper, inverse-square)
       S.glow.position.set(0, H - 0.5, 6.4);
       this.add(S.glow);
       return;
@@ -709,7 +709,7 @@ export class Town {
     }
     S.lanterns = new THREE.Mesh(mergeGeometries(geos), S.lanternM);
     this.add(S.lanterns);
-    S.glow = new THREE.PointLight(0xff9a60, 2.4, 6.5, 1.6);
+    S.glow = new THREE.PointLight(0xffa95a, 2.4, 6.5, 2); // (2700 K through the paper, inverse-square)
     S.glow.position.set(0, H - 0.5, 6.4);
     this.add(S.glow);
   }
@@ -1152,7 +1152,7 @@ export class Town {
     }
     if (!d.noCanopy && !lp) { B.box(m.pv, w + 0.6, 0.06, 0.75, x, y + 2.28, 0.37, { tint: 0x5a5a58 }); B.box(m.pv, w + 0.6, 0.12, 0.04, x, y + 2.22, 0.74, { tint: 0x4a4a48 }); for (const s of [-1, 1]) B.box(m.metal, 0.03, 0.03, 0.75, x + s * (w / 2 + 0.2), y + 2.08, 0.37, { rx: -0.25, tint: 0x6a6a68 }); }
     const lx = x + (w / 2 + 0.25) * (d.lamp ?? 1);
-    if (!this._lite) { const lp = B.world(x, 0, 0.75); this.pool(lp.x, lp.z, 1.25, 0xffc880, 0.42); }
+    if (!this._lite) { const lp = B.world(x, 0, 0.75); this.pool(lp.x, lp.z, 1.25, 0xffb878, 0.42); }
     if (!lp) B.box(m.pv, 0.16, 0.22, 0.08, lx, y + 1.95, 0.04, { tint: 0x2a2a2a });
     B.box(this.G, 0.11, 0.15, 0.04, lx, y + 1.98, 0.09, { tint: 0xffd890 });
     // 表札 name plate on a little wooden backing, the door chime button below it
@@ -1621,12 +1621,14 @@ export class Town {
   }
   flushPools() {
     if (!this._pools?.length) return;
-    this.poolK = this.poolK || { value: 1 }; // light pools grow stronger after dark (applySky)
+    // light pools: what a lamp about a third of the pool's radius up lays on the ground (cos / r^2, windowed to 0 at the
+    // edge): a bright core and a short tail, small and local; they come up as the sky dims (applySky)
+    this.poolK = this.poolK || { value: 1 };
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
       uniforms: { uK: this.poolK },
       vertexShader: 'varying vec3 vC; varying vec2 vUv; void main(){ vUv = uv; vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uK; varying vec3 vC; varying vec2 vUv; void main(){ vec2 q = floor((vUv - 0.5) * 24.0) / 24.0; float d = length(q) * 2.0; float a = pow(max(0.0, 1.0 - d), 1.8); gl_FragColor = vec4(vC * a * 0.35 * uK, 1.0); }',
+      fragmentShader: 'uniform float uK; varying vec3 vC; varying vec2 vUv; void main(){ vec2 q = floor((vUv - 0.5) * 24.0) / 24.0; float d = length(q) * 2.0; float a = pow(1.0 + 8.0 * d * d, -1.5) * pow(max(0.0, 1.0 - d * d * d * d), 2.0); gl_FragColor = vec4(vC * a * 0.35 * uK, 1.0); }',
     });
     const mesh = new THREE.Mesh(mergeGeometries(this._pools), mat);
     mesh.renderOrder = 2;
@@ -1670,9 +1672,9 @@ export class Town {
     // street lights (heads glow; one real light by the vending machines)
     for (const [x, z, ry] of [[-2.4, 14.42, Math.PI / 2], [13.6, 14.42, Math.PI / 2], [-19.0, 5.48, -Math.PI / 2], [21.8, 5.5, -Math.PI / 2]]) {
       this.prop('street_light', x, 0, z, ry, { block: true });
-      this.pool(x, z + (z > 10 ? -0.9 : 0.9), 3.2, 0xffc880, 0.6);
+      this.pool(x, z + (z > 10 ? -0.9 : 0.9), 3.2, 0xffb46b, 0.6);
     }
-    const lamp = new THREE.PointLight(0xffc880, 4, 9, 1.5);
+    const lamp = new THREE.PointLight(0xffb46b, 4, 9, 2); // (a 3000 K lamp, inverse-square falloff)
     lamp.position.set(-2.4, 3.9, 13.7);
     this.add(lamp);
     this.streetLamp = lamp; // switched by the time of day (applySky), never removed: no shader rebuilds
@@ -1707,14 +1709,14 @@ export class Town {
     // vending machines + post box by the lamp (softened glow, one light for the pair)
     this.prop('vending', -0.62, 0, 14.43, Math.PI, { dim: true, block: true });
     this.prop('vending', 0.4, 0, 14.43, Math.PI, { dim: true, block: true });
-    const vl = new THREE.PointLight(0xdff0ff, 2.2, 5, 1.6);
+    const vl = new THREE.PointLight(0xdff0ff, 2.2, 5, 2);
     vl.position.set(-0.1, 1.2, 13.4);
     this.add(vl);
     this.vendingLight = vl;
     this.pool(-0.1, 13.4, 1.6, 0xcfe8ff, 0.45);
     this.pool(-16.5, 13.5, 1.5, 0xcfe8ff, 0.4);
     this.pool(-16.05, 6.3, 1.2, 0xcfe8ff, 0.35);
-    this.pool(0, 6.6, 3.2, 0xff9a60, 0.35);
+    this.pool(0, 6.6, 3.2, 0xffa95a, 0.35);
     this.pool(-12.45, 14.0, 2.2, 0xfff0c8, 0.5);
     this.prop('post_box', 1.5, 0, 14.3, Math.PI, { block: true });
     this.prop('drink_cans', -1.5, 0, 13.95, 0.3);
@@ -2105,10 +2107,6 @@ export class Town {
     const night = L.night;
     if (u) {
       u.uZen.value.copy(L.zen); u.uUp.value.copy(L.up); u.uMid.value.copy(L.mid); u.uHor.value.copy(L.hor); u.uGlow.value.copy(L.glow);
-      // golden hour (L.dusk, src/game/Lighting.js): the low sky warms in bands, blue zenith, lavender, peach, an orange
-      // horizon; 0 by day and at night, so neither changes
-      const dk = L.dusk || 0;
-      if (dk > 0) { u.uUp.value.lerp(L.mid, 0.4 * dk); u.uMid.value.lerp(L.hor, 0.55 * dk); u.uHor.value.lerp(L.glow, 0.35 * dk); }
       u.uSun.value.copy(L.sunDir);
       u.uSunCol.value.copy(L.sun).lerp(_c.setRGB(1, 0.86, 0.62), 0.5);
       u.uSunK.value = L.sunK;
@@ -2125,8 +2123,8 @@ export class Town {
     // (the practical lights follow L.lamps when given: on through dusk, ahead of full night; src/game/Lighting.js)
     const lamps = L.lamps ?? night;
     for (const [m, d, n] of this.nightGlow || []) m.emissiveIntensity = d + (n - d) * lamps;
-    if (this.poolK) this.poolK.value = 0.55 + 1.6 * lamps;
-    if (this.streetLamp) this.streetLamp.intensity = lamps > 0.3 ? 5.2 * Math.min(1, (lamps - 0.3) / 0.25) : 0;
+    if (this.poolK) this.poolK.value = 0.15 + 2.0 * lamps;
+    if (this.streetLamp) this.streetLamp.intensity = lamps > 0.3 ? 9 * Math.min(1, (lamps - 0.3) / 0.25) : 0;
     if (this.vendingLight) this.vendingLight.intensity = 1.6 + 1.2 * lamps;
     setInteriorSky({ night, sky: _c.copy(L.hor).lerp(L.up, 0.45).multiplyScalar(1 - 0.5 * night) });
     this._lastSky = L;
@@ -2134,7 +2132,7 @@ export class Town {
     if (S?.lanternM) {
       const on = (this.lanternsOn ? 1 : 0) * (L.power === false ? 0 : 1);
       S.lanternM.emissiveIntensity = on * (0.8 + 0.6 * lamps);
-      S.glow.intensity = on * (1.2 + 1.8 * lamps);
+      S.glow.intensity = on * (1.8 + 2.7 * lamps);
     }
   }
 
