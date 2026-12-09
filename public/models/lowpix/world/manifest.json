@@ -1686,14 +1686,14 @@
   "license": "CC0 1.0",
   "url": "https://polyhaven.com/a/wall_clock",
   "site": "Poly Haven",
-  "tris": 995,
-  "tex": 256,
+  "tris": 910,
+  "tex": 352,
   "size": [
-   0.321,
    0.32,
-   0.047
+   0.32,
+   0.036
   ],
-  "bytes": 24472
+  "bytes": 26076
  },
  "clothes_folded": {
   "id": "clothes_folded",

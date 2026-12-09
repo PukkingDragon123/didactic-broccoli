@@ -257,7 +257,7 @@ const M = {
     const glint = Math.abs((u - 0.3) + (v - 0.72) * 0.9) < 0.05 && v > 0.55; // one hard highlight stroke, upper left
     return glint ? [92, 96, 112] : tone([30, 28, 36], 0.94 + 0.08 * hh(i >> 2, j >> 2, 3));
   }, { rough: 0.12, metal: 0.35 }),
-  wire: () => kitMat('tetsuWire', 16, 16, (u, v, i, j) => tone([206, 164, 78], 0.86 + 0.24 * hh(i, j >> 1, 5)), { rough: 0.3, metal: 0.8 }),
+  wire: () => kitMat('tetsuWire', 64, 64, (u, v, i, j) => tone([206, 164, 78], 0.86 + 0.2 * hh(i >> 2, j >> 3, 5) + 0.06 * hh(i >> 1, j >> 1, 6)), { rough: 0.3, metal: 0.8 }), // (64 px: the hand-held 512 px/m)
   cig: () => kitMat('tetsuCig', 4, 48, (u, v, i, j) => {
     if (v < 0.05) return [58, 50, 46];
     if (v < 0.3) return tone([196, 138, 76], 0.92 + 0.14 * hh(i, j, 9)); // the cork filter

@@ -9,6 +9,7 @@ import { ease } from '../core/util.js';
 import { propMesh } from '../world/props.js';
 import { GARAGE, MACHINE_SLOTS } from '../world/Garage.js';
 import { Pix } from '../gfx/pix.js';
+import { boxUV, detailize } from '../world/surfaces.js';
 import { dustPatch, dustMat } from './art.js';
 import { talk } from '../people/voice.js';
 
@@ -128,7 +129,7 @@ export class Chores {
     g.scene.add(this.outside);
     // the sash that slides: frame + frosted glass
     const sash = new THREE.Group();
-    const frame = new THREE.MeshStandardMaterial({ color: 0xb8bdb8, metalness: 0.5, roughness: 0.4 });
+    const frame = detailize(new THREE.MeshStandardMaterial({ color: 0xb8bdb8, metalness: 0.5, roughness: 0.4 }), 'metal'); // (aluminium: world-metre detail)
     const ft = frostPix().texture();
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(half, h), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.35, color: 0xfff4e4, emissive: 0xffc890, emissiveMap: ft, emissiveIntensity: 0.95 }));
     glass.rotation.y = Math.PI / 2;
@@ -138,9 +139,9 @@ export class Chores {
       b.translate(0.012, y, z);
       return b;
     });
-    sash.add(new THREE.Mesh(mergeGeometries(bars), frame));
+    sash.add(new THREE.Mesh(boxUV(mergeGeometries(bars)), frame));
     // the crescent latch in the middle
-    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, 0.05), new THREE.MeshStandardMaterial({ color: 0xd8c070, metalness: 0.7, roughness: 0.3 }));
+    const latch = new THREE.Mesh(boxUV(new THREE.BoxGeometry(0.02, 0.03, 0.05)), detailize(new THREE.MeshStandardMaterial({ color: 0xd8c070, metalness: 0.7, roughness: 0.3 }), 'metal'));
     latch.position.set(0.03, 0, half / 2 - 0.02);
     sash.add(latch); // arch: the window's crescent latch (window hardware)
     this.latch = latch;

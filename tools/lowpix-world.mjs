@@ -4,7 +4,8 @@
 //   node tools/lowpix-world.mjs [id ...] [--force] [--jobs 3] [--post]   (wrap in tools/slot.sh on a shared machine)
 // Spec: art/lowpix/world/world.json  { defaults: {...}, items: [{ id, src: 'polyhaven:<id>' | 'sketchfab:<uid>', h (m,
 //   optional for Poly Haven: its real height), ppm (texels per metre, default 160), tris, yaw, alpha (keep cut-outs),
-//   name, credit ({ title, author, authorUrl, license, url, site }: a local src prepared from someone else's model),
+//   drop (regex: leave out the parts in matching materials), name, credit ({ title, author, authorUrl, license, url, site }:
+//   a local src prepared from someone else's model),
 //   any lowpix convert option (light, detail, smooth, grain, crease, spread, ramps, steps), retouch ([[x, y, w, h, '#rgb']]:
 //   paint a real brand out of the converted atlas) }] }
 // Steps per item: `python3 -m lowpix convert <src> --style pixel-hd --height <h * ppm / 6>` (6 px per lowpix unit, so
@@ -86,7 +87,7 @@ async function convert(it) {
     const cached = find(join(dir, '_source'));
     if (cached) src = cached;
   }
-  if (it.keep || it.rotx || it.roty || it.rotz || it.specgloss || usesSpecGloss(src)) src = await keepNodes(it, dir);
+  if (it.keep || it.drop || it.rotx || it.roty || it.rotz || it.specgloss || usesSpecGloss(src)) src = await keepNodes(it, dir);
   const args = ['-m', 'lowpix', 'convert', src, '--style', o.style || 'pixel-hd', '-o', dir, '--height', (h * ppm / PX_PER_UNIT).toFixed(2), '--name', it.name || it.id];
   if (o.yaw) args.push('--yaw', String(o.yaw));
   for (const k of LP_KEYS) if (o[k] != null) args.push('--' + k.replace('_', '-'), String(o[k]));
@@ -116,7 +117,8 @@ function usesSpecGloss(src) {
   try { return /KHR_materials_pbrSpecularGlossiness/.test(readFileSync(src, 'utf8').slice(0, 200000)); } catch { return false; }
 }
 
-/** `keep: '<regex>'`: one object out of a set (a Poly Haven file with several variants), and/or `rotx` (degrees): a model
+/** `keep: '<regex>'`: one object out of a set (a Poly Haven file with several variants), `drop: '<regex>'`: the parts in
+ *  matching materials left out (a clock's glass, which would come out as an opaque grey disc), and/or `rotx` (degrees): a model
  *  lying on its side stood up. The source is fetched once (a plain lowpix conversion into the cache), then the prepared
  *  copy is written to _keep.glb and converted. */
 async function keepNodes(it, dir) {
@@ -132,6 +134,7 @@ async function keepNodes(it, dir) {
   const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(file);
   if (doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'KHR_materials_pbrSpecularGlossiness')) await doc.transform(metalRough());
   if (it.keep) { const re = new RegExp(it.keep); for (const n of doc.getRoot().listNodes()) if (n.getMesh() && !re.test(n.getName())) n.dispose(); }
+  if (it.drop) { const re = new RegExp(it.drop); for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) if (re.test(p.getMaterial()?.getName() || '')) { m.removePrimitive(p); p.dispose(); } }
   if (it.rotx || it.roty || it.rotz) { // stand up a model that lies on its side (degrees: about y first, then x, then z)
     const q = (ax, deg) => { const a = (deg || 0) * Math.PI / 360, s = Math.sin(a); return [ax === 0 ? s : 0, ax === 1 ? s : 0, ax === 2 ? s : 0, Math.cos(a)]; };
     const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];

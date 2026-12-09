@@ -13,6 +13,7 @@
 // `?nodecor` in the URL leaves all of it out (before / after shots and perf).
 import * as THREE from 'three';
 import { LpInstances } from '../kit/place.js';
+import { TUNNEL_LAMP_MODELS } from '../world/tunnelLamps.js';
 import { LP_WORLD, lpAsset } from '../kit/lowpixWorld.js';
 import { preloadAssets } from '../kit/assets.js';
 import { hasProp, maskPropMaterials, propSize } from '../world/props.js';
@@ -31,7 +32,7 @@ const OUTSIDE = [
   // y 0.2; the westbound walkers keep to z <= 11.4), a cable cabinet further in, a meter box high on the south wall (the
   // eastbound walkers brush that wall: nothing on its floor)
   // (round 2: a shopping cart, cans and a flattened box by the mouth, newspapers tied up further in, conduit along both
-  // walls under the deck, a bulkhead lamp over the walkway and one on the south wall, a camera at the mouth)
+  // walls under the deck, a camera at the mouth; the bulkhead lamps: below)
   ...[-1, 1].flatMap((sx) => [
     ['dcx_cart', sx * 26.62, 0.2, 12.42, PI],
     ['dcx_cans', sx * 27.12, 0.2, 12.36, 0.4],
@@ -41,13 +42,14 @@ const OUTSIDE = [
     ['dcx_utility_box', sx * 31.95, 0.2, 12.37, PI],
     ['dcx_news', sx * 32.95, 0.2, 12.27, H],
     ['dcx_elec_meter', sx * 27.9, 1.95, 6.64, 0],
-    ...[0, 1, 2, 3, 4].flatMap((k) => [['dcx_conduit', sx * (26.85 + k), 2.42, 6.62, 0], ['dcx_conduit', sx * (26.85 + k), 2.38, 12.58, 0]]),
-    ['dc_wall_lamp', sx * 27.3, 1.85, 12.53, PI],
-    ['dc_wall_lamp', sx * 29.2, 1.95, 6.67, 0],
+    ...[0, 1, 2, 3, 4].map((k) => ['dcx_conduit', sx * (26.85 + k), 2.42, 6.62, 0]),
+    ...[0, 1, 2, 3, 4, 5, 6].map((k) => ['dcx_conduit', sx * (26.85 + k), 2.38, 12.58, 0]), // (on to the deep lamp)
     ['dc_cctv', sx * 26.55, 2.85, 6.88, 0],
     // (a road drain stained round its lid)
     ['dcx_manhole', sx * 28.3, 0.002, 9.3, 0.2],
   ]),
+  // (round 3) the bulkhead lamps, three in each underpass, lit day and night (src/world/tunnelLamps.js)
+  ...TUNNEL_LAMP_MODELS,
   // ---- 11. the west end of the lane: an ashtray stand by the tobacco shop, a bicycle against the block wall short of
   // the underpass (clear of the mailbox), a cone at its mouth; across the road a vegetable box by the house
   ['dcx_ashtray_stand', -21.3, 0, 5.62, 0.2, { block: true }],
@@ -407,7 +409,7 @@ INSIDE.home103 = {
     ['box_cardboard', -1.05, 2.1, 2.6, PI + 0.1, { s: 0.45 }], ['basket', -0.5, 2.1, 2.6, PI - 0.1],
     ['rag', -0.4, 0.0, 1.9, H + 0.05],
     ['ladles_wood', 0.3, 1.2, 2.74, PI],
-    ['clock_wall', 0.726, 1.62, 2.0, H], // (the model's face is its -z side)
+    ['clock_wall', 0.726, 1.62, 2.0, -H],
     ['shelf_wall', 0.92, 1.2, 2.3, H, { s: 0.5 }], ['salon_bottles', 0.92, 1.275, 2.2, H], ['sponge', 0.93, 1.275, 2.45, H + 0.3],
     ['shelf_wall', 1.95, 1.05, 0.37, 0, { s: 0.45 }], ['salon_bottles', 1.82, 1.118, 0.37, 0.1], ['spray_bottle', 2.12, 1.118, 0.37, -0.3],
     ['laundry_basket', 1.15, 0, 0.55, 0.3],

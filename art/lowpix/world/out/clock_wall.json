@@ -8,16 +8,27 @@
   "url": "https://polyhaven.com/a/wall_clock",
   "site": "Poly Haven"
  },
- "tris": 995,
- "tex": 256,
+ "tris": 910,
+ "tex": 352,
  "size": [
-  0.321,
   0.32,
-  0.047
+  0.32,
+  0.036
  ],
- "colours": 16,
+ "colours": 20,
  "palette": {
   "m0": [
+   "#364375",
+   "#4a5f95",
+   "#6680ae",
+   "#8ba1bd",
+   "#aebfce",
+   "#bbcad3",
+   "#c7d3d9",
+   "#d3dcdf",
+   "#dee4e5"
+  ],
+  "m1": [
    "#0f0b0d",
    "#131010",
    "#161414",
@@ -27,17 +38,6 @@
    "#5b5b5b",
    "#7a7a7a",
    "#999999"
-  ],
-  "m1": [
-   "#675158",
-   "#836d72",
-   "#9a8d90",
-   "#b2aeae",
-   "#cccccc",
-   "#d3d3d3",
-   "#dadada",
-   "#e1e1e1",
-   "#e8e8e8"
   ],
   "m2": [
    "#54021d",

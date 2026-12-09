@@ -143,8 +143,8 @@
   {
    "id": "clock_wall",
    "src": "polyhaven:wall_clock",
-   "ppm": 240,
-   "yaw": 180,
+   "ppm": 360,
+   "drop": "glass",
    "cap": 512,
    "tris": 1000
   },

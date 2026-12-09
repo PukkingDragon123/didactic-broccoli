@@ -94,7 +94,7 @@ export const LP_WORLD = {
   clock_alarm: { size: [0.131, 0.174, 0.067], credit: "Alarm Clock 01 by Yann Kervran, James Ray Cock (CC0 1.0)" },
   clock_grandfather: { size: [0.626, 2.191, 0.427], credit: "Vintage Grandfather Clock 01 by Yann Kervran, James Ray Cock (CC0 1.0)" },
   clock_mantel: { size: [0.348, 0.161, 0.13], credit: "Mantel Clock 01 by Yann Kervran, Rico Cilliers (CC0 1.0)" },
-  clock_wall: { size: [0.321, 0.32, 0.047], credit: "Wall Clock by PierreB3D (CC0 1.0)" },
+  clock_wall: { size: [0.32, 0.32, 0.036], credit: "Wall Clock by PierreB3D (CC0 1.0)" },
   clothes_folded: { size: [0.244, 0.18, 0.205], credit: "Stack of Folded Clothes | Crafted by jerovdl by Jerovdl (CC BY 4.0)" },
   cobwebcard: { size: [0.39, 0.39, 0.012], credit: "Cobweb by Gacha Garage (made for the game, art/lowpix/world/made/cobwebcard.glb) (CC0 1.0)" },
   coin_float: { size: [0.404, 0.126, 0.209], credit: "Rusty Cash box by gorzi (CC BY 4.0)" },

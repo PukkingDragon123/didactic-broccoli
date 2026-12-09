@@ -8,6 +8,7 @@ import { lpModel } from '../kit/place.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Pix, FONT_EN } from '../gfx/pix.js';
 import { activeLogo, paintLogo } from './logo.js';
+import { boxUV, detailize } from '../world/surfaces.js';
 
 export const PAD = { w: 0.257, d: 0.182, h: 0.011 }; // B5, landscape
 
@@ -57,8 +58,9 @@ export function buildSketchbook() {
   const back = slab(w, 0.0022, d, 0, 0.0011, 0.004);
   const block = slab(w - 0.004, 0.0072, d - 0.012, 0, 0.0058, 0.008);
   const sheets = [slab(w - 0.006, 0.0006, 0.05, 0.0022, 0.0097, d / 2 - 0.022), slab(0.06, 0.0005, d - 0.03, w / 2 - 0.034, 0.0099, 0.012)];
-  const paper = new THREE.Mesh(mergeGeometries([block, ...sheets]), mat({ color: 0xf4eedc, roughness: 0.95 }));
-  const board = new THREE.Mesh(back, mat({ color: 0x8a8274, roughness: 0.95 }));
+  // (the paper, the board and the wire take the world-metre surface detail: src/world/surfaces.js)
+  const paper = new THREE.Mesh(boxUV(mergeGeometries([block, ...sheets])), detailize(mat({ color: 0xf4eedc, roughness: 0.95 }), 'paint'));
+  const board = new THREE.Mesh(boxUV(back), detailize(mat({ color: 0x8a8274, roughness: 0.95 }), 'wood'));
   // the printed cover: the art on its top face
   const cg = new THREE.BoxGeometry(w, 0.0012, d);
   const uv = cg.attributes.uv;
@@ -76,7 +78,7 @@ export function buildSketchbook() {
       loops.push(t);
     }
   }
-  const wire = new THREE.Mesh(mergeGeometries(loops), new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: 0.3, metalness: 1 }));
+  const wire = new THREE.Mesh(boxUV(mergeGeometries(loops)), detailize(new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: 0.3, metalness: 1 }), 'metal'));
   // an HB pencil lying across the cover: the six-sided body, the shaved wood and the lead, the ferrule and eraser
   const pen = new THREE.Group();
   const R = 0.0036;

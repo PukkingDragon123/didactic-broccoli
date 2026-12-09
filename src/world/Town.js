@@ -52,6 +52,7 @@ import { hash2 } from '../core/util.js';
 import { audio } from '../core/audio.js';
 import { GARAGE } from './Garage.js';
 import { installTunnelDarkness } from './tunnelDark.js';
+import { tunnelLampLights, tunnelLampBounce } from './tunnelLamps.js';
 import { buildCornerShop } from './CornerShop.js';
 import { interiorMaterial, interiorQuad, setInteriorSky, ROOM } from './interiors.js';
 import { buildNeighbours } from './Neighbours.js';
@@ -81,9 +82,10 @@ const LANE_Z = [7.3, 11.2];
 const TRAIN_CAR = 18, TRAIN_GAP = 0.5, TRAIN_N = 3; // 18 m three-door cars (src/world/trainModel.js)
 const TRAIN_LEN = TRAIN_N * TRAIN_CAR + (TRAIN_N - 1) * TRAIN_GAP;
 
-// pitch-black underpasses: everything inside fades to black a few metres past the portal (see tunnelDark.js);
-// installed at import time so it is in place before any material is compiled
-installTunnelDarkness({ x0: XT + 0.1, x1: XE + 1.5, z0: TZ0 - 0.35, z1: TZ1 + 0.35, y1: YE - 0.2, k: 1.0, d0: 3.2, d1: 6.0, fog: 0.3, xw: XE + 1.05, xe: XE + 1.05 }); // xw: the west one opens onto the riverside (src/world/River.js), xe: the east one onto the station square (src/world/Station.js)
+// the underpasses: daylight dies away a few metres past each portal down to a dim fill, and the bulkhead lamps light the
+// rest (baked in: see tunnelDark.js, tunnelLamps.js); installed at import time so it is in place before any material is
+// compiled
+installTunnelDarkness({ x0: XT + 0.1, x1: XE + 1.5, z0: TZ0 - 0.35, z1: TZ1 + 0.35, y1: YE - 0.2, k: 1.0, d0: 3.2, d1: 6.0, fog: 0.3, xw: XE + 1.05, xe: XE + 1.05, fill: 0.2, lamps: tunnelLampLights(), bounce: tunnelLampBounce(), lx0: XT - 4.5, lx1: XE + 3.0 }); // xw: the west one opens onto the riverside (src/world/River.js), xe: the east one onto the station square (src/world/Station.js)
 
 let INDOOR_CHUNK = null, SAFE_BUMP = null;
 /** Shader patch for town materials: NaN-safe bump mapping (degenerate derivatives on far/thin faces would
