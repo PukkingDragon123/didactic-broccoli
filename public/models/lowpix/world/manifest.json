@@ -9162,6 +9162,25 @@
   ],
   "bytes": 57168
  },
+ "stn_gates": {
+  "id": "stn_gates",
+  "name": "Station ticket gates",
+  "src": "sketchfab:150c6cd064db4d61aebf50e0e17c562e",
+  "title": "3 Ticket Gates",
+  "author": "€r!c",
+  "authorUrl": "https://sketchfab.com/ericdavis",
+  "license": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/3-ticket-gates-150c6cd064db4d61aebf50e0e17c562e",
+  "site": "Sketchfab",
+  "tris": 4998,
+  "tex": 512,
+  "size": [
+   4.683,
+   1.25,
+   2.268
+  ],
+  "bytes": 179584
+ },
  "stock_pot": {
   "id": "stock_pot",
   "name": "Indonesian Style Meatball Pot / Stock Po",

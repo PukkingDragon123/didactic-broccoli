@@ -5,7 +5,7 @@ the parapet, the platform on the embankment with its steel canopy, a 会館 (a f
 70s), a kiosk, a bicycle shed, shophouses closing the far end of the road.
 
 stn_station   the station building (x 36.95 - 53, z 19 - 26, front faces -z), its entrance canopy, the concourse inside
-              (terrazzo floor, the ticket windows, two manned wicket booths, the dark stair well), the platform on the
+              (terrazzo floor, the ticket windows, the staffed booth, the opening to the stairs), the platform on the
               embankment (x 34.55 - 36.6, top at 5.3, z 14.6 - 48) with its canopy and fence
 stn_wall      the embankment's concrete retaining wall facing the forecourt (x 36.6, z -2 - 5.09 and 14.11 - 30)
 stn_kaikan    the GACHA KAIKAN building (x 44 - 60, z -10 - 2.4, front faces +z): tiled, four storeys, a shop front with a
@@ -160,6 +160,15 @@ def xwindow(S, z0, z1, y0, y1, x, face=-1, mull=None, style='alu'):
 def station():
     S = Spec('stn_station', ppm=72, tris=20000, desc='Morio Station: building, concourse, platform and canopy')
     rim = _ramps(S)
+    # calm surfaces (round 3 review: no dashed streaks, blotches or brush smear): painted render and concrete from their
+    # photos, a little grime low down, nothing else (the game lays HD surfaces over the close faces, Station.js frontSkin)
+    S.style('mortar', ramp='mortar', tone=3.6, rim=rim, brush={'off': True}, layers=[
+        photo('painted_plaster_wall', scale=1.6, amount=0.3),
+        {'id': 'dirt', 'op': 'gradient', 'axis': 'y', 'amount': 0.22}])
+    S.style('conc', ramp='conc', tone=3.6, rim=rim, brush={'off': True}, layers=[
+        photo('concrete_wall_003', scale=1.4, amount=0.35),
+        {'id': 'dirt', 'op': 'gradient', 'axis': 'y', 'amount': 0.25}])
+    S.style('cream', ramp='cream', tone=3.6, rim=rim, brush={'off': True}, layers=[{'id': 'dirt', 'op': 'gradient', 'axis': 'y', 'amount': 0.2}])
     X0, X1, Z0, Z1, H = 36.95, 53.0, 19.0, 26.0, 4.0
     E0, E1, EH = 38.0, 41.6, 2.75  # the entrance opening
     T = 0.3
@@ -173,7 +182,10 @@ def station():
         S.box('wain_cap', b - a, 0.03, 0.06, (a + b) / 2, 1.17, Z0 - 0.03, style='alu')
     S.box('side', T, H, Z1 - Z0 - T, X1 - T / 2, 0, (Z0 + T + Z1) / 2, style='mortar', hide=['bottom'])
     S.box('side', T, H, Z1 - Z0 - T, X0 + T / 2, 0, (Z0 + T + Z1) / 2, style='mortar', hide=['bottom', 'left'])
-    S.box('back', X1 - X0, H, T, (X0 + X1) / 2, 0, Z1 - T / 2, style='mortar', hide=['bottom'])
+    SX0, SX1, SH = 38.3, 41.5, 2.6  # the opening up to the platform stairs (the game builds the stairs behind it)
+    S.box('back', SX0 - X0, H, T, (X0 + SX0) / 2, 0, Z1 - T / 2, style='mortar', hide=['bottom'])
+    S.box('back', X1 - SX1, H, T, (SX1 + X1) / 2, 0, Z1 - T / 2, style='mortar', hide=['bottom'])
+    S.box('back_head', SX1 - SX0, H - SH, T, (SX0 + SX1) / 2, SH, Z1 - T / 2, style='mortar', hide=['bottom'])
     # roof slab and the parapet (the name board hangs on the front band)
     S.box('roof', X1 - X0 + 0.2, 0.22, Z1 - Z0 + 0.2, (X0 + X1) / 2, H, (Z0 + Z1) / 2, style='roof', hide=['bottom'])
     S.box('parapet', X1 - X0 + 0.24, 0.75, 0.24, (X0 + X1) / 2, H, Z0 - 0.02, style='mortar', paint={'layers': [
@@ -200,8 +212,8 @@ def station():
         {'id': 'panel', 'op': 'panel', 'faces': ['back'], 'inset': 3, 'shift': -0.7}]})
     S.box('door_frame', 1.04, 0.07, 0.07, 51.4, 2.1, Z0 - 0.03, style='steel')
     S.rod('drain', [52.75, 0.05, Z0 - 0.08], [52.75, H + 0.3, Z0 - 0.08], 0.04, sides=6, style='iron')
-    # inside: terrazzo floor, ceiling, the ticket office partition with its windows, the wicket booths and rails,
-    # the dark stair well at the back
+    # inside: terrazzo floor, ceiling, the ticket office partition with its windows, the staffed booth and rails,
+    # the opening at the back to the stairs (src/world/stationFront.js builds the stairs, the HD skins and the gates)
     IX1 = 47.0
     S.box('floor', IX1 - X0 - T, 0.03, Z1 - Z0 - 2 * T, (X0 + T + IX1) / 2, 0, (Z0 + Z1) / 2, style='terrazzo', hide=['bottom'])
     S.box('step', E1 - E0, 0.03, 0.6, (E0 + E1) / 2, 0, Z0 - 0.3, style='terrazzo', hide=['bottom'])
@@ -210,18 +222,28 @@ def station():
     for z0 in (20.0, 21.4):
         xwindow(S, z0, z0 + 0.9, 1.0, 1.75, IX1 - 0.1, face=-1)
         S.box('tcounter', 0.32, 0.05, 1.0, IX1 - 0.25, 0.95, z0 + 0.45, style='wood')
-    for bx in (39.1, 41.1):  # the manned wicket booths (ラッチ)
-        S.box('booth', 0.6, 1.05, 0.9, bx, 0, 22.7, style='wood', chamfer=0.01, paint={'layers': [
-            {'id': 'panel', 'op': 'panel', 'inset': 3, 'shift': -0.6}]})
-        S.box('booth_top', 0.66, 0.05, 0.96, bx, 1.05, 22.7, style='alu')
-    for x0, x1 in ((37.3, 38.8), (40.2, 40.8), (42.2, 46.8)):  # a way through beside each booth (x 39.4-40.2, 41.4-42.2)
+    # the staffed booth (精算所) beside the automatic gates (the game places the gates, stn_gates, and glazes the booth):
+    # a cream steel base with a counter on the lane side, slim aluminium posts, a flat roof with a lit sign band
+    BX0, BX1, BZ0, BZ1 = 37.3, 38.8, 22.05, 23.35
+    S.box('booth_base', BX1 - BX0, 1.0, BZ1 - BZ0, (BX0 + BX1) / 2, 0, (BZ0 + BZ1) / 2, style='cream', chamfer=0.01, paint={'layers': [
+        {'id': 'panel', 'op': 'panel', 'inset': 4, 'shift': -0.5}, {'id': 'kick', 'op': 'band', 'axis': 'y', 'from': -1, 'to': -0.8, 'ramp': 'iron', 'tone': 2.6}]})
+    S.box('booth_ledge', 0.22, 0.04, BZ1 - BZ0 - 0.2, BX1 + 0.08, 1.0, (BZ0 + BZ1) / 2, style='alu')
+    S.box('booth_sill', BX1 - BX0 + 0.04, 0.04, BZ1 - BZ0 + 0.04, (BX0 + BX1) / 2, 1.0, (BZ0 + BZ1) / 2, style='alu')
+    for x in (BX0 + 0.025, BX1 - 0.025):
+        for z in (BZ0 + 0.025, BZ1 - 0.025):
+            S.box('booth_post', 0.05, 1.12, 0.05, x, 1.04, z, style='alu')
+    for z in (BZ0 + 0.025, BZ1 - 0.025):
+        S.box('booth_rail', BX1 - BX0, 0.04, 0.05, (BX0 + BX1) / 2, 1.6, z, style='alu')
+    S.box('booth_rail', 0.05, 0.04, BZ1 - BZ0, BX1 - 0.025, 1.6, (BZ0 + BZ1) / 2, style='alu')
+    S.box('booth_roof', BX1 - BX0 + 0.1, 0.12, BZ1 - BZ0 + 0.1, (BX0 + BX1) / 2, 2.16, (BZ0 + BZ1) / 2, style='cream')
+    S.box('booth_band', BX1 - BX0 + 0.12, 0.2, BZ1 - BZ0 + 0.12, (BX0 + BX1) / 2, 2.28, (BZ0 + BZ1) / 2, style='green')
+    S.box('booth_desk', 0.5, 0.04, BZ1 - BZ0 - 0.1, BX1 - 0.3, 0.78, (BZ0 + BZ1) / 2, style='wood')
+    # a rail closing the hall from the gates to the ticket office partition
+    for x0, x1 in ((43.75, 46.8),):
         S.rod('rail', [x0, 0.95, 22.7], [x1, 0.95, 22.7], 0.025, sides=6, style='alu')
-        for x in (x0, x1):
+        S.rod('rail', [x0, 0.5, 22.7], [x1, 0.5, 22.7], 0.02, sides=6, style='alu')
+        for x in (x0, (x0 + x1) / 2, x1):
             S.rod('rail_post', [x, 0.0, 22.7], [x, 0.95, 22.7], 0.025, sides=6, style='alu')
-    S.box('stairwell', 3.2, 2.6, 0.05, 39.9, 0.03, Z1 - T - 0.03, style='dark')
-    S.box('stair_head', 3.4, 0.4, 0.12, 39.9, 2.63, Z1 - T - 0.06, style='steel')
-    for k in range(5):  # the first treads going up into the dark
-        S.box('tread', 3.0, 0.16, 0.3, 39.9, 0.03 + k * 0.16, Z1 - T - 0.2 - (4 - k) * 0.3, style='conc')
     # the platform on the embankment: the deck, the coping with its white line, the canopy on its posts, the fence
     PX0, PX1, PZ0, PZ1, PY = 34.55, 36.6, 14.6, 48.0, 5.3
     S.box('platform', PX1 - PX0, PY - 4.25, PZ1 - PZ0, (PX0 + PX1) / 2, 4.25, (PZ0 + PZ1) / 2, style='conc', hide=['bottom', 'top'])  # (deck unseen from below)

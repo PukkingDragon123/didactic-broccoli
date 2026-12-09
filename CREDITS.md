@@ -3006,6 +3006,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - [CC0] Newspaper Stack - Ready to Unity HDRP by karlwirbelwind (https://sketchfab.com/3d-models/cc0-newspaper-stack-ready-to-unity-hdrp-c4311a0b918643af97904e10c7a34efc), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/newspaper_stack.glb`
 - [DAE] Final Assignment Milestone: House by Joan Tieu (https://sketchfab.com/3d-models/dae-final-assignment-milestone-house-58a9edfc71ab4adc869061d4e5e862d1), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/house_jp.glb`
 - 1930s style typewriter - w/o branding by Kuba "Volant" Wójcik (https://sketchfab.com/3d-models/1930s-style-typewriter-wo-branding-1d6009449fe84fd79454c4081eb743bf), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/typewriter.glb`
+- 3 Ticket Gates by €r!c (https://sketchfab.com/3d-models/3-ticket-gates-150c6cd064db4d61aebf50e0e17c562e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/stn_gates.glb`
 - 3D Glasses by seodoaa (https://sketchfab.com/3d-models/3d-glasses-5cb2d8563fd3457c9ff3b585aeabfedb), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_3d.glb`
 - 3DDecember 2021 - Copper Pots and Pans by Jack Kelly (https://sketchfab.com/3d-models/3ddecember-2021-copper-pots-and-pans-851f78fc9a994cd5a1c392ce28c9e414), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/pots_pans.glb`
 - 70s Tape Recorder by 3DKoraX (https://sketchfab.com/3d-models/70s-tape-recorder-b03cbb7090da4f8f8cd0b3e6d602117c), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/tape_recorder.glb`
@@ -3369,7 +3370,6 @@ Modelled for the game as lowpix specs (art/lowpix/world_arch/, CC0) and built wi
 - worn_corrugated_iron: https://polyhaven.com/a/worn_corrugated_iron (CC0 1.0)
 - asphalt_01: https://polyhaven.com/a/asphalt_01 (CC0 1.0)
 - rocky_trail_02: https://polyhaven.com/a/rocky_trail_02 (CC0 1.0)
-- brown_mud_dry: https://polyhaven.com/a/brown_mud_dry (CC0 1.0)
 - sand_01: https://polyhaven.com/a/sand_01 (CC0 1.0)
 - rectangular_paving: https://polyhaven.com/a/rectangular_paving (CC0 1.0)
 - plywood: https://polyhaven.com/a/plywood (CC0 1.0)

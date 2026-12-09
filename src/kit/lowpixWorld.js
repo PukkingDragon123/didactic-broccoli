@@ -500,6 +500,7 @@ export const LP_WORLD = {
   standpipe_tap: { size: [0.09, 0.818, 0.191], credit: "Garden standpipe tap (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/standpipe_tap.glb) (CC0 1.0)" },
   star_lamp: { size: [1.575, 1.5, 0.644], credit: "Star Lamp by dm3V (CC BY 4.0)" },
   steel_table: { size: [0.5, 0.92, 0.428], credit: "Small stainless table (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/steel_table.glb) (CC0 1.0)" },
+  stn_gates: { size: [4.683, 1.25, 2.268], credit: "3 Ticket Gates by €r!c (CC BY 4.0)" },
   stock_pot: { size: [0.325, 0.4, 0.264], credit: "Indonesian Style Meatball Pot / Stock Pot by Poligonik (CC BY 4.0)" },
   stock_stove: { size: [1.1, 0.715, 0.621], credit: "Stock-pot range (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stock_stove.glb) (CC0 1.0)" },
   stone_lantern: { size: [0.58, 1.325, 0.58], credit: "Japanese Stone Lantern by Sahir Virmani (CC BY 4.0)" },

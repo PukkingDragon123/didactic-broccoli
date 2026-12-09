@@ -28,13 +28,14 @@ import { Npc } from '../npc/Npc.js';
 import * as SG from './stationSigns.js';
 import { hdMap } from '../gfx/hdtex.js';
 import { dressStation } from './stationDress.js';
+import { buildStationFront, fareMachine, stationBench } from './stationFront.js';
 
 const XE = 36, TZ0 = 6.6, TZ1 = 12.6, TH = 3.4, YE = 4.25, WALK = 11.65;
 const V = (x, z, y = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-/** Where people come out of the station and go back in (deep in the hall, by the dark stairs up to the platform). */
+/** Where people come out of the station and go back in (deep in the hall, at the foot of the stairs up to the platform). */
 export const GATE = { inside: V(39.8, 25.35), hall: V(39.8, 21.4), front: V(39.8, 18.1), mouth: (z) => V(37.4, z) };
 
 /** UVs in metres from the faces' dominant axis (box projection), on the index ranges of the groups `use` picks (all
@@ -192,6 +193,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   const arch = (id, parent) => archSlot(id, parent, { cast: false });
   arch('stn_wall', view); arch('stn_station', view); arch('stn_kaikan', view); arch('stn_row', view);
   arch('stn_kiosk', deep); arch('stn_shed', deep);
+  buildStationFront(game, { view, deep, nightGlow }); // (the HD front, hall and stairs, the wickets: src/world/stationFront.js)
 
   // ---------------- signs
   const place = (mesh, x, y, z, ry, parent = view) => { mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.updateMatrix(); mesh.matrixAutoUpdate = false; parent.add(mesh); return mesh; };
@@ -235,14 +237,14 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   const S = {}; // anchors for people and encounters
   const add = (o) => { deep.add(o); return o; };
   S.busStop = V(51.2, 13.72); add(lpModel('busstop', S.busStop.x, 0, S.busStop.z, { ry: Math.PI, cast: false }));
-  S.bench = V(49.3, 14.27); add(lpModel('bench_station', S.bench.x, 0, S.bench.z, { ry: Math.PI, cast: false }));
-  S.bench2 = V(44.9, 18.55); add(lpModel('bench_station', S.bench2.x, 0, S.bench2.z, { ry: Math.PI, cast: false }));
+  S.bench = V(49.3, 14.27); add(stationBench(lpModel('bench_station', S.bench.x, 0, S.bench.z, { ry: Math.PI, cast: false })));
+  S.bench2 = V(44.9, 18.55); add(stationBench(lpModel('bench_station', S.bench2.x, 0, S.bench2.z, { ry: Math.PI, cast: false })));
   S.clock = V(42.7, 16.2); add(lpModel('park_clock_own', S.clock.x, 0, S.clock.z, { ry: Math.PI, cast: false }));
   for (const [x, z] of [[37.45, 18.45], [50.5, 18.5]]) add(lpModel('flower_bed', x, 0, z, { ry: Math.PI, cast: false }));
   add(lpModel('trash_jp', 47.95, 0, 18.62, { ry: Math.PI, cast: false }));
   add(lpModel('post_box', 52.55, 0, 18.6, { ry: Math.PI, cast: false }));
   // the ticket hall: two ticket machines on the west wall, the fluorescent fittings
-  for (const z of [20.35, 21.15]) add(lpModel('ticket_machine', 37.56, 0, z, { ry: Math.PI / 2, cast: false }));
+  for (const z of [20.35, 21.15]) add(fareMachine(lpModel('ticket_machine', 37.56, 0, z, { ry: Math.PI / 2, cast: false })));
   for (const [x, z] of [[39.2, 20.4], [41.6, 20.4], [40.15, 23.6], [44.4, 21.6]]) add(lpModel('lamp_fluoro', x, 3.07, z, { ry: 0, cast: false }));
   // the kiosk's goods on and behind the counter
   for (const [id, x, y, z, ry] of [['newspaper_stack', 45.55, 0.98, 15.42, Math.PI / 2], ['mk_snack_carton', 46.35, 0.98, 15.36, Math.PI],
@@ -313,7 +315,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   // the station: its front round the entrance, the hall's walls and the wickets (you can step in to the gates)
   const SX = ST.STATION;
   ob(SX.x0, SX.gate[0], SX.z0, SX.z1); ob(SX.gate[1], SX.x1, SX.z0, SX.z1);
-  ob(SX.gate[0], SX.gate[1], 22.45, SX.z1);
+  ob(SX.gate[0], SX.gate[1], 21.5, SX.z1); // (the wickets: src/world/stationFront.js)
   ob(SX.x1, ST.SHED.x0, SX.z0, 32); // between the station and the shed
   ob(ST.SHED.x0, ST.END, ST.SHED.z0 + 0.3, 32); // the shed (its bikes) and the block behind
   ob(ST.END - 0.3, 70, -16, 40); // the row

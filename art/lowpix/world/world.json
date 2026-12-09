@@ -6555,6 +6555,15 @@
    "style": "realistic",
    "atlas": 1024,
    "cap": 512
+  },
+  {
+   "id": "stn_gates",
+   "src": "sketchfab:150c6cd064db4d61aebf50e0e17c562e",
+   "h": 1.25,
+   "ppm": 220,
+   "tris": 5000,
+   "atlas": 1024,
+   "name": "Station ticket gates"
   }
  ]
 }

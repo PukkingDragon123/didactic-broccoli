@@ -20,6 +20,7 @@ import { parkedCar } from './carModels.js';
 import { printRegionTexture, printImage, printRegions, whenPrint, printKeys } from '../gfx/printAtlas.js';
 import { hdMap } from '../gfx/hdtex.js';
 import * as SG from './stationSigns.js';
+import { fareMachine } from './stationFront.js';
 
 const PI = Math.PI;
 
@@ -99,7 +100,7 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
   const pane = (w, h, x, y, z, ry = 0, parent = deep) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glass); p.renderOrder = 2; p.userData.noRim = true; p.name = 'stn_pane'; return place(p, x, y + h / 2, z, ry, parent); };
 
   // ---------------- the station front
-  for (const x of [42.07, 42.77, 43.47]) lp('ticket_machine', x, 0, 18.715, PI);
+  for (const x of [42.07, 42.77, 43.47]) fareMachine(lp('ticket_machine', x, 0, 18.715, PI));
   obstacle(41.72, 43.82, 18.44, 19.0);
   { const c = lp('clock_wall', 39.8, 3.3, 18.952, PI, {}, view); c.scale.setScalar(1.9); }
   // travel posters in aluminium frames (each a real-photo print from the lane's sheet)
@@ -111,8 +112,8 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ name: 'stn_poster', map: printRegionTexture('lane', key), roughness: 0.85 }));
     p.userData.noRim = true; place(p, x, y + h / 2, 18.978, PI, view);
   });
-  place(SG.kaisatsuSign({ nightGlow }), 40.15, 2.6, 22.6, PI, view);
-  for (const dx of [-0.7, 0.7]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.33, 5), frameMat); r.name = 'stn_hanger'; place(r, 40.15 + dx, 2.935, 22.6, 0, view); } // (its hangers from the ceiling)
+  place(SG.kaisatsuSign({ nightGlow }), 41.3, 2.6, 21.45, PI, view); // (over the wickets' entry: src/world/stationFront.js)
+  for (const dx of [-0.7, 0.7]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.33, 5), frameMat); r.name = 'stn_hanger'; place(r, 41.3 + dx, 2.935, 21.45, 0, view); } // (its hangers from the ceiling)
 
   // ---------------- the kiosk: papers on the stepped rack, magazines on the flanks, the ice-cream chest, a scooter
   {

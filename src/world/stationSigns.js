@@ -146,7 +146,7 @@ export function stationName(w = 9, h = 0.7, o = {}) {
     board(g, W, H, { bg: '#ece8de', lip: '#fbf9f2', seed: 11, wear: 0.8 });
     rect(g, 1, H - 16, W - 2, 10, '#2f7a54'); rect(g, 1, H - 16, W - 2, 1, '#4c9a70'); rect(g, 1, H - 7, W - 2, 1, '#1d5238');
     const cx = Math.round(W * 0.36);
-    txt(g, '杜王駅', cx, 12, { s: 4, col: '#1a2a24', align: 'center' });
+    txt(g, '杜王駅', cx, 15, { s: 4, col: '#1a2a24', align: 'center' }); // (its glyphs reach 10 px above the line and 50 below: clear of the rim and the band)
     txt(g, 'MORIO STATION', Math.round(W * 0.76), 22, { s: 2, col: '#1a2a24', align: 'center' });
     txt(g, 'Morio Line', Math.round(W * 0.76), 52, { s: 1, col: '#2f7a54', align: 'center' });
   }, { glow: [0, 0.9], name: 'stn_name', ...o });
@@ -158,27 +158,36 @@ export const LINE = [
   ['桜台', 'Sakuradai', 160], ['川原', 'Kawara', 190], ['霧沢', 'Kirisawa', 230], ['西霧沢', 'Nishi-Kirisawa', 260],
 ];
 export function lineMap(o = {}) {
+  // set like the real board: a header band, the line with every stop named above it (one size, nothing touching),
+  // then the fares as a two-column table (name, romaji, fare right-aligned), the notes under a rule
   return signPlane(1.8, 1.1, 256, (g, W, H) => {
-    board(g, W, H, { bg: '#f2efe6', lip: '#ffffff', seed: 21, wear: 0.5 });
+    board(g, W, H, { bg: '#f2efe6', lip: '#ffffff', seed: 21, wear: 0.35 });
     rect(g, 1, 1, W - 2, 40, '#2f7a54'); rect(g, 1, 40, W - 2, 2, '#1d5238');
-    txt(g, '杜王線  運賃表', 16, 10, { s: 2, col: '#ffffff' });
-    txt(g, 'MORIO LINE  FARES FROM MORIO', W - 16, 15, { s: 1, col: '#e6f2e8', align: 'right' });
-    // the line: a thick green bar, a station stop each, the one you're at boxed in red
-    const y = Math.round(H * 0.46), x0 = 46, x1 = W - 46, n = LINE.length;
+    txt(g, '杜王線 運賃表', 14, 9, { s: 2, col: '#ffffff' });
+    txt(g, 'FARES FROM MORIO', W - 14, 15, { s: 1, col: '#e6f2e8', align: 'right' });
+    // the line: a stop for each station, its name above in one size; the one you're at in red
+    const y = 84, x0 = 34, x1 = W - 34, n = LINE.length, step = (x1 - x0) / (n - 1);
     rect(g, x0, y - 4, x1 - x0, 9, '#1d5238'); rect(g, x0, y - 4, x1 - x0, 7, '#2f7a54'); rect(g, x0, y - 4, x1 - x0, 1, '#5aa67c');
-    LINE.forEach(([jp, en, fare], i) => {
-      const x = Math.round(x0 + (x1 - x0) * i / (n - 1));
-      const here = fare === 0;
+    LINE.forEach(([jp, , fare], i) => {
+      const x = Math.round(x0 + step * i), here = fare === 0;
       rect(g, x - 7, y - 7, 15, 15, '#1a1a1a'); rect(g, x - 6, y - 6, 13, 13, here ? '#d8402a' : '#ffffff');
       if (!here) rect(g, x - 3, y - 3, 7, 7, '#e8e4da');
-      // name above (kanji) / below (romaji), alternating rows so the longer ones never touch
-      txt(g, jp, x, y - 44, { s: here ? 2 : 1, col: here ? '#b8301e' : '#1a1a1a', align: 'center' });
-      txt(g, en, x, y + 18 + (i % 2) * 18, { s: 1, col: '#3a3a3a', align: 'center' });
-      txt(g, here ? 'HERE' : `¥${fare}`, x, y + 66 + (i % 2) * 18, { s: 1, col: here ? '#b8301e' : '#1d5238', align: 'center' });
+      txt(g, jp, x, y - 30, { s: 1, col: here ? '#b8301e' : '#1a1a1a', align: 'center' });
     });
-    rect(g, 16, H - 70, W - 32, 1, '#c8c2b4');
-    txt(g, 'Children half fare.  Tickets from the machines on your left.', 18, H - 58, { s: 1, col: '#3a3a3a' });
-    txt(g, '小児半額  きっぷは左の券売機で', 18, H - 34, { s: 1, col: '#3a3a3a' });
+    txt(g, '現在地  YOU ARE HERE', Math.round(x0 + step * 2), y + 14, { s: 1, col: '#b8301e', align: 'center' });
+    // the fares: two columns of name / romaji / fare
+    const rows = LINE.filter(([, , f]) => f > 0), cw = 200, ty = 130, rh = 22; // (the right column takes the long names)
+    rect(g, 14, ty - 6, W - 28, 1, '#c8c2b4');
+    rows.forEach(([jp, en, fare], i) => {
+      const cx = 14 + (i < 4 ? 0 : cw + 8), yy = ty + (i % 4) * rh, fx = i < 4 ? 14 + cw - 4 : W - 14;
+      txt(g, jp, cx, yy, { s: 1, col: '#1a1a1a' });
+      txt(g, en, cx + 56, yy, { s: 1, col: '#4a4a46' });
+      txt(g, `¥${fare}`, fx, yy, { s: 1, col: '#1d5238', align: 'right' });
+    });
+    if (rows.length < 8) rect(g, 14 + cw + 3, ty - 2, 1, 4 * rh - 6, '#c8c2b4'); // (the column rule)
+    rect(g, 14, H - 62, W - 28, 1, '#c8c2b4');
+    txt(g, 'Children half fare. Tickets from the machines below.', 16, H - 52, { s: 1, col: '#3a3a3a' });
+    txt(g, '小児半額　きっぷは下の券売機で', 16, H - 28, { s: 1, col: '#3a3a3a' });
   }, { name: 'stn_linemap', glow: [0, 0.35], ...o });
 }
 
@@ -395,15 +404,58 @@ export function carParkSign(o = {}) {
   }, { glow: [0, 0.6], name: 'stn_carpark', ...o });
 }
 
-/** 改札口 over the wickets inside the hall: white enamel, a green band, hung from the ceiling. */
+/** 改札口 over the wickets inside the hall: white enamel, a green band, hung from the ceiling (set left to right, each
+ *  piece measured, so nothing touches). */
 export function kaisatsuSign(o = {}) {
   return signPlane(1.7, 0.34, 192, (g, W, H) => {
     board(g, W, H, { bg: '#f2f0e8', lip: '#ffffff', seed: 141, wear: 0.5, bolts: false });
     rect(g, 1, H - 12, W - 2, 10, '#2f7a54'); rect(g, 1, H - 12, W - 2, 1, '#5aa67c');
-    txt(g, '改札口', 18, 14, { s: 2, col: '#1a1a1a' });
-    txt(g, 'TO THE TRAINS', W - 18, 18, { s: 2, col: '#1a1a1a', align: 'right' });
-    txt(g, '→', W / 2 + 8, 14, { s: 2, col: '#2f7a54', align: 'center' });
+    const a = txt(g, '改札口', 16, 14, { s: 2, col: '#1a1a1a' });
+    const r = txt(g, '→', 16 + a.w + 12, 14, { s: 2, col: '#2f7a54' });
+    txt(g, 'TO THE TRAINS', W - 16, 18, { s: 2, col: '#1a1a1a', align: 'right', max: W - 16 - (16 + a.w + 12 + r.w + 14) });
   }, { glow: [0.15, 0.8], name: 'stn_kaisatsu', ...o });
+}
+/** The staffed booth's band: 精算所 / Fare adjustment, white on the green band (lit). */
+export function boothSign(o = {}) {
+  return signPlane(1.6, 0.18, 192, (g, W, H) => {
+    rect(g, 0, 0, W, H, '#1d5238'); rect(g, 1, 1, W - 2, H - 2, '#2f7a54'); rect(g, 1, 1, W - 2, 1, '#5aa67c');
+    const y = Math.round((H - PX_CAP) / 2);
+    txt(g, '精算所', 12, y, { s: 1, col: '#ffffff' });
+    txt(g, 'Fare adjustment', W - 12, y, { s: 1, col: '#e6f2e8', align: 'right' });
+  }, { glow: [0.2, 0.8], name: 'stn_booth_sign', ...o });
+}
+/** The sign at the head of the stairs: のりば → / To the platform, the line's colour band under it. */
+export function platformWay(o = {}) {
+  return signPlane(1.9, 0.42, 192, (g, W, H) => {
+    board(g, W, H, { bg: '#f2f0e8', lip: '#ffffff', seed: 151, wear: 0.4, bolts: true });
+    rect(g, 1, H - 14, W - 2, 12, '#2f7a54'); rect(g, 1, H - 14, W - 2, 1, '#5aa67c');
+    const a = txt(g, 'のりば', 18, 12, { s: 2, col: '#1a1a1a' });
+    txt(g, '杜王線', 18 + a.w + 14, 19, { s: 1, col: '#2f7a54' });
+    txt(g, 'To the platform', 18, 50, { s: 1, col: '#3a3a3a' });
+    txt(g, '→', W - 20, 14, { s: 3, col: '#2f7a54', align: 'right' });
+  }, { glow: [0.15, 0.8], name: 'stn_platform_way', ...o });
+}
+/** The fare machine's button panel: the line colour header, the coin window, lit fare buttons, CHILD and CANCEL. */
+export function farePanel(o = {}) {
+  return signPlane(0.55, 0.67, 384, (g, W, H) => {
+    rect(g, 0, 0, W, H, '#141414'); rect(g, 1, 1, W - 2, H - 2, '#2c2e30'); rect(g, 1, 1, W - 2, 1, '#4a4c4e');
+    rect(g, 1, 1, W - 2, 28, '#2f7a54'); rect(g, 1, 29, W - 2, 1, '#1d5238');
+    txt(g, 'きっぷ  TICKETS', W / 2, 9, { s: 1, col: '#ffffff', align: 'center' });
+    // the coin window
+    rect(g, 12, 38, W - 24, 24, '#0a0a0a'); rect(g, 13, 39, W - 26, 22, '#16281c');
+    txt(g, '投入金額', 20, 45, { s: 1, col: '#8fd8a0' }); txt(g, '¥0', W - 20, 45, { s: 1, col: '#8fd8a0', align: 'right' });
+    // the buttons: two columns, a dark lip under each
+    const bw = Math.floor((W - 34) / 2), bh = 30;
+    const btn = (i, label, face = '#f4eed8', ink = '#1a1a1a') => {
+      const x = 12 + (i % 2) * (bw + 10), y = 72 + Math.floor(i / 2) * (bh + 8);
+      rect(g, x, y, bw, bh, '#0a0a0a'); rect(g, x + 1, y + 1, bw - 2, bh - 2, face);
+      rect(g, x + 1, y + bh - 3, bw - 2, 2, '#9a9482'); rect(g, x + 1, y + 1, bw - 2, 1, '#ffffff');
+      txt(g, label, x + bw / 2, y + Math.round((bh - PX_CAP) / 2) - 1, { s: 1, col: ink, align: 'center' });
+    };
+    [140, 160, 190, 210, 230, 260].forEach((f, i) => btn(i, `¥${f}`));
+    btn(6, 'CHILD', '#bcd8ec', '#16324a'); btn(7, 'CANCEL', '#e8b0a4', '#5a1a12');
+    txt(g, 'Coins: 10 50 100', W / 2, H - 26, { s: 1, col: '#b8b4a8', align: 'center' });
+  }, { glow: [0.3, 0.85], rough: 0.4, name: 'stn_fare_panel', ...o });
 }
 /** The phone box's lit band: 公衆電話 / TELEPHONE. */
 export function phoneSign(o = {}) {
