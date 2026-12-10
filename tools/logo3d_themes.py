@@ -155,10 +155,11 @@ THEMES = {
         P(0xd8402a, below(0.14, 0x1e1a1c, w=0.03), spots(20, 0.045, 0xd8b04a), s=0x8a2018, chip=0xf0b090),
         P(0x241e20, spots(16, 0.06, 0xd0a840), stripes(6, 0.05, 0x3a3034, w=0.3), s=0x8a2018, chip=0x8a7a70)],
         bits=[B('shide', 'top', 2, paint=0xf4f2ec)]),
-    # Tsuppari Zoo: black leather and purple satin jacket cloth with a red racing band; studs
+    # Tsuppari Zoo: a bosozoku jacket's gold embroidery thread (satin stitch sheen, a red racing band) on purple satin:
+    # the light gold face reads on the busy zoo photo, the purple stays on the sides; studs
     'tsuppari': dict(v=[
-        P(0x2a2a30, stripes(24, 0.4, 0x3a3a46, ax=(0.6, 0, 0.8), w=0.3), below(0.6, 0xc8302a, gt=0.46, w=0.02), s=0x141416, chip=0x6a6a74),
-        P(0x5a2a7a, stripes(24, 0.4, 0x703a92, ax=(0.6, 0, 0.8), w=0.3), below(0.6, 0xc8302a, gt=0.46, w=0.02), s=0x2a1438, chip=0xa880c0)],
+        P(0xf0c028, stripes(24, 0.4, 0xd89418, ax=(0.6, 0, 0.8), w=0.3), below(0.6, 0xc8302a, gt=0.46, w=0.02), s=0x5a2a7a, sL=[], chip=0xfff0c0),
+        P(0xf6d448, stripes(24, 0.4, 0xe0a828, ax=(-0.6, 0, 0.8), w=0.3), below(0.6, 0xc8302a, gt=0.46, w=0.02), s=0x4a2068, sL=[], chip=0xfff6d8)],
         bits=[B('stud', 'all', paint=0xa8acb4)]),
     # Playground Champions: playground steel, painted coat over coat, peeling to the coat below and to rust
     'meijin': dict(v=[

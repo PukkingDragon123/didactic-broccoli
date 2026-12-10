@@ -35,6 +35,19 @@ THIN, SPACE = 0.36, 0.7  # a letter narrower than THIN (cap heights) gets more a
 AIR = 0.07  # the least clear air between two letters' faces once tilted, leaned and turned (cap height 1)
 VIVID = 1.55  # the owner (latest): titles in strongly saturated colours; every theme colour's saturation x VIVID (near
 # greys, whites and blacks stay neutral)
+CALL = 1.3  # the burst call-outs' render box (x the card's burst radius): a step up so they read at card size
+# Titles that read badly at card size get a calmer layout (series logo only, never its call-out or price): tame = even
+# letter sizes, small tilts and turns, no leaning letter, the top lines kept over the bottom one (nothing cantilevered off
+# a word); lines = the words re-stacked; plan = the toys' roles, so none stands in front of a letter; nobits = theme bits
+# left off.
+LAYOUT = {
+    'ekiin': dict(tame=True, plan=[('sit', 'top'), ('push', 'l')]),
+    'shinigami': dict(tame=True, nobits=('puff',)),  # (a wisp on an E read as an accent: REAPERS')
+    'yuubin': dict(tame=True, lines=['TIDE', 'POOL', 'POST']),
+    'karakuri': dict(plan=[('hold', 'bot'), ('peek', 'r')]),
+    'henshin': dict(call_k=1 / CALL),  # (its call-out sits on the hero: a bigger one would hide the pig's face)
+    'kaden': dict(call_k=1 / CALL),  # (no room for a bigger one clear of the title)
+}
 # Alagard glyphs redrawn for the extruder only (FACE 'ala'; flat text keeps Alagard's own): extruded and tilted, its T's
 # curled crossbar reads as a C, its flag-serifed I as a 1 and its three-stemmed M as III. Same 11-row grid.
 GLYPH = {
@@ -273,8 +286,11 @@ def spec(sid, c, items, hero, box, name=None, small=False):
     """The scene spec for one title: letters (glyph rows, size, place, angles, themed paint, sculpted bits) and toys
     (glb, role, letter). c: lines (top to bottom), optional align; items: the series' line-up (empty for a call-out
     or a price: letters only)."""
-    name = name or sid; rn = random.Random(name * 3); face = FACE; lines = c['lines']
+    name = name or sid; rn = random.Random(name * 3); face = FACE
+    if name == sid and sid in LAYOUT: c = dict(c, **LAYOUT[sid])
+    lines = c['lines']; tame = bool(c.get('tame'))
     th = THEMES.get(sid) or dict(v=[dict(f=c.get('col', 0xc8302a), L=[])])
+    if c.get('nobits'): th = dict(th, bits=[b for b in th.get('bits', []) if b['k'] not in c['nobits']])
     V = th['v']; v0 = rn.randrange(len(V)); pick = th.get('pick', 'cycle')
     cap = glyph_rows('H', face)[2]; p = 1.0 / cap
     L, rows = [], []
@@ -292,29 +308,32 @@ def spec(sid, c, items, hero, box, name=None, small=False):
     for j, row in enumerate(rows):  # the big first letter only on the bottom line (a big one on top reads as a stray)
         big = rn.randrange(1, max(2, len(row)))
         for i, g in enumerate(row):
-            if g: g['k'] = 1.24 if i == 0 and len(row) > 3 and j == len(rows) - 1 else 1.1 if i == big else 1.0
+            if g: g['k'] = 1.0 if tame else 1.24 if i == 0 and len(row) > 3 and j == len(rows) - 1 else 1.1 if i == big else 1.0
     sl = [1.0] * n
     if two:
         wb = width(rows[-1], 1); wt = max(width(r, 1) for r in rows[:-1])
         if wt > wb: sl[-1] = min(1.6, (wt / wb) ** 0.6)
         for j in range(n - 1):  # a longer top line may overhang the bottom one a little (its end letters cantilever)
-            sl[j] = 0.8 if len(lines[j].strip()) <= 3 and n == 2 else min(1.0, 1.12 * wb * sl[-1] / width(rows[j], 1))
+            sl[j] = 0.8 if len(lines[j].strip()) <= 3 and n == 2 else min(1.0, (1.0 if tame else 1.12) * wb * sl[-1] / width(rows[j], 1))
     W2 = width(rows[-1], sl[-1]); bot_line = n - 1
     lean = rn.randrange(len(rows[0])) if two and len(rows[0]) > 3 else -1
+    if tame: lean = -1
     sgn = rn.choice([-1, 1]); al = c.get('align', 'l'); cnt = 0
     for j, row in enumerate(rows):
         s = sl[j]; Wj = width(row, s); top = j < bot_line
         x = (-W2 / 2 + 0.12 * s if al == 'l' else W2 / 2 - Wj - 0.05 if al == 'r' else -Wj / 2) if top else -W2 / 2
-        x += rn.uniform(-0.08, 0.08) if top else 0
+        x += rn.uniform(-0.08, 0.08) * (0.4 if tame else 1) if top else 0
+        if tame and top: x = max(-W2 / 2, min(x, W2 / 2 - Wj))  # the whole line over the bottom one
         for i, g in enumerate(row):
             if not g: x += SPACE * s; continue
             if g['punct']: x += 0.1 * s  # punctuation stands clear of the word (never hides a letter)
             sk = s * g['k']; w = g['w'] * sk; sgn = -sgn
-            tilt = sgn * rn.choice([2, 3, 5, 6]) if not g['punct'] else 0
+            tilt = sgn * rn.choice([1, 2, 2, 3] if tame else [2, 3, 5, 6]) if not g['punct'] else 0
             if j == 0 and i == lean: tilt = rn.choice([-1, 1]) * 10
             vi = (v0 + cnt) % len(V) if pick == 'cycle' else (v0 + j) % len(V) if pick == 'line' else rn.randrange(len(V)); cnt += 1
             g.update(s=sk, x=x + w / 2, y=(0.1 + 0.05 * (bot_line - j) + rn.uniform(0.0, 0.04)) if top else (0.08 if i % 2 else 0.0),
-                     line=j, depth=DEPTH * (0.75 if small else 1), cham=CHAM * p, plate=PLATE * p, tilt=tilt, yaw=rn.uniform(-8, 8) if not g['punct'] else 0,
+                     line=j, depth=DEPTH * (0.75 if small else 1), cham=CHAM * p, plate=PLATE * p, tilt=tilt,
+                     yaw=rn.uniform(-8, 8) * (0.5 if tame else 1) if not g['punct'] else 0,
                      pitch=rn.uniform(-4, 5), idx=i, **letter_paint(V[vi], rn))
             nx = row[i + 1] if i + 1 < len(row) else None
             thin = g['w'] < THIN or (nx is not None and (nx['punct'] or nx['w'] < THIN))  # air around I and punctuation
@@ -351,6 +370,7 @@ def spec(sid, c, items, hero, box, name=None, small=False):
         bx = Image.open(q).getchannel('A').getbbox() or (0, 0, 1, 1); return (bx[2] - bx[0]) / max(1, bx[3] - bx[1])
     pool.sort(key=aspect)
     if pool and aspect(pool[0]) > 1.3: plan = [('push', free), ('hold', 'bot')]
+    if c.get('plan'): plan = [tuple(q) for q in c['plan']]
     T, used = [], []
     for k, (role, where) in enumerate(plan[:len(pool)]):
         if role == 'sit':
@@ -366,18 +386,21 @@ def spec(sid, c, items, hero, box, name=None, small=False):
             ends = [k for k, g in enumerate(L) if g['line'] == bot_line]  # the true end glyph, punctuation too
             at = (ends[-1] if role == 'push' else bot[-1]) if where == 'r' else (ends[0] if role == 'push' else bot[0])
             h = (1.25 if role == 'push' else 1.45) * hs
-            if role == 'push' and not L[at]['punct']: L[at]['tilt'] = (-7 if where == 'r' else 7)
+            if role == 'push' and not L[at]['punct']: L[at]['tilt'] = (-1 if where == 'r' else 1) * (4 if tame else 7)
         else:
             at = bot[0] if free == 'r' else bot[-1]; h = 1.1 * hs  # hugging the outer corner of an end letter
         used.append(at)
         yaw = {'push': -62 if where == 'r' else 62, 'peek': -24 if where == 'r' else 24}.get(role, rn.uniform(-25, 25))
         T.append(dict(glb=os.path.join(BUILD, sid, pool[k] + '.glb'), role=role, at=at, h=h, side=where, yaw=yaw,
                       dx=(-0.8 if at == bot[0] else 0.8) if role == 'hold' else rn.uniform(-0.15, 0.15), id=pool[k]))
+        if (c.get('plan') or tame) and role == 'hold': T[-1]['over'] = 0.04  # a calm / re-planned title: the holder stands clear
     kern()  # again: a pushed end letter leans in
     sk = plan_bits(L, T, th, rn, small)
-    return dict(letters=L, toys=T, box=list(box), skewers=sk, shelf={str(j): 0.98 * sum(sl[j + 1:]) for j in range(n)},
-                cam=dict(elev=rn.uniform(13, 18), azim=rn.choice([-1, 1]) * rn.uniform(20, 27), dist=2.3),  # 3/4, low, perspective
-                out=os.path.join(OUT, '%s_raw.png' % name), samples=40)
+    cam = dict(elev=rn.uniform(13, 18), azim=rn.choice([-1, 1]) * rn.uniform(20, 27), dist=2.3)  # 3/4, low, perspective
+    for t in T:  # a calm / re-planned title: the toy in front of it turns to the camera (its face, not its side)
+        if (tame or c.get('plan')) and t['role'] == 'hold': t['yaw'] = -0.8 * cam['azim']
+    return dict(letters=L, toys=T, box=list(box), skewers=sk, shelf={str(j): 0.98 * sum(sl[j + 1:]) for j in range(n)}, even=tame,
+                cam=cam, out=os.path.join(OUT, '%s_raw.png' % name), samples=40)
 
 
 def finish(name, ink=INK):
@@ -418,7 +441,8 @@ def jobs_for(sid, c, items, hero):
     J = [(sid, sid, c, items, hero, box_of(c))]
     if c.get('burst'):
         bx, by, br, bl, bf = c['burst']
-        J.append((sid + '_call', sid, dict(lines=list(bl), align='m'), [], None, (int(2 * br * 2.1), int(2 * br * 1.7))))
+        k = CALL * LAYOUT.get(sid, {}).get('call_k', c.get('call_k', 1.0))
+        J.append((sid + '_call', sid, dict(lines=list(bl), align='m'), [], None, (int(2 * br * 2.1 * k), int(2 * br * 1.7 * k))))
     J.append((sid + '_price', sid, dict(lines=['%d' % c['_price']], align='m'), [], None, (84, 40)))
     return J
 

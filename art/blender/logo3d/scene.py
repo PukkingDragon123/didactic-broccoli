@@ -376,6 +376,10 @@ def build(S):
             if line == lines[0]: zs[i] = -min(q.z for q in world_verts(obs[i], 3000))
             else: drop(obs[i]); zs[i] = max(obs[i].location.z, S.get('shelf', {}).get(str(line), 0.0))  # never falls through a gap
             last = zs[i]; obs[i].location.z = 1000.0
+        if S.get('even') and line != lines[0]:  # a calm title: a letter with nothing under it keeps its neighbours' height
+            sh = S.get('shelf', {}).get(str(line), 0.0); held = [i for i in idx if zs[i] > sh + 1e-4]
+            for i in idx:
+                if held and zs[i] <= sh + 1e-4: zs[i] = zs[min(held, key=lambda q: abs(q - i))]
         for i in idx: obs[i].location.z = zs[i]
         bpy.context.view_layer.update()
     for n, K in enumerate(S.get('skewers', [])):  # a bamboo skewer run through a whole line of letters
@@ -395,13 +399,15 @@ def build(S):
             back = max(0.0, hd - (ahi.y - alo.y) / 2)  # a deep base sits back, its front flush with the letter's face
             R.location = ((alo.x + ahi.x) / 2 + T.get('dx', 0) * (ahi.x - alo.x), (alo.y + ahi.y) / 2 + 0.04 + back, 0)
         elif T['role'] == 'peek':  # behind the end letter, out past its outer edge, so the letter stays readable
-            aw = ahi.x - alo.x; R.location = ((ahi.x + hw - 0.45 * aw) if T['side'] == 'r' else (alo.x - hw + 0.45 * aw), ahi.y + hd + 0.03, 0)
+            aw = ahi.x - alo.x; o = T.get('over', 0.45)
+            R.location = ((ahi.x + hw - o * aw) if T['side'] == 'r' else (alo.x - hw + o * aw), ahi.y + hd + 0.03, 0)
         elif T['role'] == 'push':
             mid = [q for q in world_verts(A, 3000) if abs(q.z - (alo.z + ahi.z) / 2) < (ahi.z - alo.z) * 0.3]
             ex = max(q.x for q in mid) if T['side'] == 'r' else min(q.x for q in mid)
             R.location = (ex + (hw * 0.82 if T['side'] == 'r' else -hw * 0.82), (alo.y + ahi.y) / 2 - 0.05, 0)
         elif T['role'] == 'hold':  # in front, hugging the end letter's outer corner (covering only its edge)
-            aw = ahi.x - alo.x; R.location = ((ahi.x + hw - 0.22 * aw) if T.get('dx', 0) > 0 else (alo.x - hw + 0.22 * aw), alo.y - hd - 0.02, 0)
+            aw = ahi.x - alo.x; o = T.get('over', 0.22)
+            R.location = ((ahi.x + hw - o * aw) if T.get('dx', 0) > 0 else (alo.x - hw + o * aw), alo.y - hd - 0.02, 0)
         bpy.context.view_layer.update()
         if T['role'] == 'sit': drop(R)
         else: R.location.z = -min(q.z for q in world_verts(R, 3000)); bpy.context.view_layer.update()

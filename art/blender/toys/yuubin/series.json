@@ -35,6 +35,11 @@
    "CLASS!"
   ],
   "burst_col": "#2a6a9a",
+  "burst_at": [
+   70,
+   36,
+   21
+  ],
   "price": "coin",
   "hero_id": "yadokari",
   "scene_query": [

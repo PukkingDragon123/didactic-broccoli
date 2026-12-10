@@ -305,7 +305,8 @@ def designer(K, c):
         bx, by, br, bl, bf = c['burst']; cl = G3('_call')
         if cl is not None:
             cl = cl.crop(cl.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox() or (0, 0, cl.width, cl.height))
-            bx, by = clear_of(tags + [bb, kb, pbox, (cx_, cy_, cx_ + cw_, cy_ + 15)], bx, by, cl.width / 4 + 1, cl.height / 4 + 1)
+            lu = c.get('lineup', (8, W - 8, 238, 34))  # (kept above the line-up's figures)
+            bx, by = clear_of(tags + [bb, kb, pbox, (cx_, cy_, cx_ + cw_, cy_ + 15)], bx, by, cl.width / 4 + 1, cl.height / 4 + 1, ymax=lu[2] - lu[3] + 4)
             K.TOP.im.alpha_composite(cl, (int(2 * bx - cl.width / 2), int(2 * by - cl.height / 2)))
         else: burst(F, bx, by, br, 10, bf, lines=bl, col=ink if lum(bf) > 0.5 else WH, face='label', rot=0.25)
     fill_space(K, POOL.get(K.sid, []))
