@@ -324,6 +324,7 @@ class LostFound {
     if (!n || (n.activity === 'door')) return;
     if (g.talk?.active && g.talk.session?.spk?.ref === n) return;
     this.kim = n;
+    n.h?.finishPaint?.(); // (her clothes painted now: the same look at the offer and at the return, never the flat stand-in)
     this.lockedOut = true;
     n.activity = 'locked';
     L.run(n, this.waitAtGate(n));

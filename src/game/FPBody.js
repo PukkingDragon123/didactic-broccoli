@@ -834,8 +834,9 @@ export class FPBody {
   // ------------------------------------------------------------------ what each hand wants this frame
   pose(H) {
     const W = H.want;
+    H.lean = -1; // (a grip can ask for your real shoulders, bent at the waist this far: the houki, src/plugins/shrinechores.js)
     let src = this.choose(H, W);
-    H.bend = 0;
+    H.bend = Math.max(0, H.lean);
     if (FAR.test(src)) src = this.reachCap(H, W, src); else H.farT = 0;
     if (src !== H.src) {
       // a new move, from wherever the hand is now: quick re-grips, longer for bigger moves, a beat slower letting go
@@ -1844,7 +1845,7 @@ export class FPBody {
     // rig space: anchor rotated 180° about y and scaled by the body
     // viewmodel shoulders sit low under the view (forearms rise from the bottom edge instead of looming over it);
     // reaching out into the world, or hanging at your sides when you look down, the arms move from your real shoulders
-    const real = FAR.test(H.src) || H.src === 'reach' || H.src === 'grab' ? 1 : H.src === 'free' ? this.lookDown : 0;
+    const real = FAR.test(H.src) || H.src === 'reach' || H.src === 'grab' || H.lean >= 0 ? 1 : H.src === 'free' ? this.lookDown : 0;
     H.sb += (real - H.sb) * Math.min(1, this.dt * 6);
     const sh = t[0].set(-sd * 0.2 * bs, -0.37 * bs, 0.02).lerp(H.shoulder, H.sb);
     H.bendS = (H.bendS || 0) + (H.bend * H.sb - (H.bendS || 0)) * Math.min(1, this.dt * 8);

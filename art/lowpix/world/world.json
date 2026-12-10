@@ -6605,11 +6605,19 @@
   {
    "id": "take_houki",
    "src": "art/lowpix/world/made/take_houki.glb",
-   "h": 1.5573,
-   "ppm": 300,
-   "tris": 2800,
+   "h": 1.57,
    "cap": 512,
-   "name": "Bamboo broom, takebōki (our own model, hand-painted)"
+   "direct": true,
+   "alpha": true,
+   "name": "Bamboo broom, takebōki (our own model, hand-painted pixel art; the twig fan cut out)"
+  },
+  {
+   "id": "mikuji_knot",
+   "src": "art/lowpix/world/made/mikuji_knot.glb",
+   "h": 0.0579,
+   "cap": 512,
+   "direct": true,
+   "name": "Fortune slip tied on a rope (our own model, the real washi scan with its print)"
   },
   {
    "id": "mikuji_slips",
@@ -6651,11 +6659,11 @@
    "id": "tamo_net",
    "src": "art/lowpix/world/made/tamo_net.glb",
    "h": 1.7265,
-   "ppm": 300,
-   "tris": 800,
    "cap": 512,
-   "name": "Landing net (tamo-ami) (our own model, hand-painted)",
-   "alpha": true
+   "direct": true,
+   "alpha": true,
+   "rough": 0.6,
+   "name": "Landing net (tamo-ami) (our own model, hand-painted pixel art; the mesh bag cut out)"
   },
   {
    "id": "pet_bottle",

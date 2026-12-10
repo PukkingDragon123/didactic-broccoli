@@ -53,14 +53,15 @@ const BIN_H = 0.8;
 
 // ------------------------------------------------------------------ tools, the net's pose, its icon (at import: the save restores them)
 Object.assign(TOOLS, {
-  tamo: { name: 'Landing Net', icon: 'tamo', prop: 'tamo_net', desc: 'Old Sasaki\'s tamo: a long aluminium handle and a green net. Click rubbish in the reeds from the bank.', keep: true, hand: 1.0, pose: 'tamo' },
+  tamo: { name: 'Landing Net', icon: 'tamo', prop: 'tamo_net', desc: 'Old Sasaki\'s tamo: a long aluminium handle and a green net. Click rubbish in the reeds from the bank.', keep: true, hand: 1.72, pose: 'tamo', lie: [-Math.PI / 2, 0] },
 });
 for (const [id, r] of Object.entries(RB)) TOOLS[id] = { name: r.name, icon: 'trash', prop: r.prop, desc: 'Out of the river, still dripping. The ward\'s bins are by the path.', hand: r.hand };
 // the net: the model's butt and hoop centre in its holder (makeToolMesh centres it: 1.72 tall, the bag 0.315 deep)
 const NET = { butt: V(0, -0.86, -0.149), len: 1.52 };
 {
-  // held low on the right, the pole running forward and up, the bag hanging under the hoop
-  const s = TOOLS.tamo.hand / 1.72, B = V(0.22, -0.25, -0.3), d = V(-0.5, 0.28, -1).normalize();
+  // at its real length, held low on the right, the pole running forward and a little down to the left, the bag
+  // hanging under the hoop out in front
+  const s = TOOLS.tamo.hand / 1.72, B = V(0.22, -0.25, -0.3), d = V(-0.55, -0.12, -1).normalize();
   const z = V(0, -1, 0).addScaledVector(d, d.y).normalize(), x = new THREE.Vector3().crossVectors(d, z);
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, z));
   POSES.tamo = { pos: B.clone().sub(NET.butt.clone().multiplyScalar(s).applyQuaternion(q)), rot: new THREE.Euler().setFromQuaternion(q) };
@@ -358,6 +359,7 @@ class Cleanup {
     let turn = yb - pl.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
     this.sc = { P, net, t: 0, dur: 2.9, s0: net.scale.x, p0: net.position.clone(), q0: net.quaternion.clone(), at: P.g.position.clone(), bank, yaw0: pl.yaw, turn: turn * 0.7, got: false, out: false, splash: false, bag: null };
     this.look.copy(this.sc.at);
+    this.outL = 0;
     sfx('whoosh', { vol: 0.3 });
   }
   /** Run from Held.update: the net out to the piece, under it, up onto the bank, tipped out, back. */
@@ -385,6 +387,7 @@ class Cleanup {
     if (S.got && !S.out && Math.random() < dt * 14) { S.bag.getWorldPosition(_p); g.effects.emit({ sprite: 'drop', x: _p.x + rnd(-0.06, 0.06), y: _p.y - 0.08, z: _p.z + rnd(-0.06, 0.06), vy: -0.3, gravity: 9.8, color: 0xa8c8d0, life: 0.6, size: 0.026, floor: true, fade: 0.15 }); }
     const k = t < 2.4 ? smooth(t / 0.4) : 1 - smooth((t - 2.4) / 0.45);
     this.placeNet(S, W, roll, k);
+    this.outL = clamp((this.outL || 0) + S.over * k * (1 - Math.exp(-dt * 7)), 0, 0.45); // (how far you lean out for it)
     this.look.lerp(t < 1.05 ? S.at : S.bank, 1 - Math.exp(-dt * 5));
     if (t >= S.dur) this.endScoop();
   }
@@ -400,12 +403,14 @@ class Cleanup {
     if (roll) { const c = Math.cos(roll), s = Math.sin(roll); _x.crossVectors(d, z); z.multiplyScalar(c).addScaledVector(_x, s); }
     _x.crossVectors(d, z);
     _qr.setFromRotationMatrix(_m.makeBasis(_x, d, z));
-    const s = clamp(dist / NET.len, 0.6, 1.35);
+    // the pole keeps its length: aimed at the point, it slides back through the fists rather than stretch; past the
+    // arms' reach you lean out after it over the water (S.over: the crouch in hookHands, never the pole growing)
+    const s = S.s0, over = dist - NET.len * s, slide = clamp(over, -0.4, 0.04);
+    S.over = over - 0.04;
     _o.copy(NET.butt).multiplyScalar(s).applyQuaternion(_qr);
-    const px = _B.x - _o.x, py = _B.y - _o.y, pz = _B.z - _o.z;
+    const px = _B.x + d.x * slide - _o.x, py = _B.y + d.y * slide - _o.y, pz = _B.z + d.z * slide - _o.z;
     net.position.set(S.p0.x + (px - S.p0.x) * k, S.p0.y + (py - S.p0.y) * k, S.p0.z + (pz - S.p0.z) * k);
     net.quaternion.slerpQuaternions(S.q0, _qr, k);
-    net.scale.setScalar(S.s0 + (s - S.s0) * k);
   }
   /** Caught: the piece leaves the water and lies in the bag. */
   bag(S) {
@@ -602,7 +607,8 @@ function hookHands(g, C) {
       fp.netK = (fp.netK || 0) + ((want ? 1 : 0) - (fp.netK || 0)) * (1 - Math.exp(-dt * (want ? 4.5 : 3.5)));
       if (fp.netK < 1e-3 || !on) return;
       const k = smooth(fp.netK), cam = g.camera, yaw = g.player.yaw;
-      cam.position.x -= Math.sin(yaw) * 0.26 * k; cam.position.z -= Math.cos(yaw) * 0.26 * k; cam.position.y -= 0.55 * k;
+      const fw = 0.26 + (C.outL || 0); // (down on one knee, leaning out as far as the pole needs)
+      cam.position.x -= Math.sin(yaw) * fw * k; cam.position.z -= Math.cos(yaw) * fw * k; cam.position.y -= 0.55 * k;
       const w = C.look, dx = w.x - cam.position.x, dz = w.z - cam.position.z, dy = w.y - cam.position.y;
       const look = Math.max(-1.2, Math.atan2(dy, Math.hypot(dx, dz)));
       cam.rotateX((look - g.player.pitch) * k * 0.75);

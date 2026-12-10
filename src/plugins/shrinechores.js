@@ -17,7 +17,7 @@ import { Game } from '../game/Game.js';
 import { ensureState } from '../game/stateExt.js';
 import { audio } from '../core/audio.js';
 import { TOOLS } from '../data/tools.js';
-import { POSES, BROOMS } from '../game/Held.js';
+import { POSES } from '../game/Held.js';
 import { defineIcon } from '../gfx/icons.js';
 import { propMesh } from '../world/props.js';
 import { lpModel } from '../kit/place.js';
@@ -55,11 +55,13 @@ const LEAF_C = [0x9a4a22, 0xb8762c, 0xc89a48, 0x8a5a2a, 0x6e7a32, 0xa83a1e];
 
 // ------------------------------------------------------------------ tools, poses, icons (at import: the save restores them)
 Object.assign(TOOLS, {
-  houki: { name: 'Bamboo Houki', icon: 'houki', prop: 'take_houki', desc: 'Mr. Mizuno\'s broom: split bamboo twigs bound to a cane. Hold click on the leaves.', keep: true, hand: 0.95, pose: 'broom' },
+  houki: { name: 'Bamboo Houki', icon: 'houki', prop: 'take_houki', desc: 'Mr. Mizuno\'s broom: split bamboo twigs bound to a cane. Hold click on the leaves.', keep: true, hand: 1.57, pose: 'houki', lie: [Math.PI / 2, 0] },
   leaf_basket: { name: 'Basket of Leaves', icon: 'leaf_basket', prop: 'leaf_basket', desc: 'Mr. Mizuno\'s wicker basket, full of camphor leaves. The bin by the hall.', hand: 0.4, pose: 'leaf_basket' },
   mikuji_slips: { name: 'Fortune Slips', icon: 'mikuji_slips', prop: 'mikuji_slips', desc: 'A banded bundle of folded fortunes for the box on the stand.', hand: 0.085 },
 });
-BROOMS.add('houki');
+// the houki at its real 1.57 m: held in both hands with its head on the ground in front (houkiTick, every frame;
+// this pose is only where a pick-up or a slot change brings it, kept up to date by the tick)
+POSES.houki = { pos: new THREE.Vector3(0.1, -0.9, -0.9), rot: new THREE.Euler(0.4, 0, 0) };
 // the basket low in front in both hands, tipped a little toward you so you see the leaves
 POSES.leaf_basket = { pos: new THREE.Vector3(0.0, -0.3, -0.46), rot: new THREE.Euler(0.55, 0.08, 0) };
 
@@ -188,6 +190,7 @@ function late(game) {
   if (g.visiting || !g.river || g.shrineChores) return;
   const C = g.shrineChores = new Chores(g);
   Game.updaters.push((gg, dt) => C.update(dt));
+  hookHouki(g);
   debug(g, C);
 }
 
@@ -550,10 +553,101 @@ function hookHands(g) {
       fp.setGrip(Hd, W, _A, palm, fp.idir(0, 0.35, -1, _C).normalize(), F_SIDE);
       return 'basket';
     }
+    if (kind === 'tool' && data?.id === 'houki' && HK.on) return houkiGrip(fp, Hd, W);
     return grip(obj, kind, data, pose, Hd, W);
   };
   const act = fp.actPose.bind(fp);
   fp.actPose = (a, Hd, W) => (a.name === 'shoo' ? shooPose(fp, a, Hd, W, act) : act(a, Hd, W));
+}
+// ------------------------------------------------------------------ the houki in first person
+// A long bamboo broom is held upright-ish in both fists, its head on the ground in front of you: the right fist near the
+// top of the cane, the left lower down. Every frame the head's ground point (world) and the right fist's place (view)
+// give the cane's line; the broom is laid along it and the fists close on it (houkiGrip). Holding click on a pile, the
+// head goes over the pile and sweeps across it: a pressed push right to left, then lifted back.
+const HK = { on: false, k: 0, ph: 0, sw: 0, G: new THREE.Vector3(), U: new THREE.Vector3(0.08, -0.28, -0.25), d: new THREE.Vector3(), tip: new THREE.Vector3(), len: 1.5, gap: 0.3, lean: 0 };
+const _hl = new THREE.Vector3(), _hc = new THREE.Vector3(), _hg = new THREE.Vector3(), _hw = new THREE.Vector3(), _hx = new THREE.Vector3(), _hz = new THREE.Vector3(), _hp = new THREE.Vector3(), _hs = new THREE.Vector3();
+const _hq = new THREE.Quaternion(), _hqa = new THREE.Quaternion(), _hm = new THREE.Matrix4();
+function hookHouki(g) {
+  const H = g.held;
+  if (!H || H._houkiHooked) return;
+  H._houkiHooked = true;
+  const hu = H.update.bind(H);
+  H.update = (dt) => { hu(dt); houkiTick(g, dt); };
+}
+function houkiTick(g, dt) {
+  const H = g.held, it = H.item;
+  HK.on = false;
+  if (!it || it.kind !== 'tool' || it.data.id !== 'houki' || it.obj.parent !== H.anchor || !it.obj.visible) { HK.k = 0; HK.sw = 0; return; }
+  const obj = it.obj, anchor = H.anchor, pl = g.player;
+  // sweeping: holding click on a pile (the sweep's hold), the head over it
+  const hold = g.interaction.holding, pile = hold?.handler?.hold && hold.obj && !H.busy ? hold.obj : null;
+  HK.sw += ((pile ? 1 : 0) - HK.sw) * (1 - Math.exp(-dt * 6));
+  if (pile) HK.ph += dt * 1.25;
+  const yaw = pl.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  let along = 1.0, side = 0.06, gy = null;
+  if (pile) {
+    pile.getWorldPosition(_hp);
+    const dx = _hp.x - pl.pos.x, dz = _hp.z - pl.pos.z;
+    along += (clamp(dx * fx + dz * fz, 0.62, 1.2) - along) * HK.sw;
+    side += (clamp(dx * rx + dz * rz, -0.3, 0.4) - side) * HK.sw;
+    gy = _hp.y - 0.004;
+  }
+  // the stroke: a pressed push across (right to left), then lifted back
+  const u = HK.ph % 1, push = u < 0.5, v = push ? u / 0.5 : (u - 0.5) / 0.5;
+  const e = v * v * (3 - 2 * v), across = (push ? 0.24 - 0.48 * e : -0.24 + 0.48 * e) * HK.sw;
+  const lift = push ? 0 : Math.sin(Math.PI * v) * 0.035 * HK.sw;
+  along += (push ? 0 : -Math.sin(Math.PI * v) * 0.06) * HK.sw;
+  const G = HK.G.set(pl.pos.x + fx * along + rx * (side + across), 0, pl.pos.z + fz * along + rz * (side + across));
+  G.y = (gy ?? (pl.groundAt ? pl.groundAt(G.x, G.z) : 0)) + lift;
+  // the fan turned partly toward you, trailing the stroke
+  const turn = 0.5 + (push ? -0.22 : 0.12) * Math.sin(Math.PI * v) * HK.sw;
+  _hw.set(rx * Math.cos(turn) + fx * Math.sin(turn), 0, rz * Math.cos(turn) + fz * Math.sin(turn));
+  // into the anchor (view) space
+  anchor.updateWorldMatrix(true, false);
+  anchor.worldToLocal(_hg.copy(G));
+  anchor.getWorldQuaternion(_hqa).invert();
+  _hw.applyQuaternion(_hqa);
+  const U = HK.U, d = HK.d.subVectors(U, _hg);
+  HK.len = Math.min(d.length(), 1.5);
+  d.normalize();
+  _hx.copy(_hw).addScaledVector(d, -_hw.dot(d)).normalize();
+  _hz.crossVectors(_hx, d);
+  _hq.setFromRotationMatrix(_hm.makeBasis(_hx, d, _hz));
+  // the twig tips (the model's bottom centre) on the ground point
+  const m = obj.children[0], s = obj.scale.x;
+  _hp.copy(m.position).multiplyScalar(s).applyQuaternion(_hq);
+  _hs.copy(_hg).sub(_hp);
+  POSES.houki.pos.copy(_hs); POSES.houki.rot.setFromQuaternion(_hq);
+  if (H.trans || H.busy) { HK.k = 0; return; }
+  HK.k = Math.min(1, HK.k + dt / 0.2);
+  const a = HK.k < 1 ? 1 - Math.exp(-dt * 18) : 1 - Math.exp(-dt * 30);
+  obj.position.lerp(_hs, a);
+  obj.quaternion.slerp(_hq, a);
+  HK.tip.copy(_hg);
+  // bent at the waist as far as the fists need to reach the cane (the lower one a third of a metre down it), never deep
+  const fp = g.fp;
+  if (fp) {
+    const lu = fp.leanDir(_hl), r = (fp.la + fp.lc) * fp.bs * 0.94;
+    const lr = fp.leanFor(fp.hands[1].shoulder, _hc.copy(_hg).addScaledVector(d, HK.len), lu, r);
+    const ll = fp.leanFor(fp.hands[0].shoulder, _hc.copy(_hg).addScaledVector(d, HK.len - HK.gap), lu, r);
+    HK.lean = Math.min(0.3, Math.max(lr, ll));
+  }
+  HK.on = true;
+}
+/** The fists on the cane: the right at its top, the left a third of a metre lower, as far as they reach (you lean in for it). */
+function houkiGrip(fp, Hd, W) {
+  const right = Hd.h === 1, d = HK.d, tip = HK.tip;
+  Hd.lean = HK.lean; // (your real shoulders, leaning in: FPBody solve)
+  let t = right ? HK.len : HK.len - HK.gap;
+  // the shoulder where solve() has it now (sliding from the view's low shoulders to your real ones as you bend)
+  const S = _hs.set(-Hd.sd * 0.2 * fp.bs, -0.37 * fp.bs, 0.02).lerp(Hd.shoulder, Hd.sb).addScaledVector(fp.leanDir(_hl), Hd.bendS || 0).sub(tip);
+  const tc = S.dot(d), perp2 = S.lengthSq() - tc * tc;
+  const reach = (fp.la + fp.lc) * fp.bs * 0.94;
+  if (perp2 < reach * reach) { const h = Math.sqrt(reach * reach - perp2); t = clamp(t, tc - h, tc + h); } else t = tc;
+  t = clamp(right ? t : Math.min(t, HK.len - 0.13), 0.75, 1.52); // (the lower fist never on top of the other)
+  const C = _hp.copy(tip).addScaledVector(d, t);
+  fp.barGrip(Hd, W, C, d, [0.86, 0, 0.6, 0.45, 0, 0]);
+  return 'houki';
 }
 /** Two sharp claps up in front (the shrine clap, quicker), then the right hand up and out, palm flapping at them. */
 function shooPose(fp, a, Hd, W, act) {

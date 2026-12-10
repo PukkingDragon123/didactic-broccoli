@@ -1,0 +1,21 @@
+{
+ "id": "mikuji_knot",
+ "src": "art/lowpix/world/made/mikuji_knot.glb",
+ "credit": {
+  "title": "Fortune slip tied on a rope (our own model, the real washi scan with its print)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_knot.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 340,
+ "tex": 512,
+ "size": [
+  0.033,
+  0.058,
+  0.026
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

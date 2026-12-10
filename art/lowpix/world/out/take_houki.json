@@ -2,32 +2,20 @@
  "id": "take_houki",
  "src": "art/lowpix/world/made/take_houki.glb",
  "credit": {
-  "title": "Bamboo broom, takebōki (our own model, hand-painted)",
+  "title": "Bamboo broom, takebōki (our own model, hand-painted pixel art; the twig fan cut out)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/take_houki.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original"
  },
- "tris": 2688,
+ "tris": 3398,
  "tex": 512,
  "size": [
-  0.463,
-  1.557,
-  0.121
+  0.54,
+  1.57,
+  0.14
  ],
- "colours": 8,
- "palette": {
-  "m0": [
-   "#412217",
-   "#53311f",
-   "#644229",
-   "#745533",
-   "#84683e",
-   "#9e854f",
-   "#af9f6a",
-   "#bbb489",
-   "#c9c7a7"
-  ]
- },
+ "colours": 0,
+ "palette": {},
  "warnings": []
 }

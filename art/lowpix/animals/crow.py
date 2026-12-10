@@ -104,38 +104,62 @@ print('shells', sorted(((k, len(c)) for k, c in zip(kinds, shells)), key=lambda 
 NV0 = len(P)
 
 # ------------------------------------------------------------------ the open wings (for flight)
-# The model's wings are sculpted folded over the back, so the flying wings are their own sheets: a crow's open wing
-# (arm and secondaries with their scalloped trailing edge, six fingered primaries), cambered, with a little dihedral,
-# UV'd onto the artist's own painted flight feathers. They grow out of the shoulder (bone scale) only in flight.
+# The model's wings are sculpted folded over the back, so the flying wings are built here: per side a modelled arm (the
+# leading edge with its coverts: a rounded wedge 1.6 cm thick at the front, thinning to the coverts' scalloped trailing
+# edge), ten secondaries and seven fingered primaries as separate, overlapping feather cards (layered, cambered, the
+# primaries' tips curling up), UV'd onto the artist's own painted flight feathers. They grow out of the shoulder (bone
+# scale) only in flight.
 SH = (0.058, -0.095, 0.2)          # the shoulder
-OUT = [(0.0, 0.0), (0.09, -0.028), (0.2, -0.04)]                     # leading edge to the wrist
-FING = [(0.465, 0.0), (0.47, 0.045), (0.455, 0.092), (0.43, 0.137), (0.395, 0.178), (0.35, 0.212)]
-for i, (u, v) in enumerate(FING):                                     # each primary: a rounded tip, then the notch
-    OUT += [(u - 0.018, v - 0.012), (u, v), (u - 0.016, v + 0.014)]
-    if i < len(FING) - 1: OUT.append((u - 0.085 - 0.006 * i, v + 0.02))
-for k in range(9):                                                    # the secondaries' scalloped trailing edge
-    u = 0.31 - k * 0.036
-    OUT += [(u, 0.214 - k * 0.002), (u - 0.018, 0.2 - k * 0.002)]
-OUT += [(0.0, 0.17), (-0.01, 0.08)]
-def wing_sheet(side):
+def camber(v): return -0.018 * math.sin(math.pi * min(1, max(0, (v + 0.04) / 0.26)))
+def wz(u, v): return SH[2] + 0.06 * u + camber(v)
+def wuv(u, v): return ((70 + u / 0.47 * 250) / 1024, 1 - (230 + (v + 0.04) / 0.26 * 380) / 1024)
+def wing_parts(side):
     s = 1 if side == 'L' else -1
-    bw = bmesh.new()
-    vs = []
-    for u, v in OUT:
-        camber = -0.018 * math.sin(math.pi * min(1, max(0, (v + 0.04) / 0.26)))
-        vs.append(bw.verts.new((SH[0] * s + s * u, SH[1] + v, SH[2] + 0.06 * u + camber)))
-    f = bw.faces.new(vs if s > 0 else vs[::-1])
-    bmesh.ops.triangulate(bw, faces=[f])
-    uvl = bw.loops.layers.uv.verify()
-    for f in bw.faces:
+    bw = bmesh.new(); uvl = bw.loops.layers.uv.verify()
+    def vert(u, v, dz): return bw.verts.new((s * (SH[0] + u), SH[1] + v, wz(u, v) + dz))
+    def face(vs):
+        f = bw.faces.new(vs if s > 0 else vs[::-1])
         for l in f.loops:
-            u = abs(l.vert.co.x) - SH[0]; v = l.vert.co.y - SH[1]
-            px, py = 70 + u / 0.47 * 250, 230 + (v + 0.04) / 0.26 * 380
-            l[uvl].uv = (px / 1024, 1 - py / 1024)
+            l[uvl].uv = wuv(abs(l.vert.co.x) - SH[0], l.vert.co.y - SH[1])
+        return f
+    # the arm: a rounded wedge along the leading edge, shoulder to the hand (cross-sections across the chord)
+    ST = [0.0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.31]
+    rings = []
+    for i, u in enumerate(ST):
+        le = -0.04 + 0.012 * (u / 0.31) ** 2                          # the leading edge swept back a touch at the hand
+        tr = 0.075 - 0.05 * (u / 0.31) + (0.006 if i % 2 else -0.004)  # the coverts' trailing edge, scalloped
+        th = 0.016 * (1 - 0.55 * u / 0.31)                            # thinner toward the hand
+        sec = [(le, 0.0), (le + 0.008, th * 0.65), (le + 0.03, th), ((le + tr) / 2 + 0.01, th * 0.55), (tr, 0.0025),
+               (tr - 0.004, -0.001), ((le + tr) / 2, -th * 0.3), (le + 0.012, -th * 0.4)]
+        rings.append([vert(u, v, dz) for v, dz in sec])
+    n = len(rings[0])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n): face([a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]]).smooth = True
+    face(rings[-1][::-1])
+    # a feather card from root (u, v) to tip, widths at root / middle / near the tip, lifted dz, its tip curling up
+    def card(r, t, w0, w1, w2, dz, curl):
+        du, dv = t[0] - r[0], t[1] - r[1]; L = math.hypot(du, dv); pu, pv = -dv / L, du / L
+        rows = []
+        for k, (tt, w) in enumerate(((0.0, w0), (0.4, w1), (0.78, w1 * 0.8 + w2 * 0.2), (0.93, w2))):
+            cu, cv = r[0] + du * tt, r[1] + dv * tt
+            rows.append([vert(cu - pu * w / 2, cv - pv * w / 2, dz + curl * tt * tt), vert(cu + pu * w / 2, cv + pv * w / 2, dz + curl * tt * tt)])
+        tip = vert(t[0], t[1], dz + curl)
+        for a, b in zip(rows, rows[1:]): face([a[0], a[1], b[1], b[0]])
+        face([rows[-1][0], rows[-1][1], tip])
+    # ten secondaries hanging off the arm, each overlapping the next (inner ones lowest), the trailing edge scalloped
+    for i in range(10):
+        u = 0.015 + i * 0.021
+        card((u, 0.03), (u + 0.006 + 0.002 * i, 0.208 - 0.004 * i + (0.004 if i % 2 else 0.0)), 0.03, 0.044, 0.034, -0.0035 + 0.0005 * i, -0.004)
+    # seven primaries fanning out of the hand: the outer ones longest and narrowest at the tip (the crow's fingers),
+    # stacked outer-over-inner, the tips curled up
+    FING = [(0.465, 0.0), (0.47, 0.045), (0.455, 0.092), (0.43, 0.137), (0.395, 0.178), (0.35, 0.205), (0.3, 0.215)]
+    for i, (u, v) in enumerate(FING):
+        root = (0.255 - 0.012 * i, 0.0 + 0.026 * i)
+        card(root, (u, v), 0.032, 0.036, 0.016 if i < 5 else 0.026, 0.0035 * (len(FING) - i) - 0.006, 0.014 if i < 5 else 0.004)
     m2 = bpy.data.meshes.new('w' + side); bw.to_mesh(m2); bw.free()
     o = bpy.data.objects.new('w' + side, m2); bpy.context.collection.objects.link(o); m2.materials.append(mat)
     return o
-sheets = [wing_sheet('L'), wing_sheet('R')]
+sheets = [wing_parts('L'), wing_parts('R')]
 for o in bpy.context.selected_objects: o.select_set(False)
 for o in sheets + [body]: o.select_set(True)
 bpy.context.view_layer.objects.active = body
@@ -296,7 +320,9 @@ if len(args) > 2:  # review renders of a clip pose: <dir>
     for nm, fn, t in (('idle', idle, 0.3), ('hop', hop, 0.45), ('peck', peck, 0.35), ('fly_up', fly, 0.5), ('fly_down', fly, 0.0)):
         apply(fn(t))
         bpy.context.view_layer.update()
-        for vn, loc, rot in (('side', (1.6, -0.05, 0.3), (math.radians(85), 0, math.radians(90))), ('front', (0.8, -1.5, 1.0), (math.radians(58), 0, math.radians(28)))):
+        views = (('side', (1.6, -0.05, 0.3), (math.radians(85), 0, math.radians(90))), ('front', (0.8, -1.5, 1.0), (math.radians(58), 0, math.radians(28))))
+        if nm.startswith('fly'): views = (('top', (0.0, 0.05, 2.6), (0, 0, 0)), ('front', (0.0, -2.3, 1.35), (math.radians(60), 0, 0)), ('close', (0.75, -0.55, 0.62), (math.radians(64), 0, math.radians(52))))
+        for vn, loc, rot in views:
             cam.location = loc; cam.rotation_euler = rot
             sc.render.filepath = os.path.join(d, f'{nm}_{vn}.png'); bpy.ops.render.render(write_still=True)
     apply({})

@@ -40,7 +40,7 @@ if (!SOUNDS.suzu) SOUNDS.suzu = (a, t, o) => {
 if (!SOUNDS.clap) SOUNDS.clap = (a, t, o) => { for (const k of [0, 0.42]) { a.burst(o, t + k, { dur: 0.06, vol: 0.5, type: 'bandpass', f: 1300, q: 0.9 }); a.burst(o, t + k, { dur: 0.03, vol: 0.2, type: 'highpass', f: 3000 }); } };
 
 // ------------------------------------------------------------------ fortunes, wishes
-const FORTUNES = {
+export const FORTUNES = {
   daikichi: { name: 'Great blessing', w: 10, rare: 0.03, foot: 0.1, today: 'More customers today, and a better shot at a rare pull',
     lines: ['Business: customers come of their own accord.', 'Wishes: granted, sooner than you think.', 'Lost things: close by. Look low.'] },
   chukichi: { name: 'Middle blessing', w: 20, finish: 0.04, today: 'Special finishes come up more often today',
@@ -246,9 +246,10 @@ export function install(game) {
     },
     use: () => { omikuji(); return false; },
   });
+  // (a slip in your hands is tied on a rope there: src/plugins/omikujislip.js, which calls tie() for a curse)
   hitBox(1.9, 1.3, 0.3, S.musubi.x, 0, S.musubi.z, -Math.PI / 2, {
-    hint: () => (st.fortune?.day === day() && st.fortune.id === 'kyo' && !st.fortune.tied ? { key: 'LMB', text: 'Tie up your bad fortune', sub: 'Leave the curse at the shrine' } : null),
-    use: () => { tie(); return false; },
+    hint: () => g.omikujiSlip?.hint?.() ?? (st.fortune?.day === day() && st.fortune.id === 'kyo' && !st.fortune.tied ? { key: 'LMB', text: 'Tie up your bad fortune', sub: 'Leave the curse at the shrine' } : null),
+    use: (_h, hit) => { if (!g.omikujiSlip?.tie?.(hit?.point, tie)) tie(); return false; },
   });
   const emaHit = hitBox(2.1, 1.8, 0.4, S.ema.x, 0, S.ema.z, Math.PI / 2, {
     hint: () => (busy ? null : { key: 'LMB', text: 'Hang an ema', sub: st.ema.some((e) => e.day === day()) ? 'One wish a day' : `${formatYen(500)} · write a wish` }),

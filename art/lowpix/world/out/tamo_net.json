@@ -2,54 +2,20 @@
  "id": "tamo_net",
  "src": "art/lowpix/world/made/tamo_net.glb",
  "credit": {
-  "title": "Landing net (tamo-ami) (our own model, hand-painted)",
+  "title": "Landing net (tamo-ami) (our own model, hand-painted pixel art; the mesh bag cut out)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/tamo_net.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original"
  },
- "tris": 678,
+ "tris": 698,
  "tex": 512,
  "size": [
   0.413,
   1.727,
   0.332
  ],
- "colours": 21,
- "palette": {
-  "m0": [
-   "#2b1813",
-   "#37221a",
-   "#432d21",
-   "#4e3929",
-   "#584632",
-   "#766447",
-   "#92825e",
-   "#a69d7d",
-   "#b8b59e"
-  ],
-  "m1": [
-   "#000000",
-   "#000000",
-   "#000000",
-   "#000000",
-   "#000000",
-   "#232323",
-   "#464646",
-   "#696969",
-   "#8c8c8c"
-  ],
-  "m2": [
-   "#3b4f41",
-   "#4f6555",
-   "#657968",
-   "#7d8b7e",
-   "#969c96",
-   "#a7a7a7",
-   "#b5b5b5",
-   "#c3c3c3",
-   "#d1d1d1"
-  ]
- },
+ "colours": 0,
+ "palette": {},
  "warnings": []
 }

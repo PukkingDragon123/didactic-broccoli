@@ -149,4 +149,86 @@ for _ in range(60):
     d.ellipse([x - r, y - r * 0.5, x + r, y + r * 0.5], fill=random.choice([(140, 126, 98), (120, 108, 84), (156, 142, 112)]))
 im = im.filter(ImageFilter.GaussianBlur(1.0))
 wear(im, 18, edge=False, dark=(30, 34, 28)).save(os.path.join(OUT, 'boot.png'))
+
+# --- the houki and the landing net are converted 'direct' (their cut-outs kept: the twig fan, the netting), so their
+# textures are pixelled here instead of by lowpix: no blur, a small palette, hard pixels
+def pixel(src, name, size, colours):
+    im = Image.open(os.path.join(OUT, src + '.png')).convert('RGB')
+    if im.size[0] != size: im = im.resize((size, size), Image.BOX)
+    im.quantize(colours, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB').save(os.path.join(OUT, name + '.png'))
+pixel('bamboo', 'hk_cane', 512, 18)
+pixel('twigs', 'hk_twig', 256, 14)
+pixel('cord', 'hk_cord', 128, 10)
+pixel('alu', 'nt_alu', 256, 12)
+pixel('cord', 'nt_cord', 128, 10)
+# the twig fan: dried bamboo twigs from the binding (top middle) out to a ragged edge (bottom), side shoots, a few
+# lighter split ends; dense where they bunch at the binding, cut out between (u across the fan, v up it)
+T = 512
+im = Image.new('RGBA', (T, T), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+TW = [(92, 66, 36), (112, 82, 46), (134, 102, 58), (150, 118, 70), (170, 138, 86)]
+for i in range(150):
+    x0 = T / 2 + random.uniform(-0.09, 0.09) * T
+    a = (i / 149 - 0.5) * 2
+    x1 = T / 2 + a * T * 0.49 + random.uniform(-10, 10)
+    y1 = T - random.uniform(2, 46) - 30 * abs(a) ** 2
+    bend = random.uniform(-16, 16)
+    c = random.choice(TW)
+    pts = []
+    for k in range(9):
+        t = k / 8
+        pts.append((x0 + (x1 - x0) * t ** 0.85 + math.sin(math.pi * t) * bend, 2 + (y1 - 2) * t))
+    for k in range(8):
+        w = 3 if k < 3 else 2 if k < 6 else 1
+        d.line([pts[k], pts[k + 1]], fill=c + (255,), width=w)
+    if random.random() < 0.6:   # side shoots off the lower half
+        k = random.randint(3, 6); px_, py_ = pts[k]; side = random.choice((-1, 1))
+        L = random.uniform(18, 60)
+        d.line([(px_, py_), (px_ + side * L * 0.55, py_ + L * 0.8)], fill=random.choice(TW) + (255,), width=1)
+    if random.random() < 0.25:  # a pale split end
+        px_, py_ = pts[-1]
+        d.line([pts[-2], (px_ + random.uniform(-4, 4), py_ + random.uniform(4, 10))], fill=(196, 166, 112, 255), width=1)
+for _ in range(240):            # the bunch at the binding: short dark-and-light dashes, dense
+    x, y = T / 2 + random.gauss(0, T * 0.05), random.uniform(0, T * 0.22)
+    d.line([(x, y), (x + random.uniform(-3, 3), y + random.uniform(10, 24))], fill=random.choice(TW) + (255,), width=random.choice((1, 2)))
+im.save(os.path.join(OUT, 'hk_card.png'))
+# the landing net's bag: knotted pale-green nylon, open diamonds with the light coming through
+im = Image.new('RGBA', (T, T), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+step = 32
+for k in range(-T, 2 * T, step):
+    for (x0, y0, x1, y1) in ((k, 0, k + T, T), (k, T, k + T, 0)):
+        d.line([(x0, y0), (x1, y1)], fill=(126 + random.randint(-10, 8), 172 + random.randint(-10, 8), 118 + random.randint(-8, 8), 255), width=3)
+for x in range(0, T + step, step):
+    for y in range(0, T + step, step):
+        for (xx, yy) in ((x, y), (x + step // 2, y + step // 2)):
+            d.rectangle([xx - 2, yy - 2, xx + 2, yy + 2], fill=(92, 138, 92, 255))      # the knots
+            d.point([(xx - 1, yy - 1)], fill=(170, 206, 156, 255))
+im.save(os.path.join(OUT, 'nt_mesh.png'))
+# a fortune slip folded long and tied on the rack (mikuji_knot, u across the strip, v along it): the real washi scan
+# (public/img/tex/shoji_paper.jpg, ambientCG Paper001, CC0) lightened, the printed red rule along both edges, the
+# print showing through backwards (real DotGothic16 glyphs, faint), a crease at every fold
+G = os.path.join(H, '..', '..', '..', '..')
+scan = Image.open(os.path.join(G, 'public', 'img', 'tex', 'shoji_paper.jpg')).convert('RGB')
+im = Image.new('RGB', (128, 512))
+for k in range(2): im.paste(scan.crop((40, 0, 168, 256)), (0, k * 256))
+im = Image.eval(im, lambda v: min(255, int(v * 0.62 + 100)))
+fp = os.path.join(G, 'shots', '.art-cache', 'fonts', 'px', 'DotGothic16-Regular.ttf')
+if os.path.exists(fp):
+    from PIL import ImageFont
+    f16 = ImageFont.truetype(fp, 16)
+    lay = Image.new('L', (128, 512), 0); dl = ImageDraw.Draw(lay)
+    words = ['商売', '願望', '待人', '失物', '旅行', '学問', '縁談', '病気']
+    y = 20
+    while y < 490:
+        dl.text((18, y), random.choice(words) + '　' + random.choice(['吉', '良し', '叶う', '来る', '出る', '控えよ']), font=f16, fill=255)
+        y += random.choice((22, 24, 30))
+    lay = lay.point(lambda v: 255 if v > 110 else 0).transpose(Image.FLIP_LEFT_RIGHT)
+    im = Image.composite(Image.new('RGB', im.size, (196, 190, 180)), im, lay.point(lambda v: 150 if v else 0))
+im = im.quantize(14, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')  # (the paper; the ink after, unmerged)
+d = ImageDraw.Draw(im)
+for x0 in (9, 117):
+    for y in range(0, 512):
+        if random.random() < 0.97: d.rectangle([x0, y, x0 + 1, y], fill=(176, 52, 40) if random.random() < 0.9 else (150, 44, 36))
+for y in range(64, 512, 64):
+    d.line([(0, y), (127, y)], fill=(184, 178, 166)); d.line([(0, y + 1), (127, y + 1)], fill=(246, 244, 238))
+im.save(os.path.join(OUT, 'mk_knot.png'))
 print('ok', sorted(os.listdir(OUT)))

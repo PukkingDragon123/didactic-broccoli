@@ -1,7 +1,7 @@
 // Jungle crows (hashibuto-garasu, Corvus macrorhynchos: 55 cm beak to tail, the heavy arched bill) for the riverside
 // shrine (src/plugins/shrinechores.js). The model is zixisun51's hand-made "Crow" (Sketchfab, CC BY 4.0), re-rigged and
 // repainted for the game by art/lowpix/animals/crow.py: one skinned mesh, bones root / body / neck / head / tail / wings /
-// legs, clips idle (loop), hop, peck and fly (open-wing sheets that fold away on the ground).
+// legs, clips idle (loop), hop, peck and fly (the open wings, a modelled arm and layered feathers, fold away on the ground).
 //   await loadCrow();  const f = new Crows(game, { perches, yard, ground, food, active, back });  f.update(dt)
 //   f.scare(from) -> how many took off      f.list[i].root (in the scene)
 // A crow: perches (on the torii's top beam, the hall's ridge) -> flies down -> hops and pecks about the yard -> now and
@@ -37,7 +37,7 @@ export function loadCrow() {
       if (!o.isMesh) return;
       const m = o.material;
       if (m.map) { m.map.magFilter = THREE.NearestFilter; m.map.colorSpace = THREE.SRGBColorSpace; m.map.needsUpdate = true; }
-      m.side = THREE.DoubleSide; // (the open-wing sheets are single planes)
+      m.side = THREE.DoubleSide; // (the open wings' feathers are single cards)
       o.castShadow = true; o.receiveShadow = true;
       o.frustumCulled = false; // (a skinned mesh's bounds are its bind pose: it flies out of them)
     });

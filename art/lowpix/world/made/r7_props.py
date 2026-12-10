@@ -3,13 +3,13 @@ shrine chores, the river clean-up and the lost property (src/plugins/shrinechore
 Modelled to size and converted by lowpix like every other world model (art/lowpix/world/world.json, src =
 art/lowpix/world/made/<name>.glb). Front = Blender -y = glTF / game +z. Sizes in metres (w x h x d).
     tools/blender.sh art/lowpix/world/made/r7_props.py -- <out.glb> <name>
-take_houki      0.46 x 1.55 x 0.1  a bamboo broom (takebōki): a cane with its nodes, a fan of dried bamboo twigs bound
-                to its foot with two cord lashings (the bristles' tips at y 0)
+take_houki      0.54 x 1.56 x 0.12 a bamboo broom (takebōki): a cane with its nodes, a fan of dried bamboo twigs (cut-out
+                cards of painted twigs and real twigs through them) bound to its foot with two cord lashings (the tips at y 0)
 mikuji_slips    0.08 x 0.035 x 0.07 a bundle of folded fortune slips in a red-printed paper band (the refill)
 mikuji_bako     0.18 x 0.1 x 0.14  the fortune stand's slip box: hinoki walls round an open well, brass hinge leaves at
                 the back; mikuji_bako_lid 0.186 x 0.02 x 0.146 its lid (hinge along the back edge, a coin slot, a turned knob);
                 mikuji_fill 0.15 x 0.04 x 0.11 the folded slips heaped in the well
-tamo_net        0.42 x 1.72 x 0.3  a landing net: a corded aluminium handle, the hoop, the green mesh bag (cut-out)
+tamo_net        0.42 x 1.72 x 0.3  a landing net: a corded aluminium handle, the hoop, the pale green mesh bag (cut-out)
 pet_bottle      0.066 x 0.22 x 0.06 a dented 500 ml PET bottle, a sun-bleached label, its cap
 bike_wheel      0.66 x 0.66 x 0.05 a 26-inch bicycle wheel out of the river: perished tyre, rusted rim a little
                 buckled, hub, spokes (a few snapped)
@@ -33,8 +33,8 @@ out, what = sys.argv[-2], sys.argv[-1]
 TDS = [os.path.join(H, d) for d in ('r7_tex', 'river_tex', 'r6_tex')]
 random.seed(77); setup()
 MS, parts = {}, []
-ROUGH = {'alu': 0.45, 'rim_rust': 0.5, 'pet': 0.25, 'pet_cap': 0.5, 'lacquer': 0.3, 'brass': 0.4, 'mochi': 0.7}
-METAL = {'alu': 0.5, 'rim_rust': 0.4, 'brass': 0.6, 'spoke': 0.3}
+ROUGH = {'alu': 0.45, 'nt_alu': 0.45, 'rim_rust': 0.5, 'pet': 0.25, 'pet_cap': 0.5, 'lacquer': 0.3, 'brass': 0.4, 'mochi': 0.7}
+METAL = {'alu': 0.5, 'nt_alu': 0.5, 'rim_rust': 0.4, 'brass': 0.6, 'spoke': 0.3}
 
 
 def M(n):
@@ -44,7 +44,7 @@ def M(n):
     b.inputs['Roughness'].default_value = ROUGH.get(n, 0.8); b.inputs['Metallic'].default_value = METAL.get(n, 0.0)
     i = m.node_tree.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(path); i.interpolation = 'Closest'
     m.node_tree.links.new(i.outputs['Color'], b.inputs['Base Color'])
-    if n == 'netting':
+    if n in ('netting', 'nt_mesh', 'hk_card'):
         m.node_tree.links.new(i.outputs['Alpha'], b.inputs['Alpha'])
         m.blend_method = 'CLIP' if hasattr(m, 'blend_method') else None
     MS[n] = m; return m
@@ -192,34 +192,53 @@ def plate_hole(w, d, t, hole, z, m, n=24):
 def take_houki():
     # the cane: 1.2 m of bamboo, a node every 0.3 m (a raised ring with the sheath scar)
     z0, z1, r = 0.34, 1.55, 0.0135
-    cyl(r, z1 - z0, (0, 0, (z0 + z1) / 2), 'bamboo', 10)
+    cyl(r, z1 - z0, (0, 0, (z0 + z1) / 2), 'hk_cane', 10)
     for z in (0.52, 0.82, 1.12, 1.42):
-        cyl(r * 1.18, 0.012, (0, 0, z), 'bamboo', 10)
-        cyl(r * 1.08, 0.006, (0, 0, z + 0.01), 'twigs', 10)
-    cyl(r * 0.9, 0.01, (0, 0, z1 + 0.004), 'twigs', 10)   # the cut end
-    # the twigs: two layers of dried twigs fanning from the binding to a ragged, slightly curved edge
-    for i in range(46):
-        u = (i + random.uniform(-0.3, 0.3)) / 45 - 0.5
+        cyl(r * 1.18, 0.012, (0, 0, z), 'hk_cane', 10)
+        cyl(r * 1.08, 0.006, (0, 0, z + 0.01), 'hk_twig', 10)
+    cyl(r * 0.9, 0.01, (0, 0, z1 + 0.004), 'hk_twig', 10)   # the cut end
+    # the head: four cut-out cards of painted twigs (hk_card) fanned one behind another, bowed forward a little, the
+    # tips ragged; real twigs through them for the silhouette and the depth
+    for j, (dy, rz, w) in enumerate(((-0.026, 0.07, 0.5), (-0.008, -0.04, 0.54), (0.01, 0.05, 0.52), (0.028, -0.06, 0.46))):
+        bm = bmesh.new(); uv = bm.loops.layers.uv.verify(); rows = []
+        for k, (t, z) in enumerate(((0.0, 0.56), (0.35, 0.36), (0.7, 0.17), (1.0, -0.01))):
+            ww = 0.075 + (w - 0.075) * t ** 0.9
+            row = []
+            for q in (-1, -0.5, 0, 0.5, 1):
+                x = q * ww / 2
+                y = dy + 0.03 * (1 - q * q) * t + 0.012 * t * (j - 1.5)
+                row.append(bm.verts.new((x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz), z)))
+            rows.append(row)
+        for k in range(3):
+            for q in range(4):
+                f = bm.faces.new([rows[k][q], rows[k][q + 1], rows[k + 1][q + 1], rows[k + 1][q]])
+                for l in f.loops:
+                    kk = next(i for i in range(4) if l.vert in rows[i]); qq = rows[kk].index(l.vert)
+                    t = (0.0, 0.35, 0.7, 1.0)[kk]; ww = 0.075 + (w - 0.075) * t ** 0.9
+                    l[uv].uv = (0.5 + (qq / 4 - 0.5) * ww / 0.5 * 0.98, 1 - t)
+        obj(bm, 'hk_card')
+    for i in range(60):
+        u = (i + random.uniform(-0.3, 0.3)) / 59 - 0.5
         side = 1 if i % 2 else -1
-        x0, y0 = u * 0.07, side * random.uniform(0.004, 0.018)
-        x1 = u * 0.46 + random.uniform(-0.015, 0.015)
-        y1 = side * random.uniform(0.01, 0.045) + 0.025 * (1 - (2 * u) ** 2)   # the fan bows forward a little
+        x0, y0 = u * 0.07, side * random.uniform(0.004, 0.02)
+        x1 = u * 0.5 + random.uniform(-0.015, 0.015)
+        y1 = side * random.uniform(0.01, 0.05) + 0.03 * (1 - (2 * u) ** 2)   # the fan bows forward a little
         z1t = random.uniform(0.0, 0.03) + 0.04 * abs(u) ** 2
         pts = []
         for k in range(5):
             t = k / 4
             bend = math.sin(math.pi * t) * random.uniform(-0.012, 0.012)
             pts.append((x0 + (x1 - x0) * t ** 0.9 + bend, y0 + (y1 - y0) * t, 0.5 - (0.5 - z1t) * t))
-        tube(pts, 0.0035, 0.0012, 'twigs', 4)
+        tube(pts, 0.0042, 0.0016, 'hk_twig', 4)
         if random.random() < 0.45:   # a side shoot
             p = Vector(pts[2]); q = p + Vector((random.uniform(-0.06, 0.06), random.uniform(-0.01, 0.01), -random.uniform(0.08, 0.14)))
-            tube([p, (p + q) / 2 + Vector((0.006, 0, 0)), q], 0.0018, 0.0008, 'twigs', 3)
+            tube([p, (p + q) / 2 + Vector((0.006, 0, 0)), q], 0.0022, 0.001, 'hk_twig', 3)
     # the binding: the twigs gathered round the foot of the cane, two cord lashings, a split-bamboo clamp
-    lathe([(0.0, 0.34), (0.03, 0.34), (0.045, 0.4), (0.045, 0.5), (0.03, 0.56), (0.0, 0.56)], 10, (0, 0, 0), 'twigs', uvs=3)
+    lathe([(0.0, 0.34), (0.03, 0.34), (0.047, 0.4), (0.047, 0.5), (0.032, 0.57), (0.0, 0.57)], 12, (0, 0, 0), 'hk_twig', uvs=3)
     for z in (0.4, 0.5):
-        torus(0.047, 0.006, (0, 0, z), 'cord', 14, 5)
-    box(0.012, 0.006, 0.2, (0, -0.047, 0.45), 'bamboo', 0.002)
-    box(0.012, 0.006, 0.2, (0, 0.047, 0.45), 'bamboo', 0.002)
+        torus(0.049, 0.006, (0, 0, z), 'hk_cord', 14, 5)
+    box(0.012, 0.006, 0.2, (0, -0.049, 0.45), 'hk_cane', 0.002)
+    box(0.012, 0.006, 0.2, (0, 0.049, 0.45), 'hk_cane', 0.002)
 
 
 def mikuji_slips():
@@ -260,16 +279,16 @@ def mikuji_fill():
 
 def tamo_net():
     # the handle: aluminium tube, the grip wrapped in cord, an end cap; the yoke that holds the hoop
-    cyl(0.013, 1.3, (0, 0, 0.65), 'alu', 10)
-    cyl(0.0155, 0.28, (0, 0, 0.16), 'cord', 10)
+    cyl(0.013, 1.3, (0, 0, 0.65), 'nt_alu', 10)
+    cyl(0.0155, 0.28, (0, 0, 0.16), 'nt_cord', 10)
     cyl(0.016, 0.02, (0, 0, 0.01), 'black', 10)
     cyl(0.017, 0.05, (0, 0, 1.3), 'black', 10)
     # the hoop: in the plane of the handle, 0.4 across, a little pear-shaped toward the yoke
     R = 0.2
-    torus(R, 0.0065, (0, 0, 1.32 + R), 'alu', 28, 6, rot=(math.pi / 2, 0, 0), wob=None)
+    torus(R, 0.0065, (0, 0, 1.32 + R), 'nt_alu', 28, 6, rot=(math.pi / 2, 0, 0), wob=None)
     # the bag: knotted mesh hanging off the hoop toward -y, rounded at the bottom
     prof = [(R, 0.0), (R * 0.97, -0.08), (R * 0.85, -0.17), (R * 0.62, -0.25), (R * 0.32, -0.3), (0.0, -0.315)]
-    lathe(prof, 20, (0, 0, 1.32 + R), 'netting', rot=(-math.pi / 2, 0, 0), uvs=1.6)
+    lathe(prof, 20, (0, 0, 1.32 + R), 'nt_mesh', rot=(-math.pi / 2, 0, 0), uvs=1.6)
 
 
 def pet_bottle():
@@ -487,6 +506,55 @@ def gomu_boot():
     torus(0.016, 0.004, (0, 0.1, 0.33), 'boot', 10, 4, rot=(0, math.pi / 2, 0))
     bpy.context.view_layer.update()
     for o in parts: o.matrix_world = Matrix.Translation((0, 0, 0.06)) @ Matrix.Rotation(math.pi / 2 - 0.12, 4, 'Y') @ o.matrix_world  # lying on its side
+
+
+def ribbon(pts, side, w, t, m, vs=1 / 0.048):
+    """A paper strip w wide and t thick along pts, its width along side(i) (u across 0..1, v along: vs a metre)."""
+    bm = bmesh.new(); uv = bm.loops.layers.uv.verify()
+    P = [Vector(p) for p in pts]; n = len(P); L = [0.0]
+    for i in range(1, n): L.append(L[-1] + (P[i] - P[i - 1]).length)
+    rings, at = [], {}
+    for i, p in enumerate(P):
+        T = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized()
+        S = Vector(side(i)); S = (S - T * S.dot(T)).normalized(); N = T.cross(S)
+        ring = []
+        for k, (a, b) in enumerate(((-1, 1), (1, 1), (1, -1), (-1, -1))):
+            v = bm.verts.new(p + S * a * w / 2 + N * b * t / 2); at[v] = (i, k); ring.append(v)
+        rings.append(ring)
+    U = {0: (0.0, 1.0), 1: (0.98, 0.98), 2: (1.0, 0.0), 3: (0.02, 0.02)}   # top, edge, underside, edge
+    for i in range(n - 1):
+        A, B = rings[i], rings[i + 1]
+        for k in range(4):
+            f = bm.faces.new((A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k]))
+            for l in f.loops:
+                ii, kk = at[l.vert]; u0, u1 = U[k]
+                l[uv].uv = (u0 if kk == k else u1, L[ii] * vs)
+    for ring, ii in ((list(reversed(rings[0])), 0), (rings[-1], n - 1)):
+        f = bm.faces.new(ring)
+        for j, l in enumerate(f.loops): l[uv].uv = (0.1 + 0.8 * (j in (1, 2)), L[ii] * vs)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return obj(bm, m)
+
+
+def mikuji_knot():
+    # a fortune slip folded long (1.2 cm) and tied round a rope (along x, 6 mm thick, through the origin): one tail
+    # hanging in front, a wrap and a bit round the rope, the end tucked through into a little knot in front, the other
+    # tail out and down to the side (front is -y)
+    W, Tk = 0.012, 0.0011
+    tail_a = [(-0.0062, -0.0102, -0.049), (-0.0058, -0.0089, -0.036), (-0.0053, -0.0066, -0.022), (-0.0049, -0.0042, -0.0125)]
+    wrap = []
+    a0, a1, N = -1.2, 2 * math.pi + 0.5, 30
+    for j in range(N + 1):
+        k = j / N; a = a0 + (a1 - a0) * k; r = 0.0074 + 0.0018 * k
+        wrap.append((-0.0045 + 0.009 * k, -r * math.cos(a), r * math.sin(a)))
+    knot = [(0.0052, -0.0128, 0.0052), (0.0055, -0.0158, 0.0005), (0.0057, -0.0160, -0.0052), (0.0058, -0.0134, -0.0092)]
+    tail_b = [(0.0068, -0.0138, -0.0145), (0.0092, -0.0146, -0.0255), (0.0122, -0.0152, -0.0365), (0.0148, -0.0156, -0.0455)]
+    pts = tail_a + wrap + knot + tail_b
+    na, nw = len(tail_a), len(wrap)
+    def side(i):
+        if i < na + nw + len(knot): return (1, 0, 0)
+        k = (i - na - nw - len(knot) + 1) / len(tail_b); return (math.cos(0.32 * k), 0, -math.sin(0.32 * k))
+    ribbon(pts, side, W, Tk, 'mk_knot')
 
 
 globals()[what]()

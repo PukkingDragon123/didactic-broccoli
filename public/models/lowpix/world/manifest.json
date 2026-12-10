@@ -5747,6 +5747,24 @@
   ],
   "bytes": 69716
  },
+ "mikuji_knot": {
+  "id": "mikuji_knot",
+  "name": "Fortune slip tied on a rope (our own model, the real washi scan with its print)",
+  "src": "art/lowpix/world/made/mikuji_knot.glb",
+  "title": "Fortune slip tied on a rope (our own model, the real washi scan with its print)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_knot.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 340,
+  "tex": 512,
+  "size": [
+   0.033,
+   0.058,
+   0.026
+  ],
+  "bytes": 30316
+ },
  "mikuji_slips": {
   "id": "mikuji_slips",
   "name": "Bundle of folded fortune slips (our own model, hand-painted)",
@@ -9839,39 +9857,39 @@
  },
  "take_houki": {
   "id": "take_houki",
-  "name": "Bamboo broom, takebōki (our own model, hand-painted)",
+  "name": "Bamboo broom, takebōki (our own model, hand-painted pixel art; the twig fan cut out)",
   "src": "art/lowpix/world/made/take_houki.glb",
-  "title": "Bamboo broom, takebōki (our own model, hand-painted)",
+  "title": "Bamboo broom, takebōki (our own model, hand-painted pixel art; the twig fan cut out)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/take_houki.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 2688,
+  "tris": 3398,
   "tex": 512,
   "size": [
-   0.463,
-   1.557,
-   0.121
+   0.54,
+   1.57,
+   0.14
   ],
-  "bytes": 134484
+  "bytes": 144840
  },
  "tamo_net": {
   "id": "tamo_net",
-  "name": "Landing net (tamo-ami) (our own model, hand-painted)",
+  "name": "Landing net (tamo-ami) (our own model, hand-painted pixel art; the mesh bag cut out)",
   "src": "art/lowpix/world/made/tamo_net.glb",
-  "title": "Landing net (tamo-ami) (our own model, hand-painted)",
+  "title": "Landing net (tamo-ami) (our own model, hand-painted pixel art; the mesh bag cut out)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/tamo_net.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 678,
+  "tris": 698,
   "tex": 512,
   "size": [
    0.413,
    1.727,
    0.332
   ],
-  "bytes": 47400
+  "bytes": 69728
  },
  "tansu": {
   "id": "tansu",
