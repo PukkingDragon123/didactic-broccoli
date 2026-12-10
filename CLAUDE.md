@@ -57,6 +57,10 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   every other animal in the world, NOT the gacha toys): angular faceted planes in the spirit of the blocky "B" humans
   (never round, never voxel cubes, never chibi), real anatomy and proportions read through the facets, detailed
   hand-painted pixel-art textures (fur, feather, scale) at the game's texel density; faces calm and well placed.
+  Eyes (owner, latest): detailed and realistic, not a flat dark dot: species iris colour, the right pupil (round for
+  dogs and birds, vertical slit for cats), dark rim, lids, one small hard highlight; never uncanny. Fish get painted
+  scales. Tanks and the koi pond are heavily decorated (no lazy assets); their plants and grass mix 2D cards with 3D
+  like the park foliage.
 - **Toy faces are hand-drawn, with some detail** (gacha toys only). Base: the owner's sketch docs/ref/faces_owner.png (uneven ink eyes, one brush-stroke
   mouth, wobbly marker line weight). Newer direction: "better eyes and face, more detail, but hand-drawn": solid-ink
   eye shapes (bean, oval, half-moon, sleepy lid) with NO catchlight or white inside the eye, a lid stroke on bigger
@@ -140,6 +144,10 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   (homage to JoJo's Cinderella salon) makes you over while you sit in the salon chair; dramatic JoJo-style poses and
   menacing kana; a full 3D cosmetics collection; absolutely detailed, beautiful pixel-art UI.
 - People talk in 8-bit voices (src/people/voice.js).
+- **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
+  the spirit of Beach Boy; people style, rig unchanged) teaches you to fish at the river by the shrine and sells the
+  basics (rod, bait, bread crumbs, bucket). Fish care is minimal: catch, bring home to the tank or pond, feed bread
+  crumbs or the fish dies. Nothing else.
 
 ## Code
 - New features go in their own modules; drop-in features are `src/plugins/*.js` exporting `install(game)`
