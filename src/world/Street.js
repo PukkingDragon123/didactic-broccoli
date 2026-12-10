@@ -131,7 +131,7 @@ export class Street {
   }
 
   // ------------------------------------------------------------------ the stray cat
-  // A chubby voxel calico (CatRig) that wanders, sits, grooms, kneads and naps in sunny spots (stretching when she wakes),
+  // A chubby blocky calico (CatRig) that wanders, sits, grooms, kneads and naps in sunny spots (stretching when she wakes),
   // sometimes trots over to you with her tail up, laps up spilt milk, and can be petted (look at her and hold LMB: your
   // hand strokes her head and back, she leans in, purrs, kneads and slow-blinks; overdo it and she swats or nibbles and
   // stalks off) or picked up (RMB; then LMB strokes her in your arms).

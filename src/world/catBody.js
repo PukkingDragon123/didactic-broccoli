@@ -1,6 +1,6 @@
-// The cats: Mikan the calico and the dark tabby stray. Real anatomy from a CC BY cat sculpt ("Calico Cat" by
-// AaronRydning, Sketchfab), converted with lowpix and repainted as a detailed pixel-art coat (art/lowpix/animals/make.py:
-// public/models/lowpix/animals/<id>.glb), then rigged here to CatRig's skeleton:
+// The cats: Mikan the calico and the dark tabby stray, blocky low-poly builds (art/lowpix/animals/blocky_cat.py:
+// public/models/lowpix/animals/<id>.glb) on the skeleton first fitted to a CC BY cat sculpt ("3d modelling my cat:
+// Fripouille" by guillaume bolis; art/lowpix/animals/cat_rig.json), rigged here to CatRig's skeleton:
 //   - the joints were fitted to the model by the build script (node extras, metres; rest pose standing, facing +z,
 //     paws on y = 0, +x her left);
 //   - every vertex skinned by distance to the spine, tail, leg and ear chains (src/animals/fit.js);

@@ -6,7 +6,7 @@ point of the hock, the metatarsus) and blocky cat-feet, an angular faceted skull
 and nose leather, ears and tails as shaped plates and blocks. Flat-shaded, one hand-painted pixel-art atlas.
 Built on src/animals/dog.js's rig: DOG_BONES (Pochi the Shiba) and BREED.iggy (Iggy the Boston terrier); the parts carry
 the same names (dog.js skins them part by part), so the dogs' behaviour code is unchanged.
-    python3 art/lowpix/animals/blocky_dog.py [pochi] [iggy] [--view]
+    python3 art/lowpix/animals/blocky_dog.py [pochi] [kuro] [goma] [shiro] [chibi] [ghost] [iggy] [--view]
 Writes public/models/lowpix/animals/dog_<kind>.glb and a review sheet art/lowpix/animals/out/dog_<kind>.png.
 """
 import io, os, sys
@@ -55,8 +55,37 @@ def ruff_sec(w, wb, up, dn, j=0.005, bev=0.4):
     return out
 
 
-# ------------------------------------------------------------------ Pochi, the red Shiba (DOG_BONES: 38-40 cm)
+# ------------------------------------------------------------------ Pochi, the red Shiba (DOG_BONES: 38-40 cm), and the
+# lane's other dogs on the same rig: Kuro (black-and-tan Shiba) and Goma (sesame Shiba) share her build; Shiro is a white
+# Kishu (heavier, deeper-chested, a longer wedge muzzle, small forward-tilted ears, a sickle tail); Chibi a small brown
+# mutt with ears folded over at the tips and a loose curl of a tail; the ghost girl's dog a lean white mutt with soft
+# drop ears hanging by the cheeks and a thin sickle tail
+V = {
+    'pochi': dict(),
+    'kuro': dict(),
+    'goma': dict(),
+    'shiro': dict(muzzle=0.009, deep=0.007, wide=1.05, neck=1.05, legs=1.06, ears='kishu', tail='sickle', tw=1.0),
+    'chibi': dict(muzzle=0.004, deep=0.002, wide=1.0, skull=0.95, legs=0.95, ears='fold', tail='loose', tw=0.82),
+    'ghost': dict(muzzle=0.007, deep=-0.002, wide=0.93, skull=0.96, legs=0.93, ears='drop', tail='sickle', tw=0.72),
+}
+
+
+def grow(r, sx=1.0, up=0.0, dn=0.0):
+    """Reshape a ring's section in place: widen by sx, push its top up by up and its bottom down by dn (metres, at the
+    extreme point, fading to 0 at the centre line)."""
+    lp = np.array(r.loop, float)
+    y0, y1 = min(lp[:, 1].min(), -1e-9), max(lp[:, 1].max(), 1e-9)
+    lp[:, 0] *= sx
+    lp[:, 1] = np.where(lp[:, 1] < 0, lp[:, 1] - dn * lp[:, 1] / y0, lp[:, 1] + up * lp[:, 1] / y1)
+    r.loop = [tuple(q) for q in lp]
+
+
 def pochi():
+    return shiba('pochi')
+
+
+def shiba(kind):
+    v = V[kind]
     M = Model()
     # compact and muscular: rump -> croup -> hips -> loin (tucked) -> a deep barrel -> deep chest -> withers -> forechest,
     # a thick neck (kept inside the collar at its line) under a faceted cheek-and-throat ruff
@@ -77,6 +106,11 @@ def pochi():
         ring((0, 0.432, 0.228), ruff_sec(0.05, 0.054, 0.036, 0.05, j=0.006), t=(0, 0.74, 0.67)),
         ring((0, 0.447, 0.238), bsec(0.03, 0.032, 0.03, 0.034), t=(0, 0.75, 0.66)),
     ]
+    for r in body[1:10]:
+        z = r.c[2]
+        # the chest (deeper for the Kishu, shallower for the mutts) fading out toward the loin
+        grow(r, sx=v.get('wide', 1.0), dn=v.get('deep', 0.0) * float(np.clip((z + 0.08) / 0.14, 0, 1)))
+    for r in body[10:]: grow(r, sx=v.get('neck', 1.0), up=0.0)
     M.add(Tube('body', body, cap0=('dome', 0.01), cap1='flat'))
     # the head: a broad skull, full cheeks, the brow, a short stop and a short, broad wedge muzzle; the jaw and nose apart
     head = [
@@ -89,24 +123,56 @@ def pochi():
         R(0.309, 0.457, 0.415, 0.025, 0.026),
         R(0.329, 0.45, 0.418, 0.018, 0.019, bev=0.4),
     ]
+    mz = v.get('muzzle', 0.0)
+    stretch = lambda z: z + mz * float(np.clip((z - 0.27) / 0.059, 0, 1.0))
+    for r in head:
+        r.c = np.array([r.c[0], r.c[1], stretch(r.c[2])])
+        if r.c[2] < 0.29: grow(r, sx=v.get('skull', 1.0))
+        else: grow(r, sx=1.0 - (1.0 - v.get('skull', 1.0)) * 0.5)
     M.add(Tube('head', head, cap0=('dome', 0.008), cap1=('dome', 0.004), dens=1.7))
-    M.add(Tube('nose', [R(0.324, 0.453, 0.431, 0.0128, 0.0138, bev=0.4), R(0.339, 0.4515, 0.4325, 0.0122, 0.0128, bev=0.42),
-                        R(0.3435, 0.4503, 0.4337, 0.0104, 0.011, bev=0.45)], cap1='flat', dens=1.7))
-    M.add(Tube('jaw', [R(0.262, 0.424, 0.403, 0.027, 0.023), R(0.295, 0.421, 0.406, 0.021, 0.017), R(0.326, 0.42, 0.41, 0.0128, 0.011)], cap0='flat', cap1=('dome', 0.004), dens=1.7))
+    nose = [R(0.324 + mz, 0.453, 0.431, 0.0128, 0.0138, bev=0.4), R(0.339 + mz, 0.4515, 0.4325, 0.0122, 0.0128, bev=0.42),
+            R(0.3435 + mz, 0.4503, 0.4337, 0.0104, 0.011, bev=0.45)]
+    M.add(Tube('nose', nose, cap1='flat', dens=1.7))
+    M.add(Tube('jaw', [R(0.262, 0.424, 0.403, 0.027, 0.023), R(stretch(0.295), 0.421, 0.406, 0.021, 0.017), R(0.326 + mz, 0.42, 0.41, 0.0128, 0.011)], cap0='flat', cap1=('dome', 0.004), dens=1.7))
     # prick ears: small, thick triangles on the corners of the skull, tipped a little forward
     up = (0.3, 0, 1)
-    ear = [ring((0.029, 0.486, 0.236), ear_sec(0.022, 0.0065, 0.011, cup=0.3), up=up),
-           ring((0.032, 0.5, 0.239), ear_sec(0.0205, 0.006, 0.0105, cup=0.32), up=up),
-           ring((0.036, 0.515, 0.244), ear_sec(0.0145, 0.0045, 0.008, cup=0.3), up=up),
-           ring((0.039, 0.527, 0.249), ear_sec(0.0075, 0.003, 0.0045), up=up),
-           ring((0.041, 0.534, 0.252), ear_sec(0.0025, 0.0012, 0.0018), up=up)]
-    e = M.add(Tube('ear_l', ear, ref=up, cap1=('dome', 0.003), dens=1.4)); M.add(mirror(e, 'ear_r', 'ear_r'))
+    ek = v.get('ears', 'prick')
+    if ek == 'drop':
+        # soft drop ears: out from the top corner of the skull, over and down beside the cheek; flat flaps (the outer
+        # face out), thicker at the fold
+        fl = lambda c, w, t, u: ring(c, bsec(w, w * 0.92, t, t, bev=0.45), up=u)
+        ear = [fl((0.03, 0.489, 0.236), 0.018, 0.0048, (0, 1, 0.15)), fl((0.044, 0.498, 0.238), 0.021, 0.0045, (0.5, 1, 0.1)),
+               fl((0.055, 0.49, 0.241), 0.0235, 0.004, (1, 0.45, 0)), fl((0.0595, 0.472, 0.244), 0.0245, 0.0036, (1, 0.12, 0)),
+               fl((0.0605, 0.452, 0.248), 0.0235, 0.0032, (1, 0.05, -0.05)), fl((0.0595, 0.434, 0.251), 0.0185, 0.0028, (1, 0.05, -0.1)),
+               fl((0.0575, 0.424, 0.252), 0.0105, 0.0022, (1, 0.05, -0.1))]
+        e = M.add(Tube('ear_l', ear, ref=(1, 0, 0), cap0='flat', cap1=('dome', 0.002), dens=1.4))
+    elif ek == 'fold':
+        # ears that stand up and fold over forward at the top third (the tip flap hangs over the front, its back up)
+        dn = (0.1, -1, 0.35)
+        ear = [ring((0.029, 0.486, 0.236), ear_sec(0.022, 0.0065, 0.011, cup=0.3), up=up),
+               ring((0.032, 0.5, 0.239), ear_sec(0.0205, 0.006, 0.0105, cup=0.32), up=up),
+               ring((0.035, 0.511, 0.243), ear_sec(0.017, 0.005, 0.009, cup=0.28), up=(0.25, -0.2, 1)),
+               ring((0.037, 0.515, 0.252), ear_sec(0.0135, 0.0038, 0.0065, cup=0.2), up=(0.2, -0.75, 0.8)),
+               ring((0.038, 0.511, 0.262), ear_sec(0.009, 0.0028, 0.0045, cup=0.15), up=dn),
+               ring((0.0385, 0.503, 0.268), ear_sec(0.003, 0.0012, 0.0018), up=dn)]
+        e = M.add(Tube('ear_l', ear, ref=up, cap1=('dome', 0.002), dens=1.4))
+    else:
+        k = 0.9 if ek == 'kishu' else 1.0
+        lean = 0.006 if ek == 'kishu' else 0.0       # the Kishu's smaller ears lean forward
+        ear = [ring((0.029, 0.486, 0.236), ear_sec(0.022 * k, 0.0065, 0.011, cup=0.3), up=up),
+               ring((0.032, 0.5 - 0.001 * (1 - k) * 10, 0.239 + lean * 0.3), ear_sec(0.0205 * k, 0.006, 0.0105, cup=0.32), up=up),
+               ring((0.036, 0.515 - 0.002 * (1 - k) * 10, 0.244 + lean * 0.6), ear_sec(0.0145 * k, 0.0045, 0.008, cup=0.3), up=up),
+               ring((0.039, 0.527 - 0.003 * (1 - k) * 10, 0.249 + lean * 0.85), ear_sec(0.0075 * k, 0.003, 0.0045), up=up),
+               ring((0.041, 0.534 - 0.004 * (1 - k) * 10, 0.252 + lean), ear_sec(0.0025, 0.0012, 0.0018), up=up)]
+        e = M.add(Tube('ear_l', ear, ref=up, cap1=('dome', 0.003), dens=1.4))
+    M.add(mirror(e, 'ear_r', 'ear_r'))
     # forelegs (left; mirrored): the shoulder mass over the blade, the point of the shoulder, a thick upper arm tapering
     # to the elbow and its point, a sturdy forearm, wrist, pastern; a cat foot
     fore = [L((0.032, 0.384, 0.124), 0.014, 0.03, 0.03, bev=0.5), L((0.045, 0.342, 0.133), 0.023, 0.038, 0.038, bulge=0.003, bev=0.5),
             L((0.053, 0.298, 0.138), 0.029, 0.039, 0.037, bulge=0.004), L((0.057, 0.252, 0.123), 0.028, 0.033, 0.037, bulge=0.003),
             L((0.059, 0.206, 0.108), 0.026, 0.026, 0.034), L((0.058, 0.163, 0.112), 0.026, 0.025, 0.023),
             L((0.055, 0.108, 0.121), 0.0238, 0.0228, 0.0208), L((0.053, 0.062, 0.128), 0.0218, 0.021, 0.019), L((0.053, 0.036, 0.134), 0.022, 0.0208, 0.019)]
+    for r in fore: grow(r, sx=v.get('legs', 1.0)); r.loop = [(px, py * v.get('legs', 1.0)) for px, py in r.loop]
     f = M.add(Tube('fore_l', fore, ref=(0, 0, 1), cap0=('dome', 0.004)))
     fp = M.add(Tube('fore_l.paw', [R(0.117, 0.036, 0.0, 0.018, 0.019), R(0.131, 0.039, 0.0, 0.0228, 0.0238, bevB=0.15), R(0.153, 0.031, 0.0, 0.0238, 0.0248, bevB=0.15),
                                    R(0.17, 0.02, 0.0, 0.0195, 0.0215, bevB=0.15)], part='fore_l', cap0='flat', cap1=('dome', 0.007, (0, -0.004, 0))))
@@ -118,6 +184,7 @@ def pochi():
             L((0.062, 0.205, -0.122), 0.027, 0.024, 0.034), L((0.062, 0.162, -0.152), 0.025, 0.02, 0.031),
             L((0.058, 0.122, -0.192), 0.021, 0.016, 0.023), L((0.055, 0.094, -0.221), 0.018, 0.015, 0.021),
             L((0.054, 0.062, -0.211), 0.0168, 0.0152, 0.015), L((0.054, 0.034, -0.2), 0.0178, 0.0152, 0.015)]
+    for r in hind[:6]: grow(r, sx=v.get('legs', 1.0)); r.loop = [(px, py * v.get('legs', 1.0)) for px, py in r.loop]
     h = M.add(Tube('hind_l', hind, ref=(0, 0, 1), cap0=('dome', 0.004)))
     hp = M.add(Tube('hind_l.paw', [R(-0.213, 0.033, 0.0, 0.0168, 0.0178), R(-0.198, 0.037, 0.0, 0.021, 0.022, bevB=0.15), R(-0.178, 0.03, 0.0, 0.0225, 0.0235, bevB=0.15),
                                    R(-0.161, 0.019, 0.0, 0.0185, 0.0205, bevB=0.15)], part='hind_l', cap0='flat', cap1=('dome', 0.007, (0, -0.004, 0))))
@@ -125,11 +192,24 @@ def pochi():
     M.add(mirror(h, 'hind_r', 'hind_r')); M.add(mirror(hp, 'hind_r.paw', 'hind_r'))
     # the tail: thick and plush, up from the croup and curled forward to lie over the back, a little to one side
     tq = lambda c, w, wb=None: ring(c, bsec(w, wb or w, w * 0.95, w * 0.95, bev=0.4))
-    tail = [tq((0, 0.372, -0.214), 0.018), tq((0, 0.395, -0.229), 0.023), tq((0, 0.422, -0.234), 0.028), tq((0.002, 0.446, -0.222), 0.031),
-            tq((0.006, 0.459, -0.199), 0.031), tq((0.012, 0.456, -0.174), 0.029), tq((0.019, 0.443, -0.156), 0.025), tq((0.025, 0.428, -0.145), 0.02),
-            tq((0.028, 0.418, -0.138), 0.0135), tq((0.029, 0.412, -0.135), 0.006)]
+    tk, tw = v.get('tail', 'curl'), v.get('tw', 1.0)
+    if tk == 'sickle':
+        # carried up over the back in an open sickle, the tip short of the back (along the rig's tail chain)
+        tail = [tq((0, 0.372, -0.214), 0.018 * tw), tq((0, 0.398, -0.228), 0.022 * tw), tq((0, 0.428, -0.236), 0.025 * tw), tq((0.002, 0.458, -0.229), 0.026 * tw),
+                tq((0.005, 0.481, -0.21), 0.025 * tw), tq((0.01, 0.492, -0.185), 0.022 * tw), tq((0.016, 0.491, -0.161), 0.018 * tw), tq((0.021, 0.484, -0.142), 0.013 * tw),
+                tq((0.024, 0.477, -0.131), 0.0075 * tw), tq((0.025, 0.473, -0.126), 0.003)]
+    elif tk == 'loose':
+        # a looser, thinner curl than the Shiba's, held higher off the back
+        tail = [tq((0, 0.372, -0.214), 0.018 * tw), tq((0, 0.397, -0.229), 0.022 * tw), tq((0, 0.426, -0.235), 0.026 * tw), tq((0.002, 0.452, -0.224), 0.027 * tw),
+                tq((0.006, 0.469, -0.201), 0.026 * tw), tq((0.012, 0.47, -0.175), 0.024 * tw), tq((0.019, 0.459, -0.155), 0.02 * tw), tq((0.025, 0.444, -0.144), 0.016 * tw),
+                tq((0.028, 0.433, -0.139), 0.011 * tw), tq((0.029, 0.427, -0.137), 0.005)]
+    else:
+        tail = [tq((0, 0.372, -0.214), 0.018), tq((0, 0.395, -0.229), 0.023), tq((0, 0.422, -0.234), 0.028), tq((0.002, 0.446, -0.222), 0.031),
+                tq((0.006, 0.459, -0.199), 0.031), tq((0.012, 0.456, -0.174), 0.029), tq((0.019, 0.443, -0.156), 0.025), tq((0.025, 0.428, -0.145), 0.02),
+                tq((0.028, 0.418, -0.138), 0.0135), tq((0.029, 0.412, -0.135), 0.006)]
     M.add(Tube('tail', tail, ref=(1, 0, 0), cap1=('dome', 0.005)))
-    eyes = dict(x=0.027, y=0.47, z=0.3, axis=(0.5, 0.12, 0.86), w=0.0076, h=0.0052, shape='almond', tilt=0.32)
+    eyes = dict(x=0.027 * (1 - (1 - v.get('skull', 1.0)) * 0.6), y=0.47, z=0.3 + v.get('muzzle', 0.0) * 0.25, axis=(0.5, 0.12, 0.86), w=0.0076, h=0.0052, shape='almond', tilt=0.32)
+    if kind in ('chibi', 'ghost'): eyes.update(h=0.0058, tilt=0.18)          # the mutts' rounder, softer eyes
     scale_head(M, eyes, POCHI_HEAD)
     return M, eyes
 
@@ -257,7 +337,20 @@ def base_tone(T, G, S, k_ao=1.6, fur=1.0, sx=2.6, sy=9.0):
     return tone + relief(T, sx, sy, 1.15 * fur, low=0.7 * fur)
 
 
-def paint_pochi(G, E):
+# the coats of the Shiba-family dogs: base and back (the darker saddle) ramps, the cream underside
+COAT = {
+    'pochi': dict(base='#b8652e', back='#8e4b25', cream='#e6d3b4', brow=True),
+    'kuro': dict(base='#2a2321', back='#141010', cream='#e4d4b8', tan='#a2643a', brow=True, dark=0.42, light=1.9),
+    'goma': dict(base='#bc7e46', back='#2a1f1a', cream='#eadabe', brow=True, sesame=True),
+    'shiro': dict(base='#e8e0d0', back='#d8c8aa', cream='#efe9de', brow=False, dark=0.5, light=1.12, saddle=0.3),
+    'chibi': dict(base='#8e5e36', back='#5e3e24', cream='#dcc8a6', brow=False, bib=True),
+    'ghost': dict(base='#ebe5da', back='#dcd3c4', cream='#f1ece3', brow=False, dark=0.5, light=1.1, saddle=0.2,
+                  ear='#86817a', sock='#a8a399'),
+}
+
+
+def paint_pochi(G, E, kind='pochi'):
+    C = COAT[kind]
     T = fields(G)
     H, W = T['H'], T['W']
     out = np.zeros((H, W, 3), np.float32)
@@ -271,9 +364,9 @@ def paint_pochi(G, E):
     ax = np.abs(x)
     tube = np.array(names)[T['tube']]
     jg = jag(T, 70, 3, 0.012)
-    RED = ramp('#b8652e', n=10, dark=0.3, light=1.32)
-    BACK = ramp('#8e4b25', n=10, dark=0.3, light=1.25)
-    CREAM = ramp('#e6d3b4', n=9, dark=0.42, light=1.12, cool=(0.9, 0.95, 1.06), warm=(1.03, 1.0, 0.94))
+    RED = ramp(C['base'], n=10, dark=C.get('dark', 0.3), light=C.get('light', 1.32))
+    BACK = ramp(C['back'], n=10, dark=C.get('dark', 0.3), light=C.get('light', 1.25))
+    CREAM = ramp(C['cream'], n=9, dark=0.42, light=1.12, cool=(0.9, 0.95, 1.06), warm=(1.03, 1.0, 0.94))
     tone = base_tone(T, G, S, sx=2.8, sy=10.0)
     # urajiro (the cream underside): belly, chest and throat, inner legs and their backs, cheeks and muzzle, under the tail
     body = part == 'body'
@@ -292,6 +385,10 @@ def paint_pochi(G, E):
     # the head: cream cheeks below the eye line behind the muzzle, the muzzle's sides and chin, the eyebrow spots
     cheek = head & (y < 0.459 + jg * 1.2 - np.clip(0.262 - z, 0, 1) * 0.9) & (z > 0.222)
     cheek &= ~((ax < 0.014) & (y > 0.44) & (z > 0.284))           # the bridge of the nose stays red
+    if C.get('bib'):
+        # the mutt: no urajiro mask on the face, just a paler muzzle and chin, and a cream bib down the chest
+        cheek &= (z > 0.282 + jg * 1.5)
+        cream &= ~(body & (z < 0.0) & (uf < 0.8))
     cream |= cheek | (part == 'jaw')
     cream |= head & (N[..., 1] < -0.4)
     tl = part == 'tail'
@@ -302,14 +399,45 @@ def paint_pochi(G, E):
     inner_ear = ears & (T['ly'] > -0.0005) & (np.abs(T['lx']) < 0.0145 - (y - 0.486) * 0.28)
     # the coat: red with darker, longer-tipped hair along the back and the top of the tail ("sashige"), cream below
     dk = np.clip(1 - uf / 0.42 + jg * 8, 0, 1) * body + tl * ~cream * 0.8 + head * np.clip((y - 0.47) / 0.03, 0, 1) * (z < 0.28)
+    dk = dk * C.get('saddle', 1.0)
     red = ok & ~cream & ~(part == 'nose')
-    put(out, red, RED, tone - dk * 1.1, 0.56)
-    # the black-tipped guard hairs along the back and the top of the tail: the darker locks go a step darker still
-    tips = red & (dk > 0.35) & (relief(T, 2.8, 10.0, 1.0, seed=9, low=0) < -0.9)
-    put(out, tips, BACK, tone - dk * 1.2 - 0.6, 0.5)
+    if 'tan' in C:
+        # black and tan: the black coat gives way to tan (rust) in a band round the cream, on the cheeks, the fronts of
+        # the lower legs and under the tail; the black saddle itself is cool and glossy
+        TAN = ramp(C['tan'], n=9, dark=0.34, light=1.3)
+        cream2 = body & (uf > 0.5 + jg * 7 - np.clip((z - 0.05) * 1.8, 0, 0.32))
+        cream2 |= body & (z > 0.15) & (uf > 0.3 + jg * 5)
+        cream2 |= head & (y < 0.467 + jg * 1.4 - np.clip(0.262 - z, 0, 1) * 0.9) & (z > 0.214) & ~((ax < 0.012) & (y > 0.445) & (z > 0.29))
+        cream2 |= leg & (y < 0.2 + jg * 2) & ~(back_of & ~fl)
+        cream2 |= tl & (tocurl > -0.004)
+        tan = red & cream2
+        red &= ~tan
+        put(out, red, RED, tone * 0.7 - dk * 0.4, 0.4)
+        put(out, tan, TAN, tone * 0.8, 0.5)
+    elif C.get('sesame'):
+        put(out, red, RED, tone - dk * 0.5, 0.56)
+        # sesame: black-tipped hairs over the red, sparse on the flanks, thick along the spine, the top of the head
+        # (a widow's peak between the ears) and the top of the tail
+        ses = relief(T, 1.4, 3.5, 1.0, seed=13, low=0)
+        tips = red & (ses < -1.25 + dk * 2.0 - leg * 0.3)
+        put(out, tips, BACK, tone * 0.8 - 0.2, 0.42)
+    else:
+        put(out, red, RED, tone - dk * 1.1, 0.56)
+        # the black-tipped guard hairs along the back and the top of the tail: the darker locks go a step darker still
+        tips = red & (dk > 0.35) & (relief(T, 2.8, 10.0, 1.0, seed=9, low=0) < -0.9)
+        put(out, tips, BACK, tone - dk * 1.2 - 0.6, 0.5)
     put(out, ok & cream, CREAM, tone * 0.75 + 0.35, 0.56)
+    if 'sock' in C:
+        # the ghost dog: grey socks, grey drop ears
+        SOCK = ramp(C['sock'], n=9, dark=0.4, light=1.2)
+        sock = ok & leg & (y < 0.105 + jg * 1.5)
+        put(out, sock, SOCK, tone * 0.8, 0.55)
+        EAR = ramp(C['ear'], n=9, dark=0.36, light=1.3)
+        put(out, ok & ears, EAR, tone * 0.85 - 0.6 * (T['ly'] < 0) + strands(T, flow=1, L=(3, 6), p_dark=0.3, p_light=0.25) * 0.6, 0.55)
+        inner_ear &= False
     # inner ear: cream fur fanning up out of a darker hollow
     IE = ramp_hex(['#5a3a2a', '#7a5238', '#a07a58', '#c8ab88', '#dccab0'])
+    if C.get('dark', 0.3) >= 0.5: IE = ramp_hex(['#8a6c62', '#a8887c', '#c6a89a', '#dcc6b8', '#ece0d4'])     # white dogs: pink-cream
     k = np.clip(np.round(2.2 + (np.abs(T['lx']) - 0.004) * 160 + strands(T, flow=1, L=(3, 5), p_dark=0.3, p_light=0.3) * 1.2), 0, 4).astype(int)
     out[inner_ear] = IE[k[inner_ear]]
     # the nose: one clean black block, each facet one tone by its slope (lit top, darker sides), two nostrils on its front
@@ -329,7 +457,7 @@ def paint_pochi(G, E):
     out[roof] = hx('#6a2c30')
     # the cream eyebrow marks
     brow = head & (np.hypot((ax - 0.022) / 1.4, y - 0.4815) < 0.0042) & (z > 0.262) & (N[..., 2] > 0.2)
-    out[brow] = CREAM[6]
+    if C['brow']: out[brow] = CREAM[6]
     # eyes: one dark almond shape each, on plates lined up with the facet they sit on
     paint_eyes(out, T, tube, hx('#1e130c'))
     # pads
@@ -421,11 +549,11 @@ def paint_iggy(G, E):
 
 # ------------------------------------------------------------------ build
 def build(kind, view=False):
-    M, E = {'pochi': pochi, 'iggy': iggy}[kind]()
+    M, E = iggy() if kind == 'iggy' else shiba(kind)
     E = place_eyes(M, E, rise=0.0012, depth=0.003)
     parts = ['body', 'head', 'nose', 'jaw', 'ear_l', 'ear_r', 'fore_l', 'fore_r', 'hind_l', 'hind_r', 'tail']
     G = M.build(atlas=(1024, 1024), dens=900, parts=parts)
-    tex = (paint_pochi if kind == 'pochi' else paint_iggy)(G, E)
+    tex = paint_iggy(G, E) if kind == 'iggy' else paint_pochi(G, E, kind)
     png = io.BytesIO(); Image.fromarray(tex).save(png, 'PNG', optimize=True)
     os.makedirs(OUT, exist_ok=True)
     write_glb(os.path.join(OUT, f'dog_{kind}.glb'), G['P'], G['N'], G['UV'], G['F'], png.getvalue(), name='dog_' + kind, rough=0.88,

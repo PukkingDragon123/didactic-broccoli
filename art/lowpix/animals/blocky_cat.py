@@ -6,8 +6,9 @@ pixel-art atlas (a brown-grey mackerel tabby and white, painted over the relief 
 Built on CatRig's skeleton exactly: the joints, the eyes and the tongue are Mikan's (src/world/catBody.js takes every
 bone from her model), so the stray keeps CatRig's modelled face: glossy eyeballs mapped to swappable pupil frames, lids
 that close over them, the jaw, the open-mouth lens and the tongue (art/lowpix/animals/eyes.py, face.py).
-    python3 art/lowpix/animals/blocky_cat.py [--view]
-Writes public/models/lowpix/animals/stray.glb and a review sheet art/lowpix/animals/out/stray.png.
+Mikan the calico (a queen: narrower jowls, a fuller belly, bigger ears) is the same build in her own coat.
+    python3 art/lowpix/animals/blocky_cat.py [stray] [mikan] [--view]
+Writes public/models/lowpix/animals/<kind>.glb and a review sheet art/lowpix/animals/out/<kind>.png.
 """
 import io, os, sys
 import numpy as np
@@ -17,7 +18,8 @@ sys.path.insert(0, HERE)
 from blocky import Model, Tube, ring, bsec, mirror, fields, nrm, raycast
 from blockypaint import ramp_hex, put, form, spheres_of, ao, ground, under, jag, hx, to_u8, relief
 from blockyface import nostrils
-from blocky_dog import R, L, ear_sec
+from blocky_dog import R, L, ear_sec, grow
+from coat import vnoise3
 from glbio import write_glb, read_glb
 from coat import hash2
 from eyes import eyeball, lid, lid_texels, closest_uv, frame_basis
@@ -26,7 +28,6 @@ from face import mouth_bowl, mouth_lens, paint_open_mouth
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 OUT = os.path.join(ROOT, 'public', 'models', 'lowpix', 'animals')
 ART = os.path.join(HERE, 'out')
-MIKAN = os.path.join(OUT, 'mikan.glb')
 
 # the eyes: one calm dark shape each (the owner: no iris rings, no white, no rims), the lids giving the shape; every
 # pupil frame the same dark, so CatRig's pupil swaps change nothing (the catchlight is the glossy eye material's)
@@ -38,13 +39,10 @@ OPEN = (0.74, -0.66)          # the lids' edges with the eye open (CatRig EYE_PO
 
 
 def mikan_rig():
-    """Mikan's joints, eyes and tongue (CatRig's skeleton is built from her model)."""
-    import json, struct
-    b = open(MIKAN, 'rb').read()
-    n = struct.unpack('<I', b[12:16])[0]
-    j = json.loads(b[20:20 + n])
-    x = [nd['extras'] for nd in j['nodes'] if nd.get('extras')]
-    x = x[0] if x else j['meshes'][0]['extras']
+    """CatRig's joints, eyes and tongue, as fitted to Mikan's first model (cat_rig.json): catBody.js builds the skeleton
+    from mikan.glb's extras, so every cat build writes these unchanged."""
+    import json
+    x = json.load(open(os.path.join(HERE, 'cat_rig.json')))
     return {k: np.array(v, float) for k, v in x['joints'].items()}, x['eyes'], x['tongue']
 
 
@@ -63,8 +61,9 @@ def paw(name, part, foot, length=0.03, w=0.0118, h=0.019, back=0.6):
     return Tube(name, rings, part=part, cap0='flat', cap1=('dome', 0.005, (0, -0.003, 0)))
 
 
-def build_model(J):
+def build_model(J, kind='stray'):
     M = Model()
+    queen = kind == 'mikan'        # Mikan: a queen, narrower in the jowls than the tom, a little fuller in the belly
     # trunk: under the tail -> haunches -> loin (the loose belly flap low) -> ribs -> chest -> withers -> forechest -> neck
     body = [
         R(-0.136, 0.236, 0.182, 0.022, 0.024, bev=0.45),
@@ -80,6 +79,8 @@ def build_model(J):
         ring((0, 0.214, 0.133), bsec(0.032, 0.031, 0.036, 0.042, bulge=0.003), t=(0, 0.3, 0.95)),
         ring((0, 0.232, 0.153), bsec(0.029, 0.028, 0.029, 0.03), t=(0, 0.2, 0.98)),
     ]
+    if queen:
+        for r in body[3:7]: grow(r, sx=1.03, dn=0.004)
     M.add(Tube('body', body, cap0=('dome', 0.008), cap1='flat'))
     # the skull: a broad, flat-topped cranium, wide cheeks (a tom's jowls), the flat eye planes, a short muzzle with
     # whisker pads, the nose leather at the front
@@ -94,6 +95,8 @@ def build_model(J):
         R(0.223, 0.252, 0.228, 0.0168, 0.0174, bev=0.4),
         R(0.2285, 0.2475, 0.2305, 0.0095, 0.0115, bev=0.42),
     ]
+    if queen:
+        for r in head[1:4]: grow(r, sx=0.93)
     M.add(Tube('head', head, cap0=('dome', 0.004), cap1=('dome', 0.0012), dens=1.7))
     # the nose: one small clean block, wide at the top and narrow below (the nose leather's triangle), a flat front
     M.add(Tube('nose', [R(0.2245, 0.2498, 0.2402, 0.0062, 0.003, bev=0.3), R(0.2296, 0.2494, 0.2405, 0.0059, 0.0028, bev=0.35),
@@ -107,6 +110,8 @@ def build_model(J):
            ring((0.028, 0.2955, 0.178), ear_sec(0.0092, 0.0021, 0.0052, cup=0.55), up=up),
            ring((0.031, 0.3015, 0.1767), ear_sec(0.0052, 0.0016, 0.0034, cup=0.45), up=up),
            ring((0.0325, 0.3052, 0.176), ear_sec(0.0017, 0.0009, 0.0012), up=up)]
+    if queen:
+        for r in ear: r.loop = [(px * 1.07, py * 1.05) for px, py in r.loop]
     e = M.add(Tube('ear_l', ear, ref=up, cap1=('dome', 0.001), dens=1.5)); M.add(mirror(e, 'ear_r', 'ear_r'))
     # forelegs (the rig's rest pose is mid-stride, so each leg follows its own joints): the upper arm inside the chest,
     # the elbow with its point behind, the forearm, the wrist, the pastern, a paw
@@ -180,7 +185,7 @@ def check_eyes(G, eyes):
     return bad
 
 
-def paint(G, eyes):
+def paint(G, eyes, kind='stray'):
     T = fields(G)
     H, W = T['H'], T['W']
     out = np.zeros((H, W, 3), np.float32)
@@ -231,13 +236,43 @@ def paint(G, eyes):
     cheek |= head & (np.abs(y - 0.244 + (0.204 - z) * 0.55) < 0.001 + jg * 0.1) & (ax > 0.022) & (z < 0.198) & (z > 0.175)
     ear_back = ears & (T['ly'] < -0.001)
     dark = (bars | spine | neck | legb | tailr | tip | crown | cheek) & ~white
-    tab = ok & ~white
-    put(out, tab, TAB, tone + 0.15, 0.55)
-    put(out, tab & dark, STR, tone * 0.6 + 0.2, 0.45)
-    put(out, ok & white, WHT, tone * 0.85 + 0.25, 0.62)
-    # the tabby's pale ear thumbprint on the back of each ear, the pink inner ear with pale furnishings fanning up
-    thumb = ear_back & (np.abs(T['lx']) < 0.0055) & (y > 0.284) & (y < 0.296)
-    out[thumb] = out[thumb] * 0.55 + WHT[4] * 0.45
+    if kind == 'mikan':
+        # Mikan the calico: mostly white (the belly, chest, legs, the muzzle and a broad blaze), with big clean-edged
+        # patches of orange and black over the back, the flanks and the crown; one side of the face black round the
+        # eye and ear, the other orange; the tail banded orange and black; faint tabby bars inside the orange
+        ORG = ramp_hex(['#3a1c0c', '#4e2610', '#643214', '#7a3e18', '#904c1e', '#a85c26', '#bc6c30', '#cc7c3c', '#d88e4e', '#e2a264'])
+        BLK = ramp_hex(['#0c0a0a', '#121010', '#181514', '#1f1b19', '#27221f', '#302a26', '#3b3430', '#48403b'])
+        white = body & (uf > 0.5 + jg * 6 - np.clip(z - 0.06, 0, 0.1) * 2.5)
+        white |= body & (z > 0.085) & (y < 0.228 + jg * 2) & (N[..., 2] > -0.3)
+        white |= legs & (y < 0.15 + jg * 3)
+        white |= legs & np.char.startswith(part.astype(str), 'leg_f') & (T['ly'] > 0.0)
+        white |= jaw | muzzle | (head & (y < 0.232 + jg * 0.5))
+        blaze = head & (ax < 0.0068 - (y - 0.245) * 0.3 + jg * 0.2) & (y > 0.236) & (y < 0.268) & (z > 0.19)
+        white |= blaze
+        Pq = P * 24.0
+        pn = vnoise3(Pq[..., 0], Pq[..., 1], Pq[..., 2], 21) * 0.75 + vnoise3(Pq[..., 0] * 2.6, Pq[..., 1] * 2.6, Pq[..., 2] * 2.6, 22) * 0.25
+        cn = vnoise3(P[..., 0] * 17, P[..., 1] * 17, P[..., 2] * 17 + 3.0, 23) + jg * 4
+        isblack = cn > 0.5
+        hb = head | ears
+        isblack = np.where(hb, x > 0.002 + jg * 0.6, isblack)                      # the face: her left side black
+        tl = T['v'] * tail
+        isblack = np.where(tail, ((tl + jg * 0.5) % 0.05) < 0.022, isblack)
+        white |= body & (pn < 0.38) & (uf > 0.34)                               # white breaks between the patches
+        col = ok & ~white
+        org = col & ~isblack
+        blk = col & isblack
+        put(out, org, ORG, tone + 0.1 - 0.5 * (bars | legb | crown | tailr) * (pn > 0.5), 0.55)
+        put(out, blk, BLK, tone * 0.75 + 0.1, 0.5)
+        put(out, ok & white, WHT, tone * 0.85 + 0.3, 0.62)
+    else:
+        tab = ok & ~white
+        put(out, tab, TAB, tone + 0.15, 0.55)
+        put(out, tab & dark, STR, tone * 0.6 + 0.2, 0.45)
+        put(out, ok & white, WHT, tone * 0.85 + 0.25, 0.62)
+        # the tabby's pale ear thumbprint on the back of each ear
+        thumb = ear_back & (np.abs(T['lx']) < 0.0055) & (y > 0.284) & (y < 0.296)
+        out[thumb] = out[thumb] * 0.55 + WHT[4] * 0.45
+    # the pink inner ear with pale furnishings fanning up
     inner = ears & (T['ly'] > -0.0004) & (np.abs(T['lx']) < 0.0115 - (y - 0.272) * 0.32)
     IE = ramp_hex(['#5e403c', '#7a5650', '#946a62', '#a87c72', '#b88e82', '#c8a294'])
     k = np.clip(np.round(2.4 + (np.abs(T['lx']) - 0.004) * 150 - (y - 0.285) * 60 + relief(T, 1.4, 5.0, 1.0, seed=4, low=0.3)), 0, 5).astype(int)
@@ -269,9 +304,9 @@ def paint(G, eyes):
     return to_u8(out), T
 
 
-def build(view=False):
+def build(kind='stray', view=False):
     J, eyes, tongue = mikan_rig()
-    M = build_model(J)
+    M = build_model(J, kind)
     # texel blocks for the face's moving parts: four iris frames, four lids, the open mouth, the tongue
     M.reserve('frames', 256, 64)
     for k in ('lidUL', 'lidDL', 'lidUR', 'lidDR'): M.reserve(k, 64, 24)
@@ -281,7 +316,7 @@ def build(view=False):
     part_ids = [G['parts'].index(p) for p in ('head', 'jaw', 'body')]
     eye_planes(G, eyes, part_ids)
     print('eyes clear:', 'yes' if check_eyes(G, eyes) == 0 else 'blocked rays %d' % check_eyes(G, eyes))
-    tex, T = paint(G, eyes)
+    tex, T = paint(G, eyes, kind)
     Wt, Ht = G['W'], G['H']
     rc = G['rects']
     # iris frames
@@ -351,17 +386,18 @@ def build(view=False):
     extras = {
         'joints': {k: r5(v) for k, v in J.items()}, 'eyes': eyes, 'tongue': tongue, 'frames': fuv,
         'eyeTris': [int(eye_start), int(mouth_start)], 'mouthTris': [int(mouth_start), int(len(tri))], 'parts': PART,
-        'source': {'title': 'blocky low-poly build (art/lowpix/animals/blocky_cat.py)', 'author': 'Gacha Garage', 'licence': 'own work'},
+        'source': {'title': 'blocky low-poly build (art/lowpix/animals/blocky_cat.py)', 'author': 'Gacha Garage', 'licence': 'own work',
+                   'rig': 'fitted to "3d modelling my cat: Fripouille" by guillaume bolis (CC BY 4.0)'},
         'tris': int(len(tri)),
     }
     png = io.BytesIO(); Image.fromarray(tex).save(png, 'PNG', optimize=True)
-    write_glb(os.path.join(OUT, 'stray.glb'), pos, nrm_, uv, tri, png.getvalue(), name='stray', rough=0.9,
+    write_glb(os.path.join(OUT, kind + '.glb'), pos, nrm_, uv, tri, png.getvalue(), name=kind, rough=0.9,
               extra={'_PART': (part[:, None], 'SCALAR'), '_JAW': (jw[:, None], 'SCALAR')}, extras=extras)
-    print('stray tris', len(tri), '(coat %d)' % len(F), 'png', png.tell())
-    if view: review(pos, tri, uv, tex, P[G['part'] == G['parts'].index('head')])
+    print(kind, 'tris', len(tri), '(coat %d)' % len(F), 'png', png.tell())
+    if view: review(pos, tri, uv, tex, P[G['part'] == G['parts'].index('head')], kind)
 
 
-def review(P, F, UV, tex, head):
+def review(P, F, UV, tex, head, kind='stray'):
     from view3 import render, sheet
     os.makedirs(ART, exist_ok=True)
     t = tex.astype(np.float32)
@@ -369,8 +405,8 @@ def review(P, F, UV, tex, head):
     tiles = [(render(P, F, UV, t, yaw=0.0, pitch=0.12), 'front'), (render(P, F, UV, t, yaw=np.pi / 2, pitch=0.08), 'side'),
              (render(P, F, UV, t, yaw=0.8, pitch=0.3), '3/4'), (render(P, F, UV, t, yaw=-2.4, pitch=0.35), 'back 3/4'),
              (render(P, F, UV, t, yaw=0.35, pitch=0.1, frame=fr, size=(480, 400)), 'face'), (Image.fromarray(tex).resize((400, 400), Image.NEAREST), 'atlas')]
-    sheet(tiles, 3).save(os.path.join(ART, 'stray.png'))
+    sheet(tiles, 3).save(os.path.join(ART, kind + '.png'))
 
 
 if __name__ == '__main__':
-    build(view='--view' in sys.argv)
+    for k in [a for a in sys.argv[1:] if not a.startswith('--')] or ['stray', 'mikan']: build(k, view='--view' in sys.argv)

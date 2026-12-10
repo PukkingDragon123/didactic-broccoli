@@ -10,7 +10,8 @@ import { Loft, Builder, egg, fringe, polySkin, shade, mixc, smooth as sm, adist,
 import { legChain, solveLeg } from './ik.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// The dogs are the lowpix Shiba sculpt (art/lowpix/animals/shiba.py, painted per coat by dogpaint.py):
+// The dogs are blocky low-poly builds (art/lowpix/animals/blocky_dog.py: Pochi, Kuro and Goma the Shibas, Shiro the Kishu,
+// Chibi and the ghost girl's mutts on DOG_BONES, Iggy the Boston terrier on his own joints):
 // public/models/lowpix/animals/dog_<coat>.glb, loaded before anything is built (top-level await) and skinned here
 // part by part to DOG_BONES. The collar is still built in code (a band and a tag on the neck).
 const SCULPT = {};

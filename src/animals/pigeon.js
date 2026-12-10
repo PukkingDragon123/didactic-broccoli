@@ -1,4 +1,4 @@
-// The lane's pigeons: a feral rock dove (32 cm beak to tail) modelled from reference: a plump lofted body, an
+// The lane's pigeons: a feral rock dove (32 cm beak to tail), the blocky low-poly glb (below); the fallback: a plump lofted body, an
 // iridescent neck, a small head with the white cere and orange eyes, folded wings with the two black bars, a fanned tail
 // with its dark band, coral legs and toes. One geometry with four morph targets (peck, head-bob, wings up, wings down:
 // the wings morph from folded along the flank to spread in flight, the legs tuck up), so a whole flock is ONE instanced
@@ -7,7 +7,23 @@
 //   const m = makePigeon();  m.userData.anim({ peck, bob, fly, flap })    (one bird: the flyover, the props)
 //   pigeonGeometry(perched | flying) -> a static geometry (the town's perched birds)
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Loft, Builder, egg, fringe, shade, mixc, clamp, BLOCK } from './loft.js';
+
+// The bird is the blocky low-poly pigeon (art/lowpix/animals/blocky_pigeon.py: public/models/lowpix/animals/pigeon.glb,
+// the rest pose plus the four poses as absolute positions / normals in _P1.._P4 / _N1.._N4), loaded before anything is
+// built (top-level await); the lofted bird below stays as the fallback if it fails to load.
+let GLB = null;
+if (typeof document !== 'undefined') {
+  try {
+    const g = await new GLTFLoader().loadAsync(`${import.meta.env?.BASE_URL ?? '/'}models/lowpix/animals/pigeon.glb`);
+    let m = null; g.scene.traverse((o) => { if (o.isMesh && !m) m = o; });
+    const map = m.material.map;
+    map.magFilter = THREE.NearestFilter; map.minFilter = THREE.LinearMipmapLinearFilter; map.generateMipmaps = true;
+    map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true;
+    GLB = { geometry: m.geometry, map };
+  } catch (e) { console.warn('pigeon model failed to load', e); }
+}
 
 const sec = (p, r, up) => ({ p, r, up });
 const C = {
@@ -152,9 +168,37 @@ function build(state, painted, k = 1) {
   return B;
 }
 
+/** The blocky glb's geometry: the rest pose with the four morph targets, and the two static builds. */
+function glbAssets() {
+  const src = GLB.geometry, A = src.attributes;
+  const plain = (pos, nrm) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', pos); g.setAttribute('normal', nrm); g.setAttribute('uv', A.uv);
+    g.setIndex(src.index); g.computeBoundingBox(); g.computeBoundingSphere();
+    return g;
+  };
+  const geo = plain(A.position, A.normal);
+  geo.morphAttributes.position = [1, 2, 3, 4].map((k) => A['_p' + k]);
+  geo.morphAttributes.normal = [1, 2, 3, 4].map((k) => A['_n' + k]);
+  geo.computeBoundingSphere(); geo.boundingSphere.radius += 0.3; // (spread wings)
+  const mat = new THREE.MeshStandardMaterial({ map: GLB.map, roughness: 0.82, metalness: 0 });
+  const perched = plain(A.position, A.normal);
+  perched.userData.size = new THREE.Vector3(0.11, 0.2, 0.3);
+  // gliding: halfway between the wing-up and wing-down strokes
+  const up = A._p3.array, dn = A._p4.array, nu = A._n3.array, nd = A._n4.array, mid = new Float32Array(up.length), nm = new Float32Array(up.length);
+  for (let i = 0; i < up.length; i += 3) {
+    for (let k = 0; k < 3; k++) { mid[i + k] = (up[i + k] + dn[i + k]) / 2; nm[i + k] = nu[i + k] + nd[i + k]; }
+    const l = Math.hypot(nm[i], nm[i + 1], nm[i + 2]) || 1; nm[i] /= l; nm[i + 1] /= l; nm[i + 2] /= l;
+  }
+  const flying = plain(new THREE.BufferAttribute(mid, 3), new THREE.BufferAttribute(nm, 3));
+  flying.userData.size = new THREE.Vector3(0.62, 0.2, 0.3);
+  return { geo, mat, perched, flying };
+}
+
 let ASSETS = null;
 function assets() {
   if (ASSETS) return ASSETS;
+  if (GLB) return (ASSETS = glbAssets());
   const B = build({ wing: 'fold' }, true);
   const geo = B.geometry();
   geo.deleteAttribute('skinIndex'); geo.deleteAttribute('skinWeight');
