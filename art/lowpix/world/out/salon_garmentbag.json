@@ -1,0 +1,21 @@
+{
+ "id": "salon_garmentbag",
+ "src": "art/lowpix/world/made/salon_garmentbag.glb",
+ "credit": {
+  "title": "Garment bag on a hanger (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_garmentbag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 244,
+ "tex": 256,
+ "size": [
+  0.53,
+  1.048,
+  0.085
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

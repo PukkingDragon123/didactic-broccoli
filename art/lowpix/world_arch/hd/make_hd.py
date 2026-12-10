@@ -2034,6 +2034,75 @@ def sf_detail_wood():
     return img
 
 
+# ------------------------------------------------------------------ the Glass Slipper salon (src/dressing/salon.js)
+@recipe('salonPaper', (2.12, 2))
+def salon_paper():
+    """The salon's striped wallpaper (tinted per room in the game): a paper-cloth ground, a broad stripe and a narrow
+    pinstripe pair repeating every 13.25 cm, hung in 53 cm rolls (a butt seam with a lit and a shaded edge, the odd
+    seam lifting), sun-faded in soft patches, a ghost where a frame hung, nail holes, scuffs."""
+    rng = np.random.default_rng(1951)
+    W, H = px(2.12), px(2)
+    a = surface('beige_wall_001', W, H, rng, std=0.03, sat=0.3, flat=0.2)
+    rep = W / 16
+    x = np.arange(W)
+    ph = (x % rep) / rep
+    k = np.ones(W, np.float32)
+    k[(ph > 0.06) & (ph < 0.42)] = 0.9          # the broad stripe
+    k[(ph > 0.56) & (ph < 0.585)] = 0.86          # the pinstripes
+    k[(ph > 0.64) & (ph < 0.665)] = 0.86
+    k[(ph > 0.06) & (ph < 0.07)] = 0.84           # the stripe's printed edges
+    k[(ph > 0.41) & (ph < 0.42)] = 0.84
+    a *= k[None, :, None]
+    # sun fade and soft grime: broad dithered patches, a frame's ghost (a cleaner, brighter rectangle)
+    stains(a, rng, 7, r=(40, 120), f=(1.03, 1.06), k=(0.4, 0.6))
+    stains(a, rng, 6, r=(20, 60), f=(0.93, 0.96))
+    gx, gy = int(W * 0.62), int(H * 0.3)
+    a[gy:gy + 110, gx:gx + 84] *= 1.05
+    a[gy:gy + 110, gx] *= 0.95; a[gy:gy + 110, gx + 83] *= 0.95; a[gy + 109, gx:gx + 84] *= 0.95
+    img, pal = L.pixel_art(L.grade(np.clip(a, 0, 1), mean='#ece4d4', sat=0.6), k=20, seed=5, paint=1)
+    b = f32(img)
+    for sx in range(0, W, W // 4):  # the roll seams (53 cm): a shaded line, a lit one, one corner lifting
+        b[:, sx] *= 0.84
+        b[:, (sx + 1) % W] *= 1.06
+        if rng.random() < 0.6:
+            y0 = int(rng.integers(0, H - 40))
+            for yy in range(y0, y0 + int(rng.integers(12, 34))):
+                b[yy, (sx + 2) % W] *= 0.9
+    for _ in range(9):  # nail holes: a dark texel with a lit lip
+        hx, hy = int(rng.integers(2, W - 2)), int(rng.integers(2, H - 2))
+        b[hy, hx] *= 0.55; b[hy - 1, hx] *= 1.08
+    for _ in range(5):  # scuffs: short grey strokes
+        L.streak(b, int(rng.integers(0, W)), int(rng.integers(0, H)), int(rng.integers(8, 30)), f=0.9, rng=rng, width=1)
+    return L.snap(to8(np.clip(b, 0, 1)), pal)
+
+
+@recipe('salonFloor', (4, 4))
+def salon_floor():
+    """The salon's floor: 50 cm glazed tiles in a pink and cream checker over a 4 m sheet (every tile toned on its own,
+    no repeat in a room), a fine grout line, a polish sheen, worn dull where feet go (a path down the middle), scuffs
+    from chair feet, chipped corners, a hairline crack or two."""
+    rng = np.random.default_rng(1952)
+    W = H = px(4)
+    face = L.flatten(L.at_ppm(L.photo('clay_floor_001'), PPM), 0.3)
+    grout = L.hexrgb('#c9b2b0')
+    a, cells = tile_layout(W, H, 8, 8, ['#f6eae6', '#e8a2b6'], rng, face_src=face, face_contrast=0.5, grout=grout, gw=3, jitter=0.035)
+    grime = L.tile_to(L.seamless(L.flatten(L.at_ppm(L.photo('concrete_floor_worn_001'), PPM), 0.4)), W, H, rng)
+    g = L.lum(grime) / L.lum(grime).mean()
+    a *= (1 + (g - 1) * 0.12)[..., None]
+    # the worn path (duller, a touch darker) and the scuffs
+    for _ in range(26):
+        L.dither_patch(a, rng.integers(int(W * 0.3), int(W * 0.7)), rng.integers(0, H), int(rng.integers(30, 90)), int(rng.integers(20, 60)), f=rng.uniform(0.93, 0.97), k=rng.uniform(0.4, 0.7), rng=rng)
+    stains(a, rng, 10, r=(16, 50), f=(0.92, 0.96))
+    img, pal = L.pixel_art(np.clip(a, 0, 1), k=26, seed=52, paint=1)
+    b = tile_strokes(f32(img), cells, rng, grout, gw=3, bevel=(1.06, 0.9), chip=0.09, crackp=0.03, grime=grime, grime_k=0.4)
+    for (x0, y0, w, h) in cells:  # the glaze's sheen: a dithered patch in each tile's top-left quarter (dimmer on the path)
+        on_path = W * 0.3 < x0 + w / 2 < W * 0.7
+        L.dither_patch(b, x0 + w * 0.32, y0 + h * 0.3, int(w * 0.18), int(h * 0.12), f=1.03 if on_path else 1.06, k=0.5)
+    for _ in range(40):  # chair-foot scuffs: short dark strokes
+        L.streak(b, int(rng.integers(0, W)), int(rng.integers(0, H)), int(rng.integers(5, 18)), f=0.86, rng=rng, width=1)
+    return L.snap(to8(np.clip(b, 0, 1)), pal)
+
+
 # ------------------------------------------------------------------ main
 def main(keys):
     os.makedirs(OUT, exist_ok=True)

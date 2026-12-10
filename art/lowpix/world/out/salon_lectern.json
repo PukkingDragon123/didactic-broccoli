@@ -1,0 +1,21 @@
+{
+ "id": "salon_lectern",
+ "src": "art/lowpix/world/made/salon_lectern.glb",
+ "credit": {
+  "title": "Rosewood lectern (book stand) for the salon look books (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_lectern.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 782,
+ "tex": 512,
+ "size": [
+  0.6,
+  1.08,
+  0.427
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

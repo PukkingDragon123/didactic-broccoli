@@ -261,3 +261,122 @@ def linen(name, R, size=256, seed=0):
 linen('linen', ramp('#4e463e', '#7e7468', '#a89c8a', '#c8bca6', '#ddd2bc', '#efe6d2'), seed=41)
 # brass tubing (rails, uprights): the reflection bands run along the tube, not round it
 metal('gold_tube', RAMPS['gold'], size=128, horizontal=False, seed=42)
+
+# ---- phase 2: the hair book, the dye rack, the chair's vials and compacts, the build room's scale and height rule,
+# the coat stand, garment bags, shoe boxes, the cheval glass. Small print in PixelSans at its native 11 px (or 22 px),
+# hard pixels, no anti-aliasing.
+PS = os.path.join(ROOT, 'src/assets/fonts/PixelSans.ttf')
+ps11 = ImageFont.truetype(PS, 11); ps22 = ImageFont.truetype(PS, 22)
+
+# the book's cloth covers: a plum book cloth (the linen weave in plum), and the page edges: a stack of cream leaves
+linen('cloth_plum', ramp('#1c0c1a', '#34162e', '#4e2246', '#66305c', '#7e4272', '#9a5a8a'), seed=61)
+im = Image.new('RGB', (128, 128), rgb('#efe4cc')); px = im.load(); rnd = random.Random(62)
+PG = ramp('#8a7a62', '#b8a888', '#d6c8aa', '#e8dcc2', '#f4ead4', '#fffaee')
+for y in range(128):
+    t = rnd.choice([3, 4, 4, 4, 5, 3, 2]) if y % 2 == 0 else 3
+    for x in range(128): px[x, y] = PG[t]
+for _ in range(10):  # a few leaves standing a texel proud, darker on the fore-edge
+    y = rnd.randrange(0, 128, 2)
+    for x in range(128): px[x, y] = PG[1 if x % 16 else 2]
+save(im, 'paper_block')
+
+# a scale dial: cream enamel face, ticks round 300 degrees (0 to 150 kg, a tick a kilo, a long one every ten with its
+# number), a red band past 100, the maker's name; the needle is a part of its own
+def dial(name):
+    S = 256; C = S / 2
+    im = Image.new('RGB', (S, S), rgb('#f4ead4')); d = ImageDraw.Draw(im); d.fontmode = '1'
+    d.ellipse([2, 2, S - 3, S - 3], fill=rgb('#f8f0dc'), outline=rgb('#c8b896'))
+    a0, a1 = math.radians(120), math.radians(420)
+    for kg in range(0, 151):
+        a = a0 + (a1 - a0) * kg / 150
+        r1 = 118; r0 = 100 if kg % 10 == 0 else 108 if kg % 5 == 0 else 112
+        col = rgb('#b82a2a') if kg > 100 else rgb('#2a1e1e')
+        d.line([C + r0 * math.cos(a), C + r0 * math.sin(a), C + r1 * math.cos(a), C + r1 * math.sin(a)], fill=col, width=2 if kg % 10 == 0 else 1)
+        if kg % 10 == 0:
+            s = str(kg); w = d.textlength(s, font=ps11)
+            x, y = C + 86 * math.cos(a), C + 86 * math.sin(a)
+            d.text((round(x - w / 2), round(y - 7)), s, font=ps11, fill=col)
+    for kg in range(100, 151):  # the red band
+        a = a0 + (a1 - a0) * kg / 150
+        d.line([C + 119 * math.cos(a), C + 119 * math.sin(a), C + 123 * math.cos(a), C + 123 * math.sin(a)], fill=rgb('#c83a3a'), width=2)
+    for word, y in (('GLASS SLIPPER', 150), ('kg', 168)):
+        w = d.textlength(word, font=ps11); d.text((round(C - w / 2), y), word, font=ps11, fill=rgb('#5a2a50'))
+    d.ellipse([C - 10, C - 10, C + 10, C + 10], fill=rgb('#3a2e2e'))
+    save(im, name)
+dial('dial')
+
+# the height rule: a cream enamel strip, 0.8 m to 2.0 m over 1024 texels (a tick a centimetre, longer every five, a
+# number every ten), a plum edge line
+im = Image.new('RGB', (96, 1024), rgb('#f4ead4')); d = ImageDraw.Draw(im); d.fontmode = '1'
+for x in range(96):
+    for y in range(1024):
+        if (y * 7 + x * 3) % 97 == 0: im.putpixel((x, y), rgb('#ece0c6'))
+d.rectangle([0, 0, 3, 1023], fill=rgb('#5a2a50')); d.rectangle([92, 0, 95, 1023], fill=rgb('#5a2a50'))
+for cm in range(80, 201):
+    y = round(1023 - (cm - 80) / 120 * 1023)
+    ln = 30 if cm % 10 == 0 else 20 if cm % 5 == 0 else 12
+    d.line([4, y, 4 + ln, y], fill=rgb('#2a1e1e'))
+    if cm % 10 == 0 and 84 < cm < 200:
+        s = str(cm); d.text((40, y - 7), s, font=ps11, fill=rgb('#2a1e1e'))
+save(im, 'rule')
+
+# ribbed rubber for the scale's platform
+im = Image.new('RGB', (128, 128)); px = im.load()
+RB = ramp('#121012', '#1e1a1e', '#2a2428', '#36302e', '#463e3a', '#5a504a')
+for y in range(128):
+    for x in range(128):
+        t = [1, 3, 4, 3, 2, 1, 1, 2][y % 8]
+        if (x * 13 + y * 7) % 61 == 0: t = max(0, t - 1)
+        px[x, y] = RB[t]
+save(im, 'rubber')
+
+# dye glass (tinted per colour in the game): a pale body with stepped vertical glints, and its label band
+im = Image.new('RGB', (64, 64)); px = im.load()
+GL = ramp('#7a7a7a', '#9a9a9a', '#bcbcbc', '#d8d8d8', '#eeeeee', '#ffffff')
+for y in range(64):
+    for x in range(64):
+        px[x, y] = GL[[1, 2, 3, 3, 4, 5, 3, 2][(x * 8) // 64] if y % 9 else [1, 2, 3, 3, 4, 4, 3, 2][(x * 8) // 64]]
+save(im, 'dyeglass')
+im = Image.new('RGB', (128, 64), rgb('#f6eedc')); d = ImageDraw.Draw(im); d.fontmode = '1'
+d.rectangle([0, 0, 127, 3], fill=rgb('#5a2a50')); d.rectangle([0, 60, 127, 63], fill=rgb('#5a2a50'))
+d.rectangle([0, 6, 127, 7], fill=rgb('#d6a63e')); d.rectangle([0, 56, 127, 57], fill=rgb('#d6a63e'))
+for word, y in (('GLASS SLIPPER', 14), ('HAIR COLOUR', 34)):
+    w = d.textlength(word, font=ps11); d.text((round(64 - w / 2), y), word, font=ps11, fill=rgb('#3a1a34'))
+save(im, 'label_dye')
+
+# pressed powder (tinted per tone in the game): fine stepped rings from the pan's middle, a brush dip worn into it
+S = 64; im = Image.new('RGB', (S, S)); px = im.load()
+PW = ramp('#9a9a9a', '#b4b4b4', '#cacaca', '#dcdcdc', '#ececec', '#f8f8f8')
+for y in range(S):
+    for x in range(S):
+        r = math.hypot(x - 32, y - 32); t = 3 + (1 if int(r) % 6 < 2 else 0)
+        if math.hypot(x - 24, y - 28) < 11: t = 2 if (x + y) % 3 else 1
+        px[x, y] = PW[min(5, t)]
+save(im, 'powder')
+
+# a garment bag: dark plum nylon (the weave) with a zip running down its middle
+linen('bagcloth', ramp('#120a12', '#22141f', '#30202c', '#3e2a38', '#4e3646', '#624656'), seed=71)
+im = Image.open(os.path.join(OUT, 'bagcloth.png')); px = im.load()
+for y in range(im.height):  # (at the texture's edge: the bag's box UVs put u = 0 down its middle)
+    for x in (254, 255, 0, 1):
+        px[x, y] = RAMPS['chrome'][3 if (y + x) % 4 < 2 else 1]
+save(im, 'bagcloth')
+
+# shoe boxes: a lid of pink card with the shop's name, the box kraft with a size label (the box UVs put u = 0, v = 0 at
+# the middle of a face's x and at its bottom: each design is drawn centred, then rolled to the texture's corner)
+from PIL import ImageChops
+im = Image.new('RGB', (256, 256)); d = ImageDraw.Draw(im); d.fontmode = '1'
+pk = RAMPS['pink']
+for y in range(256):
+    for x in range(256): im.putpixel((x, y), pk[3] if (y // 3 + x // 40) % 7 else pk[4])
+for word, y, f in (('GLASS SLIPPER', 104, ps22), ('shoes and things', 132, ps11)):
+    w = d.textlength(word, font=f); d.text((round(128 - w / 2), y), word, font=f, fill=rgb('#3a1a34'))
+d.rectangle([0, 0, 255, 2], fill=pk[1])
+save(ImageChops.offset(im, 128, 128), 'shoebox_lid')
+im = Image.new('RGB', (256, 256), rgb('#c8a27a')); d = ImageDraw.Draw(im); d.fontmode = '1'; rnd = random.Random(81)
+for _ in range(500):
+    x, y = rnd.randrange(256), rnd.randrange(256); im.putpixel((x, y), rgb('#b8926a') if rnd.random() < 0.6 else rgb('#d4ae86'))
+d.rectangle([100, 200, 156, 236], fill=rgb('#f6eedc')); d.rectangle([100, 200, 156, 201], fill=rgb('#5a2a50'))
+for word, y in (('24.5', 204), ('No.21', 220)):
+    w = d.textlength(word, font=ps11); d.text((round(128 - w / 2), y), word, font=ps11, fill=rgb('#2a1e1e'))
+save(ImageChops.offset(im, 128, 0), 'shoebox')

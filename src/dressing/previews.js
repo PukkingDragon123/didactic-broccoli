@@ -200,7 +200,11 @@ export class Previews {
   /** Render one object on its own (transparent background) into a new canvas: a portrait for the salon's posters. */
   snapshot(obj, { w = 160, h = 200, look = new THREE.Vector3(), span = 0.7, up = 0.1 } = {}) {
     this.layout();
-    const r = this.renderer, pr = r.getPixelRatio(), cw = this.canvas.width, ch = this.canvas.height;
+    const r = this.renderer, pr = r.getPixelRatio();
+    // (the card layer is only as big as the list, and hidden in the 3D rooms: grow its buffer for the shot, then back)
+    const grow = Math.floor(this.canvas.width / pr) < w || Math.floor(this.canvas.height / pr) < h;
+    if (grow) r.setSize(Math.max(w, Math.floor(this.canvas.width / pr)), Math.max(h, Math.floor(this.canvas.height / pr)), false);
+    const cw = this.canvas.width, ch = this.canvas.height;
     const W = Math.min(w, Math.floor(cw / pr)), H = Math.min(h, Math.floor(ch / pr));
     if (W < 16 || H < 16) return null;
     const cam = this.camera;
@@ -218,6 +222,7 @@ export class Previews {
     const out = document.createElement('canvas');
     out.width = W; out.height = H;
     out.getContext('2d').drawImage(this.canvas, 0, ch - H * pr, W * pr, H * pr, 0, 0, W, H);
+    if (grow) r.setSize(Math.max(1, this.w), Math.max(1, this.h), false);
     r.setViewport(0, 0, this.w, this.h);
     r.clear(true, true, true);
     return out;

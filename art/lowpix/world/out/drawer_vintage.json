@@ -1,0 +1,57 @@
+{
+ "id": "drawer_vintage",
+ "src": "polyhaven:vintage_wooden_drawer_01",
+ "credit": {
+  "title": "Vintage Wooden Drawer 01",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+  "site": "Poly Haven"
+ },
+ "tris": 2499,
+ "tex": 512,
+ "size": [
+  1.715,
+  1.091,
+  1.008
+ ],
+ "colours": 60851,
+ "palette": {
+  "m0": [
+   "#040101",
+   "#0b0302",
+   "#110804",
+   "#aa692f",
+   "#e7d5b5"
+  ],
+  "m1": [
+   "#2d140b",
+   "#844c27",
+   "#c69656",
+   "#d9ca9d",
+   "#f1f0df"
+  ],
+  "m2": [
+   "#0e0604",
+   "#28160e",
+   "#412c1a",
+   "#b18e52",
+   "#e3ddc7"
+  ],
+  "m3": [
+   "#160907",
+   "#3f2417",
+   "#66482a",
+   "#b99f69",
+   "#e6e2cf"
+  ],
+  "m4": [
+   "#1b0a07",
+   "#4f2917",
+   "#80542a",
+   "#c8a76b",
+   "#ebe6cf"
+  ]
+ },
+ "warnings": []
+}

@@ -461,5 +461,258 @@ def shoeshelf():
     finish()
 
 
-{'mirror': mirror, 'dresser': dresser, 'dryer': dryer, 'rug': rug, 'scissors': scissors, 'comb': comb, 'brush': brush, 'bottles': bottles, 'sign': sign,
+
+# ------------------------------------------------------------------------------------------------- phase 2 pieces
+from mathutils import Matrix
+
+def tube(pts, rad, m, segs=8, k=6, cap=True):
+    """A round tube along a polyline of 3D points (a bent wire, a hook)."""
+    bm = bmesh.new(); rings = []
+    P = [Vector(p) for p in pts]
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        a = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+        u = t.cross(a).normalized(); v = t.cross(u).normalized()
+        rings.append([bm.verts.new(p + (u * math.cos(2 * math.pi * j / segs) + v * math.sin(2 * math.pi * j / segs)) * rad) for j in range(segs)])
+    for A, B in zip(rings, rings[1:]):
+        for j in range(segs):
+            bm.faces.new((A[j], A[(j + 1) % segs], B[(j + 1) % segs], B[j]))
+    if cap: bm.faces.new(list(reversed(rings[0]))); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return obj_from_bm(bm, m, 'box', k, smooth=True)
+
+def disc_front(cx, cy, cz, r, m, n=32, region=(0, 0, 1, 1)):
+    """A flat disc facing the room (-y) with its texture laid flat over it (a dial's face)."""
+    bm = bmesh.new()
+    vs = [bm.verts.new((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), 0)) for i in range(n)]
+    bm.faces.new(vs)
+    o = obj_from_bm(bm, m, 'plan', region=region)
+    o.data.transform(Matrix.Rotation(math.pi / 2, 4, 'X'))  # (xy -> xz, facing -y)
+    o.data.transform(Matrix.Translation((cx, cy, cz)))
+    return o
+
+def lectern():
+    """A rosewood book stand (a lectern) for the salon's look books: a turned column on four splayed feet, a slanted
+    top with a book ledge. The top's middle sits at 1.0 m, tilted 22 degrees toward you."""
+    wood, gold = mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    for a in (45, 135, 225, 315):
+        r = math.radians(a)
+        tube([(0.03 * math.cos(r), 0.03 * math.sin(r), 0.09), (0.16 * math.cos(r), 0.16 * math.sin(r), 0.03), (0.21 * math.cos(r), 0.21 * math.sin(r), 0.012)], 0.016, wood, segs=8, k=2)
+        lathe([(0.018, 0.0), (0.02, 0.006), (0.0, 0.012)], gold, segs=10, at=(0.21 * math.cos(r), 0.21 * math.sin(r), 0.0), k=8)
+    lathe([(0.05, 0.06), (0.055, 0.08), (0.04, 0.11), (0.03, 0.14), (0.026, 0.5), (0.032, 0.54), (0.026, 0.58), (0.024, 0.84),
+           (0.034, 0.86), (0.05, 0.9), (0.0, 0.91)], wood, segs=14, k=2)
+    # the slanted top: a board with a moulded ledge on its low edge, carried by a block on the column
+    T = math.radians(22); W, D, th = 0.6, 0.42, 0.024
+    box(-0.06, -0.06, 0.88, 0.06, 0.06, 0.95, wood, bev=0.006, k=2)
+    bm_parts = []
+    o = box(-W / 2, -D / 2, -th, W / 2, D / 2, 0.0, wood, bev=0.005, k=1)
+    o.data.transform(Matrix.Rotation(T, 4, 'X')); o.data.transform(Matrix.Translation((0, 0, 1.0)))
+    o = box(-W / 2, -D / 2 - 0.02, -th, W / 2, -D / 2 + 0.005, 0.03, wood, bev=0.005, k=1)
+    o.data.transform(Matrix.Rotation(T, 4, 'X')); o.data.transform(Matrix.Translation((0, 0, 1.0)))
+    o = box(-W / 2 + 0.02, -D / 2 - 0.022, 0.02, W / 2 - 0.02, -D / 2 - 0.012, 0.03, gold, bev=0.002, k=6)
+    o.data.transform(Matrix.Rotation(T, 4, 'X')); o.data.transform(Matrix.Translation((0, 0, 1.0)))
+    finish()
+
+def book():
+    """An open look book, flat: plum cloth boards, two blocks of cream leaves rising to the gutter, a round spine under
+    it. 0.54 x 0.36 m open; the page tops are flat at 0.024 m (the game lays the printed pages just over them)."""
+    cloth, paper = mat('cloth_plum', 0.8), mat('paper_block', 0.9)
+    W, D = 0.27, 0.36
+    for sx in (-1, 1):
+        box(min(0, sx * W), -D / 2, 0.0, max(0, sx * W), D / 2, 0.006, cloth, bev=0.002, k=3)
+        # the leaves: a block a little smaller than the board, its fore-edge rounded, sloping down a touch to the gutter
+        x0, x1 = sx * 0.008, sx * (W - 0.008)
+        loops = []
+        for (yy) in (-D / 2 + 0.008, D / 2 - 0.008):
+            loops.append([(x0, yy, 0.006), (x1, yy, 0.006), (x1 + sx * 0.002, yy, 0.014), (x1, yy, 0.022), (x1 - sx * 0.006, yy, 0.024), (x0 + sx * 0.02, yy, 0.024), (x0, yy, 0.016)])
+        o = loft(loops, paper, closed=True, k=6, cap_first=True, cap_last=True)
+    # the spine's round back, under the gutter
+    lathe([(0.012, -D / 2), (0.012, D / 2)], cloth, segs=10, rot=Matrix.Rotation(math.pi / 2, 3, 'X'), at=(0, 0, 0.004), k=3, cap_top=True, cap_bot=True)
+    finish()
+
+def dyerack():
+    """A wall rack for the dye bottles: two rosewood shelves with brass gallery rails between scalloped sides, 0.96 m
+    across, 0.56 m tall; the shelves' tops at 0.04 and 0.3 m, 0.11 m deep."""
+    wood, gold = mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    L = 0.96
+    for sx in (-1, 1):
+        x = sx * (L / 2 - 0.009)
+        side = [(0.0, 0.0), (-0.13, 0.0), (-0.13, 0.1), (-0.09, 0.2), (-0.13, 0.26), (-0.13, 0.36), (-0.09, 0.46), (-0.05, 0.56), (0.0, 0.56)]
+        extrude2d([(p[0], p[1]) for p in side], 0.018, wood, y0=0.0, k=1, bev=0.003, plane='xz')
+        o = PARTS[-1]
+        for v in o.data.vertices: v.co = Vector((x + (v.co.y + 0.009), v.co.x, v.co.z))
+    for z in (0.02, 0.28):
+        box(-L / 2 + 0.018, -0.12, z, L / 2 - 0.018, 0.0, z + 0.02, wood, bev=0.003, k=1)
+        lathe([(0.004, -L / 2 + 0.02), (0.004, L / 2 - 0.02)], gold, segs=6, rot=Matrix.Rotation(math.pi / 2, 3, 'Y'), at=(0, -0.115, z + 0.075), k=8)
+        for x in (-L / 2 + 0.06, -0.16, 0.16, L / 2 - 0.06):
+            lathe([(0.003, z + 0.02), (0.003, z + 0.075)], gold, segs=6, at=(x, -0.115, 0), k=8)
+    box(-L / 2 + 0.018, -0.01, 0.02, L / 2 - 0.018, 0.0, 0.54, wood, bev=0.0, k=1)
+    finish()
+
+def dye():
+    """A hair-dye bottle: an apothecary bottle in tinted glass (the game sets the colour), a paper label band, a black
+    screw cap. 0.14 m tall."""
+    glass, label, cap = mat('dyeglass', 0.15), mat('label_dye', 0.8), mat('dark_inner', 0.4)
+    lathe([(0.0, 0.0), (0.024, 0.0), (0.028, 0.004), (0.028, 0.03), (0.028, 0.085), (0.026, 0.096), (0.016, 0.108), (0.011, 0.112), (0.011, 0.118)], glass, segs=16, k=8)
+    lathe([(0.0285, 0.036), (0.0285, 0.08)], label, segs=16, region=(0, 0, 1, 1), cap_top=False, cap_bot=False)
+    lathe([(0.013, 0.114), (0.0135, 0.118), (0.0135, 0.136), (0.012, 0.14), (0.0, 0.141)], cap, segs=14, k=8)
+    finish()
+
+def vial():
+    """An eye-colour dropper vial: tinted glass (the game sets the colour), a gold collar, a black rubber bulb. 9 cm."""
+    glass, gold, cap = mat('dyeglass', 0.15), mat('gold', 0.35, 0.6), mat('dark_inner', 0.5)
+    lathe([(0.0, 0.0), (0.014, 0.0), (0.016, 0.003), (0.016, 0.046), (0.013, 0.052), (0.008, 0.056), (0.008, 0.058)], glass, segs=14, k=10)
+    lathe([(0.009, 0.056), (0.0095, 0.058), (0.0095, 0.066), (0.009, 0.068), (0.0, 0.0685)], gold, segs=12, k=10)
+    lathe([(0.006, 0.068), (0.0072, 0.072), (0.0075, 0.082), (0.006, 0.088), (0.0, 0.09)], cap, segs=10, k=10)
+    finish()
+
+def compact():
+    """A powder compact, open: a gold case with the pressed powder pan (tinted in the game), the lid stood up with its
+    little mirror. 8 cm across."""
+    gold, powder, glass = mat('gold', 0.35, 0.6), mat('powder', 0.95), mat('glass', 0.05)
+    lathe([(0.0, 0.0), (0.036, 0.0), (0.04, 0.003), (0.04, 0.012), (0.038, 0.014), (0.034, 0.014), (0.034, 0.011), (0.0, 0.011)], gold, segs=20, k=6)
+    bm = bmesh.new()
+    vs = [bm.verts.new((0.032 * math.cos(2 * math.pi * i / 20), 0.032 * math.sin(2 * math.pi * i / 20), 0.0115)) for i in range(20)]
+    bm.faces.new(vs)
+    obj_from_bm(bm, powder, 'plan')
+    # the lid, hinged at the back (+y), stood up and leaning back a little; its mirror faces you
+    lid = lathe([(0.0, 0.0), (0.038, 0.0), (0.04, 0.002), (0.04, 0.007), (0.0, 0.007)], gold, segs=20, k=6)
+    lid.data.transform(Matrix.Translation((0, -0.04, 0))); lid.data.transform(Matrix.Rotation(math.radians(-100), 4, 'X')); lid.data.transform(Matrix.Translation((0, 0.04, 0.012)))
+    mir = disc_front(0, 0, 0, 0.032, glass, n=20)
+    mir.data.transform(Matrix.Rotation(math.radians(-10), 4, 'X')); mir.data.transform(Matrix.Translation((0, 0.037, 0.052)))
+    finish()
+
+def scale():
+    """A salon's column scale (the 1960s kind) for standing on in front of the height rule: a mint platform with a
+    ribbed rubber mat, a chrome column at its right-hand side on a foot of its own, the round dial head at 1.3 m
+    facing the room (cream face, chrome bezel), clear of whoever stands on it. Its needle is a part of its own.
+    The dial's middle: (0.36, -0.02, 1.3) here (Blender axes), its face toward -y."""
+    mint, rub, chrome, cream, face = mat('plastic_mint', 0.35), mat('rubber', 0.9), mat('chrome', 0.2, 0.8), mat('lacquer_cream', 0.35), mat('dial', 0.4)
+    box(-0.2, -0.19, 0.0, 0.2, 0.17, 0.065, mint, bev=0.012, k=2)
+    box(-0.175, -0.165, 0.065, 0.175, 0.145, 0.072, rub, bev=0.002, k=2)
+    box(0.19, -0.06, 0.0, 0.42, 0.12, 0.05, mint, bev=0.01, k=2)
+    lathe([(0.034, 0.05), (0.028, 0.07), (0.022, 0.09), (0.022, 1.15), (0.03, 1.17)], chrome, segs=12, at=(0.36, 0.04, 0), k=4, cap_bot=False)
+    rot = Matrix.Rotation(math.pi / 2, 3, 'X')
+    lathe([(0.0, -0.05), (0.13, -0.05), (0.14, -0.04), (0.14, 0.03), (0.13, 0.04), (0.0, 0.04)], cream, segs=28, rot=rot, at=(0.36, 0.04, 1.3), k=3)
+    lathe([(0.142, 0.03), (0.146, 0.036), (0.142, 0.054), (0.12, 0.058), (0.118, 0.05)], chrome, segs=28, rot=rot, at=(0.36, 0.04, 1.3), k=6, cap_top=False, cap_bot=False)
+    disc_front(0.36, 0.04 - 0.05, 1.3, 0.12, face, n=32)
+    finish()
+
+def needle():
+    """The scale's needle: a red lacquer pointer with a counterweight tail, a chrome hub cap. Origin at the hub, pointing
+    up (+z), lying in the dial's plane."""
+    red, chrome = mat('lacquer_red', 0.35), mat('chrome', 0.2, 0.8)
+    extrude2d([(-0.004, -0.03), (0.004, -0.03), (0.0025, 0.0), (0.0012, 0.115), (0.0, 0.122), (-0.0012, 0.115), (-0.0025, 0.0)], 0.002, red, y0=0.0, k=8)
+    lathe([(0.0, -0.004), (0.011, -0.004), (0.012, 0.0), (0.008, 0.005), (0.0, 0.006)], chrome, segs=12, rot=Matrix.Rotation(math.pi / 2, 3, 'X'), at=(0, -0.002, 0), k=8)
+    finish()
+
+def stadiometer():
+    """A height rule for the wall: a rosewood backboard with the cream enamel scale (0.8 m to 2.0 m), a brass cap, a
+    footboard with a rubber mat. Its sliding headpiece is a part of its own."""
+    wood, gold, rule, rub = mat('rosewood', 0.5), mat('gold', 0.35, 0.6), mat('rule', 0.4), mat('rubber', 0.9)
+    box(-0.08, -0.02, 0.0, 0.08, 0.0, 2.1, wood, bev=0.004, k=1)
+    bm = bmesh.new()
+    vs = [bm.verts.new(p) for p in [(-0.05, -0.0205, 0.8), (0.05, -0.0205, 0.8), (0.05, -0.0205, 2.0), (-0.05, -0.0205, 2.0)]]
+    bm.faces.new(vs)
+    o = obj_from_bm(bm, rule, 'box', 1)
+    uv = o.data.uv_layers[0]
+    for poly in o.data.polygons:
+        for li in poly.loop_indices:
+            co = o.data.vertices[o.data.loops[li].vertex_index].co
+            uv.data[li].uv = ((co.x + 0.05) / 0.1, (co.z - 0.8) / 1.2)
+    box(-0.09, -0.03, 2.1, 0.09, 0.008, 2.13, gold, bev=0.004, k=6)
+    box(-0.24, -0.34, 0.0, 0.24, 0.0, 0.03, wood, bev=0.006, k=1)
+    box(-0.21, -0.31, 0.03, 0.21, -0.03, 0.036, rub, bev=0.002, k=2)
+    finish()
+
+def stadhead():
+    """The height rule's headpiece: a brass carriage round the rule, a rosewood arm reaching out over your head.
+    Origin at the carriage's bottom middle, on the rule's face; the arm points at the room (-y)."""
+    wood, gold = mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    box(-0.09, -0.03, 0.0, 0.09, 0.03, 0.06, gold, bev=0.006, k=6)
+    box(-0.04, -0.3, 0.012, 0.04, -0.03, 0.036, wood, bev=0.005, k=2)
+    lathe([(0.0, 0.0), (0.012, 0.0), (0.014, 0.01), (0.0, 0.02)], gold, segs=10, at=(0.0, -0.32 + 0.016, 0.014), k=8)
+    finish()
+
+def coatstand():
+    """A bentwood hat and coat stand: three curved legs, a turned pole, six brass hooks in two rings, a ball finial.
+    1.82 m."""
+    wood, gold = mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    for a in (90, 210, 330):
+        r = math.radians(a); c, s_ = math.cos(r), math.sin(r)
+        tube([(0.02 * c, 0.02 * s_, 0.42), (0.1 * c, 0.1 * s_, 0.2), (0.2 * c, 0.2 * s_, 0.06), (0.27 * c, 0.27 * s_, 0.015)], 0.018, wood, segs=8, k=2)
+    lathe([(0.03, 0.3), (0.034, 0.36), (0.026, 0.42), (0.022, 1.6), (0.028, 1.64), (0.024, 1.7), (0.022, 1.76), (0.03, 1.79), (0.034, 1.81), (0.0, 1.83)], wood, segs=12, k=2)
+    for z, n, off, L in ((1.66, 3, 0, 0.16), (1.46, 3, 60, 0.12)):
+        for i in range(n):
+            r = math.radians(off + i * 360 / n); c, s_ = math.cos(r), math.sin(r)
+            pts = [(0.02 * c, 0.02 * s_, z), (L * 0.5 * c, L * 0.5 * s_, z - 0.03), (L * c, L * s_, z - 0.01), (L * 1.08 * c, L * 1.08 * s_, z + 0.04)]
+            tube(pts, 0.007, gold, segs=6, k=8)
+            lathe([(0.0, -0.01), (0.012, 0.0), (0.0, 0.012)], gold, segs=8, at=(L * 1.08 * c, L * 1.08 * s_, z + 0.045), k=8)
+    finish()
+
+def garmentbag():
+    """A garment bag on its hanger: a brass hook, the bag's padded shoulders, its body tapering a little to the hem,
+    a zip down the middle. 1.05 m from the hook to the hem, the hook's top at 0."""
+    cloth, gold = mat('bagcloth', 0.7), mat('gold', 0.35, 0.6)
+    tube([(0.0, 0.0, -0.075), (0.0, 0.0, -0.03), (0.02, 0.0, -0.005), (0.035, 0.0, -0.025), (0.03, 0.0, -0.045)], 0.003, gold, segs=6, k=8, cap=True)
+    loops = []
+    for z, w, d in ((-0.07, 0.06, 0.02), (-0.1, 0.34, 0.05), (-0.16, 0.5, 0.07), (-0.24, 0.53, 0.08), (-0.6, 0.52, 0.085), (-0.95, 0.5, 0.08), (-1.03, 0.49, 0.06), (-1.05, 0.46, 0.03)):
+        loops.append([(x * w / 2, y * d / 2, z) for x, y in rrect(2, 2, 0.6, 3)])
+    loft(loops, cloth, closed=True, k=2, cap_first=True, cap_last=True, smooth=True)
+    finish()
+
+def shoebox():
+    """A shoe box with its lid on: kraft card with a size label, a pink lid with the salon's name. 32 x 20 x 12 cm."""
+    box_m, lid_m = mat('shoebox', 0.85), mat('shoebox_lid', 0.8)
+    box(-0.155, -0.095, 0.0, 0.155, 0.095, 0.115, box_m, bev=0.002, k=1 / 0.32)
+    box(-0.16, -0.1, 0.1, 0.16, 0.1, 0.122, lid_m, bev=0.002, k=1 / 0.34)
+    finish()
+
+def cheval():
+    """A cheval glass: an oval mirror in a rosewood frame swung between two turned uprights on splayed feet. 1.7 m."""
+    wood, gold, glass = mat('rosewood', 0.5), mat('gold', 0.35, 0.6), mat('glass', 0.05)
+    for sx in (-1, 1):
+        x = sx * 0.36
+        box(x - 0.03, -0.24, 0.0, x + 0.03, 0.24, 0.05, wood, bev=0.01, k=1)
+        lathe([(0.03, 0.05), (0.024, 0.12), (0.02, 1.25), (0.026, 1.3), (0.02, 1.34), (0.0, 1.36)], wood, segs=12, at=(x, 0, 0), k=2)
+        lathe([(0.0, -0.012), (0.018, -0.012), (0.02, 0.0), (0.0, 0.012)], gold, segs=10, rot=Matrix.Rotation(math.pi / 2, 3, 'Y'), at=(x - sx * 0.02, 0, 0.98), k=8)
+    box(-0.33, -0.02, 0.16, 0.33, 0.02, 0.2, wood, bev=0.006, k=1)
+    T = math.radians(-6)
+    def oval(a, b, n=36): return [(a * math.cos(2 * math.pi * i / n), b * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    o = ring2d(oval(0.31, 0.74), oval(0.27, 0.7), 0.035, wood, y0=0.0175, k=1)
+    o.data.transform(Matrix.Rotation(T, 4, 'X')); o.data.transform(Matrix.Translation((0, 0, 0.98)))
+    bm = bmesh.new(); vs = [bm.verts.new((x, 0.0, z)) for x, z in oval(0.272, 0.702)]; bm.faces.new(vs)
+    g = obj_from_bm(bm, glass, 'box', 1 / 1.4)
+    uv = g.data.uv_layers[0]
+    for poly in g.data.polygons:
+        for li in poly.loop_indices:
+            co = g.data.vertices[g.data.loops[li].vertex_index].co
+            uv.data[li].uv = (co.x / 0.6 + 0.5, co.z / 1.45 + 0.5)
+    g.data.transform(Matrix.Rotation(T, 4, 'X')); g.data.transform(Matrix.Translation((0, 0, 0.98)))
+    finish()
+
+def sconce():
+    """A brass wall sconce: a round backplate, a swan-neck arm, a candle cup and a pleated cream linen shade. The wall
+    side is y = 0 (the plate's back), the room -y."""
+    gold, shade = mat('gold', 0.35, 0.6), mat('linen', 0.8)
+    rot = Matrix.Rotation(math.pi / 2, 3, 'X')
+    lathe([(0.0, 0.0), (0.05, 0.0), (0.056, 0.006), (0.05, 0.014), (0.03, 0.018), (0.014, 0.024), (0.0, 0.026)], gold, segs=16, rot=rot, k=6)
+    tube([(0, -0.02, 0.0), (0, -0.07, -0.006), (0, -0.12, 0.012), (0, -0.15, 0.05), (0, -0.155, 0.085)], 0.007, gold, segs=8, k=6)
+    lathe([(0.008, 0.08), (0.02, 0.084), (0.026, 0.1), (0.022, 0.108), (0.009, 0.11), (0.009, 0.17), (0.0, 0.172)], gold, segs=12, at=(0, -0.155, 0.0), k=6)
+    # the shade: a pleated drum, wider at the bottom (twelve flutes in and out), open top and bottom
+    n = 24
+    bm = bmesh.new(); rings = []
+    for (r, h) in ((0.1, 0.12), (0.085, 0.2), (0.068, 0.27)):
+        rings.append([bm.verts.new(((r * (1.0 if i % 2 == 0 else 0.9)) * math.cos(2 * math.pi * i / n), (r * (1.0 if i % 2 == 0 else 0.9)) * math.sin(2 * math.pi * i / n) - 0.155, h)) for i in range(n)])
+    inner = [[bm.verts.new(((v.co.x) * 0.97, (v.co.y + 0.155) * 0.97 - 0.155, v.co.z)) for v in R] for R in rings]
+    for A, B in zip(rings, rings[1:]):
+        for i in range(n): bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))  # (outward)
+    for A, B in zip(inner, inner[1:]):
+        for i in range(n): bm.faces.new((A[i], B[i], B[(i + 1) % n], A[(i + 1) % n]))  # (the lining, inward)
+    obj_from_bm(bm, shade, 'cyl', 6)
+    finish()
+
+{'sconce': sconce, 'lectern': lectern, 'book': book, 'dyerack': dyerack, 'dye': dye, 'vial': vial, 'compact': compact, 'scale': scale, 'needle': needle,
+ 'stadiometer': stadiometer, 'stadhead': stadhead, 'coatstand': coatstand, 'garmentbag': garmentbag, 'shoebox': shoebox, 'cheval': cheval,
+ 'mirror': mirror, 'dresser': dresser, 'dryer': dryer, 'rug': rug, 'scissors': scissors, 'comb': comb, 'brush': brush, 'bottles': bottles, 'sign': sign,
  'headform': headform, 'hatshelf': hatshelf, 'rail': rail, 'pegrail': pegrail, 'shoeshelf': shoeshelf}[name]()

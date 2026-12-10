@@ -1,0 +1,21 @@
+{
+ "id": "salon_needle",
+ "src": "art/lowpix/world/made/salon_needle.glb",
+ "credit": {
+  "title": "The column scale's needle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_needle.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 96,
+ "tex": 128,
+ "size": [
+  0.024,
+  0.152,
+  0.01
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

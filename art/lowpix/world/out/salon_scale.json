@@ -1,0 +1,21 @@
+{
+ "id": "salon_scale",
+ "src": "art/lowpix/world/made/salon_scale.glb",
+ "credit": {
+  "title": "1960s column scale with a round dial (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_scale.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 716,
+ "tex": 256,
+ "size": [
+  0.706,
+  1.446,
+  0.36
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

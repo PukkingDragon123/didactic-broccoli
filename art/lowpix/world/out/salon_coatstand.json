@@ -1,0 +1,21 @@
+{
+ "id": "salon_coatstand",
+ "src": "art/lowpix/world/made/salon_coatstand.glb",
+ "credit": {
+  "title": "Bentwood hat and coat stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_coatstand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 754,
+ "tex": 512,
+ "size": [
+  0.492,
+  1.83,
+  0.441
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

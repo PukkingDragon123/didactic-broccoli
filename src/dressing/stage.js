@@ -241,10 +241,15 @@ export class Stage {
     h.root.position.y = y0;
     const fy = this.floorAt(this.standPivot.position.x, this.standPivot.position.z);
     this.soleY = Number.isFinite(low) ? fy - (low - base) : fy;
+    this.soleOff = this.soleY - fy; // (how far your root sits over the floor: kept as you walk over a platform's edge)
   }
 
   /** The floor's height under a point: the rug round the chair is a little proud of the tiles. */
-  floorAt(x, z) { return Math.abs(x - CHAIR.x) < 0.92 && Math.abs(z - (CHAIR.z + 0.15)) < 0.92 ? STAND.y : 0; }
+  floorAt(x, z) {
+    // (the scale's platform and the height rule's footboard, src/dressing/rooms.js floors)
+    for (const f of this.set?.extra?.floors || []) if (Math.abs(x - f.x) < f.hw && Math.abs(z - f.z) < f.hd) return f.y;
+    return Math.abs(x - CHAIR.x) < 0.92 && Math.abs(z - (CHAIR.z + 0.15)) < 0.92 ? STAND.y : 0;
+  }
 
   /** Stand up out of the chair and step onto the rug (about 0.8 s). */
   standUp() {
@@ -382,6 +387,7 @@ export class Stage {
       const want = Math.atan2(d.x, d.z);
       this.yaw += wrap(want - this.yaw) * Math.min(1, dt * 9);
       this.standPivot.rotation.y = this.yaw;
+      if (this.soleOff != null) this.soleY = this.soleOff + this.floorAt(p.x, p.z);
     }
     this.walkSpeed = v / Math.max(1e-4, dt);
     if (dist - v < (last ? 0.01 : 0.12)) {

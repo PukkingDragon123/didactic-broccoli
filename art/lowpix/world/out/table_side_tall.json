@@ -1,0 +1,57 @@
+{
+ "id": "table_side_tall",
+ "src": "polyhaven:side_table_tall_01",
+ "credit": {
+  "title": "Side Table Tall 01",
+  "author": "James Ray Cock",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/side_table_tall_01",
+  "site": "Poly Haven"
+ },
+ "tris": 1529,
+ "tex": 512,
+ "size": [
+  0.386,
+  0.761,
+  0.386
+ ],
+ "colours": 7732,
+ "palette": {
+  "m0": [
+   "#0b0202",
+   "#210c07",
+   "#361b0e",
+   "#bc7939",
+   "#e8dabd"
+  ],
+  "m1": [
+   "#0e0504",
+   "#2a160c",
+   "#432d17",
+   "#b8934a",
+   "#e5e0c5"
+  ],
+  "m2": [
+   "#070101",
+   "#150402",
+   "#220d05",
+   "#c16923",
+   "#eed7b2"
+  ],
+  "m3": [
+   "#0c0101",
+   "#220904",
+   "#371709",
+   "#ca7528",
+   "#eedab7"
+  ],
+  "m4": [
+   "#0a0101",
+   "#1c0603",
+   "#2d1206",
+   "#c97121",
+   "#f0dab3"
+  ]
+ },
+ "warnings": []
+}

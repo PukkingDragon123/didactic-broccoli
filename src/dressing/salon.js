@@ -77,30 +77,48 @@ export async function buildSalon(game, { cheap = false } = {}) {
     p.receiveShadow = true; group.add(p); return p;
   };
   const R = ROOM, D = R.z1 - R.z0, cz = (R.z0 + R.z1) / 2, HW = HALL.x1 - HALL.x0, hx = (HALL.x0 + HALL.x1) / 2;
-  // floor: the checked tiles at 0.5 m (the HD sheet is 2 m with 1 m tiles: half size), the whole hall
-  plane(HW, D, surf('mallTile1', 0, 0, { rep: [HW, D], rough: 0.5 }), [hx, 0, cz], [-Math.PI / 2, 0, 0]);
-  // ceiling
-  plane(HW, D, surf('mallCeil', 0, 0, { rep: [HW / 2, D / 2], color: 0xfff6ee }), [hx, R.h, cz], [Math.PI / 2, 0, 0]);
+  // floor: the salon's own worn checker (src/gfx/hdtex.js 'salonFloor': 50 cm tiles over a 4 m sheet), the whole hall
+  plane(HW, D, surf('salonFloor', 0, 0, { rep: [HW / 4, D / 4], rough: 0.45 }), [hx, 0, cz], [-Math.PI / 2, 0, 0]);
+  // ceiling: lime plaster, a little warm
+  plane(HW, D, surf('shikkui', 0, 0, { rep: [HW / 2, D / 2], color: 0xfff2e6 }), [hx, R.h, cz], [Math.PI / 2, 0, 0]);
   // walls: the dado (dark boards) below, wallpaper above, a rosewood rail, skirting and cornice; each bay in its tint
   const mats = {};
   const tinted = (bay) => mats[bay] || (mats[bay] = {
-    paper: surf('wallpaper', 0, 0, { color: TINT[bay][0], rep: [1, 1] }), dado: surf('koshiita', 0, 0, { color: TINT[bay][1], rep: [1, 1] }),
+    paper: surf('salonPaper', 0, 0, { color: TINT[bay][0], rep: [1, 1] }), dado: surf('koshiita', 0, 0, { color: TINT[bay][1], rep: [1, 1] }),
   });
   const trimM = surf('woodDark', 0, 0, { rep: [1, 1], rough: 0.55 });
+  const crownM = surf('shikkui', 0, 0, { rep: [1, 1], color: 0xf6e8d8, rough: 0.7 });
+  // the crown moulding's profile (out from the wall x, down from the ceiling y, metres), extruded along a wall
+  const CROWN = [[0, 0], [0.135, 0], [0.135, -0.012], [0.122, -0.016], [0.118, -0.028], [0.1, -0.034], [0.082, -0.05], [0.066, -0.074], [0.055, -0.1],
+    [0.048, -0.112], [0.04, -0.116], [0.036, -0.124], [0.04, -0.132], [0.026, -0.138], [0.022, -0.15], [0.012, -0.152], [0.012, -0.164], [0, -0.164]];
+  const crown = (len) => {
+    const sh = new THREE.Shape(CROWN.map(([x, y]) => new THREE.Vector2(x, y)));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false, steps: 1 });
+    geo.rotateY(-Math.PI / 2); geo.translate(len / 2, 0, 0); // (the extrusion along the wall, the profile out of it)
+    const uv = geo.attributes.uv, pos = geo.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) * 0.5 + pos.getZ(i) * 0.5, pos.getY(i) * 0.5 + pos.getZ(i) * 0.5);
+    geo.computeVertexNormals();
+    return geo;
+  };
   const unitUV = (geo, w, h, su, sv) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * su, uv.getY(i) * h * sv); };
   const wall = (len, pos, ry, bay, { trim = true } = {}) => {
     const g = new THREE.Group(); g.position.set(...pos); g.rotation.y = ry; group.add(g);
     const T = tinted(bay);
-    const ug = new THREE.PlaneGeometry(len, R.h - R.dado); unitUV(ug, len, R.h - R.dado, 0.5, 0.5);
+    const ug = new THREE.PlaneGeometry(len, R.h - R.dado); unitUV(ug, len, R.h - R.dado, 1 / 2.12, 0.5); // (the striped paper's 2.12 m sheet)
     const lg = new THREE.PlaneGeometry(len, R.dado); unitUV(lg, len, R.dado, 0.5, 1);
     const up = new THREE.Mesh(ug, T.paper); up.position.y = R.dado + (R.h - R.dado) / 2; up.receiveShadow = true;
     const lo = new THREE.Mesh(lg, T.dado); lo.position.y = R.dado / 2; lo.receiveShadow = true;
     own.geo.add(ug); own.geo.add(lg);
     g.add(up, lo);
-    // the rail on the dado's top, the skirting, the cornice (wood strips, a little proud of the wall)
-    if (trim) for (const [y, hh, dd] of [[R.dado, 0.05, 0.03], [0.05, 0.1, 0.018], [R.h - 0.05, 0.1, 0.03]]) {
-      const bg = new THREE.BoxGeometry(len, hh, dd); unitUV(bg, len, hh, 0.5, 0.5); own.geo.add(bg);
-      const b = new THREE.Mesh(bg, trimM); b.position.set(0, y, dd / 2); b.receiveShadow = true; g.add(b);
+    // the rail on the dado's top, the skirting (wood strips, a little proud of the wall), and the crown moulding: a
+    // profiled cornice (a fillet, a cove, a bead, a stepped crown) run along the wall's top
+    if (trim) {
+      for (const [y, hh, dd] of [[R.dado, 0.05, 0.03], [0.05, 0.1, 0.018]]) {
+        const bg = new THREE.BoxGeometry(len, hh, dd); unitUV(bg, len, hh, 0.5, 0.5); own.geo.add(bg);
+        const b = new THREE.Mesh(bg, trimM); b.position.set(0, y, dd / 2); b.receiveShadow = true; g.add(b);
+      }
+      const cg = crown(len); own.geo.add(cg);
+      const c = new THREE.Mesh(cg, crownM); c.position.y = R.h; c.receiveShadow = true; g.add(c);
     }
     return g;
   };
@@ -196,6 +214,11 @@ export async function buildSalon(game, { cheap = false } = {}) {
   put('hanger_wood', X1 - 0.01, 1.62, -1.55, { ry: -Math.PI / 2 });
   // the pendants over the chair and the aisle
   for (const [x, z] of [[0, -0.75], [-1.7, 0.9], [1.7, 0.9]]) put('lamp_pendant', x, R.h - 0.5, z);
+  // a plaster ceiling rose over each bay's middle (turned beads and a leaf ring, the pendant's cord drops from it)
+  const roseG = new THREE.LatheGeometry([[0.0, 0.0], [0.3, 0.0], [0.3, -0.008], [0.285, -0.014], [0.27, -0.012], [0.24, -0.02], [0.215, -0.018], [0.2, -0.03],
+    [0.16, -0.036], [0.15, -0.03], [0.12, -0.034], [0.09, -0.046], [0.06, -0.05], [0.045, -0.062], [0.03, -0.066], [0.0, -0.068]].map(([r, y]) => new THREE.Vector2(r, y)), 32);
+  roseG.rotateY(Math.PI / 32); own.geo.add(roseG);
+  for (const [x, z] of [[BAY_X.hair, -1.0], [0, -0.75], [BAY_X.hats - 0.3, -0.9], [BAY_X.clothes, -1.0], [BAY_X.build, -1.0]]) { const rr = new THREE.Mesh(roseG, crownM); rr.position.set(x, R.h - 0.001, z); rr.receiveShadow = true; group.add(rr); }
   // the other bays' furniture (src/dressing/rooms.js)
   const extra = furnishBays({ put, bays, room: R, hall: HALL, bayX: BAY_X });
 

@@ -278,3 +278,25 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .sl-plate.idle { display: none; }
 .sl-d-sw { grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 14 + 12px), 1fr)); gap: calc(var(--u) * 2); }
 .sl-d-sw .sl-chip-n { display: none; }
+
+/* ------------------------------------------------------------------ legible from the couch (the owner's review): every
+   label, hint and name at least Alagard at 2x on a 1080p screen; the sizes follow the game's UI scale (src/ui/scale.js,
+   read by DressingRoom.layout into --t1..--t4 here) */
+.sl-hint, .sl-views button, .sl-zoom button, .sl-back span, .sl-btn, .sl-d-desc, .sl-sign span, .sl-say-who, .sl-ph b, .sl-ph span,
+.sl-name, .sl-tag, .sl-chip-n, .sl-sec h3, .sl-arrow span, .sl-how small, .sl-tab small, .sl-total b small { font-size: var(--t1); line-height: 1; }
+.sl-views button, .sl-zoom button { min-height: calc(var(--u) * 6 + var(--t1)); }
+.sl-back { min-height: calc(var(--u) * 6 + var(--t1)); }
+.sl-btn { min-height: calc(var(--u) * 8 + var(--t1)); }
+.sl-pt, .sl-pager { font-family: 'Alagard', 'DotGothic16'; font-size: var(--t1); line-height: 1; }
+.sl-pager button { min-width: calc(var(--u) * 8 + var(--t1) * 0.6); min-height: calc(var(--u) * 8 + var(--t1) * 0.6); }
+.sl-l3 b { font-size: var(--t2); }
+.sl-view { max-width: calc(100vw - var(--gap) * 2); }
+/* the stylist's name card: wiped in where it stands (never slid in from off the screen), and her line keeps clear of it
+   (DressingRoom.placeSay) */
+.sl-caption { transform: none; clip-path: inset(0 100% 0 0); transition: opacity .2s steps(3), clip-path .32s steps(6); max-width: calc(100vw - var(--gap) * 4); }
+.sl-caption.on { clip-path: inset(-20px -20px -20px -20px); }
+.sl-caption b { white-space: nowrap; }
+/* (phase 2: the bigger text keeps its lines apart; Haiko's line sits over the pagers and names) */
+.sl-how, .sl-how .sl-lab, .sl-btn { line-height: 1.1; }
+.sl-say { z-index: 4; }
+.sl-say-who { font-size: var(--t1); line-height: 1; }

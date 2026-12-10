@@ -1,0 +1,21 @@
+{
+ "id": "salon_dyerack",
+ "src": "art/lowpix/world/made/salon_dyerack.glb",
+ "credit": {
+  "title": "Rosewood wall rack with brass gallery rails, for hair dye (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_dyerack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 508,
+ "tex": 512,
+ "size": [
+  0.96,
+  0.56,
+  0.13
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

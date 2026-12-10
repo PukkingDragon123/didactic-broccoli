@@ -1,0 +1,21 @@
+{
+ "id": "salon_sconce",
+ "src": "art/lowpix/world/made/salon_sconce.glb",
+ "credit": {
+  "title": "Brass wall sconce with a pleated linen shade (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_sconce.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 570,
+ "tex": 256,
+ "size": [
+  0.2,
+  0.326,
+  0.255
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

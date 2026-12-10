@@ -5,7 +5,7 @@
 // Used by the menu (third person) and the first-person body, so both always match.
 import { Human } from './Human.js';
 import { makeSpec } from './presets.js';
-import { bodyHeight } from './bodyTypes.js';
+import { bodyHeight, resolveBody, SHAPE_KEYS } from './bodyTypes.js';
 import { hex, mixc } from './paintlib.js';
 import { applyCosmeticSpec, dressHuman, COSMETICS, COSMETIC_BY_ID, SLOTS } from './cosmetics.js';
 import '../cosmetics/catalog.js'; // the bigger wardrobe: more hats, glasses, outfits, bags, shoes, photo-print tees
@@ -71,6 +71,8 @@ export const LOOK = {
     { id: 'green', col: 0x3c6e46 }, { id: 'blue', col: 0x3c5a96 }, { id: 'violet', col: 0x6a4a8a },
   ],
 };
+/** How far the height rule reaches either way (a fraction of the build's height). */
+export const HT_RANGE = 0.08;
 const col = (list, id) => (list.find((o) => o.id === id) || list[0]).col;
 const opt = (list, id) => list.find((o) => o.id === id) || list[0];
 
@@ -79,6 +81,7 @@ export const AVATAR_DEFAULT = {
   v: 1, seed: 7,
   body: 'm', shape: 'average', skin: 'light', hair: 'messy', hairCol: 'black', top: 'tee', topCol: 'tomato', bottom: 'jeans',
   botCol: 'auto', eyes: 'classic', brows: 'soft', cheeks: 'none', eyeCol: 'brown',
+  wt: 0, ht: 0, // (the salon's scale and height rule: -1..1, lighter..heavier and shorter..taller than the build)
   hat: null, outfit: null, face: null, bag: null, shoes: null,
   owned: [],
 };
@@ -88,6 +91,7 @@ export function normalizeAvatar(a) {
   const r = { ...AVATAR_DEFAULT, ...(a || {}) };
   r.owned = Array.isArray(r.owned) ? r.owned.filter((id) => COSMETIC_BY_ID[id]) : [];
   for (const { id: s } of SLOTS) if (r[s] && COSMETIC_BY_ID[r[s]]?.slot !== s) r[s] = null;
+  for (const k of ['wt', 'ht']) r[k] = Math.max(-1, Math.min(1, Number.isFinite(+r[k]) ? +r[k] : 0));
   return r;
 }
 
@@ -104,7 +108,13 @@ export function avatarSpec(a) {
     acc: [],
     body: opt(LOOK.shape, a.shape).id, bodyMod: null,
   });
-  spec.H *= bodyHeight(spec, 0.5);
+  // the scale: the build blended toward slim (lighter) or heavy (heavier); the height rule: a little shorter or taller
+  // (the same rig: only the shape parameters and the height, as every body type does)
+  if (a.wt) {
+    const B0 = resolveBody(spec), Bt = resolveBody({ ...spec, body: a.wt < 0 ? 'slim' : 'heavy' }), k = Math.abs(a.wt) * 0.8;
+    spec.bodyMod = Object.fromEntries(SHAPE_KEYS.map((key) => [key, B0[key] + (Bt[key] - B0[key]) * k]));
+  }
+  spec.H *= bodyHeight(spec, 0.5) * (1 + a.ht * HT_RANGE);
   spec.skin = hex(col(LOOK.skin, a.skin));
   const hc = hex(col(LOOK.hairCol, a.hairCol));
   spec.hair = { style: a.hair, col: hc, part: 1, volume: 1 };

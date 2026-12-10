@@ -823,9 +823,10 @@
   {
    "id": "mirror",
    "src": "polyhaven:ornate_mirror_01",
-   "ppm": 180,
+   "ppm": 280,
    "style": "realistic",
    "atlas": 1024,
+   "cap": 1024,
    "tris": 6000
   },
   {
@@ -861,9 +862,10 @@
   {
    "id": "screen_folding",
    "src": "polyhaven:chinese_screen_panels",
-   "ppm": 110,
+   "ppm": 260,
    "style": "realistic",
-   "atlas": 1024,
+   "atlas": 2048,
+   "cap": 2048,
    "tris": 6000
   },
   {
@@ -6795,6 +6797,171 @@
    "tris": 900,
    "cap": 256,
    "name": "Gumboot out of the river (our own model, hand-painted)"
+  },
+  {
+   "id": "table_side_tall",
+   "src": "polyhaven:side_table_tall_01",
+   "ppm": 300,
+   "tris": 1600,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "drawer_vintage",
+   "src": "polyhaven:vintage_wooden_drawer_01",
+   "ppm": 300,
+   "tris": 2500,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "frame_fancy2",
+   "src": "polyhaven:fancy_picture_frame_02",
+   "ppm": 400,
+   "tris": 800,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "stool_bar_round",
+   "src": "polyhaven:bar_chair_round_01",
+   "ppm": 300,
+   "tris": 2000,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "stool_wood2",
+   "src": "polyhaven:wooden_stool_02",
+   "ppm": 300,
+   "tris": 1500,
+   "style": "realistic",
+   "atlas": 1024,
+   "cap": 512
+  },
+  {
+   "id": "salon_lectern",
+   "src": "art/lowpix/world/made/salon_lectern.glb",
+   "h": 1.0799,
+   "name": "Rosewood lectern (book stand) for the salon look books (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_book",
+   "src": "art/lowpix/world/made/salon_book.glb",
+   "h": 0.0314,
+   "name": "Open look book in plum book cloth (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_dyerack",
+   "src": "art/lowpix/world/made/salon_dyerack.glb",
+   "h": 0.56,
+   "name": "Rosewood wall rack with brass gallery rails, for hair dye (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_dye",
+   "src": "art/lowpix/world/made/salon_dye.glb",
+   "h": 0.141,
+   "name": "Hair-dye apothecary bottle (tinted in the game) (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_vial",
+   "src": "art/lowpix/world/made/salon_vial.glb",
+   "h": 0.09,
+   "name": "Eye-colour dropper vial (tinted in the game) (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_compact",
+   "src": "art/lowpix/world/made/salon_compact.glb",
+   "h": 0.0904,
+   "name": "Open powder compact with a mirror (powder tinted in the game) (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_scale",
+   "src": "art/lowpix/world/made/salon_scale.glb",
+   "h": 1.446,
+   "name": "1960s column scale with a round dial (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_needle",
+   "src": "art/lowpix/world/made/salon_needle.glb",
+   "h": 0.152,
+   "name": "The column scale's needle (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_stadiometer",
+   "src": "art/lowpix/world/made/salon_stadiometer.glb",
+   "h": 2.13,
+   "name": "Wall height rule with an enamel scale (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_stadhead",
+   "src": "art/lowpix/world/made/salon_stadhead.glb",
+   "h": 0.06,
+   "name": "The height rule's sliding headpiece (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_coatstand",
+   "src": "art/lowpix/world/made/salon_coatstand.glb",
+   "h": 1.8302,
+   "name": "Bentwood hat and coat stand (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_garmentbag",
+   "src": "art/lowpix/world/made/salon_garmentbag.glb",
+   "h": 1.0476,
+   "name": "Garment bag on a hanger (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_shoebox",
+   "src": "art/lowpix/world/made/salon_shoebox.glb",
+   "h": 0.122,
+   "name": "Shoe box with its lid (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_cheval",
+   "src": "art/lowpix/world/made/salon_cheval.glb",
+   "h": 1.7178,
+   "name": "Cheval glass (full-length mirror) (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_sconce",
+   "src": "art/lowpix/world/made/salon_sconce.glb",
+   "h": 0.326,
+   "name": "Brass wall sconce with a pleated linen shade (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
   }
  ]
 }

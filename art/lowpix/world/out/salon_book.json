@@ -1,0 +1,21 @@
+{
+ "id": "salon_book",
+ "src": "art/lowpix/world/made/salon_book.glb",
+ "credit": {
+  "title": "Open look book in plum book cloth (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_book.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 172,
+ "tex": 256,
+ "size": [
+  0.54,
+  0.031,
+  0.36
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

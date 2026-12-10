@@ -1,0 +1,21 @@
+{
+ "id": "salon_cheval",
+ "src": "art/lowpix/world/made/salon_cheval.glb",
+ "credit": {
+  "title": "Cheval glass (full-length mirror) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_cheval.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 770,
+ "tex": 512,
+ "size": [
+  0.78,
+  1.718,
+  0.48
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

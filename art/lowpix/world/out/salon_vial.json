@@ -1,0 +1,21 @@
+{
+ "id": "salon_vial",
+ "src": "art/lowpix/world/made/salon_vial.glb",
+ "credit": {
+  "title": "Eye-colour dropper vial (tinted in the game) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_vial.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 338,
+ "tex": 128,
+ "size": [
+  0.032,
+  0.09,
+  0.031
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

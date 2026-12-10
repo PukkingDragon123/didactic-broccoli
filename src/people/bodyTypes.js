@@ -84,6 +84,8 @@ const YOUNG = { stooped: 'average' }; // (adults: a stoop is an old person's)
 const MULT = ['sh', 'chest', 'chestD', 'waist', 'waistD', 'hips', 'hipsD', 'arm', 'fore', 'wrist', 'delt', 'leg', 'calf', 'ankle', 'neck', 'trap', 'pec', 'bust', 'bellyK', 'ht', 'foot', 'pace'];
 const ADD = ['pecUp', 'bustUp', 'shelf', 'belly', 'bellyW', 'bellyLow', 'bellyChest', 'shRound', 'jowl', 'hump', 'stoop', 'bicep'];
 // (bellyT: where the belly's fullest line sits between belt and waist, 0.45 unless a type says lower: it hangs)
+/** The shape parameters a build can be blended on (the salon's weighing scale: src/people/avatar.js wt). */
+export const SHAPE_KEYS = [...MULT.filter((k) => k !== 'ht' && k !== 'pace'), ...ADD, 'bellyHi', 'bellyT'];
 
 /** The body type id this person really gets (sex / age fallbacks). */
 export function bodyIdOf(spec) {

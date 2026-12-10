@@ -1,0 +1,57 @@
+{
+ "id": "frame_fancy2",
+ "src": "polyhaven:fancy_picture_frame_02",
+ "credit": {
+  "title": "Fancy Picture Frame 02",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/fancy_picture_frame_02",
+  "site": "Poly Haven"
+ },
+ "tris": 800,
+ "tex": 512,
+ "size": [
+  0.655,
+  0.771,
+  0.088
+ ],
+ "colours": 47341,
+ "palette": {
+  "m0": [
+   "#21100b",
+   "#5f3c25",
+   "#997344",
+   "#c5b58b",
+   "#eae8da"
+  ],
+  "m1": [
+   "#271914",
+   "#6f543f",
+   "#aa9679",
+   "#c9c3b2",
+   "#ecebe6"
+  ],
+  "m2": [
+   "#190d0a",
+   "#482f22",
+   "#73593d",
+   "#b5a481",
+   "#e5e2d7"
+  ],
+  "m3": [
+   "#22130f",
+   "#634331",
+   "#9f7d57",
+   "#c3b79d",
+   "#eae8e0"
+  ],
+  "m4": [
+   "#181211",
+   "#453c35",
+   "#6e675e",
+   "#a6a4a1",
+   "#e0e0e0"
+  ]
+ },
+ "warnings": []
+}

@@ -37,6 +37,7 @@ import { ROOMS, ROOM_BY_ID, ROOM_OF_TAB, spotAt, viewBox } from './rooms.js';
 import { BAY_X } from './hall.js';
 import { STAND } from './salon.js';
 import { Displays, isWorn } from './displays.js';
+import { Gauges } from './gauges.js';
 import { Puffs } from './puffs.js';
 import { icon } from './pixui.js';
 import { claimItch, DUCK_ID } from '../cosmetics/itch.js';
@@ -48,12 +49,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 const yen = (n) => '¥' + Math.max(0, Math.floor(n)).toLocaleString('en-US');
 const hexCss = (c) => '#' + (c ?? 0).toString(16).padStart(6, '0');
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const LOOK_KEYS = ['body', 'shape', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol', ...SLOTS.map((s) => s.id)];
+const LOOK_KEYS = ['body', 'shape', 'wt', 'ht', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol', ...SLOTS.map((s) => s.id)];
 const lookOf = (a) => Object.fromEntries(LOOK_KEYS.map((k) => [k, a[k] ?? null]));
 const sameLook = (a, b) => LOOK_KEYS.every((k) => (a[k] ?? null) === (b[k] ?? null));
 const SHORT_HOW = { ach: 'Trophy', quest: 'Quest', capsule: 'Capsule', web: 'Mail order', thrift: 'Thrift', itch: 'Free' };
 const RAR_FRAME = { common: 'common', uncommon: 'uncommon', rare: 'rare', ultra: 'ultra', secret: 'secret' };
-const VIEW_NAME = { room: 'Whole room', hats: 'Hat wall', glasses: 'Glasses', tops: 'Tops', bottoms: 'Bottoms', shoes: 'Shoes & bags' };
+const VIEW_NAME = { room: 'Whole room', hats: 'Hat wall', glasses: 'Glasses', tops: 'Tops', bottoms: 'Bottoms', shoes: 'Shoes & bags', book: 'Look book', dye: 'Dye shelf', face: 'Face book', tones: 'Colours', weight: 'Scale', height: 'Height rule' };
 const PART_NAME = { head: 'Your hair', hat: 'Your hat', face: 'Your face', glasses: 'Your glasses', top: 'Your top', bottom: 'Your legs', shoes: 'Your shoes', bag: 'Your bag' };
 const FLY = 0.42; // (a piece's flight from its spot to you)
 const TAB_KEY = { hair: 'hair', hairCol: 'hairCol', face: 'eyes', skin: 'skin', body: 'body', hats: 'hat', glasses: 'face', tops: 'top', bottoms: 'bottom', shoes: 'shoes', bags: 'bag' };
@@ -157,11 +158,12 @@ export class DressingRoom {
       // the way in: you in the chair facing the mirror, then she turns you round to face the room
       st.turnChair(Math.PI, true);
       st.setLook(this.shown);
-      this.lastLook = lookOf(this.shown);
+      this.lastLook = lookOf(this.shown); this.builtLook = this.shown;
       if (from === 'mirror') st.shot('mirror', { cut: true }); else st.shot('wide', { cut: true });
       st.stylist.goTo('greet', true);
       this.puffs = new Puffs(st.scene); st.fx = this.puffs;
       this.displays = new Displays(this);
+      this.gauges = new Gauges(this);
       this.render();
       this.ready = true;
       this.openT = 0;
@@ -211,6 +213,7 @@ export class DressingRoom {
     st.stylist.idle();
     const go = this.S.room;
     if (go && go !== 'chair' && ROOM_BY_ID[go]) this.later(0.35, () => this.goRoom(go));
+    else if (this.is3D) { this.displays?.setRoom('chair'); this.setView('room'); this.render(); }
   }
 
   close() {
@@ -255,6 +258,7 @@ export class DressingRoom {
     this.art?.dispose(); this.art = null;
     this.previews?.dispose(); this.previews = null;
     this.displays?.dispose(); this.displays = null;
+    this.gauges?.dispose(); this.gauges = null; this.focus3d = null; this.gdrag = null;
     this.puffs?.dispose(); this.puffs = null;
     this.stage?.dispose(); this.stage = null;
     this.root?.remove(); this.root = null;
@@ -330,10 +334,14 @@ export class DressingRoom {
     const px = Math.max(2, Math.min(4, Math.round(H / 400)));
     r.setProperty('--px', String(px));
     r.setProperty('--pxc', String(Math.max(2, px - 1)));
-    r.setProperty('--t1', '16px');
-    r.setProperty('--t2', H >= 860 ? '32px' : '16px');
-    r.setProperty('--t3', H >= 860 ? '48px' : '32px');
-    r.setProperty('--t4', H >= 1300 ? '64px' : H >= 860 ? '48px' : '32px');
+    // the type: the game's UI scale (src/ui/scale.js sets --t1..--t4 on the page), a step up for the salon, and never
+    // under Alagard at 2x for a label or a hint (it reads from the couch at 1080p)
+    const css = getComputedStyle(document.documentElement), T = (n, d) => parseFloat(css.getPropertyValue(n)) || d;
+    const g2 = T('--t2', 32), g3 = T('--t3', 48), g4 = T('--t4', 64);
+    r.setProperty('--t1', `${Math.max(32, g2)}px`);
+    r.setProperty('--t2', `${Math.max(32, g3)}px`);
+    r.setProperty('--t3', `${Math.max(48, g4)}px`);
+    r.setProperty('--t4', `${Math.max(48, g4)}px`);
     // the panel: about six tenths of the height wide, never more than half the screen
     const pw = Math.round(Math.min(W * 0.5, Math.max(400, H * 0.62)));
     r.setProperty('--pw', `${pw}px`);
@@ -386,7 +394,7 @@ export class DressingRoom {
     });
     this.fitPad();
     const hint = this.root.querySelector('.sl-hint');
-    hint.textContent = this.is3D ? 'Click a piece to try it on · Click yourself to change that part · Q E rooms' : 'Drag to turn · Scroll to zoom · Click yourself to change that part · Q E rooms';
+    hint.textContent = this.is3D ? (this.R.id === 'build' ? 'Drag the needle or the headpiece · Click a page · Q E rooms' : 'Click a piece · Click yourself · Tab picks · Q E rooms') : 'Drag to turn · Scroll to zoom · Click yourself to change that part · Q E rooms';
   }
 
   /** The 3D rooms' look-at buttons (the whole room, each display) and the displays' page turners. */
@@ -538,15 +546,22 @@ export class DressingRoom {
     g.save?.();
     g.events.emit('avatar', A);
     this.displays?.sync(this.shown);
-    if (['topCol', 'botCol', 'body', 'shape'].some((k) => k in change)) this.later(0.05, () => this.displays?.restock());
+    this.later(0.05, () => this.displays?.restock()); // (what changed: the pages that show you, the clothes cut to your build)
     if (item?.c && hasPrint(item.value) && !printOf(item.value)) loadPrint(item.value).then(() => { g.events.emit('avatar', g.state.avatar); this.lastLook = null; this.refreshModel(); });
     const tab = TAB_BY_ID[TAB_OF[item?.key] || this.tab] || TAB_BY_ID[this.tab];
     const big = bought || rarity === 'rare' || rarity === 'ultra' || rarity === 'secret';
     // her move first (snip, brush, set it straight, the reveal), then the change lands mid-move with the beat
     const st = this.stage, s = st?.stylist;
-    let move = this.is3D ? 'present' : tab.move || 'present';
+    const flies = this.is3D && this.displays?.flies(item);
+    let move = flies ? 'present' : tab.move || 'present';
     let lead = this.introDone && s ? ({ snip: 0.95, brush: 0.85, place: 0.7, present: 0.4 }[move] ?? 0.6) : 0;
-    if (this.is3D) lead = FLY; // (the piece is on its way over)
+    if (flies) lead = FLY; // (the piece is on its way over)
+    else if (this.is3D && item) {
+      // (a page or a bottle: used where it is; a puff off the page, the bottle lifts and tips)
+      const w = this.displays?.where(item);
+      if (w?.disp.kind === 'bottle') this.displays.poke(item);
+      else if (w) this.puffs?.burst(this.displays.spotPoint(w.spot), { n: 6, r: 0.07, size: 0.12 });
+    }
     // a rare piece or a purchase in the chair: she gives the chair a spin first, and it lands as you come round
     if (big && st?.mode === 'sit' && this.introDone && s) { move = 'push'; st.spinChair(1, 0.95); lead = 0.95; this.sfx('drSpin', 0.6); }
     if (s && this.introDone) { s.move(move); this.sfx(move === 'snip' ? 'drSnip' : move === 'brush' ? 'drBrush' : 'drHover', 0.7); }
@@ -689,6 +704,7 @@ export class DressingRoom {
       const id = SLOTS.map((s) => look[s.id]).find((x) => x && hasPrint(x) && !printOf(x));
       if (id) loadPrint(id).then(() => { if (this.isOpen) { this.lastLook = null; this.refreshModel(); } });
       st.setLook(look, { pop: kind === 'equip' ? (rarity === 'ultra' || rarity === 'secret' ? 'big' : true) : false });
+      this.builtLook = look;
     }
     if (kind === 'equip') { if (!changed) st.squash(0.55); st.hop(1); }
     else if (kind === 'hover' && changed) { if (audio.canPlay?.('dr-hover', 0.12) ?? true) this.sfx('drHover', 0.45); }
@@ -782,8 +798,13 @@ export class DressingRoom {
     if (!V) return;
     const st = this.stage;
     this.viewId = vid;
+    this.leaveCloseUp();
     st.setView(viewBox(R.id, V), V.dir || null, instant);
-    st.walkTo(spotAt(R.id, V.you || R.you), { her: spotAt(R.id, V.her || R.her), instant });
+    if (R.sit) {
+      // (the chair: into it if you're not in it already; Haiko at her place beside it)
+      if (st.mode !== 'sit' && !(st.mode === 'moving' && st.transition?.to === 'sit') && !st.route.some((x) => x.kind === 'sit')) st.walkTo({ x: BAY_X.chair + STAND.x, z: STAND.z, ry: 0 }, { sit: true, instant });
+      st.stylist.goTo('work', instant, { follow: true });
+    } else st.walkTo(spotAt(R.id, V.you || R.you), { her: spotAt(R.id, V.her || R.her), instant });
     for (const t of R.tabs) if ((R.tabView?.[t] || 'room') === vid && vid !== 'room') { this.tab = t; break; }
     this.hover3d(null);
     this.renderViews();
@@ -833,18 +854,26 @@ export class DressingRoom {
     else if (key === 'outfit') { at = [V(P.chest), V(P.hips).lerp(P.feet, 0.45)]; r = 0.22; n = 10; }
     else if (key === 'bottom' || key === 'botCol') { at = [V(P.hips).lerp(P.feet, 0.25), V(P.hips).lerp(P.feet, 0.7)]; r = 0.17; n = 8; }
     else if (key === 'shoes') { at = [V(P.feet).setY(P.feet.y + 0.06)]; r = 0.16; n = 9; }
-    else if (key === 'body' || key === 'shape') { at = [V(P.chest), V(P.hips).lerp(P.feet, 0.5)]; r = 0.3; n = 12; }
+    else if (key === 'body' || key === 'shape' || key === 'wt' || key === 'ht') { at = [V(P.chest), V(P.hips).lerp(P.feet, 0.5)]; r = 0.3; n = 12; }
     for (const a of at) this.puffs.burst(a, { n: Math.round(n * k), r: r * H, size: 0.2 * H * (0.8 + 0.2 * k), rarity });
   }
 
   /** Point at a piece: its name and price float over it (nothing on it glows; it sways on its hook). */
   hover3d(hit) {
-    const D = this.displays, spot = hit?.spot || null;
-    if (D) D.hover = spot;
-    if (this.l3Spot === spot) return;
+    const D = this.displays, spot = hit?.spot || (hit?.gauge ? hit : null);
+    if (D) D.hover = hit?.spot || null;
+    if (this.l3Spot === spot && !hit?.gauge) return;
     this.l3Spot = spot;
     const el = this.l3El;
     if (!el) return;
+    if (hit?.gauge) {
+      // (an instrument: its name, its reading, how it's worked)
+      const L = this.gauges.label(hit.gauge, this.shown);
+      const html = `<b>${esc(L.name)}</b><span class="sl-l3-row"><span class="sl-pt worn">${esc(L.tag)}</span><span class="sl-pt own">${esc(L.hint)}</span></span>`;
+      if (el.innerHTML !== html) el.innerHTML = html;
+      el.classList.add('on');
+      return;
+    }
     if (!spot?.item) { el.classList.remove('on'); return; }
     const it = spot.item, own = this.owned, st = status(this.game, it, own), c = it.c, look = this.saved;
     const worn = isWorn(it, look), trying = !worn && isWorn(it, this.shown);
@@ -853,7 +882,7 @@ export class DressingRoom {
     else if (trying) tag = '<span class="sl-pt try">Trying on</span>';
     else if (it.kind === 'cos' && st === 'shop') tag = `<span class="sl-pt price">${esc(yen(c.price))}</span>`;
     else if (st === 'locked') { const h = howTo(this.game, c); tag = `<span class="sl-pt lock">${esc(h.kind === 'level' ? `Shop level ${h.prog?.max}` : SHORT_HOW[h.kind] || h.label)}</span>`; }
-    else tag = `<span class="sl-pt own">${it.kind === 'cos' ? 'Yours' : 'Everyday'}</span>`;
+    else tag = `<span class="sl-pt own">${it.kind === 'cos' ? 'Yours' : it.key === 'top' || it.key === 'bottom' ? 'Everyday' : 'Free'}</span>`;
     const R = c ? RARITIES[c.rarity] : null;
     el.innerHTML = `<b>${esc(it.name)}</b><span class="sl-l3-row">${R && c.rarity !== 'common' ? `<i class="sl-pt rar" style="--rc:${R.color}">${esc(R.name)}</i>` : ''}${tag}</span>`;
     el.classList.add('on');
@@ -867,7 +896,8 @@ export class DressingRoom {
     if (!st || !D || !this.root) return;
     const el = this.l3El;
     if (el?.classList.contains('on') && this.l3Spot) {
-      const p = st.toScreen(D.spotTop(this.l3Spot, this._lt || (this._lt = new THREE.Vector3())));
+      const v = this._lt || (this._lt = new THREE.Vector3());
+      const p = st.toScreen(this.l3Spot.gauge ? this.gauges.top(this.l3Spot.gauge, v) : D.spotTop(this.l3Spot, v));
       const w = el.offsetWidth, h = el.offsetHeight;
       const x = Math.round(Math.max(8, Math.min(innerWidth - w - 8, p.x - w / 2))), y = Math.round(Math.max(8, Math.min(innerHeight - h - 8, p.y - h - 10)));
       el.style.transform = `translate(${x}px, ${y}px)`;
@@ -876,9 +906,11 @@ export class DressingRoom {
       const d = D.defs[pg.dataset.disp];
       if (!d) continue;
       const p = st.toScreen(d.pager), w = pg.offsetWidth, h = pg.offsetHeight;
-      const off = p.behind || p.x < -w || p.x > innerWidth + w || p.y < 0 || p.y > innerHeight + h;
+      // (kept above the bottom bar: a display cut off by the frame's edge loses its pager rather than cover the bar)
+      const floor = Math.min(innerHeight, this.viewsEl?.getBoundingClientRect().top || innerHeight) - 8;
+      const off = p.behind || p.x < w * 0.25 || p.x > innerWidth - w * 0.25 || p.y < 0 || p.y > floor - h * 0.5;
       pg.classList.toggle('off', off);
-      if (!off) pg.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, p.x - w / 2)))}px, ${Math.round(Math.max(8, Math.min(innerHeight - h - 8, p.y - h / 2)))}px)`;
+      if (!off) pg.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, p.x - w / 2)))}px, ${Math.round(Math.max(8, Math.min(floor - h, p.y - h / 2)))}px)`;
     }
   }
 
@@ -937,6 +969,14 @@ export class DressingRoom {
       for (const b of this.root.querySelectorAll('[data-zoom]')) b.classList.toggle('on', b.dataset.zoom === st.focus);
     }
     this.displays?.update(dt);
+    // the instruments: a setting being worked shows on you live (a rebuild at most every tenth of a second)
+    if (this.liveLook && this.time >= (this.liveT || 0)) {
+      const { key, v } = this.liveLook;
+      if ((this.hover[key] ?? null) !== v) { this.hover = { ...this.hover, [key]: v }; this.refreshModel(); this.liveT = this.time + 0.1; if (this.focus3d?.gauge) this.hover3d({ gauge: this.focus3d.gauge }); }
+    }
+    if (this.nudge && this.time >= this.nudge.t) { const N = this.nudge; this.nudge = null; this.settleGauge(N.g, N.v); }
+    this.gauges?.update(dt, this.shown);
+    if (this.l3Spot?.gauge && Math.floor(this.time * 8) !== this.l3Tick) { this.l3Tick = Math.floor(this.time * 8); this.hover3d({ gauge: this.l3Spot.gauge }); }
     st.frame(dt);
     this.placeHUD();
     this.moment?.update(dt);
@@ -957,6 +997,12 @@ export class DressingRoom {
     if (!p.behind && p.x > 40 && p.x < fw - 40 && p.y > top + h * 0.5 && p.y < H - 60) { x = p.x - w / 2; y = p.y - h - 8; }
     else { x = Math.max(24, fw * 0.5 - w / 2); y = H - h - Math.max(72, H * 0.1); }
     x = Math.round(Math.max(12, Math.min(fw - w - 12, x))); y = Math.round(Math.max(top, Math.min(H - h - 60, y)));
+    // (clear of her name card while it's up: above it, or beside it)
+    const cap = this.capEl?.classList.contains('on') ? this.capEl.getBoundingClientRect() : null;
+    if (cap && x < cap.right + 12 && x + w > cap.left - 12 && y < cap.bottom + 12 && y + h > cap.top - 12) {
+      if (cap.top - h - 16 >= top) y = Math.round(cap.top - h - 16);
+      else x = Math.round(Math.min(fw - w - 12, cap.right + 24));
+    }
     el.style.transform = `translate(${x}px, ${y}px)`;
   }
 
@@ -1014,12 +1060,18 @@ export class DressingRoom {
       cv.setPointerCapture?.(e.pointerId);
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; drag = null; st.dragging = false; return; }
+      // an instrument's handle: you work it (the needle round the dial, the headpiece up and down), not turn yourself
+      if (this.is3D && this.introDone && ptrs.size === 1) {
+        const g = this.gauges?.pick(e.clientX, e.clientY, this.roomId);
+        if (g?.handle) { drag = null; st.dragging = false; this.startGauge(g.gauge, e.clientX, e.clientY); return; }
+      }
       drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), v: 0, moved: 0 };
       st.dragging = true;
     });
     cv.addEventListener('pointermove', (e) => {
       if (!ptrs.has(e.pointerId)) { if (e.pointerType !== 'touch') this.ptr = { x: e.clientX, y: e.clientY }; return; }
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.gdrag) { this.moveGauge(e.clientX, e.clientY); return; }
       if (pinch && ptrs.size >= 2) {
         const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d > 10) { st.zoomBy(pinch.d / d); pinch.d = d; this.hintDone(); }
@@ -1038,6 +1090,7 @@ export class DressingRoom {
     const up = (e) => {
       ptrs.delete(e.pointerId);
       if (ptrs.size < 2) pinch = null;
+      if (this.gdrag) { this.endGauge(); return; }
       if (!drag) return;
       st.dragging = false;
       if (drag.moved < 8 && this.introDone) { this.tapAt(e.clientX, e.clientY); }
@@ -1047,7 +1100,7 @@ export class DressingRoom {
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', (e) => { e.preventDefault(); if (this.is3D) return; st.zoomBy(Math.exp(e.deltaY * 0.0012)); this.hintDone(); }, { passive: false });
-    cv.addEventListener('pointerleave', () => { this.ptr = null; this.hover3d(null); this.partHint(null); });
+    cv.addEventListener('pointerleave', () => { this.ptr = null; if (!this.focus3d) this.hover3d(null); this.partHint(null); }); // (a keyboard focus keeps its name)
     // keys (captured while open, so the game underneath never sees them)
     this.onKey = (e) => {
       if (!this.isOpen || this.closing) return;
@@ -1056,12 +1109,25 @@ export class DressingRoom {
       if (this.ready && !this.introDone) { this.endIntro(); if (k !== 'Escape') { e.preventDefault(); return; } }
       if (k === 'Escape' || k === 'Backspace') {
         e.preventDefault();
-        if (this.confirm) { this.confirm = false; this.renderDetail(); } else if (this.is3D && this.sel) { this.sel = null; this.renderDetail(); } else if (this.is3D && this.viewId !== 'room') this.setView('room'); else this.close();
+        this.back();
         return;
       }
       if (k === 'q' || k === 'Q' || k === 'PageUp' || k === '[') { e.preventDefault(); this.roomStep(-1); return; }
       if (k === 'e' || k === 'E' || k === 'PageDown' || k === ']') { e.preventDefault(); this.roomStep(1); return; }
-      if (this.is3D && (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'a' || k === 'd')) { e.preventDefault(); this.roomStep(k === 'ArrowLeft' || k === 'a' ? -1 : 1); return; }
+      if (this.is3D) {
+        // the 3D rooms: Tab and the arrows walk a focus over the pieces (its name floats over it), Enter takes it,
+        // + and - work a focused instrument, N and P turn a focused book's page
+        const d3 = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[k];
+        if (k === 'Tab') { e.preventDefault(); this.focusStep(e.shiftKey ? -1 : 1); return; }
+        if (d3) { e.preventDefault(); this.focusStep(d3); return; }
+        if (k === 'Enter' || k === ' ') { e.preventDefault(); this.activateFocus(); return; }
+        if (k === '+' || k === '=' || k === 'z' || k === 'Z') { e.preventDefault(); this.nudgeFocus(1); return; }
+        if (k === '-' || k === 'x' || k === 'X') { e.preventDefault(); this.nudgeFocus(-1); return; }
+        if (k === 'n' || k === 'N' || k === '.') { e.preventDefault(); this.pageFocus(1); return; }
+        if (k === 'p' || k === 'P' || k === ',') { e.preventDefault(); this.pageFocus(-1); return; }
+        if (k === 'b' || k === 'B') { e.preventDefault(); this.buy(); return; }
+        return;
+      }
       if (k === 'Tab' && !this.is3D) { e.preventDefault(); this.tabStep(e.shiftKey ? -1 : 1); return; }
       if (k === 'z' || k === 'Z' || k === '+' || k === '=') { e.preventDefault(); this.zoomStep(1); return; }
       if (k === 'x' || k === 'X' || k === '-') { e.preventDefault(); this.zoomStep(-1); return; }
@@ -1093,7 +1159,12 @@ export class DressingRoom {
 
   /** A tap on the salon: a piece on a display, a part of you (go where it's changed), or nothing. */
   tapAt(x, y) {
-    if (this.is3D) { const hit = this.displays?.pick(x, y); if (hit) { this.choose3D(hit); this.hintDone(); return; } }
+    if (this.is3D) {
+      const hit = this.displays?.pick(x, y);
+      if (hit) { this.focus3d = null; this.choose3D(hit); this.hintDone(); return; }
+      const g = this.gauges?.pick(x, y, this.roomId);
+      if (g) { if (this.viewId !== g.gauge.view) { this.setView(g.gauge.view); this.sfx('uiClick', 0.4); } return; }
+    }
     const p = this.stage.pickPart(x, y);
     if (p) { this.routePart(p); this.hintDone(); this.partHint(null); }
   }
@@ -1101,8 +1172,11 @@ export class DressingRoom {
   /** The pointer is over something: a piece's name, or which part of you that is and where it's changed. */
   hoverAt(x, y) {
     if (this.is3D) {
+      if (this.closeUp && this.focus3d) { this.focus3d = null; this.leaveCloseUp(); }
       const hit = this.displays?.pick(x, y);
       if (hit) { this.hover3d(hit); this.partHint(null); this.stage.canvas.style.cursor = 'pointer'; return; }
+      const g = this.gauges?.pick(x, y, this.roomId);
+      if (g) { this.hover3d({ gauge: g.gauge }); this.partHint(null); this.stage.canvas.style.cursor = g.handle ? 'grab' : 'pointer'; return; }
     }
     this.hover3d(null);
     const p = this.stage.pickPart(x, y);
@@ -1120,6 +1194,149 @@ export class DressingRoom {
     el.innerHTML = `<b>${esc(PART_NAME[part] || 'You')}</b>${R && R.id !== this.roomId ? `<span>${esc(R.name)} <i class="sl-ico arrowR"></i></span>` : ''}`;
     el.classList.add('on');
     el.style.transform = `translate(${Math.round(Math.min(innerWidth - el.offsetWidth - 8, x + 18))}px, ${Math.round(Math.max(8, y - el.offsetHeight - 6))}px)`;
+  }
+
+  /** Escape / B: out of the buy step, off a focused piece, back to the whole room, out of the salon. */
+  back() {
+    if (this.confirm) { this.confirm = false; this.renderDetail(); return; }
+    if (this.is3D && this.focus3d) { this.focus3d = null; this.hover3d(null); return; }
+    if (this.is3D && this.sel) { this.sel = null; this.renderDetail(); return; }
+    if (this.is3D && this.viewId !== 'room') { this.setView('room'); return; }
+    this.close();
+  }
+
+  // ------------------------------------------------------------------------------------------ the instruments
+  /** Take hold of an instrument's handle (you go and stand on it if you're elsewhere). */
+  startGauge(g, x, y) {
+    this.gdrag = { g, v: null };
+    this.focus3d = null;
+    if (this.viewId !== g.view) this.setView(g.view);
+    this.moveGauge(x, y);
+    this.sfx('drHover', 0.5);
+    this.hintDone();
+  }
+  moveGauge(x, y) {
+    const G = this.gdrag;
+    if (!G || !this.gauges) return;
+    const r = this.gauges.valueAt(G.g, x, y, { ...this.saved, ...this.sticky });
+    G.v = Math.round(r.value * 20) / 20;
+    if (G.g.kind === 'rule') this.gauges.drag = { g: G.g, y: r.y };
+    this.liveLook = { key: r.key, v: G.v };
+    this.hover3d({ gauge: G.g });
+  }
+  endGauge() {
+    const G = this.gdrag;
+    this.gdrag = null;
+    if (this.gauges) this.gauges.drag = null;
+    if (G?.v != null) this.settleGauge(G.g, G.v);
+  }
+  /** The instrument let go: the setting is yours (saved), with Haiko's nod and a puff. */
+  settleGauge(g, v) {
+    const key = g.kind === 'scale' ? 'wt' : 'ht';
+    this.liveLook = null;
+    delete this.hover[key];
+    if ((this.saved[key] ?? 0) === v) { this.refreshModel(); return; }
+    this.commit({ [key]: v }, { item: { uid: `gauge:${key}`, kind: 'base', key, value: v, name: g.title } });
+  }
+
+  // ------------------------------------------------------------------------------------------ keyboard / pad focus (3D)
+  /** The pieces in the room you can focus (the displays' and stations' spots, the instruments), with their screen points. */
+  focusables() {
+    const st = this.stage, D = this.displays, out = [];
+    if (!st || !D) return out;
+    for (const d of D.inRoom(this.roomId)) for (const s of d.spots) if (s.item && visibleUp(s.holder)) out.push({ spot: s, disp: d });
+    for (const g of this.gauges?.inRoom(this.roomId) || []) out.push({ gauge: g });
+    const v = new THREE.Vector3();
+    // (leaning in on a small piece: the order is still the view's, as if the camera were back)
+    let proj = (w) => st.toScreen(w);
+    if (this.closeUp && st.viewBox) {
+      st.viewGoal();
+      const g = st.goal, cam = this._fcam || (this._fcam = st.camera.clone());
+      cam.position.copy(g.pos); cam.up.set(0, 1, 0); cam.lookAt(g.look); cam.fov = g.fov; cam.aspect = innerWidth / Math.max(1, innerHeight);
+      cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      proj = (w) => { const q = w.clone().project(cam); return { x: ((q.x + 1) / 2) * innerWidth, y: ((1 - q.y) / 2) * innerHeight, behind: q.z > 1 }; };
+    }
+    for (const f of out) {
+      const p = proj(f.gauge ? this.gauges.top(f.gauge, v) : f.spot.holder.getWorldPosition(v)); // (where it stands: a shelf is one row, however tall its pieces)
+      f.x = p.x; f.y = p.y; f.off = p.behind || p.x < 0 || p.x > innerWidth || p.y < 0 || p.y > innerHeight;
+    }
+    return out;
+  }
+  /** Move the focus: Tab order (n = +1 / -1: across the room in rows) or toward a direction ([dx, dy] on the screen). */
+  focusStep(dir) {
+    if (!this.introDone) return;
+    const F = this.focusables();
+    if (!F.length) return;
+    const same = (a, b) => !!a && !!b && (a.spot ? a.spot === b.spot : a.gauge === b.gauge);
+    const cur = F.find((f) => same(f, this.focus3d));
+    let next = null;
+    if (!cur) next = F.filter((f) => !f.off).sort((a, b) => Math.hypot(a.x - innerWidth / 2, a.y - innerHeight / 2) - Math.hypot(b.x - innerWidth / 2, b.y - innerHeight / 2))[0] || F[0];
+    else if (typeof dir === 'number') {
+      const row = Math.max(40, innerHeight / 14);
+      // (rows: pieces within most of a row's height of the row's first one, then left to right)
+      const order = F.filter((f) => !f.off || f === cur).sort((a, b) => a.y - b.y);
+      let rowY = -1e9, ri = -1;
+      for (const f of order) { if (f.y - rowY > row * 0.6) { ri++; rowY = f.y; } f.row = ri; }
+      order.sort((a, b) => a.row - b.row || a.x - b.x);
+      next = order[(order.indexOf(cur) + dir + order.length) % order.length];
+    } else {
+      const [dx, dy] = dir;
+      let bs = Infinity;
+      for (const f of F) {
+        if (f === cur) continue;
+        const along = (f.x - cur.x) * dx + (f.y - cur.y) * dy, across = Math.abs((f.x - cur.x) * dy) + Math.abs((f.y - cur.y) * dx);
+        if (along <= 4) continue;
+        const sc = along + across * 2.5 + (f.off ? 400 : 0);
+        if (sc < bs) { bs = sc; next = f; }
+      }
+    }
+    if (!next || same(next, cur)) { this.sfx('uiHover', 0.2); return; }
+    this.setFocus3d(next);
+  }
+  setFocus3d(f) {
+    this.focus3d = f;
+    // (a piece on another display: its closer look, you stood beside it; the name floats over the piece)
+    const vid = f.gauge ? f.gauge.view : f.disp.view || this.R.tabView?.[f.disp.tab] || 'room';
+    if (vid !== this.viewId && this.R.views?.[vid]) this.setView(vid);
+    this.focus3d = f;
+    this.hover3d(f.gauge ? { gauge: f.gauge } : { spot: f.spot, disp: f.disp, item: f.spot.item });
+    // (a small piece, a hair clip: the camera leans in on it; anything else, back to the view)
+    const st = this.stage, e = f.spot?.entry;
+    if (st && e?.small && !f.spot.away) {
+      this.displays.spotTop(f.spot, new THREE.Vector3());
+      const t = f.spot.box.getCenter(new THREE.Vector3()), n = f.spot.holder.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
+      st.shot({ pos: t.clone().addScaledVector(n, 0.62).add(new THREE.Vector3(0, 0.1, 0)), look: t, fov: 30 }, { rate: 5 });
+      this.closeUp = true;
+    } else this.leaveCloseUp();
+    this.sfx('uiHover', 0.3);
+  }
+  leaveCloseUp() { if (this.closeUp) { this.closeUp = false; this.stage?.release(); } }
+  activateFocus() {
+    const f = this.focus3d;
+    if (!f) { this.focusStep(1); return; }
+    if (f.spot?.item) { this.choose3D({ spot: f.spot, disp: f.disp, item: f.spot.item }); this.hover3d(null); this.hover3d({ spot: f.spot, disp: f.disp, item: f.spot.item }); }
+    else if (f.gauge && this.viewId !== f.gauge.view) this.setView(f.gauge.view);
+  }
+  /** + / - on a focused instrument: a step heavier / lighter, taller / shorter (saved a moment after the last press). */
+  nudgeFocus(d) {
+    const g = this.focus3d?.gauge;
+    if (!g) return;
+    const key = g.kind === 'scale' ? 'wt' : 'ht', cur = this.liveLook?.key === key ? this.liveLook.v : this.shown[key] ?? 0;
+    const v = Math.max(-1, Math.min(1, Math.round((cur + d * 0.1) * 20) / 20));
+    if (this.viewId !== g.view) this.setView(g.view);
+    this.liveLook = { key, v };
+    this.nudge = { g, v, t: this.time + 0.8 };
+    this.sfx('uiHover', 0.35);
+  }
+  pageFocus(d) {
+    const disp = this.focus3d?.disp;
+    if (!disp || !this.displays || this.displays.pages(disp) < 2) return;
+    this.displays.page(disp.id, d);
+    this.sfx('drRustle', 0.45);
+    this.renderViews();
+    const f = this.focus3d;
+    this.hover3d(null);
+    this.hover3d({ spot: f.spot, disp: f.disp, item: f.spot.item });
   }
 
   zoomStep(d) {
@@ -1163,9 +1380,25 @@ export class DressingRoom {
     const ax = p.axes[0] || 0, ay = p.axes[1] || 0, rx = p.axes[2] || 0;
     this.padRep = Math.max(0, (this.padRep || 0) - dt);
     const dir = B(14) || ax < -0.6 ? [-1, 0] : B(15) || ax > 0.6 ? [1, 0] : B(12) || ay < -0.6 ? [0, -1] : B(13) || ay > 0.6 ? [0, 1] : null;
-    if (dir && this.padRep <= 0) { this.moveFocus(dir); this.padRep = this.padHeld ? 0.11 : 0.3; this.padHeld = true; }
+    if (dir && this.padRep <= 0) { if (this.is3D) this.focusStep(dir); else this.moveFocus(dir); this.padRep = this.padHeld ? 0.16 : 0.3; this.padHeld = true; }
     if (!dir) this.padHeld = false;
     if (this.ready && !this.introDone && [0, 1, 2, 3].some(edge)) this.endIntro();
+    if (this.is3D && this.introDone) {
+      // A takes the focused piece, B backs out, X turns a focused book's page, Y buys, the bumpers change rooms, the
+      // triggers work a focused instrument, the right stick turns you
+      if (edge(0)) this.activateFocus();
+      if (edge(1)) this.back();
+      if (edge(2)) this.pageFocus(1);
+      if (edge(3)) this.buy();
+      if (edge(4)) this.roomStep(-1);
+      if (edge(5)) this.roomStep(1);
+      if (edge(6)) this.nudgeFocus(-1);
+      if (edge(7)) this.nudgeFocus(1);
+      const st = this.stage;
+      if (Math.abs(rx) > 0.2) { if (st.mode === 'stand') { st.yaw += rx * dt * 3; st.poseYaw = null; st.yawVel = 0; } else if (st.chair) { st.chair.rotation.y += rx * dt * 3; st.chairIdle = 0; } }
+      this.pads = Object.fromEntries(p.buttons.map((b, i) => [i, b.pressed]));
+      return;
+    }
     if (edge(0)) { const c = document.activeElement?.closest?.('[data-uid]'); if (c && this.scroll.contains(c)) this.choose(this.items.get(c.dataset.uid)); }
     if (edge(1)) { if (this.confirm) { this.confirm = false; this.renderDetail(); } else this.close(); }
     if (edge(2)) { const it = this.items.get(this.sel); if (it && it.kind === 'cos' && this.saved[it.key] === it.value) this.commit({ [it.key]: null }, { item: it }); }
@@ -1185,3 +1418,6 @@ export class DressingRoom {
   }
 }
 export { REST_YAW };
+
+/** Is an object shown (it and everything above it)? */
+function visibleUp(o) { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; }

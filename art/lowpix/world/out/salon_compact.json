@@ -1,0 +1,21 @@
+{
+ "id": "salon_compact",
+ "src": "art/lowpix/world/made/salon_compact.glb",
+ "credit": {
+  "title": "Open powder compact with a mirror (powder tinted in the game) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_compact.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 396,
+ "tex": 256,
+ "size": [
+  0.08,
+  0.09,
+  0.101
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

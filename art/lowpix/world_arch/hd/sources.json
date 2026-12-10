@@ -99,16 +99,7 @@
  "clay_floor_001": {
   "source": "https://polyhaven.com/a/clay_floor_001",
   "license": "CC0-1.0",
-  "metres": 2.0,
-  "used_for": [
-   "bathTile",
-   "brickHD",
-   "mallTile1-4",
-   "pTile",
-   "shopTile",
-   "tile",
-   "tileSkirt"
-  ]
+  "metres": 2.0
  },
  "clay_plaster": {
   "source": "https://polyhaven.com/a/clay_plaster",

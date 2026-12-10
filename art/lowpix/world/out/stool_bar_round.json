@@ -1,0 +1,57 @@
+{
+ "id": "stool_bar_round",
+ "src": "polyhaven:bar_chair_round_01",
+ "credit": {
+  "title": "Bar Chair Round 01",
+  "author": "Dairon Sanchez",
+  "license": "CC0 1.0",
+  "url": "https://polyhaven.com/a/bar_chair_round_01",
+  "site": "Poly Haven"
+ },
+ "tris": 1966,
+ "tex": 512,
+ "size": [
+  0.484,
+  0.751,
+  0.484
+ ],
+ "colours": 27517,
+ "palette": {
+  "m0": [
+   "#0e0403",
+   "#28110a",
+   "#412513",
+   "#be8740",
+   "#e7ddc1"
+  ],
+  "m1": [
+   "#120b09",
+   "#33251e",
+   "#524335",
+   "#a1947c",
+   "#dedcd5"
+  ],
+  "m2": [
+   "#200e0b",
+   "#5c3524",
+   "#946841",
+   "#c4ae88",
+   "#eae7d9"
+  ],
+  "m3": [
+   "#0c0403",
+   "#22100b",
+   "#372114",
+   "#b08049",
+   "#e3dac4"
+  ],
+  "m4": [
+   "#190c0a",
+   "#492d22",
+   "#76573d",
+   "#b6a281",
+   "#e5e2d7"
+  ]
+ },
+ "warnings": []
+}

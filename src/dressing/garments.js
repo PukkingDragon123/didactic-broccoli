@@ -6,7 +6,7 @@
 // bones (wear models, the voxel-era parts) come along at their rest-pose place. Clothes hang flatter than a body fills
 // them (depth squashed about the body's axis). The person is thrown away; its atlas stays as the piece's texture.
 //   const g = buildGarment(look, kind)   kind: 'top' | 'outfit' | 'bottom' | 'shoes' | 'bag' | 'hat'
-//   g.obj (Group, origin = the hanging point: shoulders / waist / sole / bag top), g.size (Vector3), g.dispose()
+//   g.obj (Group, origin = the hanging point: shoulders / waist / sole / bag top / a hat's head middle), g.size (Vector3), g.dispose()
 import * as THREE from 'three';
 import { Human } from '../people/Human.js';
 import { avatarSpec, normalizeAvatar } from '../people/avatar.js';
@@ -24,7 +24,7 @@ const KIND = {
   shoes: { bones: ['footL', 'footR', 'shinL', 'shinR'], flat: 1, hang: 'sole' },
   // (bags ride the chest, a hand or their own strap bone: everything else on the body is keyed out)
   bag: { bones: ['bag', 'chest', 'spine', 'hips', 'handL', 'handR', 'armL', 'armR', 'foreL', 'foreR'], flat: 1, hang: 'top' },
-  hat: { bones: ['head', 'tailL', 'tailR'], flat: 1, hang: 'sole' },
+  hat: { bones: ['head', 'tailL', 'tailR'], flat: 1, hang: 'head' },
 };
 
 /** The spec for one piece: the look with everything but the piece keyed out. */
@@ -114,6 +114,8 @@ export function buildGarment(look, kind) {
     let inSet = 0;
     for (const i of v) if (want.has(dom(i))) inSet++;
     if (inSet < 2) continue;
+    // (a painted hat is what's above the brow: the hair shaded under its brim, down the cheeks, stays on the person)
+    if (kind === 'hat' && (pos.getY(v[0]) + pos.getY(v[1]) + pos.getY(v[2])) / 3 < P.eyeY + 0.015 * (P.H / 1.7)) continue;
     // the key test over seven points of the triangle (corners pulled in, the edge middles, the centre)
     const u0 = uv.getX(v[0]), w0 = uv.getY(v[0]), u1 = uv.getX(v[1]), w1 = uv.getY(v[1]), u2 = uv.getX(v[2]), w2 = uv.getY(v[2]);
     let keyed = 0;
@@ -173,6 +175,11 @@ export function buildGarment(look, kind) {
   if (D.hang === 'shoulders') hy = Math.min(_box.max.y, P.shoulderY + 0.02 * P.H);
   else if (D.hang === 'waist') hy = _box.max.y;
   else if (D.hang === 'sole') hy = _box.min.y;
+  else if (D.hang === 'head') {
+    // (a hat: held by the head's middle, at eye level over the head bone, the way a head form holds it)
+    const hb = h.bones[BONE_INDEX.head].getWorldPosition(new THREE.Vector3()).applyMatrix4(_inv);
+    hx = hb.x; hy = P.eyeY; hz = hb.z + (P.hcz || 0);
+  }
   inner.position.set(-hx, -hy, -hz);
   const obj = new THREE.Group();
   const turn = new THREE.Group();

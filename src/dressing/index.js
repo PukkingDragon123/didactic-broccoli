@@ -26,6 +26,7 @@ export function installDressing(game) {
 
   const item = (r, uid) => { if (!uid || !r.items) return null; return r.items.get(uid) || r.items.get(`cos:${uid}`) || null; };
   const D = {
+    self: () => get(),
     open: (from = 'menu') => { api.open({ from }); return true; },
     close: () => { api.close(); return true; },
     /** Is the salon loaded and showing? */
@@ -92,6 +93,14 @@ export function installDressing(game) {
     /** Hover / tap a screen point as the pointer would. */
     hoverAt: (x, y) => { const r = get(); r.hoverAt(x, y); return { piece: r.l3Spot?.item?.uid || null, part: r.phEl?.classList.contains('on') ? r.phEl.textContent : null }; },
     tapAt: (x, y) => { const r = get(); r.tapAt(x, y); return { room: r.roomId, view: r.viewId, sel: r.sel }; },
+    /** Keyboard focus in a 3D room: step it (+1 / -1 Tab order, or [dx, dy]); what's focused. */
+    focus3d: (dir = 1) => { const r = get(); r.focusStep(dir); const f = r.focus3d; return f ? (f.gauge ? f.gauge.id : f.spot.item?.uid) : null; },
+    /** Press Enter on the focus. */
+    activate: () => { const r = get(); r.activateFocus(); return r.sel; },
+    /** An instrument's handle on the screen ('scale' | 'rule'). */
+    gauge: (id) => { const r = get(), G = r.gauges, g = G?.defs[id]; if (!g) return null; const p = r.stage.toScreen(g.kind === 'scale' ? g.group.localToWorld(g.centre.clone()) : g.head.getWorldPosition(new r.stage.camera.position.constructor()).setY(g.head.getWorldPosition(new r.stage.camera.position.constructor()).y + 0.02)); return { x: Math.round(p.x), y: Math.round(p.y) }; },
+    /** Drag an instrument's handle to a screen point (end: let go, saved). */
+    drag: (id, x, y, end = true) => { const r = get(), g = r.gauges?.defs[id]; if (!g) return null; if (!r.gdrag) r.startGauge(g, x, y); else r.moveGauge(x, y); if (end) r.endGauge(); return { wt: r.shown.wt, ht: r.shown.ht }; },
     scrollTo: (uid) => { const r = get(), el = r.scroll?.querySelector(`[data-uid="${CSS.escape(uid)}"]`); if (el) r.reveal(el, true); return !!el; },
   };
   // (window.dbg is made by src/debug.js, which may come after the plugins: hook in whenever it's there)
