@@ -13,7 +13,9 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
 - 2D art is pixel art: no text effects (glows, gradients, bevels), no "AI-looking" slick posters, no circles-and-
   sparkles filler. **Fonts (owner, latest): NEVER low-res text anywhere** (no chunky blown-up glyphs, no blurry mush).
   Alagard = menus, HUD, dialogue, subtitles AND every big text in the world: shop signs, sign names, poster headlines,
-  card titles (incl. the 3D extruded titles) and big call-outs. PixelSans (SpicyGame Studios, CC0,
+  and big call-outs. **The game title logo and the gacha series / banner titles (incl. the 3D extruded titles) use
+  Handjet** (owner, latest; OFL, Google Fonts, high-res blocky "real font" look, wght 800 / ELSH 1) in strongly
+  saturated colours. PixelSans (SpicyGame Studios, CC0,
   src/assets/fonts/PixelSans.ttf; replaced Pixelify Sans, Jersey 20 and GG Display, which read as "AI slop") = small
   print only (labels, price tags, receipts, slip and notice body text, card legends), only where it lands crisp at
   native size or 2x on a texture dense enough that its pixels stay fine. DotGothic16 only for kana / kanji. All drawn
@@ -110,7 +112,7 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   TEXT IN PIXEL-ART FONTS** (Alagard, Pixelify Sans, high-res OFL pixel fonts), crisp at the pixel grid; only hard pixel
   outlines and hard offset shadows, no glow, gradient, bevel or slick AI-style effects; every poster a unique layout.
   **Titles are 3D, hand-painted and interactive (owner, latest; overrides "flat" for titles only):** series names and
-  big call-outs are chunky extruded blocks built from the glyphs of Alagard (owner, latest; was our GG Display face
+  big call-outs are chunky extruded blocks built from the glyphs of Handjet (owner, latest; was Alagard, before that our GG Display face
   (tools/fonts/gg_display.py: bitmap source, 16 px caps, specimen shots/cards/font_specimen.png; served flat as the
   pixprint face 'ggd')), modelled and rendered in Blender (tools/logo3d.py + art/blender/logo3d/scene.py), painted like
   the toys (brush-stroke colour per letter, facet-edge rim, painted side colour, chipped wear) under the toy key light;
@@ -140,9 +142,13 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   faces), faces that are NOT uncanny (calm proportions, well-placed features, hand-painted), many face types,
   detailed clothes and textures, the anime characters most of all. Never change the rig (skeleton, bone names, bind
   pose, clips, attach points).
-- **Wardrobe = a JoJo-inspired beauty salon (owner, latest):** a detailed, cute-cool salon room where a stylist
-  (homage to JoJo's Cinderella salon) makes you over while you sit in the salon chair; dramatic JoJo-style poses and
-  menacing kana; a full 3D cosmetics collection; absolutely detailed, beautiful pixel-art UI.
+- **Wardrobe = a JoJo-inspired beauty salon (owner, latest):** a detailed, cute-cool salon where a stylist
+  (homage to JoJo's Cinderella salon) makes you over; dramatic JoJo-style poses and menacing kana; a full 3D cosmetics
+  collection; absolutely detailed, beautiful pixel-art UI. **It is a full 3D interactive scene, not a menu** (owner,
+  latest): arrows move between themed rooms (hat room, clothes room, hair, build...) where the items sit as real 3D
+  objects (hat stands, clothes racks, shoe shelves); you click the part of your character you want to change and see
+  it happen live (clothes swap in a burst of pixel-sprite puffs); hair is picked from a hairstyle book / poster you flip
+  through; build is set live on a weighing scale and a height measure.
 - People talk in 8-bit voices (src/people/voice.js).
 - **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
   the spirit of Beach Boy; people style, rig unchanged) teaches you to fish at the river by the shrine and sells the
