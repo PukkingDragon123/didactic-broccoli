@@ -1,0 +1,82 @@
+// Viewer module: the world animals (dogs, the stray cat, the crow) for look reviews.   viewer.html?module=/src/dev/animals.js
+//   &set=turn (default: each animal front / side / three-quarter) | walk (motion frames) | face (close-ups) | scale (with a person)
+//   &only=iggy,pochi,cat,crow     &yaw=0.6 (walk / face)     &t=0.4 (walk: seconds into the stride)
+import * as THREE from 'three';
+import { Dog } from '../animals/dog.js';
+import { CatRig } from '../world/CatRig.js';
+import { loadCrow, Crow } from '../animals/crow.js';
+import { createHuman } from '../people/index.js';
+
+const tris = (o) => {
+  let n = 0;
+  o.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; });
+  return Math.round(n);
+};
+const ANIMALS = {
+  iggy: { name: 'Iggy (Boston terrier)', make: () => { const d = new Dog('iggy'); d.pose = 'stand'; d.update(1 / 60); return { obj: d.root, step: (dt, s) => { d.speed = s; d.update(dt); }, head: () => d.b.head } ; } },
+  pochi: { name: 'Pochi (Shiba)', make: () => { const d = new Dog('pochi'); d.pose = 'stand'; d.update(1 / 60); return { obj: d.root, step: (dt, s) => { d.speed = s; d.update(dt); }, head: () => d.b.head }; } },
+  cat: { name: 'The stray (tabby)', make: () => { const r = new CatRig({ coat: 'tabby' }); r.setPose('walk'); r.update(1 / 60, 0); return { obj: r.root, step: (dt, s) => r.update(dt, s), head: () => r.b.head }; } },
+  crow: { name: 'Jungle crow', make: () => { const c = new Crow(); c.update(1 / 60); return { obj: c.root, step: (dt, s) => { if (s && c.cur !== c.acts.fly) c.play('fly', 0); c.update(dt); }, head: () => c.head }; } },
+};
+
+/** Skinned bounds from the posed skeleton (the viewer frames the bounds). */
+function tight(o) {
+  o.updateMatrixWorld(true);
+  o.traverse((m) => { if (m.isSkinnedMesh) { m.skeleton.update(); m.computeBoundingBox(); } });
+}
+
+export async function viewerEntries(params) {
+  await loadCrow();
+  const set = params.get('set') || 'turn', only = (params.get('only') || 'iggy,pochi,cat,crow').split(',');
+  const out = [];
+  const label = (a, extra) => `${ANIMALS[a].name}<br><span class="r">${extra}</span>`;
+  for (const a of only) {
+    if (set === 'turn') {
+      // (the viewer's camera sits 0.5 rad round to the animal's left: yaw 0.5 faces it)
+      for (const [yaw, v] of [[0.5, 'front'], [0.5 + Math.PI / 2, 'side'], [0.5 + 0.8, 'three-quarter']]) {
+        const A = ANIMALS[a].make();
+        A.obj.rotation.y = yaw;
+        A.step(1e-3, 0);
+        tight(A.obj);
+        out.push({ obj: A.obj, label: label(a, `${v} · ${tris(A.obj)} tris`) });
+      }
+    } else if (set === 'walk') {
+      const A = ANIMALS[a].make(), t = +(params.get('t') || 0.9), sp = a === 'cat' ? 0.45 : a === 'crow' ? 1 : 1.0;
+      for (let k = 0; k < t * 60; k++) A.step(1 / 60, sp);
+      A.obj.rotation.y = +(params.get('yaw') ?? 1.0);
+      tight(A.obj);
+      out.push({ obj: A.obj, label: label(a, `${a === 'crow' ? 'flight' : 'walk'} · ${tris(A.obj)} tris`) });
+    } else if (set === 'face') {
+      const A = ANIMALS[a].make();
+      A.obj.rotation.y = +(params.get('yaw') ?? -0.25);
+      A.step(1e-3, 0);
+      A.obj.updateMatrixWorld(true);
+      A.obj.traverse((m) => { if (m.isSkinnedMesh) m.skeleton.update(); });
+      // frame the head only: every skinned mesh's bounds become a box round the head (the viewer frames the bounds)
+      const h = A.head(), c = h.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, a === 'crow' ? 0 : 0.01, 0));
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(A.obj.quaternion).multiplyScalar(a === 'crow' ? 0.02 : a === 'cat' ? 0.03 : 0.05);
+      c.add(fwd);
+      const s = a === 'crow' ? 0.12 : 0.17, drop = [];
+      A.obj.traverse((m) => {
+        if (m.isSkinnedMesh) m.boundingBox = new THREE.Box3().setFromCenterAndSize(m.worldToLocal(c.clone()), new THREE.Vector3(s, s, s));
+        else if (m.isMesh && m.material && m.material.visible === false) drop.push(m);
+      });
+      for (const m of drop) m.removeFromParent();
+      out.push({ obj: A.obj, label: label(a, 'face') });
+    } else if (set === 'scale') {
+      const g = new THREE.Group();
+      const h = createHuman({ preset: params.get('preset') || 'salaryman', seed: 3, lazy: false });
+      h.update(1 / 60);
+      h.root.position.set(0, 0, 0); h.root.rotation.y = 0.3;
+      g.add(h.root);
+      const i = ANIMALS.iggy.make(), p = ANIMALS.pochi.make();
+      i.obj.position.set(0.55, 0, 0.25); i.obj.rotation.y = -0.3;
+      p.obj.position.set(-0.6, 0, 0.3); p.obj.rotation.y = 0.5;
+      g.add(i.obj, p.obj);
+      tight(g);
+      out.push({ obj: g, label: 'Scale: Iggy, Pochi and a person' });
+      break;
+    }
+  }
+  return out;
+}

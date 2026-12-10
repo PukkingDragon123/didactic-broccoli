@@ -108,7 +108,7 @@ export class DogWalk {
     const at = (v, y = 0.6) => () => v.clone().setY(y);
     if (this.stage === 'pickup') return { id: 'dog:pickup', icon: 'dog', text: "Pick up Pochi at Mrs. Sato's gate", sub: 'The house with the carport, right of the shop', at: () => d.pos.clone().setY(0.7) };
     if (this.stage === 'pull') return { id: 'dog:pull', icon: 'leash', text: 'Rein Pochi in!', sub: `Hold ${g.held.holding('leash') ? 'click on her' : 'the leash, then hold click on her'} - she wants Kuro`, at: () => d.pos.clone().setY(0.7) };
-    if (this.stage === 'poop' && this.poop) return { id: 'dog:poop', icon: 'poop_bag', text: 'Scoop the poop', sub: g.held.holding('poop_bags') ? 'Click it' : `Hold the poop bags${this.pick('poop_bags')}`, at: () => this.poop.position.clone().setY(0.25) };
+    if (this.stage === 'poop' && this.poop) { const pm = this.poop; return { id: 'dog:poop', icon: 'poop_bag', text: 'Scoop the poop', sub: g.held.holding('poop_bags') ? 'Click it' : `Hold the poop bags${this.pick('poop_bags')}`, at: () => pm.position.clone().setY(0.25) }; }
     if (this.stage === 'back' && g.held.has('poop_bag_full')) return { id: 'dog:bin', icon: 'poop_bag', text: 'Walk Pochi home, bin the bag on the way', sub: 'The garbage station is on your way', at: () => V(-6.6, 1.2, 5.8) };
     if (d.pose === 'sniff') return { id: 'dog:sniff', icon: 'dog', text: 'Pochi is sniffing...', sub: 'Wait for her, or click her to tug the leash', at: () => d.pos.clone().setY(0.7) };
     if (this.stage === 'out') return { id: 'dog:out', icon: 'dog', text: 'Walk Pochi to the west tunnel', sub: 'She sets the pace', at: at(TURN, 1) };
