@@ -49,8 +49,11 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   with only 2 apps (more unlock later), uses real-photo wallpapers; message-app faces are renders of the real 3D
   models. Dialogue and the objective are floating text that looks great, with 3D transitions; scene transitions are
   cool and varied. The tutorial is forced, with Grandpa scolding.
-- **Toy faces are hand-drawn, with some detail** (gacha toys only; the in-game cats, dogs and other animals keep
-  their own realistic look). Base: the owner's sketch docs/ref/faces_owner.png (uneven ink eyes, one brush-stroke
+- **World animals = blocky low poly, like the people** (owner, latest; in-game dogs, cats, crows, pigeons, fish and
+  every other animal in the world, NOT the gacha toys): angular faceted planes in the spirit of the blocky "B" humans
+  (never round, never voxel cubes, never chibi), real anatomy and proportions read through the facets, detailed
+  hand-painted pixel-art textures (fur, feather, scale) at the game's texel density; faces calm and well placed.
+- **Toy faces are hand-drawn, with some detail** (gacha toys only). Base: the owner's sketch docs/ref/faces_owner.png (uneven ink eyes, one brush-stroke
   mouth, wobbly marker line weight). Newer direction: "better eyes and face, more detail, but hand-drawn": solid-ink
   eye shapes (bean, oval, half-moon, sleepy lid) with NO catchlight or white inside the eye, a lid stroke on bigger
   eyes, many cool face types with attitude, a unique species-specific face per animal, tapered brush brows, hatch or dabbed blush, inner-mouth colour, tongue and teeth detail, animal noses. Always
