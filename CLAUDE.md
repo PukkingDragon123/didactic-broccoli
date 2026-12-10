@@ -11,9 +11,11 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
 - **All particles are 2D pixel-art sprites** (hand-pixelled frames, nearest filtering, stepped animation). No soft
   round glows, no smooth gradients, no additive blobs.
 - 2D art is pixel art: no text effects (glows, gradients, bevels), no "AI-looking" slick posters, no circles-and-
-  sparkles filler. **Every font in the game is pixel art AND high resolution** (owner, latest): Alagard, Pixelify Sans, GG Display,
-  DotGothic16 for kana, or another high-res OFL pixel font, drawn at native pixel size or clean integer multiples;
-  never a low-res font (no 5x7 / tiny bitmap fonts, no blown-up chunky glyphs); on UI, signs, posters, flyers, notices, labels, subtitles, everywhere.
+  sparkles filler. **Fonts (owner, latest):** menus, HUD, dialogue and subtitles = Alagard; every in-world sign and
+  label, all paper text (slips, notices, receipts, fare charts) and the gacha cards and posters (titles and small print)
+  = PixelSans (SpicyGame Studios, CC0, src/assets/fonts/PixelSans.ttf; the owner's pick, replacing Pixelify Sans,
+  Jersey 20 and GG Display, which read as "AI slop"); DotGothic16 only for kana / kanji. Drawn at native pixel size or
+  clean integer multiples, pixel-snapped, crisp; no other fonts, no smooth / vector / print fonts anywhere.
   No smooth / vector / print fonts anywhere.
 - The pixel-art kit (public/img/pixelkit via src/ui/pixelkit.js; built by tools/pixelkit/build.py, hand-pixelled or
   pixelised Blender renders to the docs/ref/pixel refs) is the standard for coins, notes, banks, tickets, receipts,
@@ -102,9 +104,9 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   TEXT IN PIXEL-ART FONTS** (Alagard, Pixelify Sans, high-res OFL pixel fonts), crisp at the pixel grid; only hard pixel
   outlines and hard offset shadows, no glow, gradient, bevel or slick AI-style effects; every poster a unique layout.
   **Titles are 3D, hand-painted and interactive (owner, latest; overrides "flat" for titles only):** series names and
-  big call-outs are chunky extruded blocks built from the glyphs of our own hand-pixelled display face GG Display
+  big call-outs are chunky extruded blocks built from the glyphs of PixelSans (owner, latest; was our GG Display face
   (tools/fonts/gg_display.py: bitmap source, 16 px caps, specimen shots/cards/font_specimen.png; served flat as the
-  pixprint face 'ggd'), modelled and rendered in Blender (tools/logo3d.py + art/blender/logo3d/scene.py), painted like
+  pixprint face 'ggd')), modelled and rendered in Blender (tools/logo3d.py + art/blender/logo3d/scene.py), painted like
   the toys (brush-stroke colour per letter, facet-edge rim, painted side colour, chipped wear) under the toy key light;
   letters tilt, bounce, stack, overlap and lean, and the series' own toys sit on, peek behind, hold or push them in the
   same scene (real contact shadows); every layout different; pixel-snapped at card scale with an ink die-cut keyline.
@@ -112,7 +114,7 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   (tools/logo3d_themes.py: crab shell with a cream underside, turtle scutes, sushi toppings on rice, bath tiles, oiled
   wagasa paper with ribs, beetle carapace bands...), with small sculpted themed bits growing off the letters (claws,
   legs, flippers, drips, steam puffs, umbrella ribs, a skewer...); painted brushwork only, no CG gradients, chrome or
-  glow. Kickers are flat GG Display; small text (legend, warnings, barcode) uses a high-res pixel font (never 5x7). Still no glow, gradient, chrome, Word-Art
+  glow. Kickers and small text (legend, warnings, barcode) are flat PixelSans. Still no glow, gradient, chrome, Word-Art
   bevel or "AI" 3D text presets. Real public-domain / CC0 vintage posters are welcome (brands retouched out); the rest is designed to a
   graphic-designer standard with pixel fonts only (see the font rule), on real scanned paper
   (folds, fade, tape, wear). Typography stays flat (no glows, gradients, bevels). All names and brands are original
