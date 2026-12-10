@@ -15,7 +15,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from blocky import Model, Tube, ring, bsec, mirror, fields, nrm, raycast
-from blockypaint import ramp, ramp_hex, put, form, spheres_of, ao, ground, under, clumps, strands, jag, hx, to_u8, relief
+from blockypaint import ramp, ramp_hex, put, form, spheres_of, ao, ground, under, clumps, strands, strokes, jag, hx, to_u8, relief
 from blockyface import place_eyes, paint_eyes, nostrils
 from glbio import write_glb
 from coat import hash2, vnoise3
@@ -80,6 +80,72 @@ def grow(r, sx=1.0, up=0.0, dn=0.0):
     r.loop = [tuple(q) for q in lp]
 
 
+def _tube_tris(t):
+    """A tube's side surface as triangles (for fitting parts onto it)."""
+    P, _ = t.points()
+    Q, nK, F = np.concatenate(P), len(P[0]), []
+    for i in range(len(P) - 1):
+        for j in range(nK):
+            a, b, c, d = i * nK + j, i * nK + (j + 1) % nK, (i + 1) * nK + (j + 1) % nK, (i + 1) * nK + j
+            F += [(a, b, c), (a, c, d)]
+    return Q, np.array(F)
+
+
+def drop_ear(head):
+    """A drop ear's rings (left side), each section's inner face laid on the skull under it: (centre guess, outward
+    normal of the leather, half-width, thickness, gap off the skull). Below the widest point of the cheek the ear hangs
+    free, nearly plumb, keeping the curve of the section above it."""
+    Q, F = _tube_tris(head)
+    spec = [((0.033, 0.501, 0.240), (0.35, 1, 0), 0.0185, 0.008, -0.0025),     # the root, sunk into the skull
+            ((0.043, 0.501, 0.240), (0.75, 1, 0), 0.0215, 0.0085, 0.0016),     # the fold, standing a little off the skull
+            ((0.052, 0.493, 0.241), (1, 0.6, 0), 0.0235, 0.0078, 0.0012),     # turning over the corner
+            ((0.056, 0.486, 0.242), (1, 0.22, 0), 0.0245, 0.0072, 0.0009),
+            ((0.060, 0.471, 0.243), (1, 0.08, 0), 0.025, 0.0064, 0.0007),
+            ((0.064, 0.456, 0.244), (1, 0.02, 0), 0.0242, 0.0058, 0.0007),
+            ((0.064, 0.442, 0.246), (1, -0.03, 0), 0.0215, 0.0052, 0.0007),
+            ((0.063, 0.430, 0.248), (1, -0.05, 0), 0.0165, 0.0045, 0.0007),
+            ((0.0615, 0.4215, 0.2495), (1, -0.06, 0), 0.0095, 0.0036, 0.0006)]
+    fr = [0.0, 0.3, 0.6, 0.85, 0.97]
+    rings, prof, prev_x = [], None, None
+    for i, (c, u, w, th, gap) in enumerate(spec):
+        c = np.array(c, float)
+        nxt = np.array(spec[min(i + 1, len(spec) - 1)][0]) - np.array(spec[max(i - 1, 0)][0])
+        T = nrm(nxt)
+        U = nrm(np.array(u, float)); U = nrm(U - T * (U @ T))
+        S = nrm(np.cross(U, T))
+        def surf(sv):
+            h = raycast(Q, F, c + S * sv + U * 0.05, -U)
+            return None if h is None else 0.05 - h[0]
+        ss = np.array([f * w for f in fr])
+        su = [surf(sv) for sv in list(ss) + list(-ss[1:])]
+        if any(v is None for v in su) or (prev_x is not None and c[1] < 0.452):
+            # hanging free below the cheek: plumb under the ring above (a little in), the same curve, never in the cheek
+            hang = np.array(prof)
+            s0 = surf(0.0)
+            base = max(prev_x - (spec[i - 1][0][1] - c[1]) * 0.12 - c[0], (s0 if s0 is not None else -1) + gap)
+            inner = base + hang
+        else:
+            su = np.array(su)
+            p = np.clip(su - su[0], -0.0065, 0.0015)
+            inner = su[0] + gap + p
+            prof = p * 0.85
+        ctr = inner[0] + th / 2                       # the ring centre: mid-thickness on the centre line
+        cc = c + U * ctr
+        prev_x = (c + U * inner[0])[0]               # (x of the inner face on the centre line)
+        i_in = inner - ctr
+        thk = th * (1 - 0.45 * np.array(fr + fr[1:]) ** 2)
+        n = len(fr)
+        pos = [(ss[k], i_in[k]) for k in range(n)]                       # inner face, +s
+        neg = [(-ss[k], i_in[n - 1 + k]) for k in range(1, n)]           # inner face, -s
+        out_pos = [(ss[k], i_in[k] + thk[k]) for k in range(n)]
+        out_neg = [(-ss[k], i_in[n - 1 + k] + thk[n - 1 + k]) for k in range(1, n)]
+        edge = lambda sg, a, b: (sg * w, (a + b) / 2)
+        loop = (pos + [edge(1, pos[-1][1], out_pos[-1][1])] + out_pos[::-1] + out_neg
+                + [edge(-1, neg[-1][1], out_neg[-1][1])] + neg[::-1])
+        rings.append(ring(cc, loop=loop, up=U, t=T))
+    return rings
+
+
 def pochi():
     return shiba('pochi')
 
@@ -129,7 +195,7 @@ def shiba(kind):
         r.c = np.array([r.c[0], r.c[1], stretch(r.c[2])])
         if r.c[2] < 0.29: grow(r, sx=v.get('skull', 1.0))
         else: grow(r, sx=1.0 - (1.0 - v.get('skull', 1.0)) * 0.5)
-    M.add(Tube('head', head, cap0=('dome', 0.008), cap1=('dome', 0.004), dens=1.7))
+    ht = M.add(Tube('head', head, cap0=('dome', 0.008), cap1=('dome', 0.004), dens=1.7))
     nose = [R(0.324 + mz, 0.453, 0.431, 0.0128, 0.0138, bev=0.4), R(0.339 + mz, 0.4515, 0.4325, 0.0122, 0.0128, bev=0.42),
             R(0.3435 + mz, 0.4503, 0.4337, 0.0104, 0.011, bev=0.45)]
     M.add(Tube('nose', nose, cap1='flat', dens=1.7))
@@ -138,14 +204,10 @@ def shiba(kind):
     up = (0.3, 0, 1)
     ek = v.get('ears', 'prick')
     if ek == 'drop':
-        # soft drop ears: out from the top corner of the skull, over and down beside the cheek; flat flaps (the outer
-        # face out), thicker at the fold
-        fl = lambda c, w, t, u: ring(c, bsec(w, w * 0.92, t, t, bev=0.45), up=u)
-        ear = [fl((0.03, 0.489, 0.236), 0.018, 0.0048, (0, 1, 0.15)), fl((0.044, 0.498, 0.238), 0.021, 0.0045, (0.5, 1, 0.1)),
-               fl((0.055, 0.49, 0.241), 0.0235, 0.004, (1, 0.45, 0)), fl((0.0595, 0.472, 0.244), 0.0245, 0.0036, (1, 0.12, 0)),
-               fl((0.0605, 0.452, 0.248), 0.0235, 0.0032, (1, 0.05, -0.05)), fl((0.0595, 0.434, 0.251), 0.0185, 0.0028, (1, 0.05, -0.1)),
-               fl((0.0575, 0.424, 0.252), 0.0105, 0.0022, (1, 0.05, -0.1))]
-        e = M.add(Tube('ear_l', ear, ref=(1, 0, 0), cap0='flat', cap1=('dome', 0.002), dens=1.4))
+        # soft drop ears: the leather rises off the top corner of the skull, folds over at its base and hangs flat
+        # against the cheek (each section's inner face fitted to the skull under it), thick at the fold, thinner and
+        # rounder toward the tip, which hangs a little forward by the back of the jaw
+        e = M.add(Tube('ear_l', drop_ear(ht), ref=(1, 0, 0), cap0='flat', cap1=('dome', 0.003), dens=1.4))
     elif ek == 'fold':
         # ears that stand up and fold over forward at the top third (the tip flap hangs over the front, its back up)
         dn = (0.1, -1, 0.35)
@@ -340,8 +402,8 @@ def base_tone(T, G, S, k_ao=1.6, fur=1.0, sx=2.6, sy=9.0):
 # the coats of the Shiba-family dogs: base and back (the darker saddle) ramps, the cream underside
 COAT = {
     'pochi': dict(base='#b8652e', back='#8e4b25', cream='#e6d3b4', brow=True),
-    'kuro': dict(base='#2a2321', back='#141010', cream='#e4d4b8', tan='#a2643a', brow=True, dark=0.42, light=1.9),
-    'goma': dict(base='#bc7e46', back='#2a1f1a', cream='#eadabe', brow=True, sesame=True),
+    'kuro': dict(base='#2a2321', back='#141010', cream='#e4d4b8', tan='#a2643a', brow='soft', browc='#b48a5e', dark=0.42, light=1.9),
+    'goma': dict(base='#bc7e46', back='#2a1f1a', cream='#eadabe', brow='soft', browc='#d8b48a', sesame=True),
     'shiro': dict(base='#e8e0d0', back='#d8c8aa', cream='#efe9de', brow=False, dark=0.5, light=1.12, saddle=0.3),
     'chibi': dict(base='#8e5e36', back='#5e3e24', cream='#dcc8a6', brow=False, bib=True),
     'ghost': dict(base='#ebe5da', back='#dcd3c4', cream='#f1ece3', brow=False, dark=0.5, light=1.1, saddle=0.2,
@@ -399,6 +461,11 @@ def paint_pochi(G, E, kind='pochi'):
     inner_ear = ears & (T['ly'] > -0.0005) & (np.abs(T['lx']) < 0.0145 - (y - 0.486) * 0.28)
     # the coat: red with darker, longer-tipped hair along the back and the top of the tail ("sashige"), cream below
     dk = np.clip(1 - uf / 0.42 + jg * 8, 0, 1) * body + tl * ~cream * 0.8 + head * np.clip((y - 0.47) / 0.03, 0, 1) * (z < 0.28)
+    if C.get('sesame'):
+        # the sesame's crown: thickest along the top of the skull, thinning down the sides, a widow's peak running down
+        # between the eyes toward the stop
+        dk = np.where(head, np.clip((y - 0.474 + jg * 1.5) / 0.034, 0, 1) * np.clip((0.29 - z) / 0.02, 0, 1)
+                      + np.clip(1 - ax / 0.011, 0, 1) * np.clip((y - 0.462) / 0.02, 0, 1) * np.clip((0.31 - z) / 0.03, 0, 1) * 0.7, dk)
     dk = dk * C.get('saddle', 1.0)
     red = ok & ~cream & ~(part == 'nose')
     if 'tan' in C:
@@ -415,12 +482,19 @@ def paint_pochi(G, E, kind='pochi'):
         put(out, red, RED, tone * 0.7 - dk * 0.4, 0.4)
         put(out, tan, TAN, tone * 0.8, 0.5)
     elif C.get('sesame'):
-        put(out, red, RED, tone - dk * 0.5, 0.56)
         # sesame: black-tipped hairs over the red, sparse on the flanks, thick along the spine, the top of the head
         # (a widow's peak between the ears) and the top of the tail
-        ses = relief(T, 1.4, 3.5, 1.0, seed=13, low=0)
-        tips = red & (ses < -1.25 + dk * 2.0 - leg * 0.3)
-        put(out, tips, BACK, tone * 0.8 - 0.2, 0.42)
+        # (directional strokes of black-tipped hair along the fur, no dots: sparse thin strokes on the flanks, closer and
+        # a texel wider toward the spine, the crown and the tail; each a dark tip fading back into the red at its root)
+        put(out, red, RED, tone - dk * 0.45 - np.clip(dk - 0.6, 0, 1) * 0.8, 0.56)
+        hd = np.where(head, 0.7, 1.0)
+        thin = strokes(T, np.clip(dk * 0.5 * hd - leg * 0.25, 0, 0.55), L=(6, 12), seed=13)
+        wide = strokes(T, np.clip((dk - 0.5) * 0.8 * hd, 0, 0.4), L=(7, 14), seed=17, w=2)
+        st = np.maximum(thin, wide)
+        root = red & (st > 0) & (st <= 0.4)
+        tips = red & (st > 0.4)
+        put(out, root, RED, tone - dk * 0.45 - 1.6, 0.56)
+        put(out, tips, BACK, tone * 0.7 + 1.0 - st * 2.0, 0.42)
     else:
         put(out, red, RED, tone - dk * 1.1, 0.56)
         # the black-tipped guard hairs along the back and the top of the tail: the darker locks go a step darker still
@@ -455,9 +529,16 @@ def paint_pochi(G, E, kind='pochi'):
     out[inm & (ax < 0.006) & (z < 0.33)] = hx('#c8686c')
     roof = head & (N[..., 1] < -0.7) & (z > 0.285) & (z < 0.322) & (ax < 0.016 - (z - 0.285) * 0.2)     # (hidden by the jaw when shut)
     out[roof] = hx('#6a2c30')
-    # the cream eyebrow marks
-    brow = head & (np.hypot((ax - 0.022) / 1.4, y - 0.4815) < 0.0042) & (z > 0.262) & (N[..., 2] > 0.2)
-    if C['brow']: out[brow] = CREAM[6]
+    # the eyebrow marks
+    if C['brow'] == 'soft':
+        # small tan-cream spots just above and inside the eyes, brushed: a lighter core, a stepped rim broken along the fur
+        d = np.hypot((ax - 0.0195) / 1.25, y - 0.4805) / 0.0031 - strands(T, flow=-1, L=(2, 4), p_dark=0.35, p_light=0.35, seed=21) * 0.22
+        brow = head & (d < 1.0) & (z > 0.262) & (N[..., 2] > 0.2)
+        BROW = ramp(C['browc'], n=7, dark=0.55, light=1.12)
+        put(out, brow, BROW, tone * 0.5 + (0.75 - d) * 3.2, 0.42)
+    else:
+        brow = head & (np.hypot((ax - 0.022) / 1.4, y - 0.4815) < 0.0042) & (z > 0.262) & (N[..., 2] > 0.2)
+        if C['brow']: out[brow] = CREAM[6]
     # eyes: one dark almond shape each, on plates lined up with the facet they sit on
     paint_eyes(out, T, tube, hx('#1e130c'))
     # pads

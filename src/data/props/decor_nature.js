@@ -742,6 +742,7 @@ const PROPS = {
     },
   },
 
+  // (shipped as its own model with swimming koi: src/animals/fishDecor.js sets .mesh, which propMesh prefers over this voxel build)
   koi_pond: {
     name: 'Koi Pond', jp: '鯉の池', voxel: 0.04, footprint: [2, 2], themes: ['nature', 'shrine', 'ocean'], beauty: 9,
     build(v) {

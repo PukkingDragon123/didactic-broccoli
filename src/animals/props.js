@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { PROPS } from '../world/props.js';
 import { pigeonGeometry, pigeonMaterial } from './pigeon.js';
 import { CatRig } from '../world/CatRig.js';
+import './fishDecor.js'; // (the museum's koi pond and aquarium: their own models and swimming fish)
 
 const mk = (geo, mat, o = {}) => { const m = new THREE.Mesh(geo, mat); m.castShadow = o.castShadow ?? true; m.receiveShadow = o.receiveShadow ?? true; return m; };
 

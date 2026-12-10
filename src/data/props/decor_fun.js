@@ -1042,6 +1042,7 @@ export default {
   },
 
   // ================================================================ OCEAN
+  // (shipped as its own model with swimming fish: src/animals/fishDecor.js sets .mesh, which propMesh prefers over this voxel build)
   aquarium: {
     name: 'Aquarium', jp: '水槽', voxel: 0.025, footprint: [1, 0.5],
     themes: ['ocean', 'nature'], beauty: 9, light: 0x80d0ff,

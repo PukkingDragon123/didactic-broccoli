@@ -1,12 +1,14 @@
 // Viewer module: the world animals (dogs, the cats, the crow, the pigeon) for look reviews.   viewer.html?module=/src/dev/animals.js
 //   &set=turn (default: each animal front / side / three-quarter) | walk (motion frames) | face (close-ups) | scale (with a person)
-//   &only=iggy,pochi,kuro,goma,shiro,chibi,ghost,cat,mikan,crow,pigeon     &yaw=0.6 (walk / face)     &t=0.4 (walk: seconds into the stride)
+//   &only=iggy,pochi,kuro,goma,shiro,chibi,ghost,cat,mikan,crow,pigeon,kohaku,showa,ogon,goldfish,medaka,catfish,koi_pond,aquarium     &yaw=0.6 (walk / face)     &t=0.4 (walk: seconds into the stride)
 import * as THREE from 'three';
 import { Dog } from '../animals/dog.js';
 import { CatRig } from '../world/CatRig.js';
 import { loadCrow, Crow } from '../animals/crow.js';
 import { createHuman } from '../people/index.js';
 import { makePigeon } from '../animals/pigeon.js';
+import { fishDecorReady, fishModel } from '../animals/fishDecor.js';
+import { PROPS } from '../world/props.js';
 
 const tris = (o) => {
   let n = 0;
@@ -14,6 +16,7 @@ const tris = (o) => {
   return Math.round(n);
 };
 const dog = (k) => { const d = new Dog(k); d.pose = 'stand'; d.update(1 / 60); return { obj: d.root, step: (dt, s) => { d.speed = s; d.update(dt); }, head: () => d.b.head }; };
+const still = (obj) => { const g = new THREE.Group(); g.add(obj); return { obj: g, step: () => {}, head: () => { const o = new THREE.Object3D(); g.add(o); return o; } }; };
 const ANIMALS = {
   iggy: { name: 'Iggy (Boston terrier)', make: () => { const d = new Dog('iggy'); d.pose = 'stand'; d.update(1 / 60); return { obj: d.root, step: (dt, s) => { d.speed = s; d.update(dt); }, head: () => d.b.head } ; } },
   pochi: { name: 'Pochi (Shiba)', make: () => { const d = new Dog('pochi'); d.pose = 'stand'; d.update(1 / 60); return { obj: d.root, step: (dt, s) => { d.speed = s; d.update(dt); }, head: () => d.b.head }; } },
@@ -28,6 +31,14 @@ const ANIMALS = {
     return { obj: g, step: (dt, s) => { t += dt; m.userData.anim(s ? { fly: 1, flap: t * 14 } : { peck: 0, bob: 0 }); }, head: () => { const o = new THREE.Object3D(); o.position.set(0, 0.198, 0.058); g.add(o); return o; } };
   } },
   cat: { name: 'The stray (tabby)', make: () => { const r = new CatRig({ coat: 'tabby' }); r.setPose('walk'); r.update(1 / 60, 0); return { obj: r.root, step: (dt, s) => r.update(dt, s), head: () => r.b.head }; } },
+  kohaku: { name: 'Koi (kohaku)', make: () => still(fishModel('kohaku')) },
+  showa: { name: 'Koi (showa)', make: () => still(fishModel('showa')) },
+  ogon: { name: 'Koi (ogon)', make: () => still(fishModel('ogon')) },
+  goldfish: { name: 'Goldfish (ryukin)', make: () => still(fishModel('goldfish')) },
+  medaka: { name: 'Medaka (himedaka)', make: () => still(fishModel('medaka')) },
+  catfish: { name: 'Corydoras catfish', make: () => still(fishModel('catfish')) },
+  koi_pond: { name: 'Koi pond (museum decor)', make: () => still(PROPS.koi_pond.mesh()) },
+  aquarium: { name: 'Aquarium (museum decor)', make: () => still(PROPS.aquarium.mesh()) },
   crow: { name: 'Jungle crow', make: () => { const c = new Crow(); c.update(1 / 60); return { obj: c.root, step: (dt, s) => { if (s && c.cur !== c.acts.fly) c.play('fly', 0); c.update(dt); }, head: () => c.head }; } },
 };
 
@@ -38,6 +49,7 @@ function tight(o) {
 }
 
 export async function viewerEntries(params) {
+  await fishDecorReady;
   await loadCrow();
   const set = params.get('set') || 'turn', only = (params.get('only') || 'iggy,pochi,cat,crow').split(',');
   const out = [];

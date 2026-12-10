@@ -114,6 +114,21 @@ def strands(T, L=(4, 8), p_dark=0.22, p_light=0.16, dark=1.0, light=0.7, seed=3,
     return out
 
 
+def strokes(T, p, L=(6, 12), seed=3, flow=1, w=1, gap=2):
+    """Directional brush strokes of tipped hair along the tube (texel Y): per column of w texels, runs of L texels, each
+    drawn with probability p (a per-texel array or a number); returns 0 off a stroke, else 0..1 from its root to its
+    dark tip (gap texels left bare between strokes in a column, so a stroke never reads as a dot or a solid bar)."""
+    X, Y = T['X'] // w, T['Y'] * flow
+    La = L[0] + (hash2(X, np.zeros_like(X), seed + 9) * (L[1] - L[0] + 1)).astype(int)
+    ph = (hash2(X, np.zeros_like(X), seed) * 97).astype(int)
+    s = Y + ph
+    seg = np.floor_divide(s, La)
+    k = s - seg * La
+    r = hash2(X, seg & 0xffff, seed + 1)
+    on = (r < p) & (k < La - gap)
+    return np.where(on, (k + 1) / np.maximum(La - gap, 1), 0.0)
+
+
 def scales(T, cw=6.0, ch=5.0, seed=5, flow=1, lit=0.8, gap=-1.0):
     """Overlapping rows of feathers / scales: staggered rounded tips pointing along -flow (down the tube), each lit
     toward its tip, a dark edge where it overlaps the next row."""
