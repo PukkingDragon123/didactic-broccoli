@@ -80,7 +80,7 @@ function styleOf(spec, P) {
       th: 0.06 * vol, mode: 'follow', locks: 5, flareTh: 0.3, jag: 1.4, part: part || 1,
       hem: keys([[0, browY + 0.04 * hu], [0.9, browY + 0.08 * hu], [1.3, earTop - 0.03 * hu], [1.95, earBot - 0.0 * hu], [2.5, napeY - 0.03 * hu], [Math.PI, napeY - 0.04 * hu]]),
     };
-    case 'spiky': return {
+    case 'spiky': case 'pineapple': return {
       th: 0.026, mode: 'follow', locks: 4,
       hem: keys([[0, hairY - 0.03 * hu], [0.8, hairY - 0.06 * hu], [1.3, earTop + 0.06 * hu], ...shortBack]),
     };
@@ -242,6 +242,26 @@ export function hairSegments(spec, P, J) {
           { c: [b[0] - dir[0] / dl * 0.03 * hu, b[1] - dir[1] / dl * 0.03 * hu, b[2] - dir[2] / dl * 0.03 * hu], s: { hx: r, hzF: r, hzB: r }, w: W1('head') },
           { c: [lerp(b[0], tip[0], 0.45), lerp(b[1], tip[1], 0.45), lerp(b[2], tip[2], 0.45)], s: { hx: r * 0.55, hzF: r * 0.55, hzB: r * 0.55 }, w: W1('head') },
           { c: tip, s: { hx: 0, hzF: 0, hzB: 0 }, w: W1('head') }], [0, 0, 1]));
+      });
+    } else if (st === 'pineapple') {
+      // a pineapple's crown (Pepsi, src/fishing/pepsi.js): stiff flat blades standing up off the top of the head, a tall
+      // tuft in the middle and two lower rings splaying out over the cropped sides; each blade wide and thin (its flat
+      // face toward the outside: the section's up is the blade's own outward direction), bowed and curling out at the tip
+      const vol = spec.hair.volume || 1, B = [];
+      for (let i = 0; i < 5; i++) B.push([(i / 5) * Math.PI * 2 + 0.3, 0.1, 1.25, 0.1, 1.05]);
+      for (let i = 0; i < 8; i++) B.push([(i / 8) * Math.PI * 2, 0.36, 1.0, 0.38, 1]);
+      for (let i = 0; i < 9; i++) B.push([((i + 0.5) / 9) * Math.PI * 2, 0.6, 0.72, 0.72, 0.9]);
+      const len = 0.33 * hu * vol;
+      B.forEach(([a, rf, L, sp, w], i) => {
+        const y0 = P.crown - (0.025 + 0.2 * rf * rf) * hu, b = head.at(a, y0, shellTh * 0.4);
+        const o = [Math.sin(a), 0, Math.cos(a)], d = [o[0] * sp, 1, o[2] * sp], dl = Math.hypot(...d), l = len * L;
+        const at = (t, bow) => [b[0] + (d[0] / dl) * l * t + o[0] * l * bow, b[1] + (d[1] / dl) * l * t - l * bow * 0.3 * sp, b[2] + (d[2] / dl) * l * t + o[2] * l * bow];
+        const hx = 0.072 * hu * w, hz = 0.017 * hu;
+        S.push(ptubeH({ part: 'spike', mat: 'hair', N: 6, lodMinN: 9, dens: 1.0, meta: { kind: 'spike', seed: seed + i } }, [
+          { c: at(-0.08, 0), s: { hx, hzF: hz, hzB: hz }, w: W1('head') },
+          { c: at(0.45, 0.06), s: { hx: hx * 0.72, hzF: hz * 0.8, hzB: hz * 0.8 }, w: W1('head') },
+          { c: at(0.8, 0.12), s: { hx: hx * 0.4, hzF: hz * 0.55, hzB: hz * 0.55 }, w: W1('head') },
+          { c: at(1, 0.22), s: { hx: 0, hzF: 0, hzB: 0 }, w: W1('head') }], o));
       });
     } else if (st === 'rohan') {
       for (const sx of [1, -1]) {

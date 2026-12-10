@@ -1,0 +1,77 @@
+{
+ "id": "fish_rod_reel",
+ "src": "art/lowpix/world/made/fish_rod_reel.glb",
+ "credit": {
+  "title": "Spinning rod and reel (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/fish_rod_reel.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1278,
+ "tex": 512,
+ "size": [
+  0.091,
+  0.121,
+  2.103
+ ],
+ "colours": 38,
+ "palette": {
+  "m0": [
+   "#5d2b1f",
+   "#76402b",
+   "#8f5837",
+   "#a77146",
+   "#b68c5c",
+   "#bda275",
+   "#c5b48e",
+   "#cec5a5",
+   "#d8d4bc"
+  ],
+  "m1": [
+   "#315d2e",
+   "#47763f",
+   "#608f51",
+   "#7aa367",
+   "#96b084",
+   "#a8b898",
+   "#b8c1aa",
+   "#c6cbbc",
+   "#d4d6cd"
+  ],
+  "m2": [
+   "#0b1c1a",
+   "#0f241f",
+   "#142c24",
+   "#193328",
+   "#1e3a2c",
+   "#345e46",
+   "#4c805d",
+   "#679f75",
+   "#8db394"
+  ],
+  "m3": [
+   "#12131a",
+   "#181a21",
+   "#1f2127",
+   "#26292d",
+   "#2e3033",
+   "#4b4d4f",
+   "#696969",
+   "#868686",
+   "#a2a2a2"
+  ],
+  "m4": [
+   "#46071a",
+   "#5a0b1c",
+   "#6d0f1c",
+   "#7f141a",
+   "#911e1a",
+   "#b53524",
+   "#d25536",
+   "#d8815f",
+   "#dfa787"
+  ]
+ },
+ "warnings": []
+}

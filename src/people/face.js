@@ -202,7 +202,7 @@ export class FacePainter {
       }
       if ((j & 15) === 15) yield;
     }
-    const sk = this.skin, buzz = st === 'buzz' || st === 'spiky';
+    const sk = this.skin, buzz = st === 'buzz' || st === 'spiky' || st === 'pineapple';
     for (let j = 0; j < B.h; j++) for (let i = 0; i < B.w; i++) {
       if (i === 0 && (j & 7) === 7) yield;
       const x = i + 0.5, y = j + 0.5, dx = x - L.cx, ax = Math.abs(dx), q = j * B.w + i;

@@ -1,0 +1,21 @@
+{
+ "id": "bait_tin",
+ "src": "art/lowpix/world/made/bait_tin.glb",
+ "credit": {
+  "title": "Bait tin of worms (our own model, hand-painted pixel art)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/bait_tin.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1110,
+ "tex": 256,
+ "size": [
+  0.085,
+  0.049,
+  0.079
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

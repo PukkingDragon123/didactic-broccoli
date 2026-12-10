@@ -167,7 +167,7 @@ export function makeHairPainters(spec, P, fabricK) {
       strands(o, c.i * 1.3, c.j * 0.5, 3, 0.55 + 0.4 * clamp01(c.ny + 0.6), 0.1, 9);
       return true;
     }
-    const buzz = st === 'buzz' || st === 'spiky' || hat === 'hood';
+    const buzz = st === 'buzz' || st === 'spiky' || st === 'pineapple' || hat === 'hood';
     if (buzz) {
       // close-cropped: dense dark dots over skin, denser on top
       const d = h2(c.i, c.j, 71), d2 = vnoise(c.i * 0.5, c.j * 0.5, 72);

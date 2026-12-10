@@ -62,4 +62,10 @@ export default {
   furoshiki_bento: M('furoshiki_bento'), // Mr. Suzuki's lunch (src/plugins/lostfound.js)
   school_cap: M('school_cap'), // Gonta's yellow school hat
   lf_house_key: M('keychain_m'), // Mrs. Kimura's house key on its ring, at the model's own 8 cm (mk_trinket_keychain is a 3 cm charm)
+  // ---------------------------------------------------------------- fishing (src/plugins/fishing.js; held tools and the float)
+  fish_pole: M('rv_rod'), // the bamboo pole (nobezao)
+  fish_rod_reel: M('fish_rod_reel'), // the spinning rod and reel (our own model, art/lowpix/world/made/fish_props.py)
+  uki: M('uki'), // the painted float
+  bait_tin: M('bait_tin'),
+  crumb_bag: M('crumb_bag'),
 };

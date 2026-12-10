@@ -1,0 +1,33 @@
+{
+ "id": "crumb_bag",
+ "src": "art/lowpix/world/made/crumb_bag.glb",
+ "credit": {
+  "title": "Bag of bread crusts (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/crumb_bag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 419,
+ "tex": 512,
+ "size": [
+  0.144,
+  0.167,
+  0.134
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#54291f",
+   "#6c3c2a",
+   "#835237",
+   "#986945",
+   "#ac8254",
+   "#b4996f",
+   "#bdad89",
+   "#c8bfa1",
+   "#d3cfb9"
+  ]
+ },
+ "warnings": []
+}

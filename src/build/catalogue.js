@@ -232,6 +232,11 @@ export const CATALOGUE = [
     desc: 'Carpeted shelves and a scratching post.', does: 'Mikan naps on the top shelf.', model: { prop: 'cat_tower' }, box: [0.5, 0.5, 0.5] },
   { id: 'lp_arcade', name: 'Arcade Cabinet', jp: 'アーケード筐体', price: 48000, category: 'fun', unlock: 'decor:retro', mount: 'floor', feature: 'decor', quality: 0.4, block: true, look: 'INSERT COIN. It is not plugged in, but it looks the part.',
     desc: 'A retired upright cabinet from the game centre by the station.', does: 'Pulls in the kids (it does not play).', model: { prop: 'arcade_cabinet' }, box: [0.7, 0.5, 0.8] },
+  // ---------------------------------------------------------------- homes for the fish you catch at the river (src/fishing/homes.js)
+  { id: 'fish_tank', name: 'Aquarium', jp: '水槽', price: 14800, category: 'decor', unlock: null, mount: 'floor', feature: 'fishtank', quality: 0.3, block: true,
+    desc: 'A long glass tank on a wooden cabinet: gravel, weed, an air stone and a lamp under the hood. No fish.', does: 'Keeps the fish you catch at the river (eight at most). Bread crumbs once a day, or they die.', model: { prop: 'aquarium_empty' }, box: [0.96, 0.6, 0.44] },
+  { id: 'koi_pond', name: 'Koi Basin', jp: '鯉の池', price: 26000, category: 'decor', unlock: null, mount: 'floor', feature: 'fishtank', quality: 0.36, block: true,
+    desc: 'A low stone basin with a mossy rim, lilies and a little water. Big enough for a carp.', does: 'Keeps the fish you catch at the river, carp and catfish too (ten at most). Bread crumbs once a day.', model: { prop: 'koi_pond_empty' }, box: [0.8, 0.5, 0.8] },
 ];
 
 // real-model pieces: their credit (title, author, licence) in the hint, and in the shop listing

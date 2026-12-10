@@ -2,7 +2,8 @@
 // portrait (a render of the real model, snapped to the plate's pixel grid), its name in GG Display, its user, and the
 // six-axis chart (Power, Speed, Range, Durability, Precision, Potential) with letter grades: pixel lines and a
 // dithered fill, never a gradient. ゴゴゴ down the side in DotGothic16.
-//   showStandCard(game, { render }) -> Promise (closes on a click / key after a moment)
+//   showStandCard(game, { render, user, name, stats }) -> Promise (closes on a click / key after a moment); name and
+//   stats default to your own Stand's (someone else's Stand: src/fishing/stand.js)
 import * as THREE from 'three';
 import { drawGgd, ggdWidth } from '../gfx/ggd.js';
 import { drawPx, textWPx } from '../gfx/pixfont.js';
@@ -41,7 +42,7 @@ export function standPortrait(g, asset, rigOf) {
   } catch (e) { console.warn('stand portrait', e); return null; }
 }
 
-export function showStandCard(g, { render = null, user = null } = {}) {
+export function showStandCard(g, { render = null, user = null, name: standName = 'GACHA GARAGE', stats = STATS } = {}) {
   const el = document.createElement('div');
   el.id = 'jj-standcard';
   el.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,6,12,0.7);';
@@ -87,7 +88,7 @@ export function showStandCard(g, { render = null, user = null } = {}) {
   // ---- the name and the user
   const NX = 102;
   drawPx(x, 'STAND NAME', NX * k, 12 * k, { s: ts, col: C.tin2 });
-  const name = 'GACHA GARAGE', nw = ggdWidth(name, tb);
+  const name = standName, nw = ggdWidth(name, tb);
   drawGgd(x, name, NX * k + tb * 2, 19 * k + tb * 2, { s: tb, col: C.ink });
   drawGgd(x, name, NX * k, 19 * k, { s: tb, col: C.gold });
   R(NX, 19 + Math.ceil((16 * tb) / k) + 2, Math.ceil(nw / k), 1, C.gold2);
@@ -100,10 +101,10 @@ export function showStandCard(g, { render = null, user = null } = {}) {
   const pt = (i, v) => [cx + Math.cos(ang(i)) * rr * v, cy + Math.sin(ang(i)) * rr * v];
   for (let ring = 1; ring <= 5; ring++) for (let i = 0; i < 6; i++) { const a = pt(i, ring / 5), b = pt((i + 1) % 6, ring / 5); line(R, a[0], a[1], b[0], b[1], ring === 5 ? C.tin : C.grid); }
   for (let i = 0; i < 6; i++) { const a = pt(i, 1); line(R, cx, cy, a[0], a[1], C.grid); }
-  const poly = STATS.map(([, gr], i) => pt(i, GRADE[gr] / 5));
+  const poly = stats.map(([, gr], i) => pt(i, GRADE[gr] / 5));
   for (let yy = cy - rr; yy <= cy + rr; yy++) for (let xx = cx - rr; xx <= cx + rr; xx++) if (inPoly(xx + 0.5, yy + 0.5, poly) && ((xx + yy) % 2 === 0)) R(xx, yy, 1, 1, C.fill);
   for (let i = 0; i < 6; i++) { const a = poly[i], b = poly[(i + 1) % 6]; line(R, a[0], a[1], b[0], b[1], C.red); }
-  STATS.forEach(([lab, gr], i) => {
+  stats.forEach(([lab, gr], i) => {
     const [lx, ly] = pt(i, 1.3);
     const lw = textWPx(lab, ts) / k;
     const ax = Math.cos(ang(i)) > 0.3 ? lx : Math.cos(ang(i)) < -0.3 ? lx - lw : lx - lw / 2;

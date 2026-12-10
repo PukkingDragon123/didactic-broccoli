@@ -6962,6 +6962,42 @@
    "name": "Brass wall sconce with a pleated linen shade (our own model, hand-painted)",
    "cap": 256,
    "direct": true
+  },
+  {
+   "id": "fish_rod_reel",
+   "src": "art/lowpix/world/made/fish_rod_reel.glb",
+   "h": 0.1206,
+   "ppm": 420,
+   "tris": 1300,
+   "cap": 512,
+   "name": "Spinning rod and reel (our own model, hand-painted)"
+  },
+  {
+   "id": "uki",
+   "src": "art/lowpix/world/made/uki.glb",
+   "h": 0.0791,
+   "ppm": 1000,
+   "tris": 190,
+   "cap": 256,
+   "name": "Fishing float (bo-uki) (our own model, hand-painted)"
+  },
+  {
+   "id": "bait_tin",
+   "src": "art/lowpix/world/made/bait_tin.glb",
+   "h": 0.0494,
+   "cap": 256,
+   "name": "Bait tin of worms (our own model, hand-painted pixel art)",
+   "direct": true,
+   "rough": 0.55
+  },
+  {
+   "id": "crumb_bag",
+   "src": "art/lowpix/world/made/crumb_bag.glb",
+   "h": 0.1668,
+   "ppm": 700,
+   "tris": 420,
+   "cap": 512,
+   "name": "Bag of bread crusts (our own model, hand-painted)"
   }
  ]
 }

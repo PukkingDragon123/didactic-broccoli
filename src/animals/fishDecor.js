@@ -71,6 +71,10 @@ function swimMaterial(map, { amp, k, freq, len }) {
 const SWIM = {
   kohaku: { amp: 0.016, k: 3.6, freq: 0.9, len: 0.28 }, showa: { amp: 0.016, k: 3.6, freq: 0.85, len: 0.28 }, ogon: { amp: 0.016, k: 3.6, freq: 0.95, len: 0.28 },
   goldfish: { amp: 0.0045, k: 3.2, freq: 1.6, len: 0.08 }, medaka: { amp: 0.0022, k: 4.0, freq: 3.2, len: 0.033 }, catfish: { amp: 0.0025, k: 3.4, freq: 1.4, len: 0.053 },
+  // the river by the shrine (src/fishing/: what you catch and keep)
+  funa: { amp: 0.009, k: 3.4, freq: 1.1, len: 0.16 }, magoi: { amp: 0.018, k: 3.6, freq: 0.8, len: 0.32 }, ugui: { amp: 0.01, k: 3.8, freq: 1.3, len: 0.2 },
+  oikawa: { amp: 0.008, k: 3.8, freq: 1.5, len: 0.14 }, namazu: { amp: 0.022, k: 3.0, freq: 0.6, len: 0.39 }, dojo: { amp: 0.009, k: 5.5, freq: 1.8, len: 0.13 },
+  kuromedaka: { amp: 0.0022, k: 4.0, freq: 3.2, len: 0.033 }, zarigani: { amp: 0.0, k: 1.0, freq: 0.5, len: 0.17 },
 };
 
 /** One shallow copy of a set's geometry per species (its own draw range) with a per-fish curvature attribute. */
@@ -105,6 +109,7 @@ function school(set, paths, bounds) {
   }
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
   let last = -1;
+  const SC = new THREE.Vector3();
   const update = () => {
     tick();
     const t = uTime.value;
@@ -122,7 +127,7 @@ function school(set, paths, bounds) {
         curve.array[i] = THREE.MathUtils.clamp(dyaw / Math.max(h * 0.5, 1e-4), -6, 6);
         E.set(-Math.atan2(dy, Math.max(h, 1e-5)) * 0.6, yaw, 0);
         Q.setFromEuler(E);
-        M4.compose(V.set(b[0], b[1], b[2]), Q, ONE);
+        M4.compose(V.set(b[0], b[1], b[2]), Q, f.s ? SC.setScalar(f.s) : ONE);
         im.setMatrixAt(i, M4);
       });
       im.instanceMatrix.needsUpdate = true;
@@ -332,7 +337,7 @@ function bubbles(emitters) {
 }
 
 // ------------------------------------------------------------------ loading
-let SETS = null, PONDM = null, TANKM = null;
+let SETS = null, PONDM = null, TANKM = null, RIVER = null;
 const ready = typeof document === 'undefined' ? Promise.resolve() : Promise.all([
   loadMesh('animals/fish_koi.glb'), loadMesh('animals/fish_tank.glb'), loadMesh('decor/koi_pond.glb'), loadMesh('decor/aquarium.glb'),
 ]).then(([koi, tank, pond, aq]) => {
@@ -346,6 +351,12 @@ const ready = typeof document === 'undefined' ? Promise.resolve() : Promise.all(
   for (const m of [pond, aq]) { m.material.roughness = 0.86; m.castShadow = true; m.receiveShadow = true; }
   PONDM = pond; TANKM = aq;
 }).catch((e) => console.warn('fish decor failed to load', e));
+// the river's fish (src/fishing/): loaded on their own, so the decor never waits on them
+const riverReady = typeof document === 'undefined' ? Promise.resolve() : loadMesh('animals/fish_river.glb').then((m) => {
+  const mats = {};
+  for (const sp of Object.keys(m.userData.species)) mats[sp] = swimMaterial(m.material.map, SWIM[sp]);
+  RIVER = { mesh: m, ranges: m.userData.species, mats };
+}).catch((e) => console.warn('river fish failed to load', e));
 
 /** A group that fills in once the models are here (straight away when they already are). */
 function slot(build) {
@@ -355,7 +366,7 @@ function slot(build) {
 }
 
 // ------------------------------------------------------------------ the koi pond
-function buildPond(g) {
+function buildPond(g, { fish = true } = {}) {
   const solid = new THREE.Mesh(PONDM.geometry, PONDM.material);
   solid.castShadow = solid.receiveShadow = true;
   g.add(solid);
@@ -383,7 +394,8 @@ function buildPond(g) {
   wg.setAttribute('aDepth', new THREE.Float32BufferAttribute(dep, 1));
   wg.setIndex(idx);
   wg.computeBoundingSphere();
-  const water = new THREE.Mesh(wg, pixelWater({ shallow: '#5e7258', deep: '#1c3a34', a0: 0.3, a1: 0.56, px: 200, refl: '#b8c4bc' }));
+  // (the empty one is a home for river fish, olive and brown, not bright koi: its water is clearer so they still show)
+  const water = new THREE.Mesh(wg, pixelWater({ shallow: '#5e7258', deep: fish ? '#1c3a34' : '#2c4a40', a0: fish ? 0.3 : 0.16, a1: fish ? 0.56 : 0.3, px: 200, refl: '#b8c4bc' }));
   water.renderOrder = 2; water.userData.noRim = true;
   g.add(water);
   // the koi: an outer lane of three going one way, an inner lane of two going the other, just under the surface
@@ -396,12 +408,12 @@ function buildPond(g) {
     { species: 'ogon', at: lane(0.3, 0.26, 0.32, 4.2, 0.08, 1) },
     { species: 'kohaku', at: lane(0.18, 0.15, 0.42, 1.0, 0.078, -1) }, { species: 'showa', at: lane(0.18, 0.15, 0.42, 1.0 + Math.PI, 0.08, -1) },
   ];
-  for (const m of school(SETS.koi, koi, new THREE.Sphere(new THREE.Vector3(0, 0.08, 0), 0.55))) g.add(m);
+  if (fish) for (const m of school(SETS.koi, koi, new THREE.Sphere(new THREE.Vector3(0, 0.08, 0), 0.55))) g.add(m);
   if (PONDM.userData.deco) g.add(pondPlants(PONDM.userData.deco));
 }
 
 // ------------------------------------------------------------------ the aquarium
-function buildTank(g) {
+function buildTank(g, { fish: own = true } = {}) {
   const solid = new THREE.Mesh(TANKM.geometry, TANKM.material);
   solid.castShadow = solid.receiveShadow = true;
   g.add(solid);
@@ -479,7 +491,7 @@ function buildTank(g) {
   }
   const cyF = T.y0 + T.trim * 0.4 + gy[0] + 0.011;
   fish.push({ species: 'catfish', at: (t) => { const a = 0.22 * t + 0.25 * Math.sin(0.45 * t); return [0.1 + 0.24 * Math.sin(a), cyF + 0.003 * Math.sin(a * 3), 0.135 + 0.008 * Math.sin(2 * a)]; } });
-  for (const m of school(SETS.tank, fish, new THREE.Sphere(new THREE.Vector3(0, 0.75, 0), 0.6))) g.add(m);
+  if (own) for (const m of school(SETS.tank, fish, new THREE.Sphere(new THREE.Vector3(0, 0.75, 0), 0.6))) g.add(m);
   const D = TANKM.userData.deco;
   if (D) {
     g.add(tankPlants(D));
@@ -495,13 +507,22 @@ function buildTank(g) {
 const own = (id, build) => { if (PROPS[id]) PROPS[id].mesh = () => slot(build); };
 own('koi_pond', buildPond);
 own('aquarium', buildTank);
+// the same pond and tank with no fish of their own: the ones you buy for the shop, for the fish you catch (src/fishing/)
+if (PROPS.koi_pond) PROPS.koi_pond_empty = { name: 'Koi Pond', mesh: () => slot((g) => buildPond(g, { fish: false })) };
+if (PROPS.aquarium) PROPS.aquarium_empty = { name: 'Aquarium', mesh: () => slot((g) => buildTank(g, { fish: false })) };
 
 export const fishDecorReady = ready;
+export const riverFishReady = Promise.all([ready, riverReady]);
+export { school };
+/** The river fish set (null until it has loaded): { mesh, ranges: { species: [start, count, min, max] }, mats }. */
+export const riverFish = () => RIVER;
+/** The pond's and the tank's measurements (their glb extras: the pond's outline and water level, the tank's box). */
+export const decorDims = () => (PONDM && TANKM ? { pond: PONDM.userData, tank: TANKM.userData } : null);
 
-/** One fish holding still (the viewer's close-ups): species from either set, in its own frame (head toward +z). */
+/** One fish holding still (the viewer's close-ups): species from any set, in its own frame (head toward +z). */
 export function fishModel(species) {
-  const set = SETS && (SETS.koi.ranges[species] ? SETS.koi : SETS.tank);
+  const set = [SETS?.koi, SETS?.tank, RIVER].find((s) => s?.ranges[species]);
   if (!set?.ranges[species]) return new THREE.Group();
-  const [m] = school(set, [{ species, at: (t) => [0, 0, t * 1e-4] }], new THREE.Sphere(new THREE.Vector3(), 0.3));
+  const [m] = school(set, [{ species, at: () => [0, 0, 0] }], new THREE.Sphere(new THREE.Vector3(), 0.3)); // (a still path: it faces +z; a drifting one wandered off its origin as the swim clock ran)
   return m;
 }

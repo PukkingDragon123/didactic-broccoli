@@ -163,6 +163,24 @@
   ],
   "bytes": 7192
  },
+ "bait_tin": {
+  "id": "bait_tin",
+  "name": "Bait tin of worms (our own model, hand-painted pixel art)",
+  "src": "art/lowpix/world/made/bait_tin.glb",
+  "title": "Bait tin of worms (our own model, hand-painted pixel art)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/bait_tin.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1110,
+  "tex": 256,
+  "size": [
+   0.085,
+   0.049,
+   0.079
+  ],
+  "bytes": 53308
+ },
  "bamboo": {
   "id": "bamboo",
   "name": "Bamboo with plant pot",
@@ -2005,6 +2023,24 @@
   ],
   "bytes": 214948
  },
+ "crumb_bag": {
+  "id": "crumb_bag",
+  "name": "Bag of bread crusts (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/crumb_bag.glb",
+  "title": "Bag of bread crusts (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/crumb_bag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 419,
+  "tex": 512,
+  "size": [
+   0.144,
+   0.167,
+   0.134
+  ],
+  "bytes": 26540
+ },
  "cup_noodle2": {
   "id": "cup_noodle2",
   "name": "Tau Noodle Cup",
@@ -3332,6 +3368,24 @@
    0.28
   ],
   "bytes": 10884
+ },
+ "fish_rod_reel": {
+  "id": "fish_rod_reel",
+  "name": "Spinning rod and reel (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/fish_rod_reel.glb",
+  "title": "Spinning rod and reel (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/fish_rod_reel.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1278,
+  "tex": 512,
+  "size": [
+   0.091,
+   0.121,
+   2.103
+  ],
+  "bytes": 37772
  },
  "floor_lamp": {
   "id": "floor_lamp",
@@ -11029,6 +11083,24 @@
    5.067
   ],
   "bytes": 74808
+ },
+ "uki": {
+  "id": "uki",
+  "name": "Fishing float (bo-uki) (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/uki.glb",
+  "title": "Fishing float (bo-uki) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/uki.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 184,
+  "tex": 96,
+  "size": [
+   0.015,
+   0.079,
+   0.015
+  ],
+  "bytes": 6908
  },
  "ukulele": {
   "id": "ukulele",

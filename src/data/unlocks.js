@@ -88,7 +88,7 @@ export function addUnlock(id, level, kind, name) {
 
 // ------------------------------------------------------------------ furniture and the closet, by price
 /** Furniture levels set by hand (the rest: furnLevel, cheapest first, three a level). */
-export const FURN_LEVEL = { counter_bell: 1, wall_calendar: 1, storage_box: 1, cash_tray: 1, lp_chair_folding: 1, shop_bench: 2, wall_clock: 2, piggy_bank: 3, robot_vacuum: 14 };
+export const FURN_LEVEL = { counter_bell: 1, wall_calendar: 1, storage_box: 1, cash_tray: 1, lp_chair_folding: 1, shop_bench: 2, wall_clock: 2, piggy_bank: 3, robot_vacuum: 14, fish_tank: 3, koi_pond: 6 };
 /** A gate level for furniture with no gate of its own: rank among them by price (cheapest first), three a level. */
 export function furnLevel(f, rank) { return FURN_LEVEL[f.id] ?? Math.min(24, 2 + Math.floor(rank / 3)); }
 /** Wardrobe pieces set by hand (the rest: closetLevel). */
