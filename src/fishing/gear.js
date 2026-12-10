@@ -29,7 +29,7 @@ Object.assign(TOOLS, {
   fish_rod_reel: { name: 'Spinning Rod', icon: 'fishreel', prop: 'fish_rod_reel', desc: 'A two-metre spinning rod and reel. It casts a long way out.', keep: true, hand: 2.103, pose: 'rod_fish_rod_reel' },
   bait_tin: { name: 'Tin of Worms', icon: 'baittin', prop: 'bait_tin', desc: 'Red worms in damp soil. One goes on the hook every cast.', hand: 0.085 },
   crumb_bag: { name: 'Bread Crumbs', icon: 'crumbs', prop: 'crumb_bag', desc: 'Crusts from the bakery, broken small. Your fish get a pinch once a day.', hand: 0.17 },
-  fish_bucket: { name: 'Fish Bucket', icon: 'fishbucket', prop: 'bucket', desc: 'River water in a metal bucket. The fish you keep go in here.', keep: true, hand: 0.3, pose: 'bag' },
+  fish_bucket: { name: 'Fish Bucket', icon: 'fishbucket', prop: 'bucket', desc: 'River water in a metal bucket. The fish you keep go in here.', keep: true, hand: 0.33, pose: 'pail' },
 });
 
 /**
@@ -51,6 +51,9 @@ export const ROD = {
     POSES['rod_' + id] = { pos: B.clone().sub(g), rot: new THREE.Euler().setFromQuaternion(q) };
   }
 }
+
+// the bucket: carried by its bail in the right fist, swinging low on the right, the pail itself clear of the slots
+POSES.pail = { pos: V(0.32, -0.25, -0.6), rot: new THREE.Euler(0.12, -0.5, 0.05) }; // (its middle: tools are centred)
 
 // ------------------------------------------------------------------ icons (hand-pixelled, 24 x 24)
 function grid() {

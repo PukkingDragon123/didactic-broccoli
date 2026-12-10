@@ -1343,14 +1343,13 @@
   },
   {
    "id": "bucket",
-   "src": "sketchfab:0a7a3ccfdb624369b54dc7e06a5f2486",
-   "h": 0.287,
-   "ppm": 240,
-   "tris": 1000,
-   "name": "Metal bucket",
+   "src": "art/lowpix/world/made/tin_bucket.glb",
+   "h": 0.4096,
+   "cap": 512,
+   "rough": 0.68,
+   "name": "Galvanised tin bucket with a wire bail (our own model, hand-painted)",
    "prop": "bucket",
-   "style": "realistic",
-   "atlas": 1024
+   "direct": true
   },
   {
    "id": "rice_sack",
@@ -6998,6 +6997,14 @@
    "tris": 420,
    "cap": 512,
    "name": "Bag of bread crusts (our own model, hand-painted)"
+  },
+  {
+   "id": "price_board",
+   "src": "art/lowpix/world/made/price_board.glb",
+   "h": 0.893,
+   "cap": 256,
+   "name": "Price board on a stake (our own model, hand-painted)",
+   "direct": true
   }
  ]
 }

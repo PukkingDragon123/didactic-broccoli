@@ -1,0 +1,21 @@
+{
+ "id": "price_board",
+ "src": "art/lowpix/world/made/price_board.glb",
+ "credit": {
+  "title": "Price board on a stake (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/price_board.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 316,
+ "tex": 256,
+ "size": [
+  0.462,
+  0.893,
+  0.075
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

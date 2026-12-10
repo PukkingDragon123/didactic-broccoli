@@ -1,58 +1,21 @@
 {
  "id": "bucket",
- "src": "sketchfab:0a7a3ccfdb624369b54dc7e06a5f2486",
+ "src": "art/lowpix/world/made/tin_bucket.glb",
  "credit": {
-  "title": "Metal bucket",
-  "author": "Kozlov Maksim",
-  "authorUrl": "https://sketchfab.com/kozlovchik",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/metal-bucket-0a7a3ccfdb624369b54dc7e06a5f2486",
-  "site": "Sketchfab"
+  "title": "Galvanised tin bucket with a wire bail (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tin_bucket.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
  },
- "tris": 999,
- "tex": 512,
+ "tris": 2652,
+ "tex": 256,
  "size": [
-  0.286,
-  0.287,
-  0.308
+  0.298,
+  0.41,
+  0.296
  ],
- "colours": 1101,
- "palette": {
-  "m0": [
-   "#1f1f2c",
-   "#63687e",
-   "#b7bac0",
-   "#d6d6d7",
-   "#f2f2f2"
-  ],
-  "m1": [
-   "#120606",
-   "#341713",
-   "#533122",
-   "#b5875e",
-   "#e4dbcb"
-  ],
-  "m2": [
-   "#150808",
-   "#3c211b",
-   "#614131",
-   "#b09273",
-   "#e3ddd2"
-  ],
-  "m3": [
-   "#20202d",
-   "#656980",
-   "#babdc3",
-   "#d8d8d9",
-   "#f2f2f2"
-  ],
-  "m4": [
-   "#1c100f",
-   "#503932",
-   "#806858",
-   "#b3a89b",
-   "#e4e3df"
-  ]
- },
+ "colours": 0,
+ "palette": {},
  "warnings": []
 }

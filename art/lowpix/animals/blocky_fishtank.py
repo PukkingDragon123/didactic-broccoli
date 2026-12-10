@@ -8,7 +8,7 @@ one hand-painted pixel-art atlas each). The water, the glass and the lamp's diff
   aquarium  a 90 cm tank on a dark-stained wooden stand (frame-and-panel doors, brass knobs, a plinth), black trims and
             silicone corner beads, a bed of natural river gravel sloping up to the back, stones and a rock pile, two
             pieces of driftwood with roots, a red ceramic taiko bridge, eelgrass, an anubias, stem plants and a marimo,
-            a heater on suction cups, an internal filter, an air stone and its air line, the black hood with its lamp,
+            a heater on suction cups, an internal filter, an air stone and its air line, the enamelled hood with its lamp,
             switch and cord
 The extras' deco lists say where fishDecor.js puts the card plants (sedge, grass, moss, cattails, reeds, ferns, card
 lily pads; hair grass, java fern and moss, the stem plants' leaves) and the bubbles.
@@ -533,8 +533,9 @@ def aquarium():
         M.add(box_tube(nm + '_r', -d / 2 + 0.014, d / 2 - 0.014, yy, w / 2 - 0.006, 0.008, tr / 2, 'trim', bev=0.3, axis='z'))
     # a dark backing sheet on the back glass (the fish and plants read against it, not the room)
     M.add(box_tube('backing', -w / 2 + 0.012, w / 2 - 0.012, y0 + h / 2, -d / 2 + 0.003, 0.0015, h / 2 - tr * 0.8, 'backing', bev=0.1))
-    # the hood: a low black lid with the lamp housing along its back, a vent grille on top
-    M.add(box_tube('hood', -w / 2 - 0.004, w / 2 + 0.004, y0 + h + 0.018, 0.0, d / 2 + 0.004, 0.018, 'hood', bev=0.4))
+    # the hood: a low enamelled steel lid (a square front lip for the lamp's lens) with the lamp housing along its back,
+    # a vent grille on top
+    M.add(box_tube('hood', -w / 2 - 0.004, w / 2 + 0.004, y0 + h + 0.018, 0.0, d / 2 + 0.004, 0.018, 'hood', bev=0.14))
     M.add(box_tube('lamp', -w / 2 + 0.02, w / 2 - 0.02, y0 + h + 0.046, -0.045, 0.07, 0.012, 'hood', bev=0.45))
     # (the lamp's rocker switch on the lid, its cord down the back to the stand)
     M.add(box_tube('hood_switch', w / 2 - 0.085, w / 2 - 0.06, y0 + h + 0.039, 0.115, 0.009, 0.004, 'plastic', bev=0.4))
@@ -729,12 +730,38 @@ def paint_tank(G):
     out[seam] = out[seam] * 0.6
     brass = ok & (part == 'brass')
     put(out, brass, ramp_hex(['#3a2a10', '#5a4218', '#7a5c22', '#9a7830', '#ba9442', '#d6b05a', '#ecca7a', '#f6e0a6']), form(T, k=2.2) + 0.6, 0.5)
-    # black plastic: trims and hood, soft-lit bevels, fine scuffs along the edges, the hood's vent slots
+    # black plastic: the trims (the hood is painted over below), soft-lit bevels, fine scuffs along the edges
     PL = ramp_hex(['#08090a', '#0e0f11', '#141518', '#1b1c20', '#24262a', '#2e3035', '#3a3c42', '#484a50'])
     pl = ok & np.isin(part, ['trim', 'hood'])
     put(out, pl, PL, form(T, k=1.6) + relief(T, 3.0, 9.0, 0.2, seed=3, low=0.2) - 0.2, 0.4)
-    vent = pl & (tname == 'hood') & (N[..., 1] > 0.9) & (z > 0.02) & (z < 0.15) & (np.abs(x) < 0.3) & ((np.round(x * 400) % 6) < 2)
-    out[vent] = PL[0]
+    # the hood (lid and lamp housing): pressed steel in a dark green-grey hammertone enamel, the dimples catching the
+    # light, the paint chipped to bare metal along the edges and corners, a little rust where the chips are oldest, dust
+    # on the top, the vent slots; a frosted lamp lens along the front of the lid, lit from inside
+    hd = ok & np.isin(tname, ['hood', 'lamp'])
+    HOOD = ramp_hex(['#161e1c', '#1f2926', '#293530', '#34423c', '#405048', '#4c5e55', '#596b62', '#677a70', '#76897e', '#889a8f'])
+    ham = vnoise3(x * 260, y * 260, z * 260, 21)
+    dimple = np.where(ham > 0.68, 0.9, np.where(ham < 0.3, -0.7, 0.0)) * np.clip(N[..., 1] * 0.6 + np.abs(N[..., 2]) * 0.4, 0.3, 1)
+    put(out, hd, HOOD, form(T, k=1.5) + dimple + (vnoise3(x * 14, y * 14, z * 14, 22) - 0.5) * 1.1 + 0.2, 0.5)
+    bevel = (np.abs(N[..., 0]) < 0.92) & (np.abs(N[..., 1]) < 0.92) & (np.abs(N[..., 2]) < 0.92)
+    corner = np.clip((np.abs(x) - 0.38) / 0.07, 0, 1)
+    # (chips only where things knock it: the lid's front and back edges, its ends, the bevels)
+    hdx, hdz, htop = TANK['w'] / 2 + 0.004, TANK['d'] / 2 + 0.004, TANK['y0'] + TANK['h'] + 0.036
+    nearE = bevel | ((tname == 'hood') & ((hdz - np.abs(z) < 0.008) | (hdx - np.abs(x) < 0.012) | ((htop - y < 0.004) & (hdz - np.abs(z) < 0.02))))
+    chip = hd & nearE & (vnoise3(x * 70, y * 70, z * 70, 23) > 0.66 - corner * 0.12)
+    out[chip] = np.where((vnoise3(x * 400, y * 400, z * 400, 24) > 0.5)[chip][:, None], hx('#a7aca8'), hx('#868c89'))
+    rust = chip & (corner > 0.3) & (vnoise3(x * 60, y * 60, z * 60, 25) > 0.5)
+    out[rust] = np.where((hash2(T['X'], T['Y'], 26) > 0.5)[rust][:, None], hx('#6e3a1c'), hx('#8c5226'))
+    dust = hd & (N[..., 1] > 0.9) & (vnoise3(x * 24, y * 24, z * 24, 27) > 0.7)
+    out[dust] = out[dust] * 0.75 + hx('#8a8a80') * 0.25
+    vent = hd & (tname == 'hood') & (N[..., 1] > 0.9) & (z > 0.02) & (z < 0.15) & (np.abs(x) < 0.3) & ((np.round(x * 400) % 6) < 2)
+    out[vent] = HOOD[0]
+    hy0 = TANK['y0'] + TANK['h']
+    lens = hd & (tname == 'hood') & (N[..., 2] > 0.9) & (np.abs(x) < TANK['w'] / 2 - 0.035) & (y > hy0 + 0.008) & (y < hy0 + 0.026)
+    rim = hd & (tname == 'hood') & (N[..., 2] > 0.9) & (np.abs(x) < TANK['w'] / 2 - 0.03) & (y > hy0 + 0.005) & (y < hy0 + 0.029) & ~lens
+    out[rim] = HOOD[0]
+    LENS = ramp_hex(['#8c9a94', '#aab8b0', '#c6d2c8', '#dde6dc', '#eef3ea', '#fbfcf6'])
+    lt = 1.0 - np.abs(y - (hy0 + 0.017)) / 0.009 + (vnoise3(x * 30, y * 30, z, 28) - 0.5) * 0.5 - np.clip((np.abs(x) - 0.3) / 0.1, 0, 1) * 0.8
+    put(out, lens, LENS, lt * 2.4 - 0.4, 0.55)
     # gravel: natural river gravel (tan, grey, brown, a few pale ones), each stone lit on its upper side
     gv = ok & (part == 'gravel')
     out[gv] = hx('#2a241e')

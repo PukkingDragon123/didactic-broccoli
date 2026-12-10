@@ -2768,6 +2768,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Fortune slip tied on a rope (our own model, the real washi scan with its print) by Gacha Garage (made for the game, art/lowpix/world/made/mikuji_knot.glb), CC0 1.0. Shipped as `models/lowpix/world/mikuji_knot.glb`
 - Fortune stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/omikuji_stand.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_omikuji.glb`
 - Fortune-tying rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/musubi_rack.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_musubi.glb`
+- Galvanised tin bucket with a wire bail (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tin_bucket.glb), CC0 1.0. Shipped as `models/lowpix/world/bucket.glb`
 - Garbage station (ごみ集積所) by Gacha Garage (made for the game, art/lowpix/world/made/garbagestation.glb), CC0 1.0. Shipped as `models/lowpix/world/garbagestation.glb`
 - Garden hose reel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hose_reel.glb), CC0 1.0. Shipped as `models/lowpix/world/hose_reel.glb`
 - Garden standpipe tap (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/standpipe_tap.glb), CC0 1.0. Shipped as `models/lowpix/world/standpipe_tap.glb`
@@ -2847,6 +2848,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Pneumatic breaker (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_breaker.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_breaker.glb`
 - Porcelain junction box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_jbox.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_jbox.glb`
 - Prefab site hut (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_hut.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_hut.glb`
+- Price board on a stake (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/price_board.glb), CC0 1.0. Shipped as `models/lowpix/world/price_board.glb`
 - Projecting sign frame (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/blade_sign.glb), CC0 1.0. Shipped as `models/lowpix/world/blade_sign.glb`
 - PVC conduit with saddles (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_conduit.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_conduit.glb`
 - Ramen counter (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/counter_ramen.glb), CC0 1.0. Shipped as `models/lowpix/world/counter_ramen.glb`
@@ -3258,7 +3260,6 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Maneki neko by Ramujiro (https://sketchfab.com/3d-models/maneki-neko-170f632b9b294fdabc660ba91894c10a), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/lucky_cat_big.glb`
 - Maneki neko by Ramujiro (https://sketchfab.com/3d-models/maneki-neko-170f632b9b294fdabc660ba91894c10a), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/manekineko.glb`
 - Mason Jars by Kenetics (https://sketchfab.com/3d-models/mason-jars-ca59b0f7ccd940939dac845de4ac486e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/screw_jars.glb`
-- Metal bucket by Kozlov Maksim (https://sketchfab.com/3d-models/metal-bucket-0a7a3ccfdb624369b54dc7e06a5f2486), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/bucket.glb`
 - Metal Folding Chair by Chen CheHsuan (https://sketchfab.com/3d-models/metal-folding-chair-7a99fce4bdbd40e1b2949cdeb39a8fba), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/chair_folding.glb`
 - Metal Gas Cylinder by TheoClarke (https://sketchfab.com/3d-models/metal-gas-cylinder-8faeab51bf604cd092e827dc1eb88ff4), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/gas_cylinder.glb`
 - Milk Carton by mootiff (https://sketchfab.com/3d-models/milk-carton-24373fdaccb94e2faa494d046ccde627), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/milk_carton2.glb`

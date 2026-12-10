@@ -133,8 +133,9 @@ export function makeHairPainters(spec, P, fabricK) {
       strands(o, u, v * 0.8, 6, formLight(c), sheenOf(c, 0.3) * 1.6, M.seed);
       return;
     }
-    // spikes and tufts: strands along to the tip, darker at the root
-    strands(o, u * 1.5, v, 3, formLight(c) * (0.75 + 0.35 * c.lt), sheenOf(c, 0.3), M.seed);
+    // spikes and tufts: strands along to the tip, darker at the root (a pineapple's stiff blades only a little: they're
+    // the same sandy hair as the cropped sides, not dark sticks)
+    strands(o, u * 1.5, v, 3, hair.style === 'pineapple' ? 0.82 + 0.2 * c.lt : formLight(c) * (0.75 + 0.35 * c.lt), sheenOf(c, 0.3), M.seed);
   }
 
   function hairTubePx(c, o) {

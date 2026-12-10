@@ -49,6 +49,58 @@ function pole() {
   return g;
 }
 
+/** The Stand card's portrait (82 x 110 art px, the card's window: src/jojo/standCard.js): the rod close, the grip and
+ *  reel low on the left, the blank running up out of the top; its line coming back down into the frame to a big barbed
+ *  gold hook on the right. Rendered at 4x, cropped to the window and box-filtered down to the card's own pixels. */
+export function standPortrait(g, PW = 82, PH = 110) {
+  try {
+    const pr = new THREE.Group(), pose = new THREE.Group(), r2 = standRod();
+    r2.rotation.z = Math.PI / 2 + 0.25; // (rolled: the reel out to the side of the blank, turned a little to you)
+    pose.add(r2);
+    pose.rotation.set(-Math.PI / 2, 0.35, -0.45, 'ZYX'); // (the blank up and to the right, the butt low on the left)
+    pose.position.set(-0.2, -0.47, 0);
+    pr.add(pose);
+    pose.updateMatrixWorld(true);
+    // (close up the flat Stand tint would read as a cut-out: here it takes the light, still teal and gold)
+    r2.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: o.material.map, color: TEAL, emissive: 0x1d5a50, roughness: 0.5, metalness: 0.1 }); });
+    const tube = (pts, r, mat, n = 40) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, r, 6), mat);
+    const lineM = new THREE.MeshBasicMaterial({ color: 0xe8f4ee });
+    const gold = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.55, roughness: 0.32, emissive: 0x3a2a08 });
+    // the line: down from the tip (out of frame, up to the right) to the hook
+    const eye = V(0.15, -0.05, 0.02);
+    pr.add(tube([V(0.27, 0.48, 0), V(0.21, 0.2, 0.01), eye.clone().add(V(0, 0.012, 0))], 0.0032, lineM, 16));
+    // the hook: an eye, the shank down, the bend, the point back up with its barb
+    const hook = new THREE.Group();
+    hook.add(new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0042, 6, 14), gold));
+    const sh = [V(0, -0.011, 0), V(0, -0.06, 0), V(0, -0.11, 0.004), V(-0.012, -0.142, 0.008), V(-0.042, -0.15, 0.01), V(-0.064, -0.13, 0.008), V(-0.07, -0.096, 0.004), V(-0.066, -0.075, 0)];
+    hook.add(tube(sh, 0.0052, gold, 36));
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0052, 0.024, 6), gold);
+    tip.position.set(-0.064, -0.064, 0); tip.rotation.z = -0.18; hook.add(tip);
+    const barb = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.022, 5), gold);
+    barb.position.set(-0.055, -0.085, 0); barb.rotation.z = -2.6; hook.add(barb);
+    hook.position.copy(eye); hook.rotation.set(0.25, -0.5, 0.12);
+    pr.add(hook);
+    // framed on the window: a square shot round the window's box, then cropped to it and filtered down
+    const hw = 0.25, hh = hw * PH / PW, N = 512;
+    const box = new THREE.Box3(V(-hw, -hh, -0.004), V(hw, hh, 0.004));
+    const sq = g.thumbs.renderObject(pr, N, { box, side: 0, up: 0, outline: false });
+    const full = 2 * Math.hypot(hw, hh, 0.004) * 0.98 * Math.tan(THREE.MathUtils.degToRad(14)) / Math.sin(THREE.MathUtils.degToRad(14)); // (the view's height, m: thumbs.shoot)
+    const cw = N * (2 * hw) / full, ch = N * (2 * hh) / full;
+    const mid = document.createElement('canvas'); mid.width = PW * 4; mid.height = PH * 4;
+    const mx = mid.getContext('2d'); mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high';
+    mx.drawImage(sq, (N - cw) / 2, (N - ch) / 2, cw, ch, 0, 0, mid.width, mid.height);
+    const out = document.createElement('canvas'); out.width = PW; out.height = PH;
+    const ox = out.getContext('2d'); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+    ox.drawImage(mid, 0, 0, PW, PH);
+    // (hard alpha: the pixels are either the picture or the window behind it)
+    const im = ox.getImageData(0, 0, PW, PH);
+    for (let i = 3; i < im.data.length; i += 4) im.data[i] = im.data[i] > 90 ? 255 : 0;
+    ox.putImageData(im, 0, 0);
+    pr.traverse((o) => { if (o.isMesh && !r2.getObjectById(o.id)) o.geometry.dispose(); });
+    return out;
+  } catch (e) { console.warn('stand portrait', e); return null; }
+}
+
 export async function playStandScene(F, n) {
   const g = F.game, J = g.jojo, C = g.cutscene;
   if (!C || !n?.present) return;
@@ -173,17 +225,8 @@ export async function playStandScene(F, n) {
     yield c.fade(0, 0.5);
   });
   root.removeFromParent();
-  // the card: a still of the Stand rod with a fish on its line
-  let render = null;
-  try {
-    const pr = new THREE.Group(), r2 = standRod(), f2 = new THREE.Group(), fm2 = fishModel('funa');
-    r2.rotation.set(-0.9, 0.5, 0, 'YXZ'); pr.add(r2);
-    const tp = V(0, 0, 2.6).applyEuler(r2.rotation);
-    fm2.scale.setScalar(5.5); fm2.rotation.set(-Math.PI / 2 + 0.3, 0, 0.2); f2.add(fm2); f2.position.copy(tp).add(V(0.05, -0.95, 0)); pr.add(f2);
-    const l2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([tp, f2.position.clone().add(V(0, 0.18, 0))]), new THREE.LineBasicMaterial({ color: 0xe8f4ee }));
-    pr.add(l2);
-    render = g.thumbs.renderObject(pr, 256, { side: 0.9, up: 0.15, outline: false });
-  } catch (e) { console.warn('stand portrait', e); }
+  // the card: a still of the Stand rod, its line and its hook, filling the portrait
+  const render = standPortrait(g);
   g.uiOpen = true;
   try { g.input.unlock(); } catch { /* */ }
   await showStandCard(g, { render, user: 'Pepsi', name: STAND_NAME, stats: STAND_STATS });

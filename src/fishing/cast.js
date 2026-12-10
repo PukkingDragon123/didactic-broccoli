@@ -190,29 +190,37 @@ export class Caster {
     // the model (its nose at +z) centred on the hand, its flank toward you
     if (m.geometry) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); m.geometry.boundingBox.getCenter(m.position).multiplyScalar(-sc); }
     turn.add(m); obj.add(turn);
-    const L = f.cm / 100, small = f.cm < 18;
-    if (small) {
+    const L = f.cm / 100, tiny = f.cm < 6, small = !tiny && f.cm < 18;
+    if (tiny) {
+      // a medaka is too small to pinch up (the fingers would hide it): it lies on its side in your open left palm, close
+      // to your eyes, flank up and turned to you; obj's origin is where it rests on the palm
+      turn.rotation.y = -Math.PI / 2 - 0.35; // (head to the left and away)
+      obj.position.set(-0.045, -0.075, -0.21);
+      obj.rotation.set(-0.75, 0, 0);
+    } else if (small) {
       // a little one (a fist would hide it) is held up by the tail, pinched, and hangs head down with its flank to
       // you: obj's origin is the pinch, the fish below it, so it swings from your fingers
       turn.rotation.y = Math.PI / 2;
-      turn.position.x = 0.36 * L + Math.max(0, 0.02 - L * 0.2); // (a medaka by the very end of its tail, clear of the fingers)
+      turn.position.x = 0.36 * L + Math.max(0, 0.02 - L * 0.2);
       obj.position.set(-0.03, -0.035, -0.3);
       obj.rotation.set(0, 0, -Math.PI / 2);
     } else {
-      // held up round its middle in your left hand, head to the left, further off the bigger it is, so it fits the view
+      // held up in your left hand, head to the left, by the wrist of the tail so the whole body shows (a slim dace as
+      // well as a deep funa), further off the bigger it is, so it fits the view
       turn.rotation.y = -Math.PI / 2;
-      obj.position.set(-0.07 - L * 0.1, -0.05 + L * 0.03, -0.33 - L * 0.14); // (within the left arm's reach, even a big carp)
+      turn.position.x = -0.27 * L;
+      obj.position.set(-0.06 + L * 0.12, -0.05 + L * 0.03, -0.33 - L * 0.14); // (within the left arm's reach, even a big carp)
       obj.rotation.set(0.12, 0, -0.18);
     }
     obj.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
     g.held.anchor.add(obj);
-    this.held = { obj, f, t: 0, small, z0: obj.rotation.z };
+    this.held = { obj, turn, f, t: 0, tiny, small, z0: obj.rotation.z, y0: turn.rotation.y };
     this.end(false);
     g.held.busy = true;
     this.line.visible = false;
     sfx('splash', { vol: 0.5 });
     const rare = SPECIES[f.sp].rare;
-    g.bubbles?.say(obj, fishLabel(f), { big: true, name: RARE_NAME[rare], color: rare === 'rare' ? '#ffd23f' : rare === 'uncommon' ? '#9ccfe0' : '#c8e0b0', dur: 3.4, offset: small ? 0.1 : 0.04 + L * 0.2 });
+    g.bubbles?.say(obj, fishLabel(f), { big: true, name: RARE_NAME[rare], color: rare === 'rare' ? '#ffd23f' : rare === 'uncommon' ? '#9ccfe0' : '#c8e0b0', dur: 3.4, offset: tiny ? 0.05 : small ? 0.1 : 0.04 + L * 0.2 });
     this.F.caught(f);
   }
   stash() {
@@ -233,7 +241,9 @@ export class Caster {
       const Hd = this.held;
       Hd.t += dt;
       // the fish wriggles in your grip
-      Hd.obj.rotation.z = Hd.z0 + Math.sin(Hd.t * (Hd.small ? 7 : 11)) * (Hd.small ? 0.16 : 0.05) * Math.max(0, 1 - Hd.t / 2.5);
+      const wr = Math.max(0, 1 - Hd.t / 2.5);
+      if (Hd.tiny) Hd.turn.rotation.y = Hd.y0 + Math.sin(Hd.t * 13) * 0.22 * wr; // (flips on the palm)
+      else Hd.obj.rotation.z = Hd.z0 + Math.sin(Hd.t * (Hd.small ? 7 : 11)) * (Hd.small ? 0.16 : 0.05) * wr;
       if (Hd.t > 3.4 || !this.rodId()) this.stash();
       return;
     }

@@ -7,7 +7,10 @@ fish_rod_reel  0.09 x 0.13 x 2.1   a 2.1 m spinning rod: a lacquered glass blank
                hanging under the seat (body, rotor, spool of pale green line, the bail, the crank and its knob)
 uki            0.015 x 0.077 x 0.015 a float (bō-uki): a lacquered stem, the eyelet, the egg-shaped body, the antenna
 bait_tin       0.081 x 0.047 x 0.081 a plain galvanised tin of loam and earthworms, one hooking over the rim
-crumb_bag      0.13 x 0.24 x 0.08  a kraft paper bag, its top rolled down into a cuff, the bakery's bread crusts sticking up"""
+crumb_bag      0.13 x 0.24 x 0.08  a kraft paper bag, its top rolled down into a cuff, the bakery's bread crusts sticking up
+tin_bucket     0.31 x 0.42 x 0.29  a galvanised bucket: rolled base seam, two pressed ribs, rolled rim, two dents, riveted ears,
+               a wire bail with a turned wooden grip
+price_board    0.46 x 0.89 x 0.08  two whitewashed planks on cleats and a stake: the stall's price board"""
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.abspath(__file__))
@@ -17,8 +20,8 @@ out, what = sys.argv[-2], sys.argv[-1]
 TD = os.path.join(H, 'fish_tex')
 random.seed(1907); setup()
 MS, parts = {}, []
-ROUGH = {'blank': 0.3, 'reel': 0.4, 'reel_dark': 0.45, 'wrap': 0.35, 'uki': 0.35, 'tin': 0.55, 'guide': 0.35, 'worm': 0.4}
-METAL = {'reel': 0.6, 'guide': 0.5, 'tin': 0.5}
+ROUGH = {'blank': 0.3, 'reel': 0.4, 'reel_dark': 0.45, 'wrap': 0.35, 'uki': 0.35, 'tin': 0.55, 'guide': 0.35, 'worm': 0.4, 'galv': 0.5, 'wire': 0.4}
+METAL = {'reel': 0.6, 'guide': 0.5, 'tin': 0.5, 'galv': 0.5, 'wire': 0.6}
 
 
 def M(n):
@@ -68,8 +71,9 @@ def cyl(r, h, loc, m, n=12, rot=(0, 0, 0), r2=None, scale=1.0):
     return obj(bm, m)
 
 
-def lathe(prof, n, loc, m, rot=(0, 0, 0), uvs=1.0, wob=None):
-    """A surface of revolution round z from a (r, z) profile (wob(k, j) -> radius factor for a dent)."""
+def lathe(prof, n, loc, m, rot=(0, 0, 0), uvs=1.0, wob=None, caps=True, uv0=0.0):
+    """A surface of revolution round z from a (r, z) profile (wob(k, j) -> radius factor for a dent; caps: close an end
+    whose radius isn't 0; uv0: offset of v, so a texture's rows can be placed on the height)."""
     bm = bmesh.new()
     rings = []
     for j, (r, z) in enumerate(prof):
@@ -80,16 +84,20 @@ def lathe(prof, n, loc, m, rot=(0, 0, 0), uvs=1.0, wob=None):
         rings.append(ring)
     for a, b in zip(rings, rings[1:]):
         for k in range(n): bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
-    if prof[0][0] > 0: bm.faces.new(list(reversed(rings[0])))
-    if prof[-1][0] > 0: bm.faces.new(rings[-1])
+    if caps and prof[0][0] > 0: bm.faces.new(list(reversed(rings[0])))
+    if caps and prof[-1][0] > 0: bm.faces.new(rings[-1])
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     uv = bm.loops.layers.uv.verify()
     rmax = max(r for r, z in prof)
     for f in bm.faces:
-        for l in f.loops:
-            c = l.vert.co
-            l[uv].uv = (math.atan2(c.y, c.x) * rmax * uvs, c.z * uvs) if abs(f.normal.z) < 0.7 else (c.x * uvs, c.y * uvs)
+        if abs(f.normal.z) < 0.7:
+            # round the sides (a face across the seam at +-pi keeps its angles together, not a squeezed copy)
+            angs = [math.atan2(l.vert.co.y, l.vert.co.x) for l in f.loops]
+            if max(angs) - min(angs) > math.pi: angs = [a + 2 * math.pi if a < 0 else a for a in angs]
+            for l, a in zip(f.loops, angs): l[uv].uv = (a * rmax * uvs, l.vert.co.z * uvs + uv0)
+        else:
+            for l in f.loops: l[uv].uv = (l.vert.co.x * uvs, l.vert.co.y * uvs)
     xform(bm, loc, rot)
     return obj(bm, m)
 
@@ -296,6 +304,73 @@ def crumb_bag():
             t = k / 4; ang = lean + bend * t * t
             pts.append((x + math.cos(dirn) * math.sin(ang) * L * t, y + math.sin(dirn) * math.sin(ang) * L * t, Hh * 0.45 + math.cos(ang) * L * t))
         tube(pts, 0.0068, 0.0058, 'crust', n=4, uvs=4)
+
+
+def face_way(o, way):
+    """An open shell's faces turned outward from the axis (way 1) or in toward it (-1), judged on its walls."""
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
+    t = sum(f.normal.dot(Vector((c.x, c.y, 0)).normalized()) for f in bm.faces for c in [f.calc_center_median()] if c.xy.length > 0.05)
+    if t * way < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(o.data); bm.free()
+    return o
+
+
+def tin_bucket():
+    """A galvanised tin bucket (the fish bucket, and the garage's): tapered, a rolled seam round the base, two pressed
+    ribs, a rolled rim, two dents from years of use, riveted ears and a wire bail with a turned wooden grip."""
+    H0, RB, RT = 0.266, 0.113, 0.142
+    rw = lambda z: RB + (RT - RB) * z / H0
+    # two dents: a soft one in the side, a sharper knock low down by the base
+    D = [(0.75, 0.15, 0.06, 0.35, 0.03), (2.9, 0.045, 0.035, 0.22, 0.04)]   # (angle, z, z spread, angle spread, depth)
+    n = 36
+    def dent(k, z):
+        a = 2 * math.pi * k / n; f = 1.0
+        for a0, z0, sz, sa, dd in D:
+            da = (a - a0 + math.pi) % (2 * math.pi) - math.pi
+            f -= dd * math.exp(-(da / sa) ** 2 - ((z - z0) / sz) ** 2)
+        return f
+    us = 3.0 / (2 * math.pi * RT)    # three repeats round (seamless), the rows up the height
+    out_ = [(0.0, 0.007), (0.1, 0.007), (0.106, 0.002), (0.112, 0.0), (0.1175, 0.004), (0.117, 0.01), (rw(0.016), 0.016)]
+    for zc in (0.07, 0.196):          # the pressed ribs
+        out_ += [(rw(zc - 0.008), zc - 0.008), (rw(zc - 0.004) + 0.0032, zc - 0.004), (rw(zc + 0.004) + 0.0032, zc + 0.004), (rw(zc + 0.008), zc + 0.008)]
+    out_ += [(rw(H0), H0)]
+    zs = [z for r, z in out_]
+    face_way(lathe(out_, n, (0, 0, 0), 'galv', uvs=us, uv0=0.05, caps=False, wob=lambda k, j: dent(k, zs[j]) if out_[j][0] > 0.05 else 1.0), 1)
+    inn = [(rw(H0) - 0.0016, H0), (rw(0.2) - 0.0016, 0.2), (rw(0.07) - 0.0016, 0.07), (rw(0.016) - 0.0016, 0.016), (0.1, 0.0105), (0.0, 0.0105)]
+    zi = [z for r, z in inn]
+    face_way(lathe(inn, n, (0, 0, 0), 'galv_in', uvs=us, uv0=0.05, caps=False, wob=lambda k, j: dent(k, zi[j]) if inn[j][0] > 0.05 else 1.0), -1)
+    torus(RT + 0.0012, 0.0048, (0, 0, H0 + 0.001), 'galv', n=n, k=8)
+    # the ears: pressed plates riveted on either side under the rim, the bail's ends hooked through them
+    zE = 0.228
+    for s in (1, -1):
+        r = rw(zE) + 0.0022
+        box(0.004, 0.03, 0.04, (s * r, 0, zE), 'galv', bev=0.0015, scale=3)
+        for dz in (-0.011, 0.011):
+            cyl(0.0035, 0.004, (s * (r + 0.002), 0, zE + dz), 'galv', n=8, rot=(0, math.pi / 2, 0), r2=0.0022)
+    # the bail: stiff wire standing up off the ears, leaning back a little, hooked through them at the ends
+    rb, hb, lean = rw(zE) + 0.008, 0.165, 0.035
+    pts = [(rb - 0.009, 0.0, zE - 0.004), (rb - 0.002, 0.0, zE - 0.007), (rb + 0.001, 0.0, zE + 0.002)]
+    for i in range(1, 22):
+        t = math.pi * i / 22
+        pts.append((rb * math.cos(t), lean * math.sin(t), zE + 0.004 + hb * math.sin(t) ** 0.8))
+    pts += [(-rb - 0.001, 0.0, zE + 0.002), (-rb + 0.002, 0.0, zE - 0.007), (-rb + 0.009, 0.0, zE - 0.004)]
+    tube(pts, 0.0021, 0.0021, 'wire', n=6, uvs=4)
+    # the grip: a turned wooden roll on the top of the bail, worn smooth
+    gz = zE + 0.004 + hb
+    lathe([(0.0062, -0.05), (0.0098, -0.047), (0.0118, -0.036), (0.0126, -0.012), (0.0126, 0.012), (0.0118, 0.036), (0.0098, 0.047), (0.0062, 0.05)],
+          12, (0, lean, gz), 'grip', rot=(0, math.pi / 2, 0), uvs=10)
+
+
+def price_board():
+    """Pepsi's price board: two whitewashed cedar planks nailed to two cleats and a stake driven into the bank (the
+    prices are printed over the front in the game: src/plugins/fishing.js). The board's front at Blender y -0.008."""
+    for z, x, w, a in ((0.81, 0.0, 0.46, 0.0), (0.648, 0.006, 0.452, 0.006)):
+        box(w, 0.016, 0.15, (x, 0, z), 'plank', bev=0.0025, rot=(0, a, 0), scale=2.08)
+    for sx in (1, -1):
+        box(0.032, 0.016, 0.33, (sx * 0.17, 0.016, 0.728), 'stake', bev=0.002, scale=4)
+        for z in (0.81, 0.648):
+            cyl(0.0034, 0.003, (sx * 0.17, -0.0094, z), 'wire', n=7, rot=(math.pi / 2, 0, 0))
+    box(0.04, 0.04, 0.88, (0, 0.044, 0.44), 'stake', bev=0.004, scale=4)
 
 
 globals()[what]()

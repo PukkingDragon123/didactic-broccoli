@@ -7,7 +7,7 @@
 //   - Fishing (src/fishing/cast.js): cast from the bank, wait, strike when the float goes under; eight species by the
 //     hour and the rod (src/fishing/species.js). With a bucket in your slots the catch goes in it (five at most);
 //     without, it goes back.
-//   - His crate (the stall): worms ¥200, crumbs ¥50, a bucket ¥500, a spare bamboo rod ¥1,200 and, after five fish, a
+//   - His stall (two crates, a price board): worms ¥200, crumbs ¥50, a bucket ¥500, a spare bamboo rod ¥1,200 and, after five fish, a
 //     spinning rod and reel ¥4,800. Cash, to the tin.
 //   - Home (src/fishing/homes.js): an Aquarium or a Koi Basin from the furniture catalogue. Tip the bucket in, feed them
 //     crumbs once a day; two whole days without and a fish dies (one quiet line).
@@ -31,10 +31,12 @@ import { SPECIES, rollSize } from '../fishing/species.js';
 import { Caster } from '../fishing/cast.js';
 import { Homes } from '../fishing/homes.js';
 import { Ripples } from '../fishing/fx.js';
-import { playStandScene } from '../fishing/stand.js';
+import { playStandScene, standPortrait, STAND_NAME, STAND_STATS } from '../fishing/stand.js';
 import { showStandCard } from '../jojo/standCard.js';
 import { propMesh } from '../world/props.js';
 import { spinIcons } from '../ui/spinIcons.js';
+import { drawAlagard, drawPS } from '../gfx/pixelSans.js';
+import { FURNITURE } from '../build/catalogue.js';
 
 // Pepsi joins the lane's cast (read when the Lane is built, in the people plugin's install)
 if (!ROSTER.some((d) => d.id === PEPSI.id)) ROSTER.push(PEPSI);
@@ -43,6 +45,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const sfx = (n, o) => { try { audio.play(n, o); } catch { /* audio not ready */ } };
 const yen = (n) => '¥' + n.toLocaleString('en-US');
+const PRICE_W = 0.44, PRICE_H = 0.3, PRICE_PPM = 600; // the price board's print (m, texels a metre)
 
 // the bite (a plunk and the float's two quick dips) and the reel's ratchet: 8-bit like the rest
 if (!SOUNDS.fishBite) SOUNDS.fishBite = (a, t, o) => {
@@ -238,40 +241,98 @@ class Fishing {
   }
   lessonDone() { this.st.lesson = 4; this.st.pending = null; this.events('lesson', {}); this.game.save?.(); this.stallSync(); }
 
-  // ---------------------------------------------------------------- his crate: the goods on it, each one clickable
+  // ---------------------------------------------------------------- his crates: the goods on them, each one clickable
+  // (crate frame: the red crate's middle on the ground, +z toward the path; the red crate holds the worms and the
+  // crumbs, an old wooden crate beside it the bucket; the rods stand against the back of his price board)
   buildStall() {
-    const g = this.game, y0 = R.YK, top = 0.264;
+    const g = this.game, y0 = R.YK, top = 0.264, wtop = 0.35;
     const grp = this.stall = new THREE.Group(); grp.name = 'pepsi-stall'; grp.visible = false;
     grp.position.set(STALL.x, y0, STALL.z); grp.rotation.y = STALL.ry;
     g.scene.add(grp);
-    // [id, model, x, y, z (crate frame: the top's middle), ry, rx, hit size]
+    grp.add(lpModel('crate_wood', -0.62, 0, -0.02, { ry: Math.PI + 0.04, cast: false }));
+    // the price board on its stake, by the red crate, turned to the path
+    const sign = this.sign = new THREE.Group();
+    sign.position.set(0.5, 0, 0.2); sign.rotation.y = -0.4;
+    sign.add(lpModel('price_board', 0, 0, 0, { cast: false }));
+    this.priceTex = null;
+    const pm = new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.5, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const print = new THREE.Mesh(new THREE.PlaneGeometry(PRICE_W, PRICE_H), pm);
+    print.position.set(0, 0.729, 0.0352); print.name = 'price-print'; // (the planks' front: price_board.glb)
+    sign.add(print);
+    this.priceMat = pm;
+    grp.add(sign);
+    const fonts = document.fonts?.load ? document.fonts.load('16px "Alagard"', 'BAIT & TACKLE').catch(() => null) : Promise.resolve();
+    fonts.then(() => this.drawPrices());
+    // [id, model, x, y, z (crate frame), ry, rx, hit size]; the rods: [.., board x, butt z behind it, lean, side tilt]
     const ITEMS = [
       ['bait_tin', 'bait_tin', -0.08, top, 0.1, 0.4, 0, [0.16, 0.12, 0.16]],
       ['crumb_bag', 'crumb_bag', 0.08, top, 0.07, -0.3, 0, [0.18, 0.22, 0.18]],
-      ['fish_bucket', 'bucket', 0.42, 0, -0.05, 0.6, 0, [0.36, 0.36, 0.36]],
-      ['fish_rod', 'rv_rod', -0.1, 0.012, -0.52, Math.PI / 2 + 0.06, 0, [1.6, 0.1, 0.16]],
-      ['fish_rod_reel', 'fish_rod_reel', -0.36, 0.0, 0.05, 0.0, -1.18, [0.2, 0.9, 0.2]],
+      ['fish_bucket', 'bucket', -0.8, wtop, 0.0, 0.6, 0, [0.36, 0.44, 0.36]],
     ];
+    const RODS_AT = [['fish_rod', 'rv_rod', -0.085, 3.159, 0.05], ['fish_rod_reel', 'fish_rod_reel', 0.09, 2.103, -0.06]];
     this.goods = {};
+    const add = (id, o, hit) => {
+      hit.name = 'stall-hit';
+      o.add(hit);
+      g.interaction.add(hit, { reach: 2.4, noHighlight: true, hint: () => this.goodsHint(id), use: () => { this.goodsUse(id); return false; } });
+      this.goods[id] = { o, hit };
+    };
     for (const [id, model, x, y, z, ry, rx, hs] of ITEMS) {
       const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.set(rx, ry, 0, 'YXZ');
       o.add(lpModel(model, 0, 0, 0, { cast: false }));
-      if (id === 'fish_rod_reel') o.children[0].position.z = 1.05; // (leaning on the crate from its butt)
       const hit = new THREE.Mesh(new THREE.BoxGeometry(...hs), hitMat);
-      hit.position.y = hs[1] / 2; if (id === 'fish_rod_reel') hit.position.set(0, 0, 0.5);
-      if (id === 'fish_rod') hit.position.y = 0.05;
-      hit.name = 'stall-hit';
-      o.add(hit);
+      hit.position.y = hs[1] / 2;
       grp.add(o);
-      g.interaction.add(hit, { reach: 2.4, noHighlight: true, hint: () => this.goodsHint(id), use: () => { this.goodsUse(id); return false; } });
-      this.goods[id] = { o, hit };
+      add(id, o, hit);
+    }
+    for (const [id, model, bx, len, side] of RODS_AT) {
+      // butt on the ground behind the board, resting on its top edge, the rest of it up into the air over it
+      const zb = -0.22, lean = Math.atan2(0.005 - zb, 0.895);
+      const o = new THREE.Group(); o.position.set(bx, 0, zb); o.rotation.set(-(Math.PI / 2 - lean), side, 0, 'YXZ');
+      o.add(lpModel(model, 0, -0.06, len / 2, { cast: false }));
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 1.0), hitMat);
+      hit.position.set(0, 0, 1.3); // (the stretch above the board)
+      sign.add(o);
+      add(id, o, hit);
     }
     this.stallSync();
+  }
+  /** The board's print: the stall's name in Alagard, the prices in PixelSans (2x), set like a hand-lettered sign. */
+  drawPrices() {
+    const reel = !!this.st.reelOffered, key = reel ? 'reel' : 'base';
+    if (!this.priceMat || this.priceKey === key) return;
+    this.priceKey = key;
+    const W = Math.round(PRICE_W * PRICE_PPM), H = Math.round(PRICE_H * PRICE_PPM);
+    const cv = this.priceCv || (this.priceCv = document.createElement('canvas'));
+    cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    x.clearRect(0, 0, W, H);
+    const ink = '#2a1d16', red = '#a3221b', dots = '#8a7b6c';
+    const hd = drawAlagard(x, 'BAIT & TACKLE', W / 2, 9, { a: 2, col: red, align: 'center' });
+    x.fillStyle = red; x.fillRect(Math.round(W / 2 - hd.w / 2), 9 + hd.h + 6, hd.w, 2);
+    const rows = ['bait_tin', 'crumb_bag', 'fish_bucket', 'fish_rod', ...(reel ? ['fish_rod_reel'] : [])];
+    const label = { bait_tin: 'Worms (10)', crumb_bag: 'Bread crumbs', fish_bucket: 'Bucket', fish_rod: 'Bamboo rod', fish_rod_reel: 'Spinning rod' };
+    const lh = 22, mx = 12;
+    let y = 9 + hd.h + 18 + (reel ? 0 : 8);
+    for (const id of rows) {
+      const L = drawPS(x, label[id], mx, y, { s: 2, col: ink });
+      const pr = yen(SHOP[id].price), pw = drawPS(x, pr, W - mx, y, { s: 2, col: ink, align: 'right' }).w;
+      x.fillStyle = dots;
+      for (let dx = mx + L.w + 6; dx < W - mx - pw - 6; dx += 6) x.fillRect(dx, y + 12, 2, 2);
+      y += lh;
+    }
+    if (!this.priceTex) {
+      this.priceTex = new THREE.CanvasTexture(cv);
+      this.priceTex.magFilter = THREE.NearestFilter; this.priceTex.minFilter = THREE.LinearMipmapLinearFilter;
+      this.priceTex.colorSpace = THREE.SRGBColorSpace; this.priceTex.anisotropy = 4;
+      this.priceMat.map = this.priceTex; this.priceMat.needsUpdate = true;
+    } else this.priceTex.needsUpdate = true;
   }
   stallAt(id) { const G = this.goods?.[id]; return G ? G.o.getWorldPosition(V(0, 0, 0)).add(V(0, 0.15, 0)) : null; }
   /** Which goods are out (the reel rod once he's offered it; a spare pole or a bucket only if you've none). */
   stallSync() {
     const on = this.stall.visible;
+    if (this.priceKey && this.priceKey !== (this.st.reelOffered ? 'reel' : 'base')) this.drawPrices();
     const show = { bait_tin: true, crumb_bag: true, fish_bucket: !this.owns('fish_bucket'), fish_rod: !this.owns('fish_rod') && !this.owns('fish_rod_reel'), fish_rod_reel: !!this.st.reelOffered && !this.owns('fish_rod_reel') };
     for (const [id, G] of Object.entries(this.goods || {})) {
       const vis = on && show[id];
@@ -383,15 +444,20 @@ function hook(g, F) {
         // the left holds up the fish you've landed (round its middle), otherwise it's free
         // (a little one pinched by the tail from above, palm to you, the fingers pointing down past it)
         const fh = F.caster.held, fish = fh?.obj;
+        if (fish && fh.tiny) { // (a medaka lies in the open palm, the fingers a little cupped round it)
+          const pn = _gn.set(0.22, 1, 0.5).normalize();
+          fp.setGrip(Hd, W, _gc.copy(fish.position).addScaledVector(pn, -0.005), pn, _gd.set(0.45, 0.12, -1).normalize(), [0.32, 0.18, 0.25, 0.15, 0, 0.35], { ext: 0.6 });
+          return 'fish';
+        }
         if (fish && fh.small) { fp.setGrip(Hd, W, _gc.copy(fish.position), _gd.set(0.1, 0.25, 1).normalize(), _gn.set(0.55, -0.65, -0.15).normalize(), F_PINCH, { at: fp.PINCH, ext: 0.4 }); return 'fish'; }
         if (fish) { fp.barGrip(Hd, W, _gc.copy(fish.position).add(_gd.set(0.01, -0.01, 0)), _gd.set(1, 0, 0), [0.8, 0, 0.62, 0.5, 0, 0]); return 'fish'; }
         return null;
       }
       if (kind === 'tool' && data?.id === 'fish_bucket' && Hd.h === 1) {
-        // carried by the rim on its right, fingers hooked over the lip (the pail has no bail)
+        // carried by the bail: the fist round its wooden grip (on top, the bail leaning back a little: tin_bucket.glb)
         fp.frame(obj);
-        fp.ip(0.94, 0.97, 0.5, _gc);
-        fp.barGrip(Hd, W, _gc, fp.idir(0, 0, 1, _gd), [0.9, 0, 0.75, 0.5, 0, 0]);
+        fp.ip(0.5, 0.968, 0.38, _gc);
+        fp.barGrip(Hd, W, _gc, fp.idir(1, 0, 0, _gd), [0.9, 0, 0.75, 0.5, 0, 0]);
         return 'pail';
       }
       return grip(obj, kind, data, pose, Hd, W);
@@ -481,6 +547,8 @@ function debug(g, F) {
       n.place(V(PEPSI_SPOT[0], groundAt(PEPSI_SPOT[0], PEPSI_SPOT[1]), PEPSI_SPOT[1]), PEPSI_SPOT[2]);
       n.setPresent(true); n.activity = 'spot'; n.today = { override: 'spot', until: L.time + 900 };
       if (n.gear) n.gear.visible = true;
+      // (his detailed paint is time-sliced over real frames, which a frozen test loop hardly gives it: finish it now)
+      for (let i = 0; n.h?.job && i < 20000; i++) n.h.stepPaint();
       return true;
     },
     /** Stand beside him on the bank, facing the water (or at x, z, facing yaw). */
@@ -493,6 +561,8 @@ function debug(g, F) {
     /** Skip the talk and the Stand: the rod and the worms in your slots, the lesson's first step. */
     lesson() { if (!F.owns('fish_rod')) g.held.giveTool('fish_rod'); if (!F.owns('bait_tin')) g.held.giveTool('bait_tin', { uses: BAIT_USES }); F.st.met = true; F.st.lesson = Math.max(1, F.st.lesson); return F.st.lesson; },
     stand: () => playStandScene(F, ensure('pepsi')),
+    /** The Stand card on its own (its portrait as the scene leaves it). */
+    card: () => showStandCard(g, { render: standPortrait(g), user: 'Pepsi', name: STAND_NAME, stats: STAND_STATS }),
     closeCard() { showStandCard.close?.(); g.uiOpen = false; return true; },
     hold(id = 'fish_rod') { const i = g.held.find(id); if (i >= 0) { g.held.select(i); return true; } return false; },
     cast() { F.caster.primary(); return F.caster.S?.phase || null; },
@@ -514,7 +584,22 @@ function debug(g, F) {
     buy: (id) => F.buy(id),
     bucket(sp = 'funa', cm = 15) { F.st.kept.push({ uid: 'k' + (F.st.seq++).toString(36), sp, cm, home: 'bucket', fed: F.day(), born: F.day() }); return F.inBucket().length; },
     /** An aquarium (or 'koi_pond') in the shop, against the left wall by the back. */
-    tank(id = 'fish_tank', x = -3.35, z = -4.1, rot = Math.PI / 2) { const p = g.decor.place(id, { x, z, rot }, { animate: false }); return p?.data.uid || null; },
+    /** A home put down where the builder would let you put it: the nearest free spot to x, z (clear of the garage's
+     *  clutter, machines, the customers' way and other pieces; the same checks as placing it by hand). */
+    tank(id = 'fish_tank', x = -3.35, z = -4.1, rot = Math.PI / 2, room = 0) {
+      const def = FURNITURE[id], B = g.builder;
+      if (def?.box && B) {
+        // (room: a margin all round while it looks, so it isn't squeezed in against the clutter either)
+        const q = Math.abs(Math.sin(rot)) > 0.7, hx = (q ? def.box[2] : def.box[0]) / 2 + room, hz = (q ? def.box[0] : def.box[2]) / 2 + room;
+        const src = { def, piece: null, uid: null }, box = new THREE.Box3(V(-hx, 0, -hz), V(hx, def.box[1], hz));
+        const why = (cx, cz) => { const w = B.check(src, { fp: { minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz } }, box, { kind: 'floor' }); return w === 'You\'re standing there' ? null : w; };
+        let at = why(x, z) ? null : [x, z];
+        for (let r = 0.1; !at && r <= 3.01; r += 0.1) for (let k = 0; !at && k < 24; k++) { const a = (k / 24) * Math.PI * 2, cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r; if (!why(cx, cz)) at = [cx, cz]; }
+        if (at) [x, z] = at; else console.warn('fishing: no free spot for', id, 'near', x, z);
+      }
+      const p = g.decor.place(id, { x, z, rot }, { animate: false });
+      return p?.data.uid || null;
+    },
     /** In front of a home (its uid, or the first), looking at it. */
     home(uid = null, back = 1.25) {
       const p = uid ? g.decor.pieces.get(uid) : F.homes.pieces()[0];

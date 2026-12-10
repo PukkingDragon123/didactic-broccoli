@@ -21,7 +21,7 @@ export default {
   gg_crate: M('crate_plastic', { h: 0.26 }),
   gg_bundle: M('cardboard_bundle', { h: 0.15 }),
   // by the sink; the old electric fan and spare stock along the right wall, between the slots for the wall shelves
-  gg_bucket: M('bucket', { h: 0.29 }),
+  gg_bucket: M('bucket', { h: 0.41 }), // (the height takes in the bail standing up)
   gg_fan: M('fan_floor', { h: 0.75 }),
   // round 3: the walls, the ceiling and the corners
   gg_shelf_unit: M('shelf_steel2', { h: 2.0 }), // boards at 0.15, 0.6, 1.1, 1.55, 2.0 m

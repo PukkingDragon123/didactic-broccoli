@@ -30,8 +30,8 @@ if (!HUMAN_PRESETS.some((p) => p.id === 'pepsi')) HUMAN_PRESETS.push({ id: 'peps
 registerPreset('pepsi', () => ({
   sex: 'm', age: 'adult', H: 1.8, build: 1.1, belly: 0.45, body: 'chubby',
   skin: [226, 184, 146],
-  hair: { style: 'pineapple', col: [150, 136, 62], hi: [214, 200, 120], volume: 1.05 },
-  face: { iris: [74, 58, 34], lid: 'mono', tilt: 0.25, eyeW: 0.92, eyeH: 0.9, browW: 1.15, browArch: 0.6, lipFull: 1.0, blush: 0.25, stubble: 0.12 },
+  hair: { style: 'pineapple', col: [164, 134, 82], hi: [222, 196, 138], volume: 1.05 },
+  face: { iris: [74, 58, 34], tilt: 0.25, eyeW: 0.95, eyeH: 1.0, browW: 1.2, browArch: 0.6, browCol: [98, 72, 46], lipFull: 1.0, blush: 0.25, stubble: 0.12 },
   top: { kind: 'polo', col: [156, 200, 170], vest: [104, 108, 64], sleeve: 'short', vestPockets: true },
   bottom: { kind: 'slacks', col: [70, 78, 70], belt: [40, 32, 24], noCrease: true, wide: true },
   shoes: { kind: 'boots', col: [46, 74, 52] }, socks: { col: [90, 96, 90] },

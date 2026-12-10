@@ -815,22 +815,21 @@
  },
  "bucket": {
   "id": "bucket",
-  "name": "Metal bucket",
-  "src": "sketchfab:0a7a3ccfdb624369b54dc7e06a5f2486",
-  "title": "Metal bucket",
-  "author": "Kozlov Maksim",
-  "authorUrl": "https://sketchfab.com/kozlovchik",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/metal-bucket-0a7a3ccfdb624369b54dc7e06a5f2486",
-  "site": "Sketchfab",
-  "tris": 999,
-  "tex": 512,
+  "name": "Galvanised tin bucket with a wire bail (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tin_bucket.glb",
+  "title": "Galvanised tin bucket with a wire bail (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tin_bucket.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2652,
+  "tex": 256,
   "size": [
-   0.286,
-   0.287,
-   0.308
+   0.298,
+   0.41,
+   0.296
   ],
-  "bytes": 29272
+  "bytes": 98240
  },
  "bucket_wood": {
   "id": "bucket_wood",
@@ -7356,6 +7355,24 @@
    0.397
   ],
   "bytes": 116880
+ },
+ "price_board": {
+  "id": "price_board",
+  "name": "Price board on a stake (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/price_board.glb",
+  "title": "Price board on a stake (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/price_board.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 316,
+  "tex": 256,
+  "size": [
+   0.462,
+   0.893,
+   0.075
+  ],
+  "bytes": 28080
  },
  "puff_stick_own": {
   "id": "puff_stick_own",
