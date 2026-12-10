@@ -5763,7 +5763,7 @@
    0.058,
    0.026
   ],
-  "bytes": 30316
+  "bytes": 32788
  },
  "mikuji_slips": {
   "id": "mikuji_slips",
@@ -8132,14 +8132,14 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 3499,
-  "tex": 608,
+  "tris": 2604,
+  "tex": 1024,
   "size": [
-   1.86,
+   1.874,
    1.33,
    0.16
   ],
-  "bytes": 115672
+  "bytes": 105304
  },
  "rv_omikuji": {
   "id": "rv_omikuji",

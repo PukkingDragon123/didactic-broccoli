@@ -204,13 +204,24 @@ for x in range(0, T + step, step):
             d.point([(xx - 1, yy - 1)], fill=(170, 206, 156, 255))
 im.save(os.path.join(OUT, 'nt_mesh.png'))
 # a fortune slip folded long and tied on the rack (mikuji_knot, u across the strip, v along it): the real washi scan
-# (public/img/tex/shoji_paper.jpg, ambientCG Paper001, CC0) lightened, the printed red rule along both edges, the
-# print showing through backwards (real DotGothic16 glyphs, faint), a crease at every fold
+# (public/img/tex/shoji_paper.jpg, ambientCG Paper001, CC0) warmed, with long kozo fibres in it, the printed red rule
+# along both edges, the print showing through backwards (real DotGothic16 glyphs), a crease at every fold. The strip is
+# only 1.6 cm across on the rack (20-30 px at arm's length), so every mark is drawn big enough to survive that: the
+# rules 7 px of the 128, the fibres 2 px wide, the show-through ink a mid grey
 G = os.path.join(H, '..', '..', '..', '..')
 scan = Image.open(os.path.join(G, 'public', 'img', 'tex', 'shoji_paper.jpg')).convert('RGB')
 im = Image.new('RGB', (128, 512))
 for k in range(2): im.paste(scan.crop((40, 0, 168, 256)), (0, k * 256))
-im = Image.eval(im, lambda v: min(255, int(v * 0.62 + 100)))
+import numpy as np
+_g = np.asarray(im, float).mean(2, keepdims=True)  # (the scan's own grain, its contrast lifted, on a warm off-white)
+im = Image.fromarray(np.clip(np.array([241, 238, 229]) + (_g - _g.mean()) * 2.4, 0, 255).astype(np.uint8), 'RGB')
+d = ImageDraw.Draw(im)
+for _ in range(22):  # kozo fibres: long, wavy, a shade darker or lighter than the sheet
+    x, y, ang = random.uniform(0, 128), random.uniform(0, 512), random.uniform(-0.5, 0.5) + math.pi / 2 * random.choice((0, 1, 1))
+    pts = [(x, y)]
+    for k in range(random.randint(5, 9)):
+        ang += random.uniform(-0.35, 0.35); x += math.cos(ang) * 7; y += math.sin(ang) * 7; pts.append((x, y))
+    d.line(pts, fill=random.choice([(226, 220, 205), (221, 214, 198), (251, 250, 245), (251, 250, 245)]), width=2)
 fp = os.path.join(G, 'shots', '.art-cache', 'fonts', 'px', 'DotGothic16-Regular.ttf')
 if os.path.exists(fp):
     from PIL import ImageFont
@@ -219,16 +230,16 @@ if os.path.exists(fp):
     words = ['商売', '願望', '待人', '失物', '旅行', '学問', '縁談', '病気']
     y = 20
     while y < 490:
-        dl.text((18, y), random.choice(words) + '　' + random.choice(['吉', '良し', '叶う', '来る', '出る', '控えよ']), font=f16, fill=255)
+        dl.text((20, y), random.choice(words) + '　' + random.choice(['吉', '良し', '叶う', '来る', '出る', '控えよ']), font=f16, fill=255)
         y += random.choice((22, 24, 30))
     lay = lay.point(lambda v: 255 if v > 110 else 0).transpose(Image.FLIP_LEFT_RIGHT)
-    im = Image.composite(Image.new('RGB', im.size, (196, 190, 180)), im, lay.point(lambda v: 150 if v else 0))
-im = im.quantize(14, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')  # (the paper; the ink after, unmerged)
+    im = Image.composite(Image.new('RGB', im.size, (150, 142, 132)), im, lay.point(lambda v: 150 if v else 0))
+im = im.quantize(16, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')  # (the paper; the ink after, unmerged)
 d = ImageDraw.Draw(im)
-for x0 in (9, 117):
-    for y in range(0, 512):
-        if random.random() < 0.97: d.rectangle([x0, y, x0 + 1, y], fill=(176, 52, 40) if random.random() < 0.9 else (150, 44, 36))
-for y in range(64, 512, 64):
-    d.line([(0, y), (127, y)], fill=(184, 178, 166)); d.line([(0, y + 1), (127, y + 1)], fill=(246, 244, 238))
+for x0 in (5, 116):  # the red rule, worn in places
+    for y in range(0, 512, 2):
+        if random.random() < 0.95: d.rectangle([x0, y, x0 + 6, y + 1], fill=(176, 52, 40) if random.random() < 0.85 else (150, 44, 36))
+for y in range(64, 512, 64):  # the folds: a shadowed crease and the lit edge beside it
+    d.rectangle([0, y - 1, 127, y + 1], fill=(170, 162, 146)); d.rectangle([0, y + 2, 127, y + 3], fill=(250, 248, 242))
 im.save(os.path.join(OUT, 'mk_knot.png'))
 print('ok', sorted(os.listdir(OUT)))

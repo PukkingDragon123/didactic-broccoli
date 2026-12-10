@@ -4,8 +4,8 @@
 // (src/world/stationSigns.js: DotGothic16, GG Display for the capitals), 大吉 to 凶 with its reading and English, the
 // lines of the fortune under their headings. It's a tool like any other (Q puts it down, a physics prop; it keeps in
 // the inventory). Click the tying rack (musubi) with it: you step up, fold it long, reach out and knot it on a rope
-// (art/lowpix/world/made/r7_props.py mikuji_knot), where it stays (the last 12, saved). A curse tied there is left
-// behind (river.js tie()).
+// (art/lowpix/world/made/r7_props.py mikuji_knot), where it stays (the last 12, saved; a little bigger than the other
+// people's knots round it, all one instanced draw). A curse tied there is left behind (river.js tie()).
 // Saved: game.state.mikuji = { knots: [{ s: rope slot, id: fortune, side, day }] }.
 // Debug: dbg.mikuji.give(fortune) / .tie() / .state()
 import * as THREE from 'three';
@@ -17,7 +17,6 @@ import { POSES } from '../game/Held.js';
 import { PROPS } from '../world/props.js';
 import { defineIcon } from '../gfx/icons.js';
 import { signPlane, drawSignText } from '../world/stationSigns.js';
-import { lpModel } from '../kit/place.js';
 import { loadAsset } from '../kit/assets.js';
 import { lpAsset } from '../kit/lowpixWorld.js';
 import { FORTUNES } from './river.js';
@@ -164,13 +163,40 @@ POSES.slip = { pos: V(0.005, -0.02, -0.36), rot: new THREE.Euler(0.12, 0, 0) };
 }
 
 // ------------------------------------------------------------------ the rack's ropes
-// free places on the musubi rack's three ropes (rack-local [height, x]: between the knots already on them, read off
-// art/lowpix/world/made/musubi_rack.glb), the middle of the top rope first
+// The rack's three hemp ropes (art/lowpix/world/made/river_props.py musubi_rack: MU_PX, MU_SAG): their heights at the
+// posts, the post centres (rack-local x, along the rope) and the sag, so a knot sits on the rope wherever it is.
+const ROPES = [0.78, 0.98, 1.18], POST = 0.85, SAG = 0.012;
+const ropeY = (h, x) => h - SAG * (1 - (x / POST) ** 2);
+// your places on the ropes (rack-local [height, x]), the middle of the top rope first; other people's knots keep clear
 const SLOTS = [[1.18, -0.05], [1.18, 0.06], [0.98, -0.045], [1.18, -0.14], [1.18, 0.14], [0.98, 0.325], [0.78, -0.02], [0.78, 0.07],
   [0.98, 0.57], [0.78, -0.25], [0.98, -0.6], [0.78, 0.485]];
-const KNOT_AT = [0.00419, -0.04924, 0.0038]; // (the knot model's box sits centred on its floor: this puts the rope through its origin)
-const KS = 1.35; // (folded 1.6 cm wide, like the slips already on the rack)
+const KNOT_AT = [0.00419, -0.04924, 0.0038]; // (where lpModel would put the knot model in its group: the rope through the origin)
+const KS = 1.35; // other people's: folded 1.6 cm wide
+const KS_ME = 1.75; // yours, a little bigger: the print reads at arm's length
 const MAX = SLOTS.length;
+
+/** Other people's knots, the same on every visit: 16-22 a rope, clear of your places and of each other, each turned,
+ *  tipped round the rope, folded and weathered a little differently. */
+function othersOnRopes() {
+  let seed = 1957;
+  const r = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const out = [];
+  for (const h of ROPES) {
+    const xs = [], n = 16 + Math.floor(r() * 7);
+    for (let tries = 0; xs.length < n && tries < 600; tries++) {
+      const x = -0.77 + r() * 1.54;
+      if (SLOTS.some(([sh, sx]) => sh === h && Math.abs(sx - x) < 0.045) || xs.some((o) => Math.abs(o - x) < 0.028)) continue;
+      xs.push(x);
+    }
+    for (const x of xs) {
+      const age = r(), k = 0.84 + r() * 0.1; // (weeks out in the weather: greyed, a few gone a little yellow)
+      out.push({ h, x, side: r() < 0.5 ? -1 : 1, yaw: (r() - 0.5) * 0.3, tilt: (r() - 0.5) * 0.7, lean: (r() - 0.5) * 0.1,
+        sx: KS * (0.9 + r() * 0.25), sy: KS * (0.92 + r() * 0.23), sz: KS * (0.85 + r() * 0.35),
+        tint: [k, k * (1 - 0.03 * age), k * (1 - 0.1 * age)] });
+    }
+  }
+  return out;
+}
 
 export function install(game) {
   if (game.visiting) return;
@@ -185,30 +211,57 @@ function late(game) {
   const S = river.anchors, P = g.player, H = g.held;
   const day = () => g.clock?.day ?? 1;
   const group = new THREE.Group(); group.name = 'mikuji-knots'; river.deep.add(group);
-  const knots = new Map(), anims = [];
-  const ropeAt = (s, out) => out.set(S.musubi.x, SLOTS[s][0], S.musubi.z + SLOTS[s][1]);
-  /** A knot on rope slot s, its face toward side (-1: west, the approach), a little twist of its own. */
+  const ropeAt = (s, out) => out.set(S.musubi.x, ropeY(SLOTS[s][0], SLOTS[s][1]), S.musubi.z + SLOTS[s][1]);
+  // every knot on the rack is one instance of the knot model (one draw call): other people's first, then a place for
+  // each of yours (an empty place is a speck on the rope)
+  const others = othersOnRopes(), N0 = others.length, mine = new Array(MAX).fill(null), anims = [];
+  let ims = [];
+  const OFF = new THREE.Matrix4().makeTranslation(KNOT_AT[0], KNOT_AT[1], KNOT_AT[2]);
+  const _M = new THREE.Matrix4(), _P = new THREE.Vector3(), _Q = new THREE.Quaternion(), _Sc = new THREE.Vector3(), _E = new THREE.Euler();
+  const knotM = (x, h, side, rx, ry, rz, sx, sy, sz) => {
+    _P.set(S.musubi.x, ropeY(h, x), S.musubi.z + x);
+    _Q.setFromEuler(_E.set(rx, (side < 0 ? -Math.PI / 2 : Math.PI / 2) + ry, rz, 'YXZ'));
+    return _M.compose(_P, _Q, _Sc.set(sx, sy, sz)).multiply(OFF);
+  };
+  const setAt = (i, m) => { for (const im of ims) { im.setMatrixAt(i, m); im.instanceMatrix.needsUpdate = true; } };
+  /** Your knot on place s as it is now (swinging, pulled tight), or the empty place. */
+  const showMine = (s, full = 0) => {
+    const k = mine[s], [h, x] = SLOTS[s], sc = KS_ME * (full || (k ? k.sc : 1e-4));
+    setAt(N0 + s, knotM(x, h, k?.side ?? 1, k ? k.rx : 0, 0, 0, sc, sc, sc));
+  };
+  loadAsset(lpAsset('mikuji_knot')).then((t) => {
+    ims = t.children.map((c) => {
+      const im = new THREE.InstancedMesh(c.geometry, c.material, N0 + MAX);
+      im.name = 'mikuji-knots'; im.castShadow = false; im.receiveShadow = true;
+      im.raycast = () => {}; // (the rack's own hit box takes the clicks)
+      group.add(im);
+      return im;
+    });
+    const col = new THREE.Color();
+    others.forEach((o, i) => { setAt(i, knotM(o.x, o.h, o.side, o.tilt, o.yaw, o.lean, o.sx, o.sy, o.sz)); for (const im of ims) im.setColorAt(i, col.setRGB(...o.tint)); });
+    for (let s = 0; s < MAX; s++) for (const im of ims) im.setColorAt(N0 + s, col.setRGB(0.97, 0.97, 0.96)); // (yours: fresh paper)
+    for (let s = 0; s < MAX; s++) showMine(s, 1.3); // (bounds with every place full, then as they are)
+    for (const im of ims) im.computeBoundingSphere();
+    for (let s = 0; s < MAX; s++) showMine(s);
+  }).catch(() => {});
+  /** A knot of yours on rope place k.s, its face toward k.side (-1: west, the approach), a little twist of its own. */
   function addKnot(k, fresh = false) {
-    const G = new THREE.Group();
-    ropeAt(k.s, G.position);
     const rest = (((k.s * 7919 + k.day * 31) % 7) - 3) * 0.035;
-    G.rotation.set(rest, k.side < 0 ? -Math.PI / 2 : Math.PI / 2, 0, 'YXZ'); G.scale.setScalar(KS);
-    G.add(lpModel('mikuji_knot', KNOT_AT[0], KNOT_AT[1], KNOT_AT[2], { cast: false }));
-    group.add(G);
-    knots.set(k, G);
-    if (fresh) anims.push({ G, t: 0, rest });
-    return G;
+    mine[k.s] = { side: k.side, rest, rx: rest, sc: 1 };
+    if (fresh) anims.push({ s: k.s, t: 0 });
+    showMine(k.s);
   }
   for (const k of st.knots) addKnot(k);
-  loadAsset(lpAsset('mikuji_knot')).catch(() => {}); // (in memory before the first one's tied: no blank beat at the rope)
   // the fresh knot pulled tight (a little shrink) and its tails swinging back and forth under the rope, settling
   Game.updaters.push((_g, dt) => {
     for (let i = anims.length - 1; i >= 0; i--) {
-      const a = anims[i]; a.t += dt;
-      const t = a.t;
-      a.G.rotation.x = a.rest + 0.55 * Math.exp(-2.6 * t) * Math.sin(8.5 * t);
-      a.G.scale.setScalar(KS * (1 + 0.22 * Math.exp(-14 * t)));
-      if (t > 2.2) { a.G.rotation.x = a.rest; a.G.scale.setScalar(KS); anims.splice(i, 1); }
+      const a = anims[i], k = mine[a.s];
+      if (!k) { anims.splice(i, 1); continue; }
+      const t = (a.t += dt);
+      k.rx = k.rest + 0.55 * Math.exp(-2.6 * t) * Math.sin(8.5 * t);
+      k.sc = 1 + 0.22 * Math.exp(-14 * t);
+      if (t > 2.2) { k.rx = k.rest; k.sc = 1; anims.splice(i, 1); }
+      showMine(a.s);
     }
   });
 
@@ -224,7 +277,7 @@ function late(game) {
     busy = true; P.frozen = true;
     try {
       // where: the free place on the ropes nearest to where you aimed (the oldest knot comes down when they're full)
-      if (st.knots.length >= MAX) { const old = st.knots.shift(); knots.get(old)?.removeFromParent(); knots.delete(old); }
+      if (st.knots.length >= MAX) { const old = st.knots.shift(); mine[old.s] = null; showMine(old.s); }
       const used = new Set(st.knots.map((k) => k.s));
       let s = -1, best = Infinity;
       for (let i = 0; i < MAX; i++) {

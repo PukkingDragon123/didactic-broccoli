@@ -11,7 +11,9 @@ ema_kake        2.0 x 1.86 x 0.5   the ema rack: two silvered cedar posts on gra
                 brass hooks, a small gabled shingle roof (bars at 1.02 and 1.38 m, hooks every 0.12 m, face z = +0.03)
 omikuji_stand   0.62 x 1.07 x 0.42 the fortune stand: a cedar stand with a sloped top, the hexagonal shaker box resting
                 on it (the slip box beside it is its own model: r7_props.py mikuji_bako)
-musubi_rack     1.8 x 1.32 x 0.3   the fortune-tying rack: two posts and three ropes thick with tied paper slips
+musubi_rack     1.85 x 1.33 x 0.16 the fortune-tying rack: two silvered cedar posts on granite footings under a capping
+                rail, three old hemp ropes threaded through them (stopper knots, frayed ends); the tied slips on them are
+                the game's (src/plugins/omikujislip.js, instanced mikuji_knot models)
 koma_base       0.64 x 0.78 x 0.64 a komainu pedestal: two granite tiers on a footing stone, its top at 0.78 m"""
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
@@ -187,22 +189,56 @@ def omikuji_stand():
     # src/plugins/shrinechores.js so its lid can open)
 
 
+# the tying rack's ropes: old three-strand hemp, 1 cm thick (once round = 16 px of the 1 m hemp tile, so the strands
+# meet round the seam), threaded through the posts and sagging a little. The game ties the slips on at the same
+# heights and sag (src/plugins/omikujislip.js ROPES / SAG): keep them in step.
+MU_PX, MU_SAG, MU_R = 0.85, 0.012, 16 / 512 / (2 * math.pi)
+
+
+def tube(pts, r, m, n=6, r_end=None):
+    """A rope along a polyline: n sides, u round it (metres), v along it (metres); r_end splays the last ring (a frayed end)."""
+    bm = bmesh.new(); uv = bm.loops.layers.uv.verify()
+    P = [Vector(p) for p in pts]; L = [0.0]
+    for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length)
+    rings, a = [], None
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        # (the ring's frame carried along the rope, so it never flips round a bend)
+        a = t.cross(Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))).normalized() if a is None else (a - t * a.dot(t)).normalized()
+        b = t.cross(a)
+        rr = r if (r_end is None or i < len(P) - 1) else r_end
+        rings.append([bm.verts.new(p + (a * math.cos(2 * math.pi * k / n) + b * math.sin(2 * math.pi * k / n)) * rr) for k in range(n)])
+    C = 2 * math.pi * r
+    for i in range(len(P) - 1):
+        for k in range(n):
+            f = bm.faces.new((rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k]))
+            for l, (uu, vv) in zip(f.loops, ((k, i), (k + 1, i), (k + 1, i + 1), (k, i + 1))): l[uv].uv = (uu / n * C, L[vv])
+    if r_end is not None:  # the cut end: a flat face of fibre
+        f = bm.faces.new(rings[-1][::-1])
+        for l in f.loops: l[uv].uv = (l.vert.co.x * 0.5, l.vert.co.z * 0.5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return obj(bm, m)
+
+
 def musubi_rack():
     W = 1.8
     for sx in (-1, 1):
-        x = sx * (W / 2 - 0.05)
-        box(0.16, 0.16, 0.1, (x, 0, 0.05), 'granite', 0.015)
-        box(0.08, 0.08, 1.2, (x, 0, 0.1 + 0.6), 'cedar_grey', 0.008)
-        box(0.12, 0.12, 0.03, (x, 0, 1.315), 'cedar_grey', 0.006)
-    for z in (0.78, 0.98, 1.18):
-        bar((-W / 2 + 0.09, 0, z), (W / 2 - 0.09, 0, z), 0.006, 'shide', 6)
-        for i in range(random.randint(16, 22)):
-            x = random.uniform(-W / 2 + 0.14, W / 2 - 0.14)
-            a = random.uniform(-0.5, 0.5)
-            # a slip folded long and tied round the rope: a knot with two little tails
-            box(0.022, 0.016, 0.016, (x, 0, z), 'slips', 0.003, rot=(0, a, 0))
-            box(0.016, 0.004, 0.05, (x + 0.004, -0.008, z - 0.03), 'slips', 0.001, rot=(0, a * 0.5 + 0.2, 0))
-            box(0.016, 0.004, 0.044, (x - 0.004, 0.008, z + 0.026), 'slips', 0.001, rot=(0, a * 0.5 - 0.2, 0))
+        x = sx * MU_PX
+        box(0.16, 0.16, 0.1, (x, 0, 0.05), 'granite', 0.02, seg=2)                      # footing stone
+        po = box(0.085, 0.085, 1.2, (x, 0, 0.1 + 0.6), 'cedar_grey', 0.008)              # post, 0.1 .. 1.3
+        for f in po.data.polygons:  # (the grain up the post, not round it)
+            if abs(f.normal.z) < 0.5:
+                for li in f.loop_indices: u = po.data.uv_layers.active.data[li].uv; u.x, u.y = u.y, u.x
+    box(W + 0.05, 0.1, 0.035, (0, 0, 1.3125), 'cedar_grey', 0.008)                       # the capping rail, top at 1.33
+    for k, z in enumerate((0.78, 0.98, 1.18)):
+        # the rope, from post to post through holes in them (its ends inside), sagging
+        tube([(x, 0, z - MU_SAG * (1 - (x / MU_PX) ** 2)) for x in [-MU_PX + i * 2 * MU_PX / 36 for i in range(37)]], MU_R, 'hemp')
+        for sx in (-1, 1):
+            # outside each post: a stopper knot (the rope wound round itself) and the frayed end hanging from it
+            x0 = sx * (MU_PX + 0.0425 + 0.006); ph = k * 1.3 + (sx > 0)
+            tube([(x0 + sx * 0.016 * i / 12, 0.0062 * math.cos(ph + i * 0.95), z + 0.0062 * math.sin(ph + i * 0.95)) for i in range(13)], 0.0042, 'hemp', 5)
+            tube([(x0 + sx * 0.018, 0, z), (x0 + sx * 0.026, 0.003, z - 0.022), (x0 + sx * 0.03, 0.006 * sx, z - 0.05 - 0.01 * k),
+                  (x0 + sx * 0.031, 0.008 * sx, z - 0.07 - 0.012 * k)], MU_R * 0.9, 'hemp', 6, r_end=MU_R * 1.5)
 
 
 def koma_base():

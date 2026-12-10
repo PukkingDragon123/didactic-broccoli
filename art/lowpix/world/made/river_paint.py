@@ -1,5 +1,5 @@
 """Hand-painted source textures for the riverside shrine's own props (river_props.py): weathered granite, the
-red-and-white bell rope, cedar-bark roof shingles, old grey cedar, the offering box's dark lacquered wood and the
+red-and-white bell rope, the tying rack's old hemp rope, cedar-bark roof shingles, old grey cedar, the offering box's dark lacquered wood and the
 paper fortune slips. Painted brushwork with soft wear, no per-pixel noise; lowpix turns them into the game's pixel art.
 Run: python3 art/lowpix/world/made/river_paint.py"""
 import os, random, math
@@ -119,8 +119,35 @@ def slips():
     wear(im, 10, False, (150, 140, 120)).save(os.path.join(OUT, 'slips.png'))
 
 
+def hemp():
+    """Old hemp rope (asa-nawa) for the tying rack: two strands laid round each other (once round the rope = 16 px
+    across, so the tile wraps round it, see river_props.py MU_R), each strand shaded round with its fibres twisted the
+    other way, a dark groove between strands, weathered tan, a few loose fibres standing off it."""
+    import numpy as np
+    rnd = np.random.default_rng(31)
+    LP = 26.0                                             # px along the rope for one full turn of a strand (the lay)
+    y, x = np.mgrid[0:S, 0:S].astype(float)
+    q = 2 * (y / LP + x / 16.0)
+    s, seg = q % 1.0, np.floor(q).astype(int)
+    tone = np.sin(np.pi * s) ** 0.6                       # round: the groove dark, the crown of the strand light
+    tone = tone - 0.22 * np.clip((s - 0.55) / 0.45, 0, 1)  # (the far flank of each strand in shade)
+    var = rnd.uniform(-0.09, 0.09, seg.max() + 2)          # every strand-length a little lighter or darker
+    tone += var[seg]
+    ph = rnd.uniform(0, 3, seg.max() + 2)[seg]
+    fib = ((y * 0.5 - x * 0.8 + ph * 2.2) % 3.2) < 1.0    # the fibres, twisted against the strand
+    tone -= 0.16 * fib * (s > 0.12) * (s < 0.9)
+    pal = np.array([(54, 40, 26), (92, 70, 44), (126, 98, 62), (156, 124, 80), (182, 150, 102), (204, 178, 128)], float)
+    i = np.clip(np.round(tone * 5.2), 0, 5).astype(int)
+    im = Image.fromarray(pal[i].astype(np.uint8), 'RGB'); d = ImageDraw.Draw(im)
+    for _ in range(90):                                  # loose fibres
+        x0, y0 = random.uniform(0, S), random.uniform(0, S); L = random.uniform(4, 9)
+        d.line([(x0, y0), (x0 + L * random.choice([-1, 1]) * 0.8, y0 + L * 0.6)], fill=random.choice([(214, 190, 140), (190, 162, 112)]), width=1)
+    wear(im, 14, False, (72, 58, 40)).save(os.path.join(OUT, 'hemp.png'))
+
+
 granite(); rope(); shingle(); slips()
 wood('cedar_grey', (128, 118, 104), (88, 80, 70), (156, 148, 132), 0, 4, 18)        # old unpainted cedar, silvered
 wood('box_wood', (78, 48, 30), (46, 28, 18), (112, 74, 46), 64, 2, 14)              # the offering box's dark oiled keyaki
 wood('bell_wood', (150, 108, 68), (104, 70, 42), (184, 140, 92), 0, 2, 12)          # fresh light hinoki
+hemp()
 print('painted', sorted(os.listdir(OUT)))

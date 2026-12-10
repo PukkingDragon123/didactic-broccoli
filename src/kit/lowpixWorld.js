@@ -444,7 +444,7 @@ export const LP_WORLD = {
   rv_koma_base: { size: [0.644, 0.8, 0.644], credit: "Komainu pedestal (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/koma_base.glb) (CC0 1.0)" },
   rv_komainu: { size: [0.319, 0.58, 0.498], credit: "Komainu (Shishi) (re-dressed in granite for the game) by jishtk (CC BY 4.0)" },
   rv_lantern: { size: [0.876, 2, 0.876], credit: "Japanese Stone Lantern by Sahir Virmani (CC BY 4.0)" },
-  rv_musubi: { size: [1.86, 1.33, 0.16], credit: "Fortune-tying rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/musubi_rack.glb) (CC0 1.0)" },
+  rv_musubi: { size: [1.874, 1.33, 0.16], credit: "Fortune-tying rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/musubi_rack.glb) (CC0 1.0)" },
   rv_omikuji: { size: [0.623, 1.07, 0.427], credit: "Fortune stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/omikuji_stand.glb) (CC0 1.0)" },
   rv_rod: { size: [0.082, 0.12, 3.159], credit: "Bamboo Fishing Rod by Total_Marginal (CC BY 4.0)" },
   rv_saisen: { size: [0.94, 0.665, 0.54], credit: "Offering box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/saisen_bako.glb) (CC0 1.0)" },

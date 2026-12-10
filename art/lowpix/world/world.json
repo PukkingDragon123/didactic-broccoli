@@ -6168,8 +6168,9 @@
    "id": "rv_musubi",
    "src": "art/lowpix/world/made/musubi_rack.glb",
    "h": 1.33,
-   "ppm": 260,
+   "ppm": 320,
    "tris": 3500,
+   "ramps": 2,
    "cap": 1024,
    "name": "Fortune-tying rack (our own model, hand-painted)"
   },
