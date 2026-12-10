@@ -333,18 +333,24 @@ Background music, menu, intro and party themes by Kevin MacLeod.
 - Author: Hewett Tsoi (Pix3M)
 - Source: alagard.ttf, supplied by the project owner (originally published at https://www.dafont.com/alagard.font)
 - Licence: listed by the author as free to use (see the source page); supplied for this game by the project owner
-- Shipped as: `assets/fonts/alagard.woff2` (converted from TTF to WOFF2, unmodified glyphs); the game's UI,
-  speech bubbles, subtitles, PC store and in-world labels. Tiny labels and the flyers use a hand-made 5 x 7
-  bitmap font (`src/gfx/font5x7.js`) drawn for this game.
+- Shipped as: `assets/fonts/alagard.woff2` (converted from TTF to WOFF2, unmodified glyphs); the game's menus, HUD,
+  speech bubbles, subtitles and PC store.
 
-### DotGothic16 and Pixelify Sans
+### PixelSans
+
+- Author: SpicyGame Studios
+- Source: PixelSans.ttf from https://pixel-forge.com
+- Licence: CC0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/)
+- Shipped as: `assets/fonts/PixelSans.ttf` (unmodified; its glyph bitmaps are also read into `src/gfx/pixelSansGlyphs.js`
+  by `tools/fonts/pixel_sans.py`); the Latin type of every in-world sign and label, all paper, posters and gacha display
+  cards (runtime canvases and the baked print sheets).
+
+### DotGothic16
 
 - DotGothic16: Copyright 2020 The DotGothic16 Project Authors (Fontworks), https://github.com/fontworks-fonts/DotGothic16
-- Pixelify Sans: Copyright 2021 The Pixelify Sans Project Authors (Stefie Justprince), https://github.com/eifetx/Pixelify-Sans
-- Licence: SIL Open Font License 1.1 (https://openfontlicense.org); the licence text ships beside the fonts
-- Shipped as: the Fontsource packages `@fontsource/dotgothic16` and `@fontsource/pixelify-sans` (unmodified woff2,
-  bundled by Vite); every kana / kanji in the UI and the pixel fallback for any Latin glyph Alagard lacks (the game
-  uses pixel fonts only, never a system font).
+- Licence: SIL Open Font License 1.1 (https://openfontlicense.org); the licence text ships beside the font
+- Shipped as: the Fontsource package `@fontsource/dotgothic16` (unmodified woff2, bundled by Vite); every kana / kanji
+  in the game, in the UI and in the world (the game uses pixel fonts only, never a system font).
 
 ### Fonts used at bake time (printed matter)
 
@@ -353,15 +359,15 @@ all under the SIL Open Font License 1.1 (https://openfontlicense.org): Dela Goth
 Gothic New, Zen Maru Gothic (Yoshimichi Ohira), Shippori Mincho B1 (FONTDASU), Kaisei Tokumin (Font-Kai), RocknRoll One
 (Fontworks), M PLUS 1p (M+ Fonts Project), Yuji Syuku (Kinuta Font Factory), BIZ UDPGothic (Morisawa), Anton (Vernon
 Adams), Archivo Black (Omnibus-Type), Barlow Condensed (Jeremy Tribby), Oswald (Vernon Adams), Playfair Display (Claus
-Eggers Sørensen). The fonts are only used by the bake tools; the game ships the baked images, not the fonts.
+Eggers Sørensen). The fonts are only used by the bake tools (and now only with PRINT_PIXEL=0: by default every baked
+print is set in PixelSans and DotGothic16, above); the game ships the baked images, not the fonts.
 
 ### Pixel fonts used at bake time (posters, flyers, gacha display cards)
 
-The remade posters and display cards (`tools/pixprint.py`, `tools/posters_px.py`, `tools/bake-cards.py`) are set in
-pixel typefaces at their native grid, all under the SIL Open Font License 1.1 (https://openfontlicense.org), from the
-Google Fonts repository: Press Start 2P (CodeMan38), Silkscreen and Silkscreen Bold (Jason Kottke), Jersey 10, 15, 20 and
-25, Micro 5, Jacquard 12 and 24 (Sarah Cadigan-Fried); plus the game's own Alagard and 5 x 7 bitmap font (above). Only
-the bake tools use them; the game ships the baked images, not the fonts.
+The remade posters, signs and display cards (`tools/pixprint.py`, `tools/posters_px.py`, `tools/bake-cards.py`,
+`tools/bake-signs.py`) are set in PixelSans (above, CC0) at whole multiples of its pixel grid, with DotGothic16 for kana
+and kanji; the 3D card titles are extruded from PixelSans glyphs (`tools/logo3d.py`). The title screen's logo keeps the
+game's own hand-pixelled GG Display (`tools/fonts/gg_display.py`). The game ships the baked images, not the fonts.
 
 ## Photos (CC BY 2.0, attribution required)
 

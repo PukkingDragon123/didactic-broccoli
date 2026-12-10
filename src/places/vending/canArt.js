@@ -5,7 +5,7 @@
 //   drawSample(ctx, food, x, y, w, h)     drawLabel(ctx, food, x, y, w, h)     kanji(ctx, text, x, y, size, col)
 // Once the pixel-art wraps from real labels are in (src/drinks/drinks.js), samples and close-ups show those instead:
 // the front half of the wrap on the can's body, the drawing above only while they load (or for a drink without one).
-import { drawPx, textWPx } from '../../gfx/pixfont.js';
+import { drawPx, textWPx } from '../../gfx/pixelSans.js';
 import { drinkWrapImage, whenDrinksReady } from '../../drinks/drinks.js';
 
 const css = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
@@ -63,7 +63,7 @@ function kmask(text, size, vert = false) {
   if (kcache.has(key)) return kcache.get(key);
   kx.clearRect(0, 0, 128, 128);
   kx.fillStyle = '#fff';
-  kx.font = `${size}px "DotGothic16", "Pixelify Sans"`;
+  kx.font = `${size}px "DotGothic16"`;
   kx.textBaseline = 'top';
   const chars = [...text];
   let w, h;

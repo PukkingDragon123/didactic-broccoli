@@ -513,7 +513,7 @@ export class Mall {
   signs(Z, n) {
     const T = THEMES[n];
     const neon = (w, h, pw, ph, draw, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), canvasMat(pw, ph, draw, { glow: true, alpha: true })); m.position.copy(Z.L(x, y, z)); m.rotation.y = ry; Z.group.add(m); return m; };
-    const tube = (x, txt, size, col, cx, cy) => { pixText(x, txt, cx + 1, cy + 1, { size, align: 'center', color: '#00000066', font: /[ぁ-んァ-ン一-龯]/.test(txt) ? 'DotGothic16' : 'Alagard' }); pixText(x, txt, cx, cy, { size, align: 'center', color: col, font: /[ぁ-んァ-ン一-龯]/.test(txt) ? 'DotGothic16' : 'Alagard' }); };
+    const tube = (x, txt, size, col, cx, cy) => { pixText(x, txt, cx + 1, cy + 1, { size, align: 'center', color: '#00000066' }); pixText(x, txt, cx, cy, { size, align: 'center', color: col }); };
     // over the back wall: the floor's name in neon
     neon(6, 0.9, 120, 18, (x) => { x.fillStyle = '#1a1a22'; x.fillRect(0, 0, 120, 18); x.fillStyle = T.accent; x.fillRect(0, 0, 120, 1); x.fillRect(0, 17, 120, 1); tube(x, `${n}F ${T.jp}`, 12, T.accent, 60, 2); }, 2.0, 2.95, Z0 + 0.13, 0);
     neon(6, 0.9, 120, 18, (x) => { x.fillStyle = '#1a1a22'; x.fillRect(0, 0, 120, 18); x.fillStyle = '#ffd23f'; x.fillRect(0, 0, 120, 1); x.fillRect(0, 17, 120, 1); tube(x, 'GACHA KAIKAN', 12, '#ffd23f', 60, 2); }, X1 - 0.13, 2.95, 4.0, -Math.PI / 2);
@@ -521,7 +521,7 @@ export class Mall {
     // the floor directory by the lift
     neon(1.0, 1.3, 32, 44, (x) => {
       x.fillStyle = '#f4f0e6'; x.fillRect(0, 0, 32, 44); x.fillStyle = '#241a1e'; x.fillRect(0, 0, 32, 8);
-      pixText(x, 'FLOOR', 16, 0, { size: 8, align: 'center', color: '#f4f0e6', font: 'Alagard' });
+      pixText(x, 'FLOOR', 16, 0, { size: 8, align: 'center', color: '#f4f0e6' });
       for (let k = FLOORS; k >= 1; k--) { const y = 10 + (FLOORS - k) * 8; x.fillStyle = k === n ? THEMES[k].accent : '#5e5046'; x.fillRect(2, y, 8, 7); pixText(x, `${k}F`, 6, y - 1, { size: 8, align: 'center', color: '#fbf8f0', font: 'DotGothic16' }); pixText(x, THEMES[k].jp.slice(0, 4), 12, y - 1, { size: 8, color: '#241a1e' }); }
     }, LIFT.door + 0.1, 1.6, -1.9, Math.PI / 2);
     // over the escalators: where they go
@@ -554,7 +554,7 @@ export class Mall {
     // a capsule: two halves
     x.fillStyle = '#f4f0e6'; x.fillRect(8, 8, 14, 7); x.fillStyle = ['#e5383b', '#3a7ad8', '#8a5bd6', '#f08a3a'][i % 4]; x.fillRect(8, 15, 14, 7);
     x.fillStyle = '#241a1e'; x.fillRect(7, 14, 16, 1);
-    pixText(x, 'NEW!', 15, 25, { size: 8, align: 'center', color: '#c8322c', font: 'Alagard' });
+    pixText(x, 'NEW!', 15, 25, { size: 8, align: 'center', color: '#c8322c' });
     pixText(x, '新作', 15, 32, { size: 8, align: 'center', color: '#241a1e' });
   }
 
@@ -681,7 +681,7 @@ export class Mall {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.48), canvasMat(48, 20, (x) => {
       x.fillStyle = '#1f4a9a'; x.fillRect(0, 0, 48, 20); x.fillStyle = '#fbf8f0'; x.fillRect(1, 1, 46, 1);
       pixText(x, 'ガチャ会館 →', 24, 2, { size: 8, align: 'center', color: '#ffd23f' });
-      pixText(x, 'STATION', 24, 11, { size: 8, align: 'center', color: '#fbf8f0', font: 'Alagard' });
+      pixText(x, 'STATION', 24, 11, { size: 8, align: 'center', color: '#fbf8f0' });
     }));
     sign.position.set(t.mouth ? t.mouth - 0.6 : t.x - 3, 2.0, 6.62);
     g.scene.add(sign);

@@ -18,7 +18,7 @@ import { VoxelModel, enc, gloss, metal, glass, glow, MAT } from '../voxel/VoxelM
 import { meshVoxels } from '../voxel/mesher.js';
 import { voxelMaterials } from '../voxel/materials.js';
 import { mergeByMaterial } from '../voxel/merge.js';
-import { maskPx, textWPx } from '../gfx/pixfont.js';
+import { maskPx, textWPx } from '../gfx/pixelSans.js';
 import { Pix, FONT_JP } from '../gfx/pix.js';
 
 export const VB = 0.005; // the big voxel

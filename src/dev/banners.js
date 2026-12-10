@@ -1,6 +1,5 @@
 // Dev page: every series banner. banners.html?scale=2[&only=mochi][&faded=1]
 import '@fontsource/dotgothic16/400.css';
-import '@fontsource/pixelify-sans/400.css';
 import * as THREE from 'three';
 import { bannerCanvas, bannerGlyphs } from '../gfx/banner.js';
 import { Thumbs } from '../gfx/thumbs.js';
@@ -9,7 +8,6 @@ import { SERIES } from '../data/series/index.js';
 const params = new URLSearchParams(location.search);
 const scale = +(params.get('scale') || 2);
 await document.fonts.load('16px "DotGothic16"', bannerGlyphs());
-await document.fonts.load('16px "Pixelify Sans"', 'ABC123');
 const thumbs = new Thumbs(new THREE.WebGLRenderer({ antialias: true }));
 const g = document.getElementById('g');
 for (const s of SERIES) {

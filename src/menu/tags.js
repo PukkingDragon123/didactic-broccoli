@@ -11,8 +11,8 @@
 import { art, textMask, rng, hex, shade, INK } from './pixel.js';
 import { iconPx } from './tagicons.js';
 
-// the price-style note: Alagard too (Pixelify Sans for a glyph Alagard lacks, like ¥), never the tiny 5 x 7 face
-const noteMask = (s) => textMask(s, 'Alagard", "Pixelify Sans');
+// the price-style note: Alagard too (DotGothic16 for a glyph Alagard lacks, like ¥), never the tiny 5 x 7 face
+const noteMask = (s) => textMask(s, 'Alagard", "DotGothic16');
 
 export const HOLE = { x: 7, r: 2 }; // the punched hole's centre column (texels)
 export const DEPTH = 4; // the plank's thickness, in texels

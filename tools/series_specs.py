@@ -57,7 +57,7 @@ def card(J):
     front = c.get('front') or [(pool[(i + 2) % len(pool)],) + tuple(L['front'][i]) for i in range(min(2, len(pool)))]
     bx, by, br = c.get('burst_at', L['burst_at'])
     cx, cy = c.get('call_at', L['call_at'])
-    cfg = dict(col=_hex(c.get('col', '#c8302a')), fill=_hex(c.get('fill', '#f6eedc')), face=c.get('face', 'jersey15'), lines=c.get('lines', [J['name'].upper()]),
+    cfg = dict(col=_hex(c.get('col', '#c8302a')), fill=_hex(c.get('fill', '#f6eedc')), face=c.get('face', 'pxs2'), lines=c.get('lines', [J['name'].upper()]),
                logo=tuple(c.get('logo', L['logo'])), hero_id=c.get('hero_id'), bg=[], back=[tuple(x) for x in back], hero=tuple(c.get('hero', L['hero'])),
                front=[tuple(x) for x in front], kick=c.get('kick', [J['tagline'].upper()]),
                burst=(bx, by, br, tuple(c.get('burst', ['NEW!'])), _hex(c.get('burst_col', '#f2c230'))),

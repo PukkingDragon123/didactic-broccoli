@@ -6,7 +6,7 @@
 // is out, the watch rides on the wrist bone (re-fitted whenever your avatar changes).
 //   installCheck(game) -> { get k() }      (game.check)
 import * as THREE from 'three';
-import { drawPx, textWPx } from '../gfx/pixfont.js';
+import { drawPx, textWPx } from '../gfx/pixelSans.js';
 import { audio } from '../core/audio.js';
 
 const W = 0.094, H = 0.126; // one half of the open wallet (m)

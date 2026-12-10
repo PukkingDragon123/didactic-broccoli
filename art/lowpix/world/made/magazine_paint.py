@@ -1,7 +1,7 @@
 """The soggy fishing magazine fished out of the river (r7_props.py magazine_soggy, world.json `magazine_soggy` is
 `direct`): one 512 px atlas painted here. The front cover (0..384 x 0..512) is a made-up 1987 issue of TSURI MONTHLY:
 the real koi photo already in the game (public/img/photos/prints/koi_fish.jpg, credited in CREDITS.md), the masthead in
-GG Display, the kana in DotGothic16, cover lines in Jersey 20, all pixel type set on the grid; then the river's work:
+PixelSans, the kana in DotGothic16, cover lines in PixelSans, all pixel type set on the grid; then the river's work:
 colours bled and washed out, brown tide marks, wrinkles, the print gone soft where the paper swelled. The right strip
 holds the back cover (a sun-faded advert photo, sunflowers.jpg) and the swollen page block.
 Run: python3 art/lowpix/world/made/magazine_paint.py"""
@@ -29,18 +29,18 @@ def cover_photo(path, w, h, fx=0.5, fy=0.5):
 C = PX.Sheet(384, 512, 0xf4efe2)
 C.im.paste(cover_photo(os.path.join(ROOT, 'public/img/photos/prints/koi_fish.jpg'), 384, 400, 0.5, 0.5), (0, 112))
 C.rect(0, 0, 384, 112, 0x1d4e8f)
-C.text('TSURI', 14, 16, 'ggd', 3, 0xfff6e0, shadow=(2, 2, 0x0c2244))
-C.text('MONTHLY', 372, 18, 'ggd', 1, 0xffd23f, anchor='rt')
+C.text('TSURI', 14, 16, 'pxs2', 3, 0xfff6e0, shadow=(2, 2, 0x0c2244))
+C.text('MONTHLY', 372, 18, 'pxs2', 1, 0xffd23f, anchor='rt')
 C.text('釣り月刊', 372, 42, 'dot', 2, 0xfff6e0, anchor='rt')
-C.text('JULY 1987  No.7', 14, 88, 'jersey20', 1, 0xbcd4f0)
-C.text('¥380', 372, 88, 'jersey20', 1, 0xffd23f, anchor='rt')
+C.text('JULY 1987  No.7', 14, 88, 'pxs2', 1, 0xbcd4f0)
+C.text('¥380', 372, 88, 'pxs2', 1, 0xffd23f, anchor='rt')
 C.rect(0, 112, 384, 3, 0xffd23f)
-C.text('CARP SEASON!', 16, 132, 'jersey20', 2, 0xffd23f, outline=[(1, 0x1c1816)])
-C.text('RIGS FOR THE RIVER', 16, 196, 'jersey20', 1, 0xfff6e0, outline=[(1, 0x1c1816)])
-C.text('BEST BAITS OF SUMMER', 16, 222, 'jersey20', 1, 0xfff6e0, outline=[(1, 0x1c1816)])
+C.text('CARP SEASON!', 16, 132, 'pxs2', 2, 0xffd23f, outline=[(1, 0x1c1816)])
+C.text('RIGS FOR THE RIVER', 16, 196, 'pxs2', 1, 0xfff6e0, outline=[(1, 0x1c1816)])
+C.text('BEST BAITS OF SUMMER', 16, 222, 'pxs2', 1, 0xfff6e0, outline=[(1, 0x1c1816)])
 C.rrect(262, 412, 108, 66, 0xe8402a, r=4, line=0x1c1816, t=2)
-C.text('BIG', 316, 420, 'jersey20', 1, 0xfff6e0, anchor='mt')
-C.text('CATCH', 316, 446, 'jersey20', 1, 0xfff6e0, anchor='mt')
+C.text('BIG', 316, 420, 'pxs2', 1, 0xfff6e0, anchor='mt')
+C.text('CATCH', 316, 446, 'pxs2', 1, 0xfff6e0, anchor='mt')
 cov = C.image().convert('RGB')
 
 # ------------------------------------------------------------------ the strip: back cover advert, page block

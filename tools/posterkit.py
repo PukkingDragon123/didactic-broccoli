@@ -1,5 +1,5 @@
 """posterkit.py: a small layout kit for the game's printed posters and flyers, set like a print designer would:
-pixel type only (tools/pixprint.py's OFL pixel faces, Alagard, GG Display, the 5x7 font, DotGothic16 for kana) laid
+pixel type only (tools/pixprint.py: PixelSans at whole multiples, DotGothic16 for kana) laid
 on the final texture grid at whole-number scales,
 real photographs cover-cropped like offset print (printkit.printed), cut-outs of the actual in-game toy renders
 (tools/render-toys.mjs cache), flat ink only (hard offset shades and keylines; no glow, no gradient), on real paper
@@ -106,10 +106,10 @@ class Sheet:
         # text(s, x, y, face, scale, fill) or text(s, face, scale, x, y, fill)
         a = list(a) + [None] * (5 - len(a))
         x, y, face, scale, fill = (a[2], a[3], a[0], a[1], a[4]) if isinstance(a[0], str) else (a[0], a[1], a[2], a[3], a[4])
-        face = face or 'dot'; scale = scale or 1; fill = 0x1c1816 if fill is None else fill
+        face = face or 'pxs'; scale = scale or 1; fill = 0x1c1816 if fill is None else fill
         x, y = round(x * self.u), round(y * self.u)
-        """A line of pixel type (tools/pixprint.py faces: ggd, jersey10-25, ala, jacq12/24, ps2p, silk/silkb, micro5,
-        b5, dot for kana), laid on the final texture grid after the art is reduced: one font pixel = scale texels,
+        """A line of pixel type (tools/pixprint.py faces: PixelSans pxs / pxs2 / pxs3 / pxs4, dot for
+        kana), laid on the final texture grid after the art is reduced: one font pixel = scale texels,
         nearest only. (x, y) in final px is the anchor of the letters' ink box ('lt', 'mb', 'rm'...). kw: track, bold,
         outline=[(r, col)], shadow=(dx, dy, col), extrude, maxw. rot 90: reads bottom to top. Returns the ink (w, h)."""
         if 'maxw' in kw: kw['maxw'] = kw['maxw'] * self.u
@@ -117,15 +117,15 @@ class Sheet:
         w, h = PX.text_size(s, face, scale, kw.get('track', 0), kw.get('bold', 0))
         return w / self.u, h / self.u
 
-    def tw(self, s, face='dot', scale=1, track=0): return PX.text_size(s, face, scale, track)[0] / self.u
-    def th(self, face='dot', scale=1): return PX.text_size('AH', face, scale)[1] / self.u
+    def tw(self, s, face='pxs', scale=1, track=0): return PX.text_size(s, face, scale, track)[0] / self.u
+    def th(self, face='pxs', scale=1): return PX.text_size('AH', face, scale)[1] / self.u
 
     def fit(self, s, face, scale, maxw, track=0):
         """The largest whole scale <= scale at which s fits maxw px."""
         while scale > 1 and PX.text_size(s, face, scale, track)[0] > maxw * self.u: scale -= 1
         return scale
 
-    def para(self, text, x, y, w, face='dot', scale=1, fill=0x1c1816, lh=None, align='l', track=0):
+    def para(self, text, x, y, w, face='pxs', scale=1, fill=0x1c1816, lh=None, align='l', track=0):
         """Word-wrapped pixel type in a column w layout units wide from top y; returns the y under the last line."""
         _, hh = PX.text_size('AH', face, scale)
         lh = (lh * self.u if lh else hh + 3 * scale) / self.u

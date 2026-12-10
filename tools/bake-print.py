@@ -465,7 +465,7 @@ def kuji(P):
     P.text('くじびき', 'mochiy', 18, w / 2, 15, WHITE)
     for k, (ref, lab) in enumerate([(ph('robot'), '1等'), (ph('plane'), '2等'), (ph('gumdrop'), '3等')]):
         x = 6 + k * 50
-        P.photo(ref, x, 36, 46, 44, f=(0.5, 0.5, 1.2)); P.rect(x, 80, 46, 12, INK); P.text(lab, 'kakub', 8, x + 23, 86, 0xffd23f)
+        P.photo(ref, x, 36, 46, 38, f=(0.5, 0.5, 1.2)); P.rect(x, 74, 46, 18, INK); P.text(lab, 'kakub', 13, x + 23, 83, 0xffd23f)
     cols = [0xf6a0b8, 0xf8e080, 0xa8d8f0, 0xb8e8a0]
     import random; rn = random.Random(17)
     for j in range(7):

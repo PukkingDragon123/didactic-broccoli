@@ -412,7 +412,7 @@ export class Garage {
   /** Lit "ガチャコーナー" light-box sign + a string of paper lanterns over the machine row. */
   buildGachaSign(x, y, z) {
     // 192 x 48 texels on the 1.6 x 0.4 m face (120 px/m); every line in a high-res pixel font on its own grid: the kana
-    // in DotGothic16 and GACHA CORNER in Alagard, both at their native 16 px
+    // in DotGothic16 at its native 16 px and GACHA CORNER in PixelSans (src/gfx/pix.js)
     const p = new Pix(192, 48, 8);
     p.fill(0xfff4e0);
     p.rect(0, 0, 192, 4, 0xe5383b); p.rect(0, 44, 192, 4, 0xe5383b);

@@ -1,6 +1,6 @@
 """Paints the candy van's livery and kit textures (pixel art, 256 px/m): the roof sign boards and the side panels of the
 sweets wholesaler the van came from (丸福製菓, Marufuku Confectionery: FREE CANDY, it says, and Gen-san honours it), and
-the tray's wood. Type: GG Display and Alagard (tools/pixprint.py), DotGothic16 for kana / kanji, native grid or whole
+the tray's wood. Type: PixelSans (tools/pixprint.py), DotGothic16 for kana / kanji, native grid or whole
 multiples, hard pixel outlines only.   python3 -I art/blender/vehicles/van_paint.py -> out/tex/candy_*.png, wood.png"""
 import os, sys
 import numpy as np
@@ -71,7 +71,7 @@ def board():
     stamp(im, outline(name, 2), W // 2, 10 - 2, CREAM)
     stamp(im, outline(name, 1), W // 2, 10 - 1, INK)
     stamp(im, name, W // 2, 10, RED)
-    fc = lat('FREE CANDY', 'ggd', 2)
+    fc = lat('FREE CANDY', 'pxs2', 2)
     stamp(im, outline(fc, 2), W // 2, 52 - 2, INK)
     stamp(im, fc, W // 2, 52, CREAM)
     brush(im)
@@ -85,10 +85,10 @@ def side():
     im = np.zeros((H, W, 3), np.float32) + CREAM
     im[:3] = PINK_D; im[-3:] = PINK_D
     im[5:9] = PINK; im[-9:-5] = PINK
-    fc = lat('FREE CANDY', 'ggd', 2)
+    fc = lat('FREE CANDY', 'pxs2', 2)
     stamp(im, outline(fc, 2), W // 2, 14 - 2, INK)
     stamp(im, fc, W // 2, 14, PINK)
-    sub = hcat(jp('丸福製菓'), jp('だがし・おかし問屋'), lat('TEL 3-0151', 'ala'), gap=14)
+    sub = hcat(jp('丸福製菓'), jp('だがし・おかし問屋'), lat('TEL 3-0151', 'pxs'), gap=14)
     stamp(im, sub, W // 2, 54, RED)
     brush(im, k=0.03)
     wear(im, 5)

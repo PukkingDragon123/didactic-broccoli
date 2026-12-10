@@ -6,7 +6,7 @@
 //   arrows move the cursor, Space paints (line / rectangle: Space twice), Esc saves and closes. Right button erases.
 //   openLogoEditor(game, { from }) -> Promise<boolean saved>
 import { defineIcon, iconHTML } from '../gfx/icons.js';
-import { maskPx, textWPx } from '../gfx/pixfont.js';
+import { maskPx, textWPx } from '../gfx/pixelSans.js';
 import { audio } from '../core/audio.js';
 import { INKS, INK_NAMES, LOGO_SIZES, NAME_MAX, DEFAULT_NAME, readLogo, writeLogo, crestPixels, nameJP, nameEN, logoCanvas } from './logo.js';
 import { signPreview, norenPreview } from './shopArt.js';

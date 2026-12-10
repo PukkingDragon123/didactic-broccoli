@@ -26,7 +26,7 @@ import { ease } from '../core/util.js';
 import { vanDecalPix } from './art.js';
 import { assetSlot } from '../kit/assets.js';
 import { lpAsset } from '../kit/lowpixWorld.js';
-import { maskPx, textWPx } from '../gfx/pixfont.js';
+import { maskPx, textWPx } from '../gfx/pixelSans.js';
 import { Atlas, ROUGH } from '../vehicles/atlas.js';
 import { Geo, triplanar, boxMap } from '../vehicles/geom.js';
 import { shell, slab } from '../vehicles/shell.js';

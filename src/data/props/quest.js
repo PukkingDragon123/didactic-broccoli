@@ -6,7 +6,7 @@
 import { shade, mix } from '../../voxel/palette.js';
 import { VoxelModel, gloss, metal, glass, decColor } from '../../voxel/VoxelModel.js';
 import { hash, vnoise, fill, grime, dust, speckle, blotch, edgeWear, path, text } from './garage.js';
-import { maskPx } from '../../gfx/pixfont.js';
+import { maskPx } from '../../gfx/pixelSans.js';
 
 // ------------------------------------------------------------------ helpers
 const R = Math.round;
@@ -60,7 +60,7 @@ function shell(v, x0, y0, z0, x1, y1, z1, c, t = 1, open = []) {
     (y < y0 + t && !open.includes('bottom')) || (y > y1 - t && !open.includes('top')) || (z < z0 + t && !open.includes('back')) || (z > z1 - t && !open.includes('front')), c);
 }
 
-/** Pixel rows for a string in the game's pixel type (Alagard at its native 16 px, src/gfx/pixfont.js: the owner's
+/** Pixel rows for a string in the game's in-world pixel type (PixelSans at its native 11 px em, src/gfx/pixelSans.js: the owner's
  *  rule, high-res pixel fonts only). Labels too small to hold it carry no lettering. */
 function fontRows(str) {
   const m = maskPx(str);

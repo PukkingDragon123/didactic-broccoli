@@ -8,14 +8,10 @@ pixels, scale by whole numbers, nearest only), never anti-aliased. Effects: hard
 extruded shadows only (no glow, gradient, bevel, emboss, soft shadow, sparkles). Pictures are real photographs and the
 real in-game toy renders (tools/render-toys.mjs), resampled once into place.
 
-Faces (OFL, Google Fonts repo, fetched into shots/.art-cache/fonts/px at bake time; the game ships the baked images):
-  ps2p   Press Start 2P (CodeMan38)         8 px em, chunky arcade caps
-  silk / silkb  Silkscreen / Bold (Jason Kottke)  8 px em, cap 5: labels, badges
-  jersey10 / 15 / 20 / 25  Jersey (Sarah Cadigan-Fried)  cap 10 / 15 / 20 / 25: condensed varsity display
-  micro5 Micro 5 (Sarah Cadigan-Fried)      cap 5: the small print
-  jacq12 / jacq24  Jacquard 12 / 24 (Sarah Cadigan-Fried)  pixel blackletter: old shop signs, vintage bills
-  ala    Alagard (the game's UI face)       16 px em
-  b5     (retired: an alias of ala; the game's 5 x 7 bitmap font is gone)
+Faces: PixelSans (SpicyGame Studios, CC0; src/assets/fonts/PixelSans.ttf, tools/fonts/pixel_sans.py), the owner's
+face for every in-world sign and label, all paper and the gacha cards and posters, served at whole multiples of its
+native 11 px em (7 px caps): 'pxs' x1, 'pxs2' x2, 'pxs3' x3, 'pxs4' x4 (one font pixel = a 1 / 2 / 3 / 4 px block).
+Kana and kanji: 'dot' DotGothic16 (OFL, Google Fonts repo, fetched into shots/.art-cache/fonts/px; 16 px em).
 
   S = Sheet(w, h, bg)                                       an output-size RGB print
   S.photo(ref, x, y, w, h, f=(fx, fy, zoom), clip=None)     a real photo (printkit refs), clip: polygon points
@@ -32,26 +28,16 @@ from PIL import Image, ImageDraw, ImageFont
 from printkit import ROOT, CACHE, fetch, source, cover, printed, rgb, mixc, jan13, L_CODES, G_CODES, R_CODES, PARITY
 
 GF = 'https://raw.githubusercontent.com/google/fonts/main/ofl/'
-FACES = {  # name: (repo path, native px per em)
-    'ps2p': ('pressstart2p/PressStart2P-Regular.ttf', 8),
-    'silk': ('silkscreen/Silkscreen-Regular.ttf', 8),
-    'silkb': ('silkscreen/Silkscreen-Bold.ttf', 8),
-    'jersey10': ('jersey10/Jersey10-Regular.ttf', 1400 / 75),
-    'jersey15': ('jersey15/Jersey15-Regular.ttf', 27),
-    'jersey20': ('jersey20/Jersey20-Regular.ttf', 34),
-    'jersey25': ('jersey25/Jersey25-Regular.ttf', 41),
-    'micro5': ('micro5/Micro5-Regular.ttf', 11),
-    'jacq12': ('jacquard12/Jacquard12-Regular.ttf', 21),
-    'jacq24': ('jacquard24/Jacquard24-Regular.ttf', 43),
-    'ala': (None, 16),
+FACES = {  # name: (repo path, native px per em): the kana / kanji face (callers add their own, e.g. 'dot')
+    'dot': ('dotgothic16/DotGothic16-Regular.ttf', 16),
 }
+PXS = {'pxs': 1, 'pxs2': 2, 'pxs3': 3, 'pxs4': 4}  # PixelSans at whole multiples of its 11 px em
 K = 8  # faces are rasterised at 8x their grid and sampled at the block centres (exact, whatever the outline offsets)
 TOYS = os.path.join(CACHE, 'toys')
 
 
 def _path(face):
     rel, _ = FACES[face]
-    if rel is None: return os.path.join(ROOT, 'src', 'assets', 'fonts', 'alagard.woff2')
     return fetch(GF + rel, os.path.join(CACHE, 'fonts', 'px', os.path.basename(rel)))
 
 
@@ -90,13 +76,23 @@ def _phase(face):
 _G = {}
 def glyph(face, ch):
     """One character at the face's native grid -> (bool mask rows x cols, advance px, baseline row)."""
-    if face == 'b5': face = 'ala'  # the old 5x7 face is gone (owner: high-res pixel fonts only)
     k = (face, ch)
     if k in _G: return _G[k]
-    if face == 'ggd':  # our own hand-pixelled display face (tools/fonts/gg_display.py)
+    if face == 'ggd':  # the title screen's 3D logo only (tools/menulogo.py, a menu: not PixelSans): GG Display
         from fonts.gg_display import glyph as ggd
         rows, adv, base = ggd(ch)
         _G[k] = (np.array([[c == '#' for c in r] for r in rows], bool), adv, base)
+        return _G[k]
+    if face in PXS and not (ord(ch) > 0x2e7f):  # PixelSans: the font's own pixels, a whole multiple of its 11 px em
+        from fonts.pixel_sans import glyph as psg
+        rows, adv, base = psg(ch); n = PXS[face]
+        m = np.array([[c == '#' for c in r] for r in rows], bool)
+        _G[k] = (np.kron(m, np.ones((n, n), bool)), adv * n, base * n)
+        return _G[k]
+    if face in PXS:  # kana / kanji in a PixelSans line: DotGothic16 on the same baseline
+        FACES.setdefault('dot', ('dotgothic16/DotGothic16-Regular.ttf', 16))
+        m, adv, base = glyph('dot', ch); n = max(1, round(PXS[face] * 2 / 3))
+        _G[k] = (np.kron(m, np.ones((n, n), bool)), adv * n, base * n)
         return _G[k]
     F = _font(face); f = F['f']; px, py = F['phase']
     a = _raster(face, ch)
@@ -331,7 +327,7 @@ class Sheet:
         self.im.paste(lay, (int(x), int(y)), Image.fromarray((mask * 255).astype(np.uint8)))
 
     # ------------------------------------------------------------ type
-    def text(self, s, x, y, face='silk', scale=1, fill=0x1c1816, anchor='lt', outline=None, shadow=None, extrude=None,
+    def text(self, s, x, y, face='pxs', scale=1, fill=0x1c1816, anchor='lt', outline=None, shadow=None, extrude=None,
              track=0, bold=0, fills=None, bounce=None, band=None, maxw=None):
         """Set a line of pixel type; (x, y) is the anchor point of the letters' ink box ('lt', 'mm', 'rb'...).
         maxw: steps the scale down (whole numbers) until it fits. Returns the letters' box (x0, y0, x1, y1)."""
@@ -348,7 +344,7 @@ class Sheet:
         self.im.paste(lay, (X - ox * scale, Y - oy * scale), lay)
         return (X, Y, X + cw, Y + ch)
 
-    def para(self, text, x, y, w, face='micro5', scale=1, fill=0x1c1816, lh=None, align='l', maxy=None, track=0):
+    def para(self, text, x, y, w, face='pxs', scale=1, fill=0x1c1816, lh=None, align='l', maxy=None, track=0):
         """Word-wrapped pixel type in a column w px wide; returns the y below the last line."""
         _, hh = text_size('Ag', face, scale)
         lh = lh or hh + 2 * scale
@@ -402,7 +398,7 @@ class Sheet:
             self.poly([(px + math.cos(math.atan2(py - by, px - bx)) * 1.4, py + math.sin(math.atan2(py - by, px - bx)) * 1.4) for px, py in hd], outline)
         self.line(body, c, t); self.poly(hd, c)
 
-    def tag(self, x, y, s, fill=0xfbf8f1, ink=0x1c1816, line=0x1c1816, face='micro5', anchor='lt', pad=3):
+    def tag(self, x, y, s, fill=0xfbf8f1, ink=0x1c1816, line=0x1c1816, face='pxs', anchor='lt', pad=3):
         """A little rounded caption tag sized to its text; (x, y) anchors the tag box. Returns the box."""
         tw, th = text_size(s, face)
         W, H = tw + 2 * pad, th + 2 * pad - 1
@@ -419,11 +415,11 @@ class Sheet:
         tx = x + 3 * scale
         tri = [(tx + 3 * scale, y + 1 * scale), (tx + 7 * scale, y + 8 * scale - 1), (tx - 1 * scale, y + 8 * scale - 1)]
         self.poly(tri, paper); self.rect(tx + 3 * scale, y + 3 * scale, scale, 3 * scale, ink); self.rect(tx + 3 * scale, y + 7 * scale - 1, scale, scale, ink)
-        self.text('WARNING', tx + 10 * scale, y + bh // 2 + 1, 'silkb', scale, paper, anchor='lm')
-        self.text('CHOKING HAZARD', x + w - 3 * scale, y + bh // 2 + 1, 'micro5', scale, paper, anchor='rm')
+        self.text('WARNING', tx + 10 * scale, y + bh // 2, 'pxs', scale, paper, anchor='lm')
+        self.text('CHOKING HAZARD', x + w - 3 * scale, y + bh // 2, 'pxs', scale, paper, anchor='rm')
         t = text or ('SMALL PARTS. NOT FOR CHILDREN UNDER 3 YEARS. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER '
                      'YOUR HEAD. KEEP AWAY FROM FIRE. ADULT SUPERVISION ADVISED.')
-        self.para(t, x + 3 * scale, y + bh + 2 * scale, w - 6 * scale, 'micro5', scale, ink, lh=6 * scale, maxy=y + h - scale)
+        self.para(t, x + 3 * scale, y + bh + 2 * scale, w - 6 * scale, 'pxs', scale, ink, lh=9 * scale, maxy=y + h - scale)
 
     def capsule(self, x, y, s, top=0xe8402a, bot=0xfbf8f1, line=0x1c1816):
         """The maker's capsule mark: a pixel capsule s px across (two-colour ball, seam, hard outline)."""
@@ -433,17 +429,17 @@ class Sheet:
         self.rect(x + 1, y + s // 2 - (1 if s >= 12 else 0), s - 2, 1 if s < 12 else 2, line)
 
     def barcode(self, x, y, d12, h=14, ink=0x141414, bg=0xffffff, digits=True, m=1):
-        """An EAN-13 (JAN) code, m px per module, digits in the 5 x 7 face."""
+        """An EAN-13 (JAN) code, m px per module, digits in PixelSans."""
         code = jan13(d12); par = PARITY[int(code[0])]
         bits = '101' + ''.join((L_CODES if par[i] == 'L' else G_CODES)[int(c)] for i, c in enumerate(code[1:7])) + '01010' + ''.join(R_CODES[int(c)] for c in code[7:]) + '101'
-        self.rect(x - 6 * m, y - 2 * m, (95 + 10) * m, h + (10 if digits else 4) * m, bg)
+        self.rect(x - 6 * m, y - 2 * m, (95 + 10) * m, h + (12 if digits else 4) * m, bg)
         guard = set(list(range(0, 3)) + list(range(45, 50)) + list(range(92, 95)))
         for i, b in enumerate(bits):
             if b == '1': self.rect(x + i * m, y, m, h + (3 * m if i in guard and digits else 0), ink)
         if digits:
-            self.text(code[0], x - 5 * m, y + h + 2 * m, 'micro5', m, ink)
-            self.text(code[1:7], x + 4 * m, y + h + 2 * m, 'micro5', m, ink, track=2)
-            self.text(code[7:], x + 50 * m, y + h + 2 * m, 'micro5', m, ink, track=2)
+            self.text(code[0], x - 6 * m, y + h + 2 * m, 'pxs', m, ink)
+            self.text(code[1:7], x + 4 * m, y + h + 2 * m, 'pxs', m, ink, track=1)
+            self.text(code[7:], x + 50 * m, y + h + 2 * m, 'pxs', m, ink, track=1)
 
     def qr(self, x, y, m=1, seed=0, ink=0x1c1816, bg=0xffffff):
         """A printed 2D code: 21 x 21 modules of m px with its three finder squares."""

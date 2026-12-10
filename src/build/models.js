@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { propMesh } from '../world/props.js';
 import { pixMat, boxMesh } from '../gfx/geo.js';
-import { drawPx } from '../gfx/pixfont.js';
+import { drawPx } from '../gfx/pixelSans.js';
 import { GLYPHS } from '../data/props/garage.js';
 import { printCanvas } from './photos.js';
 import { assetSlot, preloadAssets, assetReady } from '../kit/assets.js';

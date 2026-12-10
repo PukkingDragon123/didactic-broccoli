@@ -17,7 +17,7 @@ import { menace } from '../ui/menacing.js';
 import { audio } from '../core/audio.js';
 import { archPlace } from './archModels.js';
 import { surfaceTex } from './surfaces.js';
-import { drawPx } from '../gfx/pixfont.js';
+import { drawPx } from '../gfx/pixelSans.js';
 import { SERIES, SERIES_BY_ID } from '../data/series/index.js';
 import { rollCapsule } from '../game/economy.js';
 import { formatYen, hash2 } from '../core/util.js';
@@ -73,8 +73,7 @@ function plaque() {
     g.fillStyle = '#5c3c26'; for (let y = 3; y < H; y += 6) g.fillRect(0, y, W, 2);
     g.fillStyle = '#2a1a10'; g.fillRect(0, 0, W, 2); g.fillRect(0, H - 2, W, 2); g.fillRect(0, 0, 2, H); g.fillRect(W - 2, 0, 2, H);
     g.fillStyle = '#c8b8a0'; g.fillRect(4, 4, 2, 2); g.fillRect(W - 6, 4, 2, 2);
-    g.fillStyle = '#efe4cc'; g.font = '16px "DotGothic16", "Pixelify Sans"'; g.textAlign = 'center'; g.textBaseline = 'top';
-    g.fillText('振り返るな', W / 2, 7);
+    drawPx(g, '振り返るな', W / 2, 14, { col: '#efe4cc', align: 'center' }); // (DotGothic16 on the line's baseline)
     drawPx(g, 'DON\'T LOOK BACK', W / 2, 31, { col: '#e04a3a', align: 'center' });
     tex.needsUpdate = true;
   };

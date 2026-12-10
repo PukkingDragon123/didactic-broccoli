@@ -12,7 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { voxelMaterials } from '../voxel/materials.js';
 import { pixMat, worldBox } from '../gfx/geo.js';
 import { Pix } from '../gfx/pix.js';
-import { textWPx } from '../gfx/pixfont.js';
+import { textWPx } from '../gfx/pixelSans.js';
 import { getItem, SERIES_BY_ID } from '../data/series/index.js';
 import { COSMETIC_BY_ID, cosmeticPreview } from '../people/cosmetics.js';
 import { CHARM_DEFS, TIPJAR_DEFS, itemTitle, BUILD } from './catalog.js';

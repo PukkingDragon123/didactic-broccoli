@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { archReady } from './archModels.js';
 import { assetNow } from '../kit/assets.js';
 import { archAsset } from '../kit/lowpixArch.js';
-import { drawPx, textWPx, PX_LINE } from '../gfx/pixfont.js';
+import { drawPx, textWPx, PX_LINE } from '../gfx/pixelSans.js';
 
 const GLOW = new Map();
 
@@ -76,7 +76,7 @@ function letterQuad(lines, w, h, { bg = null, ink = '#1c1c1e' } = {}) {
   return q;
 }
 if (typeof document !== 'undefined' && document.fonts) {
-  Promise.all(['16px "Alagard"', '16px "DotGothic16"'].map((f) => document.fonts.load(f, 'OKUNO 奥野 KD 1021').catch(() => null)))
+  Promise.all(['16px "DotGothic16"'].map((f) => document.fonts.load(f, 'OKUNO 奥野 KD 1021').catch(() => null)))
     .then(() => { for (const d of BOARDS) d(); }).catch(() => {});
 }
 void textWPx;

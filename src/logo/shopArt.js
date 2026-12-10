@@ -5,7 +5,7 @@
 // keeps Grandpa's crest and the name ガチャガレージ / GACHA GARAGE.
 //   paintNoren(pix, part 'L' | 'C' | 'R', L)   paintSign(pix, L)   norenPreview(L), signPreview(L) -> canvas
 import { Pix } from '../gfx/pix.js';
-import { drawPx, textWPx } from '../gfx/pixfont.js';
+import { drawPx, textWPx } from '../gfx/pixelSans.js';
 import { paintLogo } from './logo.js';
 
 export const NOREN = { w: 66, h: 72 }; // texels a panel (0.66 x 0.72 m)

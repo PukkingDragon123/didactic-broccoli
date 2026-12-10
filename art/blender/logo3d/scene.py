@@ -1,6 +1,6 @@
 """The one scene template for the gacha cards' 3D title logos (tools/logo3d.py writes the specs, renders, composites).
-Every letter is a glyph of our hand-pixelled display face (tools/fonts/gg_display.py) extruded into a chunky solid
-block, chamfered on its face edges (the facet-edge rim), painted like the toy line in the series' own themed finish
+Every letter is a PixelSans glyph (tools/fonts/pixel_sans.py, the font's own pixels; the title screen's logo keeps
+GG Display, tools/fonts/gg_display.py) extruded into a solid block, chamfered on its face edges (the facet-edge rim), painted like the toy line in the series' own themed finish
 (paint(): brush-stroke colour bands plus hard-edged painted pattern layers: crab-shell bumps, turtle scutes, rice,
 tiles, paper ribs, carapace bands...; chipped wear), with small sculpted themed bits growing off the letters (bit():
 claws, legs, flippers, spikes, drips, steam puffs, umbrella ribs, a skewer...), tilted and bounced, the top line

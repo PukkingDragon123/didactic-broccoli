@@ -1,22 +1,51 @@
 // Pixel-art painter on a canvas: per-pixel ops + crisp (alpha-thresholded) pixel-font text.
 import * as THREE from 'three';
 import { rng } from '../core/util.js';
-import { textWPx, maskPx } from './pixfont.js';
+import { textWPx as alaWidth, maskPx as alaMask } from './pixfont.js';
+import { PS_GLYPHS } from './pixelSansGlyphs.js';
+import { psScale, psWidth, psMask, PS_CAP } from './pixelSans.js';
 
-// Pixel fonts are only crisp at their grid sizes (other sizes come out with uneven strokes once thresholded):
-//   FONT_EN / FONT_KEY / FONT_DISPLAY: Alagard (src/ui/fonts.css), crisp at 16 / 32 / 48 / 64 px; text() and
-//   measure() snap Alagard to the nearest of those, and anything asked for smaller is set at Alagard's native 16 px
-//   (src/gfx/pixfont.js; no tiny bitmap faces). FONT_JP (DotGothic16, 16 px) for Japanese decorative art.
-// English text should use FONT_EN / FONT_DISPLAY; Japanese is kept for in-world decorative art only.
-export const FONT_JP = '"DotGothic16", "Pixelify Sans"';
-export const FONT_EN = '"Alagard", "DotGothic16", "Pixelify Sans"';
-export const FONT_DISPLAY = '"Alagard", "DotGothic16", "Pixelify Sans"';
-export const FONT_KEY = '"Alagard", "Pixelify Sans", "DotGothic16"';
-const ALAGARD = /Alagard|GG Display|GG Bold/;
-/** Alagard's crisp size for a requested size (never under its native 16 px). */
+// In-world type (signs, labels, packs, notices, posters): PixelSans (src/gfx/pixelSans.js, the owner's face; the font's
+// own pixels at its native 11 px em or whole multiples) for Latin, DotGothic16 for kana and kanji (as before: drawn at
+// the asked size, thresholded), on one baseline. text() and measure() pick the PixelSans multiple for the asked size
+// (psScale: 16 -> 1, 22 -> 2, 32 -> 3...). FONT_UI (Alagard, src/ui/fonts.css) is for the few UI screens painted into
+// canvases (the PC's wallpaper): crisp at 16 / 32 / 48 / 64 px, snapped to those (src/gfx/pixfont.js).
+export const FONT_JP = '"DotGothic16"';
+export const FONT_EN = '"PixelSans", "DotGothic16"';
+export const FONT_DISPLAY = FONT_EN;
+export const FONT_KEY = FONT_EN;
+export const FONT_UI = '"Alagard", "DotGothic16"';
+const ALAGARD = /Alagard/;
+/** Alagard's crisp size for a requested size (never under its native 16 px); other faces as asked. */
 export function crispSize(size, font) {
   if (!ALAGARD.test(font)) return size;
   return 16 * Math.max(1, Math.round((size - 1) / 16));
+}
+const isLatin = (ch) => !!PS_GLYPHS[ch] || ch.codePointAt(0) < 0x100 || '’‘“”–—…'.includes(ch);
+/** A line split into runs: PixelSans (Latin) and DotGothic16 (the rest). */
+function runs(str) {
+  const out = [];
+  for (const ch of String(str)) {
+    const l = isLatin(ch), last = out[out.length - 1];
+    if (last && last.l === l) last.t += ch; else out.push({ l, t: ch });
+  }
+  return out;
+}
+let mcv = null;
+const mctx = () => (mcv ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true }));
+/** Plan one line of in-world type at T texels: [{ r: run, x, w }], total width, the PixelSans scale, the baseline. */
+function plan(str, T, D = T, weight = '') {
+  const s = psScale(T), R = runs(str), g = mctx();
+  g.font = `${weight || ''} ${D}px "DotGothic16"`;
+  let x = 0;
+  const parts = R.map((r, i) => {
+    const w = !r.l ? Math.round(g.measureText(r.t).width) : i < R.length - 1 ? psWidth(r.t + 'I', s) - psWidth('I', s) : psWidth(r.t, s);
+    const p = { r, x, w }; x += w; return p;
+  });
+  const jp = R.some((r) => !r.l);
+  const capTop = Math.round(T * 0.42 - PS_CAP * s / 2) + 1; // the caps centred where the old face's caps sat
+  const base = jp ? Math.round(D * 0.875) : capTop + PS_CAP * s; // a mixed line sits on DotGothic16's baseline
+  return { parts, w: x, s, base, T };
 }
 
 const toRGB = (c) => (Array.isArray(c) ? c : [(c >> 16) & 255, (c >> 8) & 255, c & 255]);
@@ -139,16 +168,41 @@ export class Pix {
     return this;
   }
   /**
-   * Crisp text: rendered with the pixel font, then alpha-thresholded so edges stay pixel-sharp.
-   * opts: size, color, font, align('left'|'center'|'right'), outline (colour), shadow (colour), weight
+   * Crisp text. In-world type (any font but FONT_UI): PixelSans for Latin at the whole multiple of its 11 px em for the
+   * asked size, DotGothic16 for kana / kanji (drawn at the asked size and alpha-thresholded), on one baseline. FONT_UI:
+   * Alagard at its crisp sizes, thresholded. opts: size, color, font, align('left'|'center'|'right'), outline (colour),
+   * shadow (colour), weight. y is the top of the line box (the caps sit where the old face's did). Returns the width.
    */
   text(str, x, y, opts = {}) {
     this.flush();
     const font = opts.font || FONT_JP, K = this.k;
-    // on a finer grid (k > 1) the type is set at twice the asked size in texels (8 -> Alagard's native 16), never
-    // more: a k = 4 retry keeps that size and so gains room
-    let size = crispSize((opts.size || 16) * (K > 1 ? 2 : 1), font);
-    if (K > 1 && /DotGothic16/.test(font)) size = 16 * Math.max(1, Math.round((size - 1) / 16)); // its native grid too
+    if (ALAGARD.test(font)) return this.uiText(str, x, y, opts, font);
+    // on a finer grid (k > 1) the type is set at twice the asked size in texels, never more (a k = 4 retry keeps that
+    // size and so gains room); DotGothic16 then snaps to its 16 px grid
+    const T = (opts.size || 16) * (K > 1 ? 2 : 1), D = K > 1 ? 16 * Math.max(1, Math.round((T - 1) / 16)) : T;
+    const P = plan(str, T, D, opts.weight);
+    const mask = [];
+    for (const { r, x: px, w } of P.parts) {
+      if (r.l) { const top = P.base - PS_CAP * P.s; for (const [i, j] of psMask(r.t, P.s)) mask.push([px + i, top + j]); continue; }
+      const tmp = document.createElement('canvas'), tw = w + 8, th = Math.ceil(D * 1.5) + 8;
+      tmp.width = tw; tmp.height = th;
+      const tctx = tmp.getContext('2d', { willReadFrequently: true });
+      tctx.font = `${opts.weight || ''} ${D}px "DotGothic16"`; tctx.textBaseline = 'alphabetic'; tctx.fillStyle = '#fff';
+      tctx.fillText(r.t, 2, 2 + P.base);
+      const td = tctx.getImageData(0, 0, tw, th).data;
+      for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) if (td[(j * tw + i) * 4 + 3] > 110) mask.push([px + i - 2, j - 2]);
+    }
+    let ox = Math.round(x * K);
+    if (opts.align === 'center') ox -= Math.round(P.w / 2);
+    else if (opts.align === 'right') ox -= P.w;
+    const oy = Math.round(y * K);
+    if (ox < 0 || ox + P.w > this.W + 1 || oy < -1 || oy + T > this.H + 2) this.overflow = true; // the caller may retry with a finer grid (k)
+    this.putMask(mask, ox, oy, opts);
+    return P.w / K;
+  }
+  /** Alagard text for UI screens painted into canvases (FONT_UI), thresholded at its crisp sizes. */
+  uiText(str, x, y, opts, font) {
+    const K = this.k, size = crispSize((opts.size || 16) * (K > 1 ? 2 : 1), font);
     const tmp = document.createElement('canvas');
     const tctx = tmp.getContext('2d', { willReadFrequently: true });
     tctx.font = `${opts.weight || ''} ${size}px ${font}`;
@@ -164,34 +218,42 @@ export class Pix {
     if (opts.align === 'center') ox -= Math.round(m.width / 2);
     else if (opts.align === 'right') ox -= Math.round(m.width);
     const oy = Math.round(y * K);
-    if (ox < 0 || ox + m.width > this.W + 1 || oy < -1 || oy + size > this.H + 2) this.overflow = true; // the caller may retry with a finer grid (k)
-    const col = toRGB(opts.color ?? 0xffffff);
+    if (ox < 0 || ox + m.width > this.W + 1 || oy < -1 || oy + size > this.H + 2) this.overflow = true;
     const mask = [];
-    for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) if (td[(j * tw + i) * 4 + 3] > 110) mask.push([i, j]);
-    const put = (dx, dy, c) => { for (const [i, j] of mask) this.pp(ox + i - 2 + dx, oy + j - 2 + dy, c); };
-    if (opts.outline !== undefined) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) put(dx, dy, opts.outline);
-    if (opts.shadow !== undefined) put(1, 1, opts.shadow);
-    put(0, 0, col);
-    this.flush();
+    for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) if (td[(j * tw + i) * 4 + 3] > 110) mask.push([i - 2, j - 2]);
+    this.putMask(mask, ox, oy, opts);
     return m.width / K;
   }
-  /** Width of a line in logical pixels. */
-  measure(str, size = 16, font = FONT_JP) {
-    const cs = crispSize(size * (this.k > 1 ? 2 : 1), font);
-    this.ctx.font = `${cs}px ${font}`;
-    return this.ctx.measureText(str).width / this.k;
-  }
-
-  /** Small labels in Alagard at its native 16 px via src/gfx/pixfont.js (same options as text(); y = top of the caps). */
-  tinyText(str, x, y, opts = {}) {
-    const K = this.k, w = textWPx(str), mask = maskPx(str), col = toRGB(opts.color ?? 0xffffff);
-    const X = Math.round(x * K), ox = opts.align === 'center' ? X - Math.round(w / 2) : opts.align === 'right' ? X - w : X, oy = Math.round(y * K) + 1;
-    if (ox < 0 || ox + w > this.W + 1) this.overflow = true;
+  /** Lay a text mask (texel offsets) at (ox, oy) with its hard 1-texel outline / drop shadow. */
+  putMask(mask, ox, oy, opts) {
     const put = (dx, dy, c) => { for (const [i, j] of mask) this.pp(ox + i + dx, oy + j + dy, c); };
     if (opts.outline !== undefined) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) put(dx, dy, opts.outline);
     if (opts.shadow !== undefined) put(1, 1, opts.shadow);
-    put(0, 0, col);
+    put(0, 0, toRGB(opts.color ?? 0xffffff));
     this.flush();
+  }
+  /** Where text() puts a line's capitals: { off (from y down to the cap top), h (the cap height) } in logical px;
+   *  null for FONT_UI (measure that face in CSS). */
+  capBox(size = 16, font = FONT_JP) {
+    if (ALAGARD.test(font)) return null;
+    const K = this.k, T = size * (K > 1 ? 2 : 1), s = psScale(T);
+    return { off: (Math.round(T * 0.42 - PS_CAP * s / 2) + 1) / K, h: PS_CAP * s / K };
+  }
+  /** Width of a line in logical pixels (as text() would set it). */
+  measure(str, size = 16, font = FONT_JP) {
+    const K = this.k, T = size * (K > 1 ? 2 : 1);
+    if (ALAGARD.test(font)) { this.ctx.font = `${crispSize(T, font)}px ${font}`; return this.ctx.measureText(str).width / K; }
+    return plan(str, T, K > 1 ? 16 * Math.max(1, Math.round((T - 1) / 16)) : T).w / K;
+  }
+
+  /** Small labels in PixelSans at its native size (one font pixel = one texel; same options as text(); y = the top of
+   *  the old label's caps: the 7 px caps are centred in that band). FONT_UI canvases: opts.ui = true keeps Alagard. */
+  tinyText(str, x, y, opts = {}) {
+    const K = this.k, ui = !!opts.ui;
+    const w = ui ? alaWidth(str) : psWidth(str), mask = ui ? alaMask(str) : psMask(str);
+    const X = Math.round(x * K), ox = opts.align === 'center' ? X - Math.round(w / 2) : opts.align === 'right' ? X - w : X, oy = Math.round(y * K) + (ui ? 1 : 3);
+    if (ox < 0 || ox + w > this.W + 1) this.overflow = true;
+    this.putMask(mask, ox, oy, opts);
     return w / K;
   }
 

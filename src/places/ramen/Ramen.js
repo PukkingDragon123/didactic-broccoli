@@ -23,7 +23,7 @@ import { ensureState } from '../../game/stateExt.js';
 import { Human } from '../../people/Human.js';
 import { makeSpec } from '../../people/presets.js';
 import { hex } from '../../people/paintlib.js';
-import { drawPx } from '../../gfx/pixfont.js';
+import { drawPx } from '../../gfx/pixelSans.js';
 import { makeToolMesh } from '../../game/Held.js';
 import { FOODS } from '../../needs/foods.js';
 import { kanji } from '../vending/canArt.js';

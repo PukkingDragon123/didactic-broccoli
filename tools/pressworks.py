@@ -6,8 +6,8 @@ One studio, one set of rules (what the 1930s rail posters, Showa matchbox labels
   * Paper margin all round (a riso / offset sheet never bleeds), wider at the foot, where the printer's imprint sits.
   * Photographs are SCREENED in the piece's own inks (a pixel clustered-dot halftone, 45 degrees), so they belong to
     the print: a one-ink halftone, or a duotone (a flat or screened underprint + a second screened ink).
-  * Type: one hand-pixelled headline (tools/letterforms.py), the studio's figures for numbers, the game's 5 x 7
-    face (b5) for labels and Micro 5 for the small print. Flat ink only: no outline, shadow, glow, gradient, bevel.
+  * Type: one hand-pixelled headline (tools/letterforms.py), the studio's figures for numbers, PixelSans
+    (pxs) for labels and the small print. Flat ink only: no outline, shadow, glow, gradient, bevel.
   * Few elements, big scale contrast, ink fields and rules instead of stickers, bursts and badges.
 Toy renders (the products themselves) stay in their true colours on top of the print.
 """
@@ -128,4 +128,4 @@ def region(w, h, poly):
 
 def imprint(S, text, col, y=None):
     """The printer's line in the foot margin (every piece the studio prints carries it)."""
-    S.text(text, S.w // 2, (S.h - 2) if y is None else y, 'micro5', 1, col, anchor='mb')
+    S.text(text, S.w // 2, (S.h - 2) if y is None else y, 'pxs', 1, col, anchor='mb')

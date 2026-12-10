@@ -1,6 +1,6 @@
 """logo3d.py: the gacha cards' 3D hand-painted title logos (the owner's direction: real 3D lettering, hand-painted like
-the toys, interactive with the series' own figures). Glyphs of our own hand-pixelled display face (tools/fonts/
-gg_display.py, 16 px caps) become chunky extruded blocks in one Blender scene (art/blender/logo3d/scene.py): every
+the toys, interactive with the series' own figures). PixelSans glyphs (the owner's face, tools/fonts/pixel_sans.py,
+the font's own pixels at its native 11 px em: 7 px caps) become extruded pixel blocks in one Blender scene (art/blender/logo3d/scene.py): every
 letter tilted, bounced and turned its own way, the top line stacked on the bottom line, letters leaning on each other,
 two or three of the series' toys sitting on / peeking behind / pushing / holding letters, lit by the toy key light with
 real contact shadows. Each series paints its letters in its own themed finish (tools/logo3d_themes.py: crab shell,
@@ -23,7 +23,7 @@ GOLD = 0xf2c84a; CREAM = 0xf6eedb
 sys.path.insert(0, os.path.join(ROOT, 'art', 'blender', 'toys', 'lib'))
 from paint import ramp  # the toy line's hue-shifted ramps
 from logo3d_themes import THEMES
-FACE = 'ggd'  # the titles' own hand-pixelled face (tools/fonts/gg_display.py)
+FACE = 'pxs'  # PixelSans at its native grid (tools/fonts/pixel_sans.py), one block per font pixel
 
 
 def _rgb8(c): return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
@@ -113,6 +113,7 @@ class Glyph:
                 if zlo <= z <= zhi and all(0 <= y + dy < self.h and 0 <= x + dx < self.w and self.r[y + dy][x + dx] == '1'
                                            for dy in range(-(block // 2), block - block // 2) for dx in range(-(block // 2), block - block // 2)):
                     P.append(((x + 0.5 - self.w / 2) * self.p + (0 if block % 2 else -0.5 * self.p), z + (0 if block % 2 else 0.5 * self.p)))
+        if not P and block > 1: return self.face_pts(n, zlo, zhi, rn, 1)  # PixelSans' 1 px strokes: a bit on the stroke itself
         rn.shuffle(P); out = []
         for q in P:  # spread out
             if all(abs(q[0] - o[0]) + abs(q[1] - o[1]) > 0.22 for o in out): out.append(q)

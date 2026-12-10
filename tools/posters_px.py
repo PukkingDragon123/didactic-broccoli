@@ -18,7 +18,7 @@ def design(key, w, h, **age):
 IMPRINT = 'ITO PRESS'
 
 
-def spaced(S, s, x, y, col, face='b5', track=2, anchor='lt'):
+def spaced(S, s, x, y, col, face='pxs', track=2, anchor='lt'):
     return S.text(s, x, y, face, 1, col, anchor=anchor, track=track)
 
 
@@ -33,7 +33,7 @@ def badge(S, x, y, w, h, fill, line, r=2):
     S.rrect(x, y, w, h, fill, r=r, line=line)
 
 
-def tag(S, s, x, y, fill, ink, line=None, face='b5', anchor='lt'):
+def tag(S, s, x, y, fill, ink, line=None, face='pxs', anchor='lt'):
     return S.tag(x, y, s, fill=fill, ink=ink, line=line if line is not None else fill, face=face, anchor=anchor, pad=2)
 
 
@@ -51,15 +51,15 @@ def _(S):
     LF.word(S, 'chochin20', 'FESTIVAL', 8, 108, lem, border=(2, wh), bounce=[0, 1, 0, -1, 0, 1, 0, -1])
     b = LF.word(S, 'figs', '8.14', 9, 140, wh)
     tag(S, 'SAT', b[2] + 4, b[1], lem, red)
-    S.text('FROM 5PM', b[2] + 4, b[1] + 11, 'b5', 1, wh)
+    S.text('FROM 5PM', b[2] + 4, b[1] + 11, 'pxs', 1, wh)
     y = 164
     for t, ev in [('5:00', 'STALLS'), ('6:30', 'BON DANCE'), ('7:30', 'MIKOSHI')]:
-        S.text(t, 9, y, 'b5', 1, lem); S.text(ev, 36, y, 'b5', 1, wh); y += 10
+        S.text(t, 9, y, 'pxs', 1, lem); S.text(ev, 36, y, 'pxs', 1, wh); y += 10
     framed(S, 'oi:3273e580b71afeef@validation', 100, 140, 50, 44, f=(0.62, 0.4, 1.3))
-    tag(S, '8:30 FIREWORKS!', 125, 188, lem, red, face='micro5', anchor='mt')
+    tag(S, '8:30 FIREWORKS!', 125, 188, lem, red, face='pxs', anchor='mt')
     S.rect(3, h - 20, w - 6, 17, lem)
-    S.text('FREE ENTRY', 8, h - 15, 'b5', 1, red)
-    S.text('KAMIYAMA TOWN ASSOC.', w - 8, h - 14, 'micro5', 1, ink, anchor='rt')
+    S.text('FREE ENTRY', 8, h - 15, 'pxs', 1, red)
+    S.text('KAMIYAMA TOWN ASSOC.', w - 8, h - 14, 'pxs', 1, ink, anchor='rt')
 
 
 # ================================================================== lane: the museum (board: PIPE OTTER sky card)
@@ -71,17 +71,17 @@ def _(S):
     w, h = S.w, S.h
     S.rect(0, 0, w, h, wh); S.rect(3, 3, w - 6, h - 6, sky)
     LF.word(S, 'chochin20', 'BIG ONES!', w // 2, 9, grn, border=(2, wh), anchor='mt', bounce=[0, -1, 1, 0, 0, -1, 1, 0, -1])
-    tag(S, 'SHIOMI CITY MUSEUM OF NATURE', w // 2, 37, grn, wh, face='micro5', anchor='mt')
+    tag(S, 'SHIOMI CITY MUSEUM OF NATURE', w // 2, 37, grn, wh, face='pxs', anchor='mt')
     framed(S, 'local:lane/elephant.jpg', 8, 52, w - 16, 92, f=(0.45, 0.5, 1.05))
     tag(S, 'LIFE SIZE!', 12, 56, lem, ink, line=ink)
-    tag(S, 'TUSKS 1.5 M', w - 12, 134, wh, ink, line=ink, face='micro5', anchor='rb')
+    tag(S, 'TUSKS 1.5 M', w - 12, 134, wh, ink, line=ink, face='pxs', anchor='rb')
     for k, (ph, nm, f) in enumerate([('giraffe', 'GIRAFFE', (0.6, 0.45, 1.3)), ('aquarium', 'CLOWNFISH', (0.5, 0.5, 1.5)), ('snow_monkeys', 'SNOW APES', (0.5, 0.4, 1.4))]):
         x = 9 + k * 48
         framed(S, 'local:lane/%s.jpg' % ph, x, 153, 44, 34, f=f)
-        tag(S, nm, x + 22, 190, grn, wh, face='micro5', anchor='mt')
+        tag(S, nm, x + 22, 190, grn, wh, face='pxs', anchor='mt')
     S.rect(3, h - 22, w - 6, 19, grn)
-    S.text('ADULTS 600 YEN  KIDS 200', 8, h - 18, 'b5', 1, wh)
-    S.text('CLOSED MONDAYS', 8, h - 10, 'micro5', 1, lem)
+    S.text('ADULTS 600 YEN  KIDS 200', 8, h - 18, 'pxs', 1, wh)
+    S.text('CLOSED MONDAYS', 8, h - 10, 'pxs', 1, lem)
 
 
 # ================================================================== promo: the kaiju-suit series (POSTER-5: the toys in action)
@@ -119,16 +119,16 @@ def _(S):
         cx = 7 + cw * (k + 0.5)
         S.toy('nakanohito', _pose('nakanohito', iid, 1 if k % 2 else 0), cx, by + 31, h=28, w=cw - 1, silhouette=ink if nm == 'SECRET' else None)
         if nm == 'SECRET': LF.word(S, 'figs', '?', cx, by + 6, lem, anchor='mt', border=(1, ink))
-        tag(S, '???' if nm == 'SECRET' else nm, cx, by + 32, red if nm == 'SECRET' else org, WH, face='micro5', anchor='mt')
+        tag(S, '???' if nm == 'SECRET' else nm, cx, by + 32, red if nm == 'SECRET' else org, WH, face='pxs', anchor='mt')
     fy = by + 45
     badge(S, 6, fy, 61, 24, WH, ink)
     b = LF.word(S, 'figs', '300', 10, fy + 4, red)
-    S.text('YEN', b[2] + 2, b[1], 'b5', 1, red); S.text('A TURN', b[2] + 2, b[1] + 10, 'micro5', 1, ink)
+    S.text('YEN', b[2] + 2, b[1], 'pxs', 1, red); S.text('A TURN', b[2] + 2, b[1] + 10, 'pxs', 1, ink)
     badge(S, 70, fy, 40, 24, red, ink)
     n = LF.word(S, 'figs', '6', 74, fy + 4, WH)
-    S.text('ALL', n[2] + 3, fy + 5, 'micro5', 1, WH); S.text('TYPES', n[2] + 3, fy + 13, 'micro5', 1, WH)
+    S.text('ALL', n[2] + 3, fy + 5, 'pxs', 1, WH); S.text('TYPES', n[2] + 3, fy + 13, 'pxs', 1, WH)
     badge(S, 113, fy, 31, 24, WH, ink)
-    S.text('AGES', 128, fy + 4, 'micro5', 1, ink, anchor='mt'); S.text('15+', 128, fy + 13, 'b5', 1, ink, anchor='mt')
+    S.text('AGES', 128, fy + 4, 'pxs', 1, ink, anchor='mt'); S.text('15+', 128, fy + 13, 'pxs', 1, ink, anchor='mt')
 
 
 # ================================================================== promo: the secret figures (board: LIVING DEAD PUDDING teal card)
@@ -143,16 +143,16 @@ def _(S):
     tag(S, 'SUPER', w // 2, 7, red, wh, anchor='mt')
     LF.word(S, 'stencil', 'SECRET', w // 2, 18, yel, border=(2, wh), anchor='mt')
     S.toy('henshin', 'ryu', w // 2, 132, h=82, w=w - 30)
-    tag(S, 'ONE HIDES IN EVERY SERIES!', w // 2, 136, wh, ink, line=ink, face='micro5', anchor='mt')
+    tag(S, 'ONE HIDES IN EVERY SERIES!', w // 2, 136, wh, ink, line=ink, face='pxs', anchor='mt')
     sy = 152
     S.rect(3, sy, w - 6, 36, sky)
     sil = [('nakanohito', 'kantoku'), ('teruteru', 'niji'), ('obakebaito', 'honmono'), ('yomise', 'ryuuguu'), ('kaden', 'shika')]
     for k, (sid, iid) in enumerate(sil):
         cx = 6 + (w - 12) * (k + 0.5) / len(sil)
         S.toy(sid, iid, cx, sy + 33, h=28, w=(w - 12) / len(sil) - 4, silhouette=ink)
-        S.text('?', cx, sy + 18, 'b5', 1, yel, anchor='mm')
+        S.text('?', cx, sy + 18, 'pxs', 1, yel, anchor='mm')
     badge(S, 8, sy + 39, 70, 18, yel, ink)
-    t = S.text('1 IN', 13, sy + 45, 'b5', 1, ink)
-    LF.word(S, 'figs', '500', t[2] + 3, sy + 40, red) if False else S.text('500', t[2] + 4, sy + 45, 'b5', 1, red)
-    S.text('CAN YOU PULL ONE?', w - 8, sy + 42, 'micro5', 1, wh, anchor='rt')
-    S.text('GACHA GARAGE', w - 8, sy + 50, 'micro5', 1, yel, anchor='rt')
+    t = S.text('1 IN', 13, sy + 45, 'pxs', 1, ink)
+    LF.word(S, 'figs', '500', t[2] + 3, sy + 40, red) if False else S.text('500', t[2] + 4, sy + 45, 'pxs', 1, red)
+    S.text('CAN YOU PULL ONE?', w - 8, sy + 42, 'pxs', 1, wh, anchor='rt')
+    S.text('GACHA GARAGE', w - 8, sy + 50, 'pxs', 1, yel, anchor='rt')

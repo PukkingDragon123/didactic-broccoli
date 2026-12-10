@@ -3,9 +3,9 @@
 // kind wins. Ken's card is a winner: 10,000 YEN x 3, the money goes straight into your cash.
 //   openScratch(game, { prize, onDone }) -> Promise<prize>      (one at a time)
 // Drawn at the screen's own pixels: the card's art on a whole-pixel grid (k screen px to an art pixel), the lettering in
-// GG Display and Alagard at whole multiples of their grids, the stub's raffle ticket from the pixel kit.
-import { drawGgd, ggdWidth } from '../gfx/ggd.js';
-import { drawPx, textWPx } from '../gfx/pixfont.js';
+// PixelSans at whole multiples of its grid (a printed card: src/gfx/pixelSans.js), the stub's raffle ticket from the
+// pixel kit.
+import { drawPx, textWPx } from '../gfx/pixelSans.js';
 import { loadPixelKit, pkCanvas } from '../ui/pixelkit.js';
 import { audio, SOUNDS } from '../core/audio.js';
 
@@ -34,8 +34,8 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
   document.body.appendChild(el);
   const x = cv.getContext('2d');
   const k = Math.max(2, Math.floor(Math.min((innerWidth * 0.84) / W, (innerHeight * 0.86) / H)));
-  // the lettering's grid multiples: small type and the big GG Display words (whole multiples of the 16 px grids)
-  const ts = Math.max(1, Math.round(k / 3)), tb = Math.max(1, Math.round(k / 2));
+  // the lettering's grid multiples (PixelSans): small type, and the big words at two font px to an art pixel
+  const ts = Math.max(1, Math.round(k / 2)), tb = 2 * k;
   cv.width = W * k; cv.height = H * k;
   // the latex: one cell per art pixel inside the panels (1 = still covered)
   const latex = BOX.map(() => new Uint8Array(BW * BH).fill(1));
@@ -55,9 +55,9 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
     // the header band
     R(5, 5, W - 14, 26, C.red); R(5, 30, W - 14, 1, C.red2);
     for (let i = 6; i < W - 10; i += 3) R(i, 6, 1, 1, '#d4523e');
-    const title = 'MORIO JUMBO', tw = ggdWidth(title, tb);
-    drawGgd(x, title, (W / 2 + 22) * k - tw / 2 + tb * 2, 10 * k + tb * 2, { s: tb, col: C.red2 });
-    drawGgd(x, title, (W / 2 + 22) * k - tw / 2, 10 * k, { s: tb, col: C.gold });
+    const title = 'MORIO JUMBO', tw = textWPx(title, tb);
+    drawPx(x, title, (W / 2 + 22) * k - tw / 2 + k, 10 * k + k, { s: tb, col: C.red2 });
+    drawPx(x, title, (W / 2 + 22) * k - tw / 2, 10 * k, { s: tb, col: C.gold });
     // the stub on the left: the kit's raffle ticket, the serial and a perforation
     const raf = pkCanvas('raffle', 0, 1);
     if (raf.width > 1) { x.imageSmoothingEnabled = false; x.drawImage(raf, 12 * k, 40 * k, raf.width * k, raf.height * k); }
@@ -71,9 +71,9 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
       R(bx - 1, by - 1, BW + 2, BH + 2, C.ink);
       R(bx, by, BW, BH, '#fbf3dc');
       for (let i = 0; i < BW; i += 4) R(bx + i, by + BH - 4, 2, 2, C.cream2);
-      const s = ts * 1, amt = (prize / 1000).toLocaleString('en-US') + ',000';
-      const w = ggdWidth(prize >= 10000 ? '10,000' : amt, s);
-      drawGgd(x, prize >= 10000 ? '10,000' : amt, (bx + BW / 2) * k - w / 2, (by + 10) * k, { s, col: C.red });
+      const s = k, amt = (prize / 1000).toLocaleString('en-US') + ',000';
+      const w = textWPx(prize >= 10000 ? '10,000' : amt, s);
+      drawPx(x, prize >= 10000 ? '10,000' : amt, (bx + BW / 2) * k - w / 2, (by + 10) * k, { s, col: C.red });
       const yw = textWPx('YEN', ts);
       drawPx(x, 'YEN', (bx + BW / 2) * k - yw / 2, (by + 22) * k, { s: ts, col: C.ink });
       const note = pkCanvas('note10000', 0, 1);
@@ -107,10 +107,10 @@ export function openScratch(game, { prize = 10000, onDone = null } = {}) {
   const draw = () => { card(); paintLatex(); if (won) banner(); };
 
   const banner = () => {
-    const t1 = 'WINNER!', s = tb, w = ggdWidth(t1, s), cx = (W / 2 + 26) * k, y = (BAN + 7) * k;
+    const t1 = 'WINNER!', s = tb, w = textWPx(t1, s), cx = (W / 2 + 26) * k, y = (BAN + 7) * k;
     R(56, BAN, W - 66, 26, C.ink); R(57, BAN + 1, W - 68, 24, C.gold); R(57, BAN + 24, W - 68, 1, C.gold2);
-    drawGgd(x, t1, cx - w / 2 + tb * 2, y + tb * 2, { s, col: C.gold2 });
-    drawGgd(x, t1, cx - w / 2, y, { s, col: C.red });
+    drawPx(x, t1, cx - w / 2 + k, y + k, { s, col: C.gold2 });
+    drawPx(x, t1, cx - w / 2, y, { s, col: C.red });
   };
 
   const scratchAt = (ev) => {

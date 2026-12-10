@@ -376,8 +376,11 @@ def _draw_ean(im, x, y, d12, h, ink, bg, digits):
 # their native pixel grid (DotGothic16 / Alagard at 16, 32, 48 px; 5x7 at whole scales), thresholded to hard edges:
 # crisp under nearest filtering, no smoothing, no effects. Smaller than 16 px, DotGothic16 is drawn at 16 and reduced
 # with a box filter to grey small print (too small to read in the world, just as on a real pack).
-#   P.ptext(s, x, y, fill, size=16, face='dot'|'ala'|'b5', anchor='lt', vert=False, track=0, outline=None, maxw=None)
+#   P.ptext(s, x, y, fill, size=16, face='dot'|'pxs'|'ala', anchor='lt', vert=False, track=0, outline=None, maxw=None)
 #   ptext_w(s, size, face) -> width in px
+# face 'pxs' is PixelSans (SpicyGame Studios, CC0; tools/fonts/pixel_sans.py), the type of everything printed in the
+# world: size is then its whole multiple (1 = the 11 px em, 7 px caps); kana / kanji in the line fall back to
+# DotGothic16 on the same baseline (tools/pixprint.py glyph()).
 DOT = ('dotgothic16/DotGothic16-Regular.ttf', None)
 ALAGARD = os.path.join(ROOT, 'src', 'assets', 'fonts', 'alagard.woff2')
 _pfonts = {}
@@ -419,7 +422,9 @@ def _mask_ttf(s, face, size, track=0, vert=False):
             parts = [_mask_ttf(ch, face, real, 0, False) if ch != ' ' else Image.new('L', (real // 2, 1), 0) for ch in s]
             W = sum(p.width for p in parts) + int(track) * (len(parts) - 1); H = max(p.height for p in parts)
             m = Image.new('L', (max(1, W), H), 0); x = 0
-            for p in parts: m.paste(p, (x, H - p.height if p.height < H * 0.6 else 0)); x += p.width + int(track)
+            for ch, p in zip(s, parts):  # short marks sit low ('、。'), dashes and long vowels mid-line
+                y = (H - p.height) // 2 if ch in 'ー－-―—〜～=+・' else (H - p.height if p.height < H * 0.6 else 0)
+                m.paste(p, (x, y)); x += p.width + int(track)
         else:
             w = int(f.getlength(s)) + 4
             m = Image.new('L', (max(1, w), asc + desc + 4), 0)
@@ -436,8 +441,28 @@ def _mask_ttf(s, face, size, track=0, vert=False):
     return m
 
 
+def _pxs_mask(s, n, track=0, vert=False):
+    """PixelSans at n x its pixels (kana / kanji: DotGothic16 on the baseline); the box starts at the cap height."""
+    import pixprint as PP  # (late: pixprint imports this module)
+    n = max(1, int(n)); face = 'pxs' if n == 1 else 'pxs%d' % n
+    PP.PXS.setdefault(face, n)
+    if vert:
+        cells = [_pxs_mask(ch, n) for ch in s if ch.strip()]
+        if not cells: return Image.new('L', (1, 1), 0)
+        gap = int(track) + n
+        W = max(c.width for c in cells); H = sum(c.height for c in cells) + gap * (len(cells) - 1)
+        out = Image.new('L', (W, H), 0); y = 0
+        for c in cells: out.paste(c, ((W - c.width) // 2, y)); y += c.height + gap
+        return out
+    m, _, base, _ = PP.line_mask(s, face, int(track))
+    pad = max(0, 7 * n - base)  # lowercase-only lines keep the caps' top, so 'lt' lines and 'mm' labels line up
+    if pad: m = np.vstack([np.zeros((pad, m.shape[1]), bool), m])
+    return Image.fromarray(m.astype(np.uint8) * 255)
+
+
 def pmask(s, size=16, face='dot', track=0, vert=False, bold=False):
-    if face == 'b5': face = 'ala'  # the old 5x7 face is gone (owner: high-res pixel fonts only)
+    if face == 'b5': face = 'pxs'  # the old 5x7 face is gone (owner: high-res pixel fonts only)
+    if face == 'pxs': return _pxs_mask(s, size, track, vert)
     if bold:  # the pixel-font bold: every stroke one font pixel wider to the right
         m = _mask_ttf(s, face, size, track, vert)
         k = max(1, int(size) // 16)
@@ -452,11 +477,12 @@ def ptext_w(s, size=16, face='dot', track=0):
     return pmask(s, size, face, track).width
 
 
-def _late_ptext(im, s, x, y, fill, size, face, anchor, vert, track, outline, maxw, shadow, bold=False):
+def _late_ptext(im, s, x, y, fill, size, face, anchor, vert, track, outline, maxw, shadow, bold=False, rot=0):
     m = pmask(s, size, face, track, vert, bold)
     if maxw and m.width > maxw:  # condense on whole columns (drop every n-th column), never smear
         keep = [i for i in range(m.width) if int(i * maxw / m.width) != int((i + 1) * maxw / m.width) or i == m.width - 1]
         a = np.asarray(m)[:, keep]; m = Image.fromarray(a)
+    if rot % 360: m = m.rotate(round(rot / 90) * 90, expand=True)  # quarter turns only: the pixels stay whole
     ax, ay = anchor[0], anchor[1]
     X = int(round(x - {'l': 0, 'm': m.width / 2, 'r': m.width}[ax]))
     Y = int(round(y - {'t': 0, 'm': m.height / 2, 'b': m.height}[ay]))
@@ -473,13 +499,13 @@ def _late_ptext(im, s, x, y, fill, size, face, anchor, vert, track, outline, max
     return m.size
 
 
-def _ptext(self, s, x, y, fill, size=16, face='auto', anchor='lt', vert=False, track=0, outline=None, maxw=None, shadow=None, bold=False):
+def _ptext(self, s, x, y, fill, size=16, face='auto', anchor='lt', vert=False, track=0, outline=None, maxw=None, shadow=None, bold=False, rot=0):
     """Pixel type, laid in after the reduction (see above). Returns (w, h) in px."""
-    f = 'dot' if face == 'auto' and _is_cjk(s) else ('ala' if face == 'auto' else face)
+    f = 'dot' if face == 'auto' and _is_cjk(s) else ('pxs' if face == 'auto' else face)
     m = pmask(s, size, f, track, vert, bold)
-    self.late.append(('ptext', s, x, y, fill, size, f, anchor, vert, track, outline, maxw, shadow, bold))
+    self.late.append(('ptext', s, x, y, fill, size, f, anchor, vert, track, outline, maxw, shadow, bold, rot))
     w = min(m.width, maxw) if maxw else m.width
-    return w, m.height
+    return (m.height, w) if round(rot / 90) % 2 else (w, m.height)
 
 
 def _image(self):
@@ -494,7 +520,8 @@ def _image(self):
 
 def _prect(self, x, y, w, h, c):
     """A hard-edged rule or box on whole output pixels (laid in with the type)."""
-    self.late.append(('prect', (int(round(x)), int(round(y)), int(round(x + w)) - 1, int(round(y + h)) - 1), c))
+    box = (int(round(x)), int(round(y)), int(round(x + w)) - 1, int(round(y + h)) - 1)
+    if box[2] >= box[0] and box[3] >= box[1]: self.late.append(('prect', box, c))
 
 
 Panel.ptext = _ptext
@@ -505,11 +532,12 @@ Panel.prect = _prect
 # ------------------------------------------------------------------ PIXEL: every P.text() is set in the game's pixel type
 # Layouts written for vector faces keep their positions and anchors; the size snaps to the pixel grid:
 #   kana / kanji (DotGothic16):  >= 40 px -> 48, >= 22 -> 32, >= 12.5 -> 16, smaller -> grey small print (16 reduced)
-#   Latin: serif / display faces -> Alagard (16 / 32 / 48); the rest -> the 5 x 7 font at a whole scale (7, 14, 21... px)
+#   Latin, and Latin mixed with kana: PixelSans at a whole multiple (about a tenth of the vector size: 15 px -> x2),
+#   its kana in DotGothic16 at 16 / 32 / 48 on the same baseline
 # A line that would overflow maxw steps down a size, then (last resort) drops whole columns.
-PIXEL = os.environ.get('PRINT_PIXEL') == '1'  # off: printed art may use real OFL faces (owner, phase 15)
+PIXEL = os.environ.get('PRINT_PIXEL', '1') == '1'  # on: every font is pixel art (owner, latest); PRINT_PIXEL=0 for the old OFL faces
 HEAVY = {'dela', 'kaku', 'mplus', 'maru', 'rock', 'archivo', 'anton', 'barlowx', 'tokumin', 'mincho'}
-SERIF = {'serif', 'serifb', 'tokumin', 'antique', 'mincho', 'brush'}
+POP = {'mochiy', 'dela', 'rock'}  # the fat pop / display faces: their kana keep a heavy stroke even at 16 px
 _orig_text, _orig_lines, _orig_info = Panel.text, Panel.lines, Panel.info
 
 
@@ -519,16 +547,18 @@ def _snap_cjk(s):
 
 def _plan(s, face, size):
     """(pface, psize) for a run of text."""
-    if _is_cjk(s): return 'dot', _snap_cjk(size)
-    if face in SERIF and size >= 12.5: return 'ala', _snap_cjk(size)
-    return 'b5', max(1, int(round(size / 8.5))) if size >= 12.5 else 1
+    if _is_cjk(s):
+        d = _snap_cjk(size)
+        if d >= 16 and any(c.isascii() and c.isalnum() for c in s): return 'pxs', {16: 2, 32: 3, 48: 4}[d]
+        return 'dot', d
+    return 'pxs', max(1, int(size / 10.0 + 0.5))
 
 
 def _fit(s, face, size, maxw, track=0):
     pf, ps = _plan(s, face, size)
     if not maxw: return pf, ps
     while ptext_w(s, ps, pf, track) > maxw:
-        if pf == 'b5':
+        if pf in ('b5', 'pxs'):
             if ps <= 1: break
             ps -= 1
         elif ps > 16: ps -= 16
@@ -544,15 +574,15 @@ def _text_px(self, s, face, size, x, y, fill, anchor='mm', stroke=None, stroke2=
     if vert and maxh:
         while pmask(s, ps, pf, int(track), True).height > maxh and ps > 16: ps -= 16
     ol = (max(1, int(round(stroke2[0] if stroke2 else stroke[0]))), (stroke2 or stroke)[1]) if (stroke or stroke2) else None
-    bold = face in HEAVY and pf != 'b5' and ps >= 32
-    w, h = _ptext(self, s, x, y, fill, ps, pf, anchor if len(anchor) == 2 else anchor + 't', vert, int(track), ol, maxw, None, bold)
+    bold = pf == 'dot' and ((face in HEAVY and ps >= 32) or (face in POP and ps >= 16))
+    w, h = _ptext(self, s, x, y, fill, ps, pf, anchor if len(anchor) == 2 else anchor + 't', vert, int(track), ol, maxw, None, bold, rot)
     return w, h
 
 
 def _lines_px(self, text, face, size, x, y, w, fill, lh=None, maxy=None, align='l'):
     if not PIXEL: return _orig_lines(self, text, face, size, x, y, w, fill, lh, maxy, align)
     pf, ps = _plan(text, face, size)
-    lh = max(lh or 0, (pmask('漢Ag', ps, pf).height if pf != 'b5' else 7 * ps) + 1)
+    lh = max(lh or 0, (pmask('漢Ag', ps, pf).height if pf == 'dot' or _is_cjk(text) else 10 * ps) + 1)
     out, cur = [], ''
     for ch in text:
         if ch == '\n': out.append(cur); cur = ''; continue

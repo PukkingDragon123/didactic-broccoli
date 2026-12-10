@@ -1,7 +1,6 @@
 // Entry point: fonts, title screen, pause menu, main loop.
 import './dev/blockTag.js'; // (first: the block audit's add hook, a no-op without ?blockaudit)
 import '@fontsource/dotgothic16/400.css';
-import '@fontsource/pixelify-sans/400.css';
 import './ui/fonts.css';
 import './style.css';
 import './ui/pixui.css';
@@ -40,7 +39,7 @@ async function loadFonts() {
   try {
     await Promise.all([
       document.fonts.load('16px "DotGothic16"', text),
-      document.fonts.load('16px "Pixelify Sans"', 'ABCabc123'),
+      document.fonts.load('22px "PixelSans"', 'ABCabc123'),
       document.fonts.load('16px "Alagard"', 'ABCabc123'),
       document.fonts.load('16px "GG Bold"', 'ABCabc123'),
       document.fonts.load('16px "GG Display"', 'ABCabc123'),

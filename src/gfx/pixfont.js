@@ -8,7 +8,7 @@
 //                                down to fit, never below 1) }; y = the top of the capitals. Returns { w, h, s }.
 //   maskPx(str) -> [[x, y]...]   the lit pixels of one line at scale 1, relative to its cap top-left
 //   PX_CAP, PX_LINE              cap height and line pitch at scale 1
-const EN = '"Alagard", "Pixelify Sans", "DotGothic16"', JP = '"DotGothic16", "Pixelify Sans"';
+const EN = '"Alagard", "DotGothic16"', JP = '"DotGothic16"';
 const SIZE = 16, BASE = 14; // native size; the baseline row inside a glyph cell
 export const PX_CAP = 11, PX_LINE = 16;
 const ALIAS = { '’': '\'', '‘': '\'', '“': '"', '”': '"', '–': '-', '—': '-', '…': '...' };

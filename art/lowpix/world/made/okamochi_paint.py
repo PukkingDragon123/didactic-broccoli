@@ -3,7 +3,7 @@ in okamochi.py R) and one for the sliding front (okamochi_lid.png, 512 px). Pain
 (no blur, no per-pixel noise): rolled-sheet aluminium brushed in long horizontal runs, soft dents (a shadowed and a lit
 side, in steps), scuffs and scratches, dull handling smudges near the top, a darker grime line along the bottom where it
 is set down; a duller, greasier inside with rings where bowls have stood; a worn black rubber grip with ridges; the
-shop name 山田 / RAMEN YAMADA painted on the front in red (DotGothic16 and Jersey 20, pixel fonts at whole-number
+shop name 山田 / RAMEN YAMADA painted on the front in red (DotGothic16 and PixelSans, pixel fonts at whole-number
 scales), chipped and worn through, and old broth drips. Texel density: 1280 px/m outside.
 Run: python3 art/lowpix/world/made/okamochi_paint.py"""
 import os, sys
@@ -172,7 +172,7 @@ lid = to_rgb(t, ALU)
 # the name: 山田 big, RAMEN YAMADA under it, brushed on in red, chipped and worn through where hands rub
 paint = np.zeros((512, 512), bool)
 k1 = text_mask('山田', 'dot', 8)
-k2 = text_mask('RAMEN YAMADA', 'jersey20', 1)          # Jersey 20 at its native grid: the R reads at arm's length
+k2 = text_mask('RAMEN YAMADA', 'pxs3', 1)          # PixelSans at 3x: the name reads at arm's length
 y1 = 150; x1 = (512 - k1.shape[1]) // 2
 paint[y1:y1 + k1.shape[0], x1:x1 + k1.shape[1]] |= k1
 y2 = y1 + k1.shape[0] + 22; x2 = (512 - k2.shape[1]) // 2

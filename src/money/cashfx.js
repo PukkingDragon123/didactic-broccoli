@@ -6,7 +6,7 @@
 //   payOut(game, amount, to)     a quick visual of you handing cash over (notes / coins fly from your hand to `to`)
 import * as THREE from 'three';
 import { audio } from '../core/audio.js';
-import { drawPx } from '../gfx/pixfont.js';
+import { drawPx } from '../gfx/pixelSans.js';
 import { yenCoinGeometry, yenCoinMaterial } from '../world/machineModels.js';
 import './sfx.js';
 

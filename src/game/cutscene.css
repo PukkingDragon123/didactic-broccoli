@@ -5,14 +5,14 @@
 html body #cutscene.on .sub {
   background: none; border: 0; border-image: none; outline: 0; box-shadow: none; filter: none; padding: 0 calc(12px * var(--ui-s));
   width: min(calc(720px * var(--ui-s)), 86vw); text-align: center; bottom: calc(11vh + calc(22px * var(--ui-s)));
-  font: var(--t1)/1.375 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-fg, #f3eee6); letter-spacing: 0;
+  font: var(--t1)/1.375 'Alagard', 'DotGothic16'; color: var(--ui-fg, #f3eee6); letter-spacing: 0;
   text-shadow: var(--ui-text);
   transition: opacity .3s cubic-bezier(.2, .8, .2, 1), transform .45s cubic-bezier(.2, .8, .2, 1);
 }
 html body #cutscene.on .sub::before { content: none; display: none; }
 html body #cutscene.on .sub .who {
   display: block; background: none; padding: 0; margin-bottom: 2px;
-  font: var(--t1)/1.25 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-accent, #f2b45c); letter-spacing: 1px;
+  font: var(--t1)/1.25 'Alagard', 'DotGothic16'; color: var(--ui-accent, #f2b45c); letter-spacing: 1px;
   text-shadow: var(--ui-out);
 }
 html body #cutscene.on .sub .txt::after { display: none; }
@@ -25,7 +25,7 @@ html body #cutscene.on .skip {
 html body #cutscene.on .skip.show { opacity: 1; }
 html body #cutscene.on .skip.hint { opacity: .85; }
 html body #cutscene.on .skip .lbl {
-  font: var(--t1)/1.125 'Alagard', 'Pixelify Sans', 'DotGothic16'; color: var(--ui-fg2, #f3eee6); letter-spacing: 0; white-space: nowrap;
+  font: var(--t1)/1.125 'Alagard', 'DotGothic16'; color: var(--ui-fg2, #f3eee6); letter-spacing: 0; white-space: nowrap;
   text-shadow: var(--ui-out);
 }
 html body #cutscene.on .skip .fill {

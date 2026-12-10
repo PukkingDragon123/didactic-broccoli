@@ -11,6 +11,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import logo3d
 from printkit import ROOT
+logo3d.FACE = 'ggd'  # the title screen keeps its GG Display letters (a menu; the cards' titles are PixelSans)
 
 WIDTHS = (300, 400, 540, 700)  # texel grids (the menu picks size x integer scale for the viewport)
 DST = os.path.join(ROOT, 'public', 'img', 'menu')

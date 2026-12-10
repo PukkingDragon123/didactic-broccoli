@@ -49,27 +49,30 @@ def logo7(S, text, x, y, face, ks, fill, layers, drop=(3, 3, INK), track=-1, bou
 
 
 
-# ---- small print in high-res pixel faces (owner: no 5x7 / tiny bitmap faces, no blown-up chunky glyphs)
-TINY = {'micro5': 'ala', 'b5': 'ala', 'silk': 'ala', 'silkb': 'ala', 'ps2p': 'ala'}
+# ---- small print: PixelSans on the full-res (2x) layer (the owner's face for cards and posters, src/assets/fonts/
+# PixelSans.ttf): 'small' at its native size (one font pixel = one texel: legend, warnings, maker, age mark), 'label' at
+# 2x (one font pixel = one card-grid pixel: callouts, line-up numbers, YEN, prices, VOL.1; +1 step per extra scale)
+TINY = {'small': 0, 'label': 1}
 def _is_cjk(s): return any(ord(c) > 0x2e7f for c in s)
+def _tiny_sc(face, scale): return max(1, scale) + TINY[face]
 _orig_text = Sheet.text
-def _hires_text(self, s, x, y, face='silk', scale=1, fill=0x1c1816, anchor='lt', outline=None, **kw):
+def _hires_text(self, s, x, y, face='small', scale=1, fill=0x1c1816, anchor='lt', outline=None, **kw):
     if face not in TINY: return _orig_text(self, s, x, y, face, scale, fill, anchor, outline, **kw)
-    f = 'dot' if _is_cjk(s) else TINY[face]
+    f = 'dot' if _is_cjk(s) else 'pxs'; sc = _tiny_sc(face, scale)
     hr = getattr(self, '_hr', None)
-    if hr is None:  # a full-res layer: the same place, the high-res face at its native size
-        return _orig_text(self, s, x, y, f, max(1, scale - 1) if face == 'b5' and scale > 1 else 1, fill, anchor, outline, **kw)
-    sc = 2 if face == 'b5' and scale >= 2 else 1
+    if hr is None:  # a full-res layer: the same place, PixelSans at its native size (or 2x)
+        return _orig_text(self, s, x, y, f, sc, fill, anchor, outline, **kw)
     if kw.get('maxw'): kw['maxw'] = kw['maxw'] * 2
     sh = kw.pop('shadow', None)
     if sh: kw['shadow'] = (sh[0], sh[1], sh[2])
     x0, y0, x1, y1 = _orig_text(hr, s, 2 * x, 2 * y, f, sc, fill, anchor, outline, **kw)
     return (x0 / 2, y0 / 2, x1 / 2, y1 / 2)
 Sheet.text = _hires_text
-def tw_hr(s, face='micro5'): return PX_text_size(s, 'dot' if _is_cjk(s) else TINY.get(face, face))[0] / 2
+def tw_hr(s, face='small', scale=1):
+    return PX_text_size(s, 'dot' if _is_cjk(s) else 'pxs', _tiny_sc(face, scale) if face in TINY else scale)[0] / 2
 
 
-def burst(S, cx, cy, r, n, fill, line=INK, lines=(), col=INK, face='b5', rot=0.0, jag=0.72):
+def burst(S, cx, cy, r, n, fill, line=INK, lines=(), col=INK, face='label', rot=0.0, jag=0.72):
     """A die-cut sticker burst (flat, hard keyline) with its words."""
     pts = [(cx + math.cos(rot + math.pi * i / n) * (r if i % 2 == 0 else r * jag), cy + math.sin(rot + math.pi * i / n) * (r if i % 2 == 0 else r * jag)) for i in range(2 * n)]
     S.poly([(px + (px - cx) / max(1, math.hypot(px - cx, py - cy)) * 1.5, py + (py - cy) / max(1, math.hypot(px - cx, py - cy)) * 1.5) for px, py in pts], line)
@@ -96,27 +99,27 @@ def coin(S, cx, cy, r, price, fill=GOLD, ink=INK, num=True):
     """The price coin: the kit's pixel 500-yen coin at 2x, the price and YEN printed across it."""
     sp = kit_sprite('coin500', 0, 2)
     S.im.alpha_composite(sp, (int(cx - sp.width // 2), int(cy - sp.height // 2)))
-    if num: S.text('%d' % price, cx, cy - 8, 'b5', 2, ink, anchor='mt', outline=[(1, WH)])
-    S.text('YEN', cx, cy + 8, 'micro5', 1, ink, anchor='mt', outline=[(1, WH)])
+    if num: S.text('%d' % price, cx, cy - 8, 'label', 2, ink, anchor='mt', outline=[(1, WH)])
+    S.text('YEN', cx, cy + 8, 'label', 1, ink, anchor='mt', outline=[(1, WH)])
 
 
 def capsule(S, x, y, w, h, top, bot, words, ink=INK):
     """The capsule badge: the kit's pixel capsule, words beside it."""
     sp = kit_sprite('capsule_s')
     S.im.alpha_composite(sp, (int(x), int(y + h // 2 - sp.height // 2)))
-    S.text(words, x + sp.width + 2, y + h // 2 - 3, 'b5', 1, ink, anchor='lt', outline=[(1, WH)])
+    S.text(words, x + sp.width + 2, y + h // 2 - 3, 'label', 1, ink, anchor='lt', outline=[(1, WH)])
 
 
-def callout(S, text, tx, ty, px, py, anchor='rm', fill=WH, ink=INK, face='micro5'):
+def callout(S, text, tx, ty, px, py, anchor='rm', fill=WH, ink=INK, face='label'):
     """A printed callout: a label tag with a leader line to the point on the figure (a dot at the end)."""
     tw = int(tw_hr(text, face)) + 7 if face in TINY else line_mask(text, face)[0].shape[1] + 6; th = 9
     X = {'l': tx, 'm': tx - tw // 2, 'r': tx - tw}[anchor[0]]; Y = ty - th // 2
-    S.rect(X - 1, Y - 1, tw + 2, th + 2, ink); S.rect(X, Y, tw, th, fill); S.text(text, X + 3, Y + 2, face, 1, ink)
+    S.rect(X - 1, Y - 1, tw + 2, th + 2, ink); S.rect(X, Y, tw, th, fill); S.text(text, X + 3, Y + 1, face, 1, ink)
 
 
 def age_mark(S, cx, cy, ink=INK, paper=WH):
     S.ellipse(cx - 9, cy - 9, 18, 18, ink); S.ellipse(cx - 8, cy - 8, 16, 16, paper)
-    S.text('15+', cx, cy - 5, 'micro5', 1, ink, anchor='mt'); S.text('AGE', cx, cy + 1, 'micro5', 1, ink, anchor='mt')
+    S.text('15+', cx, cy - 5, 'small', 1, ink, anchor='mt'); S.text('AGE', cx, cy + 1, 'small', 1, ink, anchor='mt')
 
 
 class Card7(Card):
@@ -159,14 +162,14 @@ class Card7(Card):
             cx = 5 + (i // rows) * cw; cy = y + 5 + (i % rows) * 9
             name = name.replace('-', ' ').replace("'S", '')
             while tw_hr(name) > cw - 14 and ' ' in name: name = name.rsplit(' ', 1)[0]
-            F.rect(cx, cy, 11, 7, col if lum(col) < 0.55 else INK); F.text('%02d' % num, cx + 6, cy + 1, 'micro5', 1, WH, anchor='mt')
-            F.text(name, cx + 13, cy + 1, 'micro5', 1, INK)
+            F.rect(cx, cy, 11, 7, col if lum(col) < 0.55 else INK); F.text('%02d' % num, cx + 6, cy + 2, 'small', 1, WH, anchor='mt')
+            F.text(name, cx + 13, cy + 2, 'small', 1, INK)
         sx = 128; F.rect(sx - 4, y + 4, 1, H - y - 8, INK)
         for j, l in enumerate(['SMALL PARTS.', 'AGES 3 AND UP.', 'PVC/ABS, 50MM.', 'ILLUSTRATIVE.']):
-            F.text(l, sx, y + 4 + 7 * j, 'micro5', 1, INK)
+            F.text(l, sx, y + 5 + 7 * j, 'small', 1, INK)
         age_mark(F, 203, y + 13, paper=0xf3ead6)
         bx = W - 98; F.barcode(bx, y + 4, '4970%08d' % (sum(map(ord, self.sid)) * 7919 % 10 ** 8), h=9, ink=INK, bg=0xf3ead6)
-        mb = F.text(self.maker, W - 6, H - 8, 'micro5', 1, red, anchor='rt')
+        mb = F.text(self.maker, W - 6, H - 8, 'small', 1, red, anchor='rt')
         emblem(F, self.em, mb[0] - 14, H - 11, mark_col, ink=INK, paper=0xf3ead6)
 
 
@@ -192,15 +195,15 @@ def price_piece(F, style, x, y, price, col, ink=INK, num=True):
         r = 22; o = [(x + math.cos(math.pi / 8 + i * math.pi / 4) * r, y + math.sin(math.pi / 8 + i * math.pi / 4) * r) for i in range(8)]
         F.poly([(px + (px - x) / r * 1.5, py + (py - y) / r * 1.5) for px, py in o], ink); F.poly(o, 0x2a2224)
         F.rect(x - 3, y - r + 6, 6, 9, col)
-        if num: F.text('%d' % price, x, y - 2, 'b5', 2, col, anchor='mt')
-        F.text('YEN', x, y + 13, 'micro5', 1, WH, anchor='mt')
+        if num: F.text('%d' % price, x, y - 2, 'label', 2, col, anchor='mt')
+        F.text('YEN', x, y + 12, 'label', 1, WH, anchor='mt')
     else:  # ticket: a stub with punched corners
         F.rect(x - 31, y - 15, 62, 30, ink); F.rect(x - 30, y - 14, 60, 28, col)
         for cx_, cy_ in ((x - 30, y - 14), (x + 27, y - 14), (x - 30, y + 11), (x + 27, y + 11)): F.rect(cx_, cy_, 3, 3, ink)
         F.rect(x + 12, y - 13, 1, 26, ink)
-        if num: F.text('%d' % price, x - 9, y - 10, 'b5', 2, ink, anchor='mt')
-        F.text('YEN', x - 9, y + 5, 'micro5', 1, ink, anchor='mt')
-        F.text('ADMIT', x + 21, y - 9, 'micro5', 1, ink, anchor='mt'); F.text('ONE', x + 21, y - 2, 'micro5', 1, ink, anchor='mt')
+        if num: F.text('%d' % price, x - 9, y - 10, 'label', 2, ink, anchor='mt')
+        F.text('YEN', x - 9, y + 4, 'label', 1, ink, anchor='mt')
+        F.text('ADMIT', x + 21, y - 9, 'small', 1, ink, anchor='mt'); F.text('ONE', x + 21, y - 2, 'small', 1, ink, anchor='mt')
 
 
 def fit_logo(lines, face, w, h, big):
@@ -230,8 +233,8 @@ def designer(K, c):
     for b in c.get('crest_low', []): crest(K, *b)
     for i, it in enumerate(K.items):
         cx = x0 + cw * (i + .5); F.rect(int(cx) - 7, foot - 1, 14, 9, ink)
-        F.text('%02d' % (i + 1), cx, foot + 1, 'micro5', 1, c.get('numcol', YEL) if it['secret'] else WH, anchor='mt')
-        if it['secret']: F.text('?', cx, foot - lh // 2 - 4, 'b5', 2, c.get('numcol', YEL), anchor='mt', outline=[(1, ink)])
+        F.text('%02d' % (i + 1), cx, foot, 'label', 1, c.get('numcol', YEL) if it['secret'] else WH, anchor='mt')
+        if it['secret']: F.text('?', cx, foot - lh // 2 - 4, 'label', 2, c.get('numcol', YEL), anchor='mt', outline=[(1, ink)])
     # logo: the 3D hand-painted title (tools/logo3d.py: pixel-font glyphs as painted blocks with the series' toys,
     # rendered in Blender at card scale), placed 1:1 on the 2x layer in front of the scene; the flat pixel logotype
     # only if the render is missing
@@ -239,7 +242,9 @@ def designer(K, c):
     lx, ly, lw, lhh = c['logo']; lg = G3('')
     if lg is not None:
         gx = min(2 * lx + (2 * lw - lg.width + 6 if c.get('align', 'l') == 'r' else -6), 2 * W - lg.width); gy = 2 * ly - 6
-        K.FC.im.alpha_composite(lg, (gx, gy)); bb = (gx // 2, gy // 2, (gx + lg.width) // 2, (gy + lg.height) // 2 - 3)
+        K.FC.im.alpha_composite(lg, (gx, gy))
+        ab = lg.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox() or (0, 0, lg.width, lg.height)
+        bb = ((gx + ab[0]) // 2, (gy + ab[1]) // 2, (gx + ab[2]) // 2, (gy + ab[3]) // 2)  # (the render's ink box, not its padding)
     else:
         face = c['face']; lines = c['lines']
         k = fit_logo(lines, face, lw, lhh, c.get('big', True)); y = ly; bb = None; rn = sum(map(ord, K.sid))
@@ -252,58 +257,69 @@ def designer(K, c):
             y = bb[3] - 3
     tx, ty = c.get('kick_at', (lx + 2, bb[3] + 4))
     if ty > ly: ty = max(ty, bb[3] + 4)  # a kicker under the logo never collides with it
-    # kickers: flat, in the titles' own hand-pixelled face (tools/fonts/gg_display.py) on the 2x layer, the second line
-    # in the series' theme colour (tools/logo3d_themes.py); the 5x7 face only where a line would run off the card
-    kw = max(line_mask(l, 'ggd')[0].shape[1] for l in c['kick']) / 2 + 2
+    # kickers: flat PixelSans at 2x on the 2x layer (one font pixel = one card-grid pixel), the second line in the
+    # series' theme colour (tools/logo3d_themes.py); the label size only where a line would run off the card
+    kw = max(line_mask(l, 'pxs2')[0].shape[1] for l in c['kick']) / 2 + 2
     if tx + kw <= W - 4:
         tc = logo3d.THEMES.get(K.sid, {}).get('v', [{'f': fill}])[0]['f']; tc = mixc(tc, WH, 0.4) if lum(tc) < 0.55 else tc
-        for j, l in enumerate(c['kick']): K.FC.text(l, 2 * tx, 2 * ty + 22 * j, 'ggd', 1, WH if j == 0 else tc, outline=[(2, ink)])
+        for j, l in enumerate(c['kick']): K.FC.text(l, 2 * tx, 2 * ty + 22 * j, 'pxs2', 1, WH if j == 0 else tc, outline=[(2, ink)])
         kb = (tx, ty, int(tx + kw), ty + 11 * len(c['kick']))
     else:
-        for j, l in enumerate(c['kick']): F.text(l, tx, ty + 9 * j, 'b5', 1, WH if j == 0 else fill, outline=[(1, ink)])
-        kb = (tx, ty, tx + max(tw_hr(l, 'b5') for l in c['kick']) + 2, ty + 9 * len(c['kick']))
-    if c.get('vol'): vx, vy = c['vol']; F.rect(vx, vy, 34, 11, ink); F.text('VOL.1', vx + 17, vy + 2, 'b5', 1, fill, anchor='mt')
+        for j, l in enumerate(c['kick']): F.text(l, tx, ty + 9 * j, 'label', 1, WH if j == 0 else fill, outline=[(1, ink)])
+        kb = (tx, ty, tx + max(tw_hr(l, 'label') for l in c['kick']) + 2, ty + 9 * len(c['kick']))
+    if c.get('vol'): vx, vy = c['vol']; F.rect(vx, vy, 34, 11, ink); F.text('VOL.1', vx + 17, vy + 2, 'label', 1, fill, anchor='mt')
     if c.get('flow'):  # right-hand logos: the price and the capsule flow under the kicker
         ky = kb[3] + 20; c['price_at'] = (tx + 31, ky); c['caps'] = (tx + 70, ky - 7)
     px, py = c['price_at']; st = c.get('price', 'coin'); pr = G3('_price')
-    over = [b_ for b_ in (bb, kb) if px - 32 < b_[2] and px + 32 > b_[0] and py - 22 < b_[3]]
+    ph = {'coin': 21, 'tsuba': 24}.get(st, 15); pw = {'coin': 22, 'tsuba': 25}.get(st, 32)  # the piece's half size
+    over = [b_ for b_ in (bb, kb) if px - pw < b_[2] and px + pw > b_[0] and py - ph - 1 < b_[3]]
     if not c.get('flow') and over:  # the bigger logo (or the kicker it pushed down) would cover the price: move it below
-        d_ = max(0, min(178, max(b_[3] for b_ in over) + 24) - py); py += d_; c = dict(c, caps=(c['caps'][0], c['caps'][1] + d_))
-    price_piece(F, st, px, py, K.s['price'], c.get('pricecol', GOLD), num=pr is None)
-    if pr is not None:  # the 3D price stands on the piece where the printed number was
-        qx, qy = {'coin': (px, py - 2), 'tsuba': (px, py + 4), 'ticket': (px - 9, py - 4)}[st]
-        K.TOP.im.alpha_composite(pr, (int(2 * qx - pr.width / 2), int(2 * qy - pr.height / 2)))
-    cx_, cy_ = c['caps']; capsule(F, cx_, cy_, 66, 15, col, WH, '%d TYPES' % n)
-    tags = []
+        d_ = max(0, min(199 - ph, max(b_[3] for b_ in over) + ph + 3) - py); py += d_; c = dict(c, caps=(c['caps'][0], c['caps'][1] + d_))
+    tags, placed = [], []
     if hb:
         X0, Y0, X1, Y1 = hb; w_, h_ = X1 - X0, Y1 - Y0
         calls = c.get('calls', []); dy = 0
         for t, tx_, ty_, fx, fy in calls:  # tags the taller 3D logo would cover move down under it, together
-            tw = line_mask(t, 'micro5')[0].shape[1] + 6
+            tw = int(tw_hr(t, 'label')) + 7
             for b_ in (bb, kb):
                 if tx_ - tw < b_[2] and tx_ > b_[0] and ty_ + dy - 6 < b_[3] and ty_ + dy + 6 > b_[1]: dy = max(dy, b_[3] + 7 - ty_)
         for t, tx_, ty_, fx, fy in calls:
-            callout(F, t, tx_, ty_ + dy, X0 + w_ * fx, Y0 + h_ * fy, anchor='rm')
-            tags.append((tx_ - line_mask(t, 'micro5')[0].shape[1] - 7, ty_ + dy - 6, tx_ + 1, ty_ + dy + 6))
+            placed.append((t, tx_, ty_ + dy, X0 + w_ * fx, Y0 + h_ * fy))
+            tags.append((tx_ - int(tw_hr(t, 'label')) - 8, ty_ + dy - 6, tx_ + 1, ty_ + dy + 6))
+    # nothing printed sits on anything else: the price piece and the capsule badge step to the nearest free spot
+    px, py = clear_of([bb, kb] + tags, px, py, pw + 1, ph + 2, ymax=max(201, py + ph + 2))
+    px, py = int(round(px)), int(round(py)); pbox = (px - pw, py - ph, px + pw, py + ph)
+    cw_ = kit_sprite('capsule_s').width + 2 + int(tw_hr('%d TYPES' % n, 'label')) + 2
+    cx_, cy_ = c['caps']
+    qx, qy = clear_of([bb, kb, pbox] + tags, cx_ + cw_ / 2, cy_ + 7.5, cw_ / 2 + 1, 9, ymax=max(222, cy_ + 17))
+    cx_, cy_ = int(round(qx - cw_ / 2)), int(round(qy - 7.5))
+    price_piece(F, st, px, py, K.s['price'], c.get('pricecol', GOLD), num=pr is None)
+    if pr is not None:  # the 3D price stands on the piece where the printed number was
+        qx, qy = {'coin': (px, py - 2), 'tsuba': (px, py + 4), 'ticket': (px - 9, py - 4)}[st]
+        K.TOP.im.alpha_composite(pr, (int(2 * qx - pr.width / 2), int(2 * qy - pr.height / 2)))
+    capsule(F, cx_, cy_, 66, 15, col, WH, '%d TYPES' % n)
+    if os.environ.get('CARD_DEBUG'): print(K.sid, 'logo', bb, 'kick', kb, 'tags', tags, 'price', pbox, 'caps', (cx_, cy_, cx_ + cw_, cy_ + 15))
+    for t, tx_, ty_, ax, ay in placed: callout(F, t, tx_, ty_, ax, ay, anchor='rm')
     if c.get('burst'):  # the call-out: 3D painted words (tools/logo3d.py) clear of the logo; the flat sticker if missing
         bx, by, br, bl, bf = c['burst']; cl = G3('_call')
         if cl is not None:
-            bx, by = clear_of(tags + [bb, kb, (px - 32, py - 22, px + 32, py + 22), (cx_, cy_, cx_ + 66, cy_ + 15)], bx, by, cl.width / 4, cl.height / 4)
+            cl = cl.crop(cl.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox() or (0, 0, cl.width, cl.height))
+            bx, by = clear_of(tags + [bb, kb, pbox, (cx_, cy_, cx_ + cw_, cy_ + 15)], bx, by, cl.width / 4 + 1, cl.height / 4 + 1)
             K.TOP.im.alpha_composite(cl, (int(2 * bx - cl.width / 2), int(2 * by - cl.height / 2)))
-        else: burst(F, bx, by, br, 10, bf, lines=bl, col=ink if lum(bf) > 0.5 else WH, face='micro5', rot=0.25)
+        else: burst(F, bx, by, br, 10, bf, lines=bl, col=ink if lum(bf) > 0.5 else WH, face='label', rot=0.25)
     fill_space(K, POOL.get(K.sid, []))
     sw = c.get('sw', [col, fill, 0x3a6ab0, 0x5a8a3a, 0xc87a3a, 0x2a2a30, 0x8a5a9a])
     K.legal(246, [(i + 1, it['name'].upper().replace('THE ', ''), sw[i % len(sw)]) for i, it in enumerate(K.items)], col, col)
 
 
-def clear_of(boxes, x, y, hw, hh):
+def clear_of(boxes, x, y, hw, hh, ymax=236):
     """A spot for a call-out centred near (x, y) whose box (half-size hw x hh) stays off the given boxes (logo,
     kicker, price, capsule) and on the card: the nearest free one on a ring search."""
     hit = lambda X, Y: any(X - hw < b[2] and X + hw > b[0] and Y - hh < b[3] and Y + hh > b[1] for b in boxes)
-    for r in range(0, 160, 6):
+    for r in range(0, 300, 6):
         for k in range(max(1, r // 3)):
             a = 2 * math.pi * k / max(1, r // 3); X, Y = x + r * math.cos(a), y + r * math.sin(a)
-            if hw <= X <= W - hw and hh <= Y <= 236 - hh and not hit(X, Y): return X, Y
+            if hw <= X <= W - hw and hh <= Y <= ymax - hh and not hit(X, Y): return X, Y
     return x, y
 
 
@@ -372,162 +388,162 @@ POOL = {  # series -> real cut-outs that belong in its scene (Open Images masks,
 
 R, Lf = 'right', 'left'
 CFG = {
-    'kanikan': dict(col=0xc8302a, fill=GOLD, face='jersey10', lines=['CRABS IN', 'FOOD CANS'], logo=(6, 6, 186, 76),
+    'kanikan': dict(col=0xc8302a, fill=GOLD, face='pxs', lines=['CRABS IN', 'FOOD CANS'], logo=(6, 6, 186, 76),
         bg=[('oi:0d76fa17adca869d@test', (0, 0, W, 246), 0x1d5f8a, 0.3)], back=[('fish_0', 26, 146, 50, -28), ('oyster_2', 300, 200, 40, 10)],
         hero=(226, 182, 116, 128), crest_low=[(0, W, 232, 246, 'front', 0x1d6a9a, 0.55)],
         front=[('lemon_1', 132, 182, 32, 18), ('lemon_2', 308, 190, 24, -12)],
         kick=['EVERY CRAB HAS FOUND', 'A TIN TO ITS TASTE.'], vol=(116, 8), burst=(200, 30, 21, ('NEW', 'CATCH!'), 0xc8302a),
         price_at=(294, 26), caps=(246, 54), calls=[('PULL-TAB LID OPENS', 146, 132, 0.42, 0.14), ('THE CRAB LIVES INSIDE', 146, 148, 0.36, 0.42)],
         sw=[0x3a6ab0, 0x6a8a9a, 0xb83a2a, 0xc87a3a, 0xe8c040, 0x2a2a30]),
-    'nakanohito': dict(col=0xc8342c, fill=0xf4d640, face='jersey15', lines=["WHO'S IN", 'THE SUIT?'], logo=(6, 6, 170, 96),
+    'nakanohito': dict(col=0xc8342c, fill=0xf4d640, face='pxs2', lines=["WHO'S IN", 'THE SUIT?'], logo=(6, 6, 170, 96),
         bg=[('local:cumulus.jpg', (0, 0, W, 168), 0xd8a060, 0.28), ('acg:Cardboard001', (0, 168, W, 78), 0x8a6a48, 0.25, 0.92)],
         back=[('skyscraper_0', 136, 132, 84, 0), ('skyscraper_2', 304, 128, 92, 0), ('skyscraper_1', 262, 150, 60, 0)],
         hero=(214, 204, 160, 140), front=[('camera_1', 26, 206, 56, 12), ('flashlight_2', 300, 200, 50, -30)],
         kick=['MONSTER SUIT FIGURE', 'MONSTERS ON SET!'], burst=(168, 30, 18, ('TAKE', '1!'), YEL), price='ticket', pricecol=0xf3ead6,
         price_at=(288, 22), caps=(248, 44), calls=[('AN ACTOR INSIDE!', 112, 146, 0.5, 0.14), ('ZIP UP THE BACK', 112, 162, 0.36, 0.42), ('RUBBER SUIT TAIL', 316, 180, 0.86, 0.8)]),
-    'kasabuki': dict(col=0xc8342a, fill=0xe8c060, face='ala', lines=['UMBRELLA', 'ARMS'], logo=(8, 24, 196, 96), track=1,
+    'kasabuki': dict(col=0xc8342a, fill=0xe8c060, face='pxs2', lines=['UMBRELLA', 'ARMS'], logo=(8, 24, 196, 96), track=1,
         bg=[('local:rain_window.jpg', (0, 0, W, 200), 0x5a1a1c, 0.55, 0.9), ('acg:Wood049', (0, 200, W, 46), 0x6a3a24, 0.3, 0.85)],
         back=[('rose_2', 18, 176, 58, -15), ('sword_0', 250, 96, 150, 35), ('dagger_2', 286, 150, 80, -55)],
         hero=(214, 198, 118, 190), front=[('rose_0', 306, 196, 40, 20)], kick_at=(12, 6), kick=['RAIN OR SHINE,', 'ALWAYS ARMED.'],
         vol=(150, 104), burst=(48, 150, 24, ('OPENS', 'INTO A', 'BLADE!'), 0xe8c060), price='tsuba', pricecol=0xe8c060, price_at=(292, 30), caps=(248, 58),
         calls=[('CLOSED: AN UMBRELLA', 200, 118, 0.2, 0.4), ('FOLDS IN THREE', 316, 104, 0.62, 0.4), ('OPEN: A WEAPON', 316, 190, 0.84, 0.62)]),
-    'henshin': dict(col=0x2f7a4a, fill=0xf2e6b8, face='jersey15', lines=['STATIONERY', 'BEASTS'], logo=(6, 6, 190, 90),
+    'henshin': dict(col=0x2f7a4a, fill=0xf2e6b8, face='pxs2', lines=['STATIONERY', 'BEASTS'], logo=(6, 6, 190, 90),
         bg=[('acg:Wood049', (0, 0, W, 246), 0x6a4a2a, 0.2)],
         back=[('ruler_1', 240, 40, 120, -20), ('pen_1', 300, 120, 90, 60), ('scissors_1', 190, 170, 60, -30)],
         hero=(244, 196, 130, 130), front=[('pen_2', 40, 196, 70, -15), ('adhesive_tape_1', 150, 186, 34, 0)],
-        kick=['FROM DESK TOOL', 'TO BEAST!'], burst=(150, 110, 22, ('COMPLETE', 'TRANS-', 'FORM!'), 0xd2402e), price_at=(28, 152), pricecol=GOLD, caps=(56, 168),
+        kick_at=(214, 4), kick=['FROM DESK TOOL', 'TO BEAST!'], burst=(150, 110, 22, ('COMPLETE', 'TRANS-', 'FORM!'), 0xd2402e), price_at=(28, 152), pricecol=GOLD, caps=(56, 168),
         calls=[('STAPLER JAWS = MOUTH', 168, 120, 0.3, 0.3), ('LEGS FOLD AWAY', 168, 136, 0.35, 0.8)]),
-    'kaden': dict(col=0x3f9a86, fill=0xf1ead6, face='ps2p', lines=['APPLIANCE', 'ANIMALS'], logo=(130, 6, 184, 70), align='r',
+    'kaden': dict(col=0x3f9a86, fill=0xf1ead6, face='pxs', lines=['APPLIANCE', 'ANIMALS'], logo=(130, 6, 184, 70), align='r',
         bg=[('acg:Paper005', (0, 0, W, 170), 0xf0e2c0, 0.2), ('acg:Tatami001', (0, 170, W, 76), 0xa89a5a, 0.2)],
         back=[('kettle_2', 30, 150, 70, -10), ('corded_phone_2', 270, 150, 56, 15)], hero=(80, 200, 150, 140),
         front=[('kettle_0', 300, 206, 40, 10)], kick_at=(140, 64), kick=['SWITCH ON:', 'IT MOVES LIKE THE ANIMAL'],
         burst=(290, 104, 22, ('IT', 'MOVES!'), 0xd2483a), price='ticket', pricecol=0xf6e6a0, price_at=(186, 116), caps=(156, 140),
         calls=[('THE FAN TURNS', 300, 192, 0.6, 0.3)], flow=True),
-    'yomise': dict(col=0x1d4a8a, fill=0xf2c230, face='jersey15', lines=['DEEP-SEA', 'NIGHT STALLS'], logo=(6, 6, 200, 92),
+    'yomise': dict(col=0x1d4a8a, fill=0xf2c230, face='pxs2', lines=['DEEP-SEA', 'NIGHT STALLS'], logo=(6, 6, 200, 92),
         bg=[('oi:0d76fa17adca869d@test', (0, 0, W, 246), 0x0c1840, 0.6, 0.65)],
         back=[('sea_kelp', 306, 100, 96, 0), ('sea_coral', 140, 190, 70, 0), ('sea_spray', 250, 40, 60, 0), ('fish_1', 190, 120, 40, 8)],
         hero=(250, 206, 140, 120), front=[('starfish_1', 20, 206, 36, 10), ('sea_coral', 316, 214, 44, 0)],
         kick=['EVERY STALL BRINGS', 'ITS OWN LIGHT.'], burst=(150, 112, 20, ('LIGHTS', 'UP!'), 0xe0503a), price_at=(30, 150), caps=(60, 166),
         calls=[('LANTERN GLOWS', 196, 150, 0.4, 0.2), ('A STALL ON ITS BACK', 196, 166, 0.4, 0.6)], numcol=0xf2c230),
-    'hashigo': dict(col=0x2c3c6a, fill=0xf2e6c8, face='jersey15', lines=['LADDER', 'FROGS'], logo=(150, 6, 164, 90), align='r',
+    'hashigo': dict(col=0x2c3c6a, fill=0xf2e6c8, face='pxs2', lines=['LADDER', 'FROGS'], logo=(150, 6, 164, 90), align='r',
         bg=[('local:cumulus.jpg', (0, 0, W, 190), 0x8ab0d8, 0.15), ('acg:Planks012', (0, 190, W, 56), 0x8a6a40, 0.2)],
         back=[('mushroom_0', 300, 196, 40, 0)], hero=(80, 210, 170, 120),
         front=[('frog_2', 160, 210, 44, -10)], kick_at=(156, 100), kick=['STACK THE LADDER,', 'UP THEY GO!'],
         burst=(286, 140, 22, ('PLAY', 'SET!'), 0xc8342c), price='ticket', pricecol=0xf2e6c8, price_at=(206, 150), caps=(180, 172),
         calls=[('HANDS ON THE RUNG', 300, 192, 0.6, 0.35)], flow=True),
-    'obakebaito': dict(col=0x8e2f4a, fill=0xe8e0c8, face='jersey15', lines=['HAUNTED HOUSE', 'PART-TIMERS'], logo=(6, 6, 220, 84),
+    'obakebaito': dict(col=0x8e2f4a, fill=0xe8e0c8, face='pxs2', lines=['HAUNTED HOUSE', 'PART-TIMERS'], logo=(6, 6, 220, 84),
         bg=[('acg:Wood051', (0, 0, W, 246), 0x2a1a24, 0.45, 0.8)],
         back=[('pumpkin_0', 30, 170, 64, -8), ('candle_2', 286, 100, 50, 0), ('pumpkin_2', 300, 196, 50, 10)],
         hero=(210, 204, 140, 120), front=[('candle_1', 110, 206, 36, 0)], kick=['SCARY FROM THE FRONT.', 'TIRED FROM THE BACK.'],
         burst=(262, 40, 22, ('PLAY', 'SET!'), 0xd8c27a), price='tsuba', pricecol=0xd8c27a, price_at=(40, 152), caps=(70, 170),
         calls=[('TURN IT: BREAK TIME', 316, 192, 0.6, 0.6)], numcol=0xd8c27a),
-    'sento': dict(col=0x2a5aa8, fill=0xf2f2ea, face='jersey15', lines=['BATHHOUSE', 'REGULARS'], logo=(6, 6, 190, 86),
+    'sento': dict(col=0x2a5aa8, fill=0xf2f2ea, face='pxs2', lines=['BATHHOUSE', 'REGULARS'], logo=(6, 6, 190, 86),
         bg=[('acg:Tiles032', (0, 0, W, 246), 0x3a8a6a, 0.15, 1.0, 3)],
         back=[('duck_2', 40, 186, 40, 0)], hero=(236, 196, 140, 120),
         front=[('milk_0', 130, 180, 40, 0), ('tap_1', 304, 30, 40, 0)],
         kick=['EVERYONE HAS THEIR OWN', 'WAY TO TAKE A BATH.'], burst=(170, 120, 22, ('BATH', 'TIME!'), 0xc8303a), price_at=(30, 150), caps=(56, 168),
         calls=[('BUBBLES ON HEAD', 180, 100, 0.5, 0.12)]),
-    'kabuki': dict(col=0xc8303a, fill=0xf2e6cf, face='ala', lines=['YOKAI', 'KABUKI'], logo=(6, 18, 160, 100),
+    'kabuki': dict(col=0xc8303a, fill=0xf2e6cf, face='pxs2', lines=['YOKAI', 'KABUKI'], logo=(6, 18, 160, 100),
         bg=[('acg:Planks012', (0, 0, W, 246), 0x2a2a2e, 0.5, 0.7), ('acg:Tatami001', (0, 196, W, 50), 0xb8a060, 0.2)],
         back=[('flower_0', 140, 60, 60, 0), ('rose_2', 300, 60, 56, 15), ('flower_2', 20, 180, 50, -10)], hero=(228, 200, 168, 140),
         front=[('rose_0', 300, 200, 40, 10)], kick_at=(10, 4), kick=['THE YOKAI TAKE THE STAGE:', 'HOLD THE POSE!'],
         burst=(150, 36, 20, ('MIE!',), 0xf2c230), price='tsuba', pricecol=0xf2c230, price_at=(40, 150), caps=(70, 168),
         calls=[('KUMADORI MAKE-UP', 156, 150, 0.4, 0.15), ('BIG MIE POSE', 156, 166, 0.25, 0.4)]),
-    'karakuri': dict(col=0x7a4a20, fill=0xe8c070, face='ala', lines=['EDO WIND-UP', 'AUTOMATA'], logo=(6, 8, 200, 90),
+    'karakuri': dict(col=0x7a4a20, fill=0xe8c070, face='pxs2', lines=['EDO WIND-UP', 'AUTOMATA'], logo=(6, 8, 200, 90),
         bg=[('acg:Wood049', (0, 0, W, 246), 0x5a3a20, 0.25)],
         back=[('teapot_1', 290, 60, 70, 10), ('alarm_clock_0', 30, 180, 50, -10)], hero=(220, 204, 150, 130),
         front=[('teapot_1', 120, 206, 44, 0), ('teapot_2', 306, 210, 36, 20)], kick=['WIND THE KEY.', 'WATCH THE TRICK.'],
         burst=(150, 120, 22, ('WIND', 'IT UP!'), 0xc79a48), price='coin', pricecol=0xc79a48, price_at=(30, 150), caps=(56, 168),
         calls=[('TURN THE KEY', 200, 110, 0.7, 0.4)]),
-    'janru': dict(col=0xd8344e, fill=0xf2ead8, face='ps2p', lines=['ANIME', 'GENRE CLUB'], logo=(6, 6, 190, 84),
+    'janru': dict(col=0xd8344e, fill=0xf2ead8, face='pxs', lines=['ANIME', 'GENRE CLUB'], logo=(6, 6, 190, 84),
         bg=[('local:galaxy.jpg', (0, 0, W, 246), 0x2c3c6a, 0.3, 0.9)],
         back=[('kite_0', 290, 70, 90, 30), ('dice_1', 40, 180, 40, -15)], hero=(220, 200, 150, 130),
         front=[('kite_1', 130, 196, 44, -20)], kick=['EVERY GENRE GETS', 'ITS BIG MOMENT.'],
         burst=(160, 120, 22, ('BIG', 'MOMENT!'), 0xf2c230), price='ticket', pricecol=0xf2ead8, price_at=(36, 140), caps=(60, 160),
         calls=[('HERO POSE', 196, 96, 0.4, 0.2)]),
-    'teruteru': dict(col=0x34536e, fill=0xf2f2ea, face='jersey15', lines=['UPSIDE-DOWN', 'RAIN CHARMS'], logo=(120, 6, 194, 80), align='r',
+    'teruteru': dict(col=0x34536e, fill=0xf2f2ea, face='pxs2', lines=['UPSIDE-DOWN', 'RAIN CHARMS'], logo=(120, 6, 194, 80), align='r',
         bg=[('local:rain_window.jpg', (0, 0, W, 246), 0x6a8aa0, 0.35)],
         back=[('boot_0', 290, 190, 54, 0), ('frog_2', 210, 160, 40, 0)], hero=(80, 206, 160, 130),
         front=[('mushroom_1', 160, 210, 34, 0)], kick_at=(128, 86), kick=['HANG IT UPSIDE DOWN', 'AND IT RAINS.'],
         burst=(290, 130, 22, ('FLIP', 'IT!'), 0xc0463a), price='coin', price_at=(170, 140), caps=(196, 156),
         calls=[('SUNNY SIDE UP', 300, 192, 0.6, 0.3)], flow=True),
-    'otenki': dict(col=0x2a5ab0, fill=0xf2c230, face='jersey15', lines=['WEATHER', 'EXPRESS'], logo=(6, 6, 180, 86),
+    'otenki': dict(col=0x2a5ab0, fill=0xf2c230, face='pxs2', lines=['WEATHER', 'EXPRESS'], logo=(6, 6, 180, 86),
         bg=[('local:cumulus.jpg', (0, 0, W, 196), 0x8ab0e0, 0.15), ('acg:Grass004', (0, 196, W, 50), 0x5a8a3a, 0.15)],
         back=[('kite_0', 280, 50, 70, 20), ('common_sunflower_0', 30, 180, 56, 0)], hero=(220, 206, 150, 130),
         front=[('sun_hat_1', 130, 206, 40, -10)], kick=["TODAY'S WEATHER,", 'DELIVERED TO YOUR DOOR.'],
         burst=(160, 120, 22, ('ON ITS', 'WAY!'), 0xf2c230), price='ticket', pricecol=0xe6eef4, price_at=(40, 152), caps=(80, 168),
         calls=[('WEATHER IN THE BAG', 196, 100, 0.4, 0.4)]),
-    'ekiin': dict(col=0x2c3a5c, fill=0xe8e2cc, face='jersey15', lines=['PLATFORM', 'STAFF'], logo=(146, 6, 168, 90), align='r',
+    'ekiin': dict(col=0x2c3a5c, fill=0xe8e2cc, face='pxs2', lines=['PLATFORM', 'STAFF'], logo=(146, 6, 168, 90), align='r',
         bg=[('acg:Concrete034', (0, 0, W, 246), 0x8a8a90, 0.2), ('acg:PavingStones070', (0, 200, W, 46), 0xb8a060, 0.3)],
         back=[('train_1', 250, 140, 120, 0), ('suitcase_2', 30, 190, 44, 0)], hero=(80, 204, 160, 130),
         front=[('teapot_2', 160, 210, 34, 0)], kick_at=(150, 92), kick=['EVERY JOB DONE BY THE', 'ANIMAL BORN FOR IT.'],
         burst=(290, 186, 20, ('ON', 'TIME!'), 0xc8303a), price='ticket', pricecol=0xe8e2cc, price_at=(200, 156), caps=(244, 150),
         calls=[('CAP AND WHISTLE', 300, 192, 0.6, 0.12)], flow=True),
-    'otsukai': dict(col=0xb8322a, fill=0xc99a3a, face='ala', lines=["THE GODS'", 'MESSENGERS'], logo=(6, 8, 200, 90),
+    'otsukai': dict(col=0xb8322a, fill=0xc99a3a, face='pxs2', lines=["THE GODS'", 'MESSENGERS'], logo=(6, 8, 200, 90),
         bg=[('local:sakura.jpg', (0, 0, W, 190), 0xd8b8b0, 0.2), ('acg:Gravel022', (0, 190, W, 56), 0x9a9088, 0.2)],
         back=[('candle_1', 290, 120, 50, 0), ('rose_1', 30, 186, 44, 0)], hero=(220, 204, 150, 130),
         front=[('flower_2', 140, 206, 36, 0)], kick=['SENT BY THE SHRINE,', 'ON OFFICIAL BUSINESS.'],
         burst=(160, 120, 22, ('GOLD', 'LEAF!'), 0xc99a3a), price='tsuba', pricecol=0xc99a3a, price_at=(36, 150), caps=(64, 168),
         calls=[('LACQUER & GOLD LEAF', 196, 104, 0.4, 0.3)]),
-    'tsuppari': dict(col=0xc8302a, fill=0xf2f2ea, face='jersey15', lines=['TSUPPARI', 'ZOO'], logo=(150, 6, 164, 96), align='r',
+    'tsuppari': dict(col=0xc8302a, fill=0xf2f2ea, face='pxs2', lines=['TSUPPARI', 'ZOO'], logo=(150, 6, 164, 96), align='r',
         bg=[('acg:Concrete034', (0, 0, W, 200), 0x3a3640, 0.4, 0.8), ('acg:Asphalt025A', (0, 200, W, 46), 0x2a2a30, 0.2)],
         back=[('motorcycle_1', 260, 170, 100, 0), ('rose_2', 30, 60, 50, -20)], hero=(84, 206, 170, 130),
         front=[('rose_0', 170, 208, 34, 10)], kick_at=(156, 108), kick=['TOUGH GUYS.', 'SOFT HEARTS.'],
         burst=(290, 120, 20, ('YEAH?!',), 0xf2c230), price='coin', pricecol=0xf2c230, price_at=(200, 140), caps=(230, 160),
         calls=[('LONG COAT', 300, 192, 0.6, 0.5)], flow=True),
-    'meijin': dict(col=0xc8303a, fill=0xf2e6c4, face='ps2p', lines=['PLAYGROUND', 'CHAMPIONS'], logo=(6, 6, 200, 70),
+    'meijin': dict(col=0xc8303a, fill=0xf2e6c4, face='pxs', lines=['PLAYGROUND', 'CHAMPIONS'], logo=(6, 6, 200, 70),
         bg=[('local:cumulus.jpg', (0, 0, W, 170), 0x9ab8d8, 0.15), ('acg:Ground054', (0, 170, W, 76), 0xa88a60, 0.2)],
         back=[('kite_2', 280, 60, 70, 15), ('ball_0', 30, 190, 40, 0)], hero=(220, 204, 150, 130),
         front=[('dice_1', 140, 208, 32, -15)], kick=['CHAMPIONS OF THE', 'BACK LANE.'],
         burst=(170, 110, 22, ('NO.1!',), 0xf2c230), price='coin', price_at=(30, 140), caps=(58, 158),
         calls=[('SPINS FOR REAL', 196, 120, 0.4, 0.6)]),
-    'sabaku': dict(col=0x3a2f5a, fill=0xe8c060, face='ala', lines=['DESERT ROAD'], logo=(6, 20, 200, 60),
+    'sabaku': dict(col=0x3a2f5a, fill=0xe8c060, face='pxs2', lines=['DESERT ROAD'], logo=(6, 20, 200, 60),
         bg=[('file:' + os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'shots', '.art-cache', 'commons', 'Sand_dunes_in_the_desert,_Sahara_Desert,_Dakhla_Oasis,_Egypt.jpg'), (0, 0, W, 246), 0xd8a860, 0.2)],
         back=[('skull_1', 290, 190, 60, 0), ('cowboy_hat_1', 120, 170, 50, -10)], hero=(220, 200, 160, 130),
         front=[('snake_1', 40, 210, 60, 0)], kick_at=(10, 4), kick=['POSE BEASTS I', 'EACH TRAVELLER HAS A SPIRIT.'],
         burst=(150, 100, 20, ('POSE!',), 0xc8a040), price='coin', pricecol=0xc8a040, price_at=(30, 128), caps=(56, 146),
         calls=[('HOLD THE POSE', 196, 116, 0.4, 0.3)]),
-    'minato': dict(col=0x2f4a6a, fill=0xf2f2ea, face='ala', lines=['HARBOUR TOWN'], logo=(6, 20, 200, 60),
+    'minato': dict(col=0x2f4a6a, fill=0xf2f2ea, face='pxs2', lines=['HARBOUR TOWN'], logo=(6, 20, 200, 60),
         bg=[('local:cumulus.jpg', (0, 0, W, 150), 0x9ab8d8, 0.15), ('oi:0d76fa17adca869d@test', (0, 150, W, 96), 0x2a6a90, 0.25)],
         back=[('lighthouse_0', 296, 110, 100, 0)], hero=(220, 196, 150, 120),
         front=[('fish_2', 140, 186, 36, -35)], kick_at=(10, 4), kick=['POSE BEASTS II', 'NOTHING ODD HERE AT ALL.'],
         burst=(160, 100, 20, ('POSE!',), 0xc8343a), price='ticket', pricecol=0xdfe6e4, price_at=(40, 128), caps=(70, 146),
         calls=[('QUIET NEIGHBOUR?', 196, 120, 0.4, 0.4)]),
-    'datesha': dict(col=0xc89a30, fill=0xf2f2ea, face='ala', lines=['DANDY GANG'], logo=(6, 20, 200, 60),
+    'datesha': dict(col=0xc89a30, fill=0xf2f2ea, face='pxs2', lines=['DANDY GANG'], logo=(6, 20, 200, 60),
         bg=[('file:' + os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'shots', '.art-cache', 'commons', 'Black_and_white_marble_tile_in_the_southeast_gallery_(5396530982).jpg'), (0, 0, W, 246), 0x2a2a30, 0.25, 0.85)],
         back=[('fedora_2', 286, 60, 60, 10), ('rose_2', 30, 180, 50, -10)], hero=(220, 200, 160, 130),
         front=[('tie_1', 140, 206, 40, 20), ('cocktail_2', 304, 200, 40, 0)], kick_at=(10, 4), kick=['POSE BEASTS III', 'STRIKE THE POSE. HOLD IT.'],
         burst=(160, 100, 20, ('POSE!',), 0xc89a30), price='tsuba', pricecol=0xc89a30, price_at=(36, 128), caps=(64, 146),
         calls=[('SHARP SUIT', 196, 120, 0.4, 0.4)]),
-    'nedoko': dict(col=0xc8302a, fill=0xf6eedc, face='jersey15', lines=['SUSHI', 'BEDTIME'], logo=(6, 6, 150, 74), hero_id='maguro',
+    'nedoko': dict(col=0xc8302a, fill=0xf6eedc, face='pxs2', lines=['SUSHI', 'BEDTIME'], logo=(6, 6, 150, 74), hero_id='maguro',
         bg=[], back=[('pillow_0', 292, 92, 58, 12), ('cucumber_1', 150, 176, 34, 0)], hero=(232, 204, 132, 150),
         front=[('lemon_1', 124, 204, 32, -14), ('alarm_clock_1', 304, 196, 40, 14)],
         kick=['THE RICE IS THE FUTON.', 'THE TOPPING IS THE DUVET.'], burst=(190, 30, 21, ('WAKE', 'UP!'), 0xf2c230),
         price='ticket', pricecol=0xf6eedc, price_at=(38, 158), caps=(74, 180),
         calls=[('THE DUVET FLIPS BACK', 160, 128, 0.4, 0.3), ('PLATE COLOUR = RARITY', 160, 144, 0.25, 0.9)],
         sw=[0x2a5a9a, 0x3f8a4a, 0xc8302a, 0xe8b030, 0x26242a, 0xd8a840]),
-    'dango': dict(col=0x3f8a3a, fill=0xf8e6ea, face='jersey15', lines=['DANGO', 'SKEWER PALS'], logo=(6, 6, 156, 74), space=7, hero_id='hanami',
+    'dango': dict(col=0x3f8a3a, fill=0xf8e6ea, face='pxs2', lines=['DANGO', 'SKEWER PALS'], logo=(6, 6, 156, 74), space=7, hero_id='hanami',
         bg=[], back=[('flower_1', 300, 40, 44, 0), ('peach_1', 156, 186, 38, -10)], hero=(238, 204, 168, 110),
         front=[('strawberry_0', 304, 210, 28, 12)],
         kick=['THREE BALLS, ONE ANIMAL.', 'SPIN THEM ROUND!'], burst=(186, 28, 21, ('IT', 'SPINS!'), 0xe07a8e),
         price='coin', price_at=(34, 156), caps=(70, 176),
         calls=[('EACH BALL SPINS', 176, 126, 0.45, 0.5), ('THE HEAD HOPS OFF', 176, 142, 0.4, 0.15)],
         sw=[0xe07a8e, 0xa86224, 0x5e8c3c, 0x1e2a24, 0xd6ac68, 0xf6f3ea]),
-    'tabigame': dict(col=0x2a7a5a, fill=0xf2d040, face='jersey15', lines=['WORLD TOUR', 'TURTLES'], logo=(6, 6, 186, 92), hero_id='pagoda',
+    'tabigame': dict(col=0x2a7a5a, fill=0xf2d040, face='pxs2', lines=['WORLD TOUR', 'TURTLES'], logo=(6, 6, 186, 92), hero_id='pagoda',
         bg=[], back=[('sea_turtle_1', 290, 68, 56, -12), ('suitcase_2', 34, 190, 46, -8)], hero=(234, 208, 132, 156),
         front=[('sun_hat_1', 130, 208, 34, 10), ('lighthouse_2', 306, 196, 40, 6)],
         kick=['SLOW TRAVELLERS.', 'THEY BRING THE SIGHTS.'], burst=(172, 58, 21, ('LIFT', 'IT!'), 0xf2d040),
         price='ticket', pricecol=0xf2ead6, price_at=(38, 150), caps=(70, 168),
         calls=[('THE SHELL LIFTS OFF', 232, 136, 0.45, 0.3)],
         sw=[0xc8402a, 0xefe9dc, 0xd6be86, 0xd4b07a, 0x3a8a4a, 0x2a64a8]),
-    'okuni': dict(col=0x2a5aa8, fill=0xf6eedc, face='jersey15', lines=['NATIONAL', 'ANIMAL PARADE'], logo=(124, 6, 192, 92), align='r', hero_id='kangaru',
+    'okuni': dict(col=0x2a5aa8, fill=0xf6eedc, face='pxs2', lines=['NATIONAL', 'ANIMAL PARADE'], logo=(124, 6, 192, 92), align='r', hero_id='kangaru',
         bg=[], back=[('kite_1', 34, 60, 50, 20), ('balloon_2', 300, 150, 40, 0)], hero=(84, 208, 150, 130),
         front=[('cowboy_hat_0', 20, 150, 30, -8), ('football_1', 302, 214, 28, 0)], kick_at=(150, 92),
         kick=['EVERY COUNTRY SENDS', 'ITS BEST. IN COSTUME.'], burst=(298, 176, 21, ('IN', 'COSTUME!'), 0xe8443a),
         price='coin', price_at=(190, 150), caps=(232, 140), flow=True,
         calls=[],
         sw=[0xb4643a, 0xc8302e, 0x26345e, 0x26242a, 0xc0302a, 0xa88ad0]),
-    'kouchuu': dict(col=0xd8342e, fill=0xf2c230, face='ala', lines=['THE', 'HARDWINGS'], logo=(6, 6, 190, 92), hero_id='kuwagata',
+    'kouchuu': dict(col=0xd8342e, fill=0xf2c230, face='pxs2', lines=['THE', 'HARDWINGS'], logo=(6, 6, 190, 92), hero_id='kuwagata',
         bg=[], back=[('guitar_2', 294, 84, 54, 14), ('rose_1', 32, 192, 40, 0)], hero=(232, 208, 132, 152),
         front=[('tie_1', 128, 208, 36, 20), ('watch_0', 304, 202, 32, 0)],
         kick=['MOP-TOP BEETLE BEAT GROUP.', 'FOUR BEETLES, SIX LEGS EACH.'], burst=(150, 30, 21, ('SHAKE', 'IT!'), 0xf2c230),

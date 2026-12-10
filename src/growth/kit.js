@@ -20,6 +20,7 @@ import { worldBox } from '../gfx/geo.js';
 import { propMesh } from '../world/props.js';
 import { voxelMaterials } from '../voxel/materials.js';
 import { audio } from '../core/audio.js';
+import { drawPS, psWidth, psHas, psScale, PS_CAP } from '../gfx/pixelSans.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -158,12 +159,28 @@ export function canvasMat(w, h, draw, { glow = false, rough = 0.7, alpha = false
   m.userData.pix = p;
   return m;
 }
-/** Text with a 1px hard shadow (no glow, no gradient) on a pixel canvas. */
+/** Text with a 1px hard shadow (no glow, no gradient) on a pixel canvas: Latin in PixelSans (its own pixels, at the
+ *  whole multiple of its 11 px em nearest size), kana and kanji in DotGothic16 at size, on one baseline; y = the top of
+ *  the line (size tall). font names the face for kana / kanji only. */
 export function pixText(ctx, text, x, y, { size = 10, color = '#241a1e', font = 'DotGothic16', align = 'left', shadow = null } = {}) {
+  const s = psScale(size), top = Math.round(y + (size - PS_CAP * s) / 2), base = top + PS_CAP * s;
+  const R = [];
+  for (const ch of String(text)) { const l = psHas(ch) || ch === ' '; const r = R[R.length - 1]; if (r && r.l === l) r.t += ch; else R.push({ l, t: ch }); }
   ctx.font = `${size}px "${font}"`;
-  ctx.textAlign = align; ctx.textBaseline = 'top';
-  if (shadow) { ctx.fillStyle = shadow; ctx.fillText(text, Math.round(x) + 1, Math.round(y) + 1); }
-  ctx.fillStyle = color; ctx.fillText(text, Math.round(x), Math.round(y));
+  const ws = R.map((r, i) => (r.l ? (i < R.length - 1 ? psWidth(r.t + 'I', s) - psWidth('I', s) : psWidth(r.t, s)) : Math.round(ctx.measureText(r.t).width)));
+  const W = ws.reduce((a, b) => a + b, 0);
+  const x0 = Math.round(align === 'center' ? x - W / 2 : align === 'right' ? x - W : x);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const paint = (dx, col) => {
+    let xx = x0 + dx;
+    R.forEach((r, i) => {
+      if (r.l) drawPS(ctx, r.t, xx, top + dx, { s, col });
+      else { ctx.fillStyle = col; ctx.fillText(r.t, xx, base + dx); }
+      xx += ws[i];
+    });
+  };
+  if (shadow) paint(1, shadow);
+  paint(0, color);
 }
 /** A deterministic little noise pass (grain) over a canvas region. */
 export function grain(ctx, x, y, w, h, colors, density = 0.08, seed = 3) {

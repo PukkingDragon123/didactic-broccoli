@@ -7,7 +7,7 @@
 // dressSeals(cap, data) adds them to a capsule from makeCapsule (Capsule.js) once; data.seal (steps done) leaves off
 // whatever was already opened. Textures are hand-pixelled here at 0.5 mm a texel, nearest filtered.
 import * as THREE from 'three';
-import { maskPx, textWPx } from '../gfx/pixfont.js';
+import { maskPx, textWPx } from '../gfx/pixelSans.js';
 import { SERIES_BY_ID } from '../data/series/index.js';
 import { activeLogo, logoCanvas } from '../logo/logo.js'; // (your own logo and name print on the seal and tape)
 

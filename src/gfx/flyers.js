@@ -24,7 +24,7 @@ import { makeItemMesh, whenItemReady } from '../game/collectibles.js';
 import { SERIES, SERIES_BY_ID } from '../data/series/index.js';
 import { RARITIES } from '../data/rarity.js';
 import { FINISHES } from '../data/finishes.js';
-import { drawPx, textWPx } from './pixfont.js';
+import { drawPx, textWPx } from './pixelSans.js';
 import { partsBox } from '../voxel/merge.js';
 
 export const FLYER_W = 150, FLYER_H = 212; // pixels (A-series proportions)

@@ -54,10 +54,10 @@
   --ui-good: var(--green); --ui-bad: var(--bad); --ui-out: var(--o1); --ui-text: var(--d1); --ui-ease: cubic-bezier(.2, .8, .2, 1);
   --ui-glass: rgba(26, 18, 22, .82); --ui-glass-2: rgba(26, 18, 22, .92); --ui-well: rgba(255, 246, 228, .08); --ui-line: rgba(255, 246, 228, .14);
   --ui-radius: 0; --ui-radius-s: 0; --ui-shadow: 6px 8px 0 var(--shadow);
-  --font-ui: 'Alagard', 'Pixelify Sans', 'DotGothic16';
-  --font-display: 'Alagard', 'Pixelify Sans', 'DotGothic16';
-  --font-key: 'Alagard', 'Pixelify Sans', 'DotGothic16';
-  --font-jp: 'DotGothic16', 'Alagard', 'Pixelify Sans';
+  --font-ui: 'Alagard', 'DotGothic16';
+  --font-display: 'Alagard', 'DotGothic16';
+  --font-key: 'Alagard', 'DotGothic16';
+  --font-jp: 'DotGothic16', 'Alagard';
   --font-en: var(--font-ui);
 }
 * { box-sizing: border-box; }

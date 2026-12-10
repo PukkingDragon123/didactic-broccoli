@@ -3,7 +3,6 @@
 // the same debug API as in the game.
 //   salon.html?q=medium&money=6000&level=6&own=cx_beret,cx_aviator&tab=hats&from=menu
 import '@fontsource/dotgothic16/400.css';
-import '@fontsource/pixelify-sans/400.css';
 import '../ui/fonts.css';
 import '../gfx/sunMask.js';
 import { Emitter } from '../core/util.js';

@@ -13,7 +13,7 @@ import { VoxelModel, gloss, metal } from '../voxel/VoxelModel.js';
 import { meshVoxels } from '../voxel/mesher.js';
 import { voxelMaterials } from '../voxel/materials.js';
 import { Pix } from '../gfx/pix.js';
-import { drawPx, textWPx } from '../gfx/pixfont.js';
+import { drawPx, textWPx } from '../gfx/pixelSans.js';
 import { bannerTexture } from '../gfx/banner.js';
 import { SERIES_BY_ID } from '../data/series/index.js';
 import { preloadLP, lpPart } from '../gachakit/lowpix.js';

@@ -11,7 +11,7 @@ import { createHuman } from '../../people/index.js';
 import { propMesh } from '../../world/props.js';
 import { noteMesh } from '../../money/cashfx.js';
 import { yenCoinGeometry, yenCoinMaterial } from '../../world/machineModels.js';
-import { drawPx } from '../../gfx/pixfont.js';
+import { drawPx } from '../../gfx/pixelSans.js';
 import { pixCanvas, hitBox, walkStep, turnTo, paperFill } from '../util.js';
 import { earnCash, yen } from '../money.js';
 

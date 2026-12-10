@@ -11,7 +11,7 @@ import { audio } from '../../core/audio.js';
 import { ensureState } from '../../game/stateExt.js';
 import { makeToolMesh } from '../../game/Held.js';
 import { propMesh } from '../../world/props.js';
-import { drawPx, textWPx } from '../../gfx/pixfont.js';
+import { drawPx, textWPx } from '../../gfx/pixelSans.js';
 import { FOODS, MACHINES, isAlcohol } from '../../needs/foods.js';
 import { drawSample, drawLabel, kanji, loadLabelFonts } from './canArt.js';
 import { PanelMode } from './panel.js';

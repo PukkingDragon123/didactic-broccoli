@@ -1,6 +1,6 @@
 // The station forecourt's signs (src/world/Station.js, src/world/Roadworks.js): painted enamel, steel and plywood
-// boards with their lettering in the game's high-res pixel type (src/gfx/pixfont.js: Alagard for Latin, DotGothic16 for
-// kana and kanji, at their native 16 px grid or whole multiples), hard pixel rims and offset shadows, a little honest
+// boards with their lettering in the game's high-res pixel type (PixelSans for Latin, DotGothic16 for kana and kanji,
+// at their native grids or whole multiples), hard pixel rims and offset shadows, a little honest
 // weathering (rust weeping from the bolts, grime along the bottom edge, chipped corners). No glows or gradients: a lit
 // sign is a light box (its own face as the emissive map), switched with the time of day through town.nightGlow.
 // All names are made up for the game.
@@ -8,53 +8,23 @@
 //   lineMap / stationName / platformName / roadworksNotice / roadClosed / kaikanFascia(owned) / kaikanBlade(owned)
 //   kaikanBillboard(owned) / windowPaper(kind) / doorPaper(owned) / kioskSign / kissaSign / pharmacySign / taxiSign /
 //   busTimetable / carParkSign      (each draws into a canvas; call redrawSigns() after a state change)
-// Type: capital titles in GG Display (src/gfx/ggd.js, our own hand-pixelled face), everything else (kana, kanji and the
-// small Latin lines) in DotGothic16 at its native 16 px grid or whole multiples: square-cut pixel type like a real
-// enamel sign's, never a serif or brush face.
+// Type: PixelSans (src/gfx/pixelSans.js, the font's own pixels) for every Latin letter and figure, DotGothic16 for kana
+// and kanji, both at their native grids or whole multiples, on one baseline: square-cut pixel type like a real enamel
+// sign's, never a serif or brush face.
 import * as THREE from 'three';
-import { drawGgd, ggdWidth, ggdHas, GGD_CAP } from '../gfx/ggd.js';
+import { drawPS, psWidth, onGlyphs, PS_CAP } from '../gfx/pixelSans.js';
 import { printImage, printRegions } from '../gfx/printAtlas.js';
 
-const PX_CAP = 11, DG_BASE = 14;
-const DG = '16px "DotGothic16", "Pixelify Sans"';
-const dgCache = new Map(), dgTried = new Set();
-let dgCv = null, dgCx = null, dgWant = '', dgT = 0;
-/** One DotGothic16 glyph rasterised at 16 px and thresholded (hard pixel edges); missing subsets are fetched, then every sign redraws. */
-function dgGlyph(ch) {
-  let gl = dgCache.get(ch);
-  if (gl) return gl;
-  if (typeof document === 'undefined') return { w: 8, px: [] };
-  if (!dgCv) { dgCv = document.createElement('canvas'); dgCv.width = dgCv.height = 48; dgCx = dgCv.getContext('2d', { willReadFrequently: true }); }
-  const ok = document.fonts?.check?.(DG, ch) !== false;
-  if (!ok && !dgTried.has(ch)) {
-    dgTried.add(ch); dgWant += ch;
-    if (!dgT) dgT = setTimeout(() => { const w = dgWant; dgWant = ''; dgT = 0; document.fonts.load(DG, w).then(() => { for (const r of LIVE) r(); }).catch(() => {}); }, 0);
-  }
-  dgCx.clearRect(0, 0, 48, 48); dgCx.font = DG; dgCx.textBaseline = 'alphabetic'; dgCx.fillStyle = '#fff';
-  dgCx.fillText(ch, 4, 4 + DG_BASE);
-  const d = dgCx.getImageData(0, 0, 48, 48).data, px = [];
-  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (d[(y * 48 + x) * 4 + 3] > 110) px.push([x - 4, y - 4 - (DG_BASE - PX_CAP)]);
-  gl = { w: Math.round(dgCx.measureText(ch).width), px };
-  if (ok) dgCache.set(ch, gl);
-  return gl;
-}
-const dgWidth = (str, s = 1) => { let w = 0; for (const ch of String(str)) w += dgGlyph(ch).w * s; return w; };
-function dgDraw(g, str, x, y, s, col, align) {
-  const w = dgWidth(str, s);
-  let xx = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x);
-  const yy = Math.round(y);
-  g.save(); g.fillStyle = col;
-  for (const ch of String(str)) { const gl = dgGlyph(ch); for (const [gx, gy] of gl.px) g.fillRect(xx + gx * s, yy + gy * s, s, s); xx += gl.w * s; }
-  g.restore();
-  return { w, h: PX_CAP * s, s };
-}
-/** A title in capitals gets GG Display (its 16 px caps at the nearest whole multiple to the line's size). */
-const isTitle = (str, s) => s >= 2 && ggdHas(str) && /[A-Z0-9]/.test(str) && !/[a-z]/.test(str);
-const ggS = (s) => Math.max(1, Math.round(s * PX_CAP / GGD_CAP));
+const PX_CAP = 11; // a line's band at s = 1: DotGothic16's capitals (the kana and kanji sit at s)
+const isCjk = (str) => /[\u2e80-\uffef]/.test(str);
+/** The PixelSans multiple for a line asked for at s (s: the old 16 px sign grid): capitals about as tall as the band,
+ *  never wider than the old type ran (so every layout still fits), never under the native size. */
+const psK = (s) => Math.max(1, Math.round(s * 1.2));
 /** Width in px of a line as txt() would set it. */
-function textWPx(str, s = 1) { return isTitle(str, s) ? ggdWidth(str, ggS(s)) : dgWidth(str, s); }
+function textWPx(str, s = 1) { return psWidth(str, psK(s), 0, s); }
 
 const LIVE = new Set();
+const again = () => { for (const r of LIVE) r(); };
 let fontsIn = false;
 if (typeof document !== 'undefined' && document.fonts) {
   Promise.all(['16px "DotGothic16"'].map((f) => document.fonts.load(f, '杜王駅前ガチャ会館工事中ご迷惑をおかけします売物件テナント募集喫茶薬局売店のりば時刻表 ABC').catch(() => null)))
@@ -118,19 +88,19 @@ function weather(g, W, H, seed, amt = 1) {
   }
   g.restore();
 }
-/** Pixel text with a hard 1-texel drop shadow (down-right), at whole multiples s of the font's grid. */
+/** Pixel text with a hard drop shadow (down-right), at whole multiples s of the type's grid: y = the top of the line's
+ *  band (PX_CAP * s tall); Latin capitals centre in it, kana and kanji sit on its baseline with the Latin beside them. */
 function txt(g, str, x, y, { s = 1, col = '#1a1420', sh = null, align = 'left', max = 0 } = {}) {
+  str = String(str);
   if (max) while (s > 1 && textWPx(str, s) > max) s--;
-  if (isTitle(str, s)) {
-    const k = ggS(s), yy = Math.round(y + (PX_CAP * s - GGD_CAP * k) / 2); // (centred on the line's cap band)
-    if (sh) drawGgd(g, str, x + k, yy + k, { s: k, col: sh, align });
-    const r = drawGgd(g, str, x, yy, { s: k, col, align });
-    return { w: r.w, h: r.h, s };
-  }
-  if (sh) dgDraw(g, str, x + s, y + s, s, sh, align);
-  return dgDraw(g, str, x, y, s, col, align);
+  let k = psK(s);
+  if (max) while (k > 1 && psWidth(str, k, 0, s) > max) k--;
+  const yy = Math.round(isCjk(str) ? y + PX_CAP * s - PS_CAP * k : y + (PX_CAP * s - PS_CAP * k) / 2);
+  const r = drawPS(g, str, x, yy, { s: k, jp: s, col, align, shadow: sh, sd: Math.max(1, Math.round(k / 2)) });
+  if (isCjk(str)) onGlyphs(again); // (kana or kanji still on their way: every sign redraws when they land)
+  return { w: r.w, h: PX_CAP * s, s };
 }
-/** Sign type for other canvases (the kiosk's magazine covers): GG Display for capitals, DotGothic16 otherwise. */
+/** Sign type for other canvases (the kiosk's magazine covers, the omikuji slip): PixelSans, kana and kanji in DotGothic16. */
 export const drawSignText = (g, str, x, y, o = {}) => txt(g, str, x, y, { s: 1, ...o });
 /** Vertical type: one character a row, centred on x. */
 function vtxt(g, str, x, y, { s = 1, col = '#1a1420', sh = null, step = 16 } = {}) {
@@ -285,13 +255,13 @@ export function kaikanFascia(state, o = {}) {
       // banner tied across the left half
       board(g, W, H, { bg: '#e2d8c0', rim: '#3a2a20', lip: '#efe6d2', seed: 92, wear: 1.6 });
       rect(g, 1, 1, W - 2, 8, '#b07060'); rect(g, 1, H - 9, W - 2, 8, '#b07060');
-      const ox = Math.round(W * 0.73), name = 'GACHA KAIKAN', k = 3, nw = ggdWidth(name, k);
+      const ox = Math.round(W * 0.73), name = 'GACHA KAIKAN', k = 6, gap = k, nw = [...name].reduce((a, ch) => a + psWidth(ch, k) + gap, -gap);
       let lx = Math.round(ox - nw / 2);
       for (const [i, ch] of [...name].entries()) {
         const gone = i === 3 || i === 9; // (the second A and the second A of KAIKAN)
-        if (ch !== ' ') drawGgd(g, ch, lx, 22, { s: k, col: gone ? '#d4c8ae' : '#b0584a' });
-        if (!gone && ch !== ' ') drawGgd(g, ch, lx, 22, { s: k, col: 'rgba(240,232,214,0.28)' }); // (faded)
-        lx += ggdWidth(ch, k) + 2 * k;
+        if (ch !== ' ') drawPS(g, ch, lx, 24, { s: k, col: gone ? '#d4c8ae' : '#b0584a' });
+        if (!gone && ch !== ' ') drawPS(g, ch, lx, 24, { s: k, col: 'rgba(240,232,214,0.28)' }); // (faded)
+        lx += psWidth(ch, k) + gap;
       }
       txt(g, 'ガチャ会館', ox, 74, { s: 1, col: '#8a5a4a', align: 'center' });
       const bx = Math.round(W * 0.04), bw = Math.round(W * 0.46);
@@ -556,7 +526,7 @@ export function wallCalendar(o = {}) {
 export function excavatorDecal(o = {}) {
   return signPlane(0.64, 0.2, 256, (g, W, H) => {
     rect(g, 0, 0, W, H, '#1c1a18'); rect(g, 0, 0, W, 1, '#34302a');
-    drawGgd(g, 'TSUBAME', 6, 4, { s: 1, col: '#f2ead8' });
+    drawPS(g, 'TSUBAME', 6, 6, { s: 2, col: '#f2ead8' });
     // a red swallow's tail under the name, forked at the end
     rect(g, 6, 24, W - 22, 3, '#c8302a');
     for (let i = 0; i < 8; i++) { rect(g, W - 16 + i, 24 - (i >> 1), 2, 1, '#c8302a'); rect(g, W - 16 + i, 26 + (i >> 1), 2, 1, '#c8302a'); }
@@ -572,7 +542,7 @@ export function excavatorDecal(o = {}) {
 export function excavatorPlate(o = {}) {
   return signPlane(0.3, 0.22, 256, (g, W, H) => {
     rect(g, 0, 0, W, H, '#1c1a18'); rect(g, 0, 0, W, 1, '#34302a');
-    drawGgd(g, 'TS25', 5, 6, { s: 1, col: '#f2b13a' });
+    drawPS(g, 'TS25', 5, 8, { s: 2, col: '#f2b13a' });
     txt(g, '2.5t', 5, 28, { s: 1, col: '#f2ead8' });
     rect(g, 5, H - 9, W - 10, 2, '#c8302a');
     const r = rng(173);

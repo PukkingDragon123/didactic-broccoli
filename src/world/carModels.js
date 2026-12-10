@@ -5,11 +5,11 @@
 import * as THREE from 'three';
 import { archPlace, archReady, archSlot } from './archModels.js';
 import { LP_ARCH } from '../kit/lowpixArch.js';
-import { drawPx, PX_LINE } from '../gfx/pixfont.js';
+import { drawPx, PX_LINE } from '../gfx/pixelSans.js';
 
 const PLATES = [];
 if (typeof document !== 'undefined' && document.fonts) {
-  Promise.all(['16px "Alagard"', '16px "DotGothic16"'].map((f) => document.fonts.load(f, '上山 480 さ 12-34').catch(() => null)))
+  Promise.all(['16px "DotGothic16"'].map((f) => document.fonts.load(f, '上山 480 さ 12-34').catch(() => null)))
     .then(() => { for (const d of PLATES) d(); }).catch(() => {});
 }
 

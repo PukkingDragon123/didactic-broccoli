@@ -386,13 +386,13 @@ export class Annex {
     x.fillStyle = '#f6e284'; x.fillRect(0, 0, 64, 80);
     grain(x, 0, 0, 64, 80, ['#ead47a', '#fbec9a'], 0.06, 9);
     x.fillStyle = 'rgba(214,196,150,.9)'; x.fillRect(20, 0, 24, 5);
-    pixText(x, 'TO DO', 32, 6, { size: 10, align: 'center', color: '#c8322c', font: 'Alagard' });
+    pixText(x, 'TO DO', 32, 6, { size: 10, align: 'center', color: '#c8322c' });
     STEPS.forEach((s, i) => {
       const y = 20 + i * 11, done = i < this.step;
       x.fillStyle = '#241a1e'; x.fillRect(3, y + 2, 6, 6); x.fillStyle = '#f6e284'; x.fillRect(4, y + 3, 4, 4);
       if (done) { x.fillStyle = '#c8322c'; x.fillRect(4, y + 5, 2, 2); x.fillRect(6, y + 3, 2, 3); }
       const words = ['JUNK', 'SWEEP', 'LIGHTS', 'PAINT', 'SIGN'][i];
-      pixText(x, words, 12, y, { size: 9, color: done ? '#8a7a5a' : i === this.step ? '#241a1e' : '#5e5046', font: 'Alagard' });
+      pixText(x, words, 12, y, { size: 9, color: done ? '#8a7a5a' : i === this.step ? '#241a1e' : '#5e5046' });
       if (done) { x.fillStyle = '#c8322c'; x.fillRect(12, y + 5, 44, 1); }
       if (i === this.step && this.s.tasks[s.id] && Array.isArray(this.s.tasks[s.id])) pixText(x, `${this.count(s.id)}/${this.s.tasks[s.id].length}`, 62, y, { size: 8, align: 'right', color: '#2f5a9a', font: 'DotGothic16' });
     });
@@ -489,7 +489,7 @@ export class Annex {
     const sale = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.86), canvasMat(40, 56, (x) => {
       x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, 40, 56); x.fillStyle = '#d8282a'; x.fillRect(0, 0, 40, 2); x.fillRect(0, 54, 40, 2); x.fillRect(0, 0, 2, 56); x.fillRect(38, 0, 2, 56);
       pixText(x, '売物件', 20, 4, { size: 12, align: 'center', color: '#d8282a' });
-      pixText(x, 'FOR SALE', 20, 20, { size: 8, align: 'center', color: '#1a1a1a', font: 'Alagard' });
+      pixText(x, 'FOR SALE', 20, 20, { size: 8, align: 'center', color: '#1a1a1a' });
       x.fillStyle = '#1f4a9a'; x.fillRect(4, 33, 32, 10);
       pixText(x, '太田不動産', 20, 33, { size: 8, align: 'center', color: '#fbf8f0' });
       pixText(x, '3-2711', 20, 45, { size: 8, align: 'center', color: '#1a1a1a', font: 'DotGothic16' });

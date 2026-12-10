@@ -18,7 +18,11 @@ WANT = ['Pen', 'Ruler', 'Scissors', 'Pencil case', 'Adhesive tape', 'Sword', 'Da
         'Lighthouse', 'Canoe', 'Fedora', 'Tie', 'Cocktail', 'Mushroom', 'Frog', 'Strawberry', 'Lizard', 'Flashlight', 'Toy', 'Backpack', 'Coffee cup', 'Guitar', 'Skateboard', 'Roller skates', 'Football', 'Harbor seal', 'Wine', 'Briefcase', 'Bat (Animal)', 'Raven', 'Owl',
         'Chopsticks', 'Cucumber', 'Radish', 'Tea', 'Pillow', 'Peach', 'Saucer', 'Teddy bear', 'Bowl']  # (the last row: the food series' cards)
 PER = 3
-SKIP = set()  # mask files rejected on review (cut badly / other things in the cut)
+SKIP = {  # mask files rejected on review (cut badly / other things in the cut / a brand on it): the shipped cards' picks
+    'fb429b100cf87578_m0ch_cf_fe4c1610.png', '5a09fa6e44c76aa4_m0h8lkj8_2bcff1d2.png', 'f727b466b6ccfe84_m0h8lkj8_b54b89c3.png',
+    '7059e4a23841ec00_m0h8lkj8_ed9531a5.png', 'a74a0874baddbf91_m0c9ph5_8c940b37.png', 'a428a8305ee66f9d_m02zt3_b8aeceeb.png',
+    '493544d52b2f64df_m052sf_c8f075dc.png', 'a32856dd4f826da1_m09ld4_00ddd327.png', '40564884c3c4ff92_m02p3w7d_32be3c56.png',
+    '40564884c3c4ff92_m02p3w7d_35cd358b.png'}
 
 
 def pick():

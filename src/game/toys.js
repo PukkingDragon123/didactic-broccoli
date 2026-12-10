@@ -19,7 +19,7 @@ import { voxelMaterials } from '../voxel/materials.js';
 import { upres2x } from '../voxel/upres.js';
 import { buildItemModel, ITEM_VOXEL } from './collectibles.js';
 import { DisplaySlots } from './Display.js';
-import { drawPx } from '../gfx/pixfont.js';
+import { drawPx } from '../gfx/pixelSans.js';
 import './gachaSfx.js';
 
 const HINTS = {

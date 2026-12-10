@@ -444,7 +444,7 @@ export class Extension {
     x.fillStyle = '#2a1a12'; x.fillRect(0, 0, 96, 16);
     x.fillStyle = '#d4a83a'; x.fillRect(1, 1, 94, 1); x.fillRect(1, 14, 94, 1);
     const n = Object.keys(this.game.state.discovered || {}).length;
-    pixText(x, `MY COLLECTION  ${n}`, 48, 3, { size: 10, color: '#f4e8c8', align: 'center', font: 'Alagard' });
+    pixText(x, `MY COLLECTION  ${n}`, 48, 3, { size: 10, color: '#f4e8c8', align: 'center' });
   }
   cabHint() {
     const n = Object.keys(this.game.state.discovered || {}).length;

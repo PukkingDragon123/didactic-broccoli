@@ -8,7 +8,7 @@
 //   A.swatch(0x2a2a2c, ROUGH.rubber) -> uv function    A.texture() / A.roughTexture()
 //   Ink: A.ink(rough) sets the roughness written with every pixel painted after it (0..1).
 import * as THREE from 'three';
-import { maskPx, textWPx } from '../gfx/pixfont.js';
+import { maskPx, textWPx } from '../gfx/pixelSans.js';
 
 /** Roughness by material: what the paint under each pixel is made of. */
 export const ROUGH = { paint: 0.42, chrome: 0.18, glass: 0.05, rubber: 0.92, plastic: 0.68, fabric: 0.97, metal: 0.5, lens: 0.12, matte: 0.85, tarp: 0.62 };

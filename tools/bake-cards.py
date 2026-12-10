@@ -120,7 +120,7 @@ LOGO = {  # series -> the hand-lettered logotype (tools/lettering.py alphabet, l
     'henshin': ('ruler', [('STATIONERY', 1), ('BEASTS', 2)], dict(outline=(1, 0x1c1816), track=1, bounce=[0, 0, 1, 0, -1, 0, 0, 1, 0, 0])),
     'yomise': ('bubble', [('DEEP-SEA', 1), ('NIGHT', 2), ('STALLS', 2)], dict(outline=(1, 0x0c1020), track=1, bounce=[0, 1, 0, -1, 0, 1, 0, 0, -1, 0, 1, 0])),
 }
-TITLE_FACE = {'obakebaito': 'jacq24', 'kabuki': 'jacq24', 'otsukai': 'ala', 'karakuri': 'ps2p', 'otenki': 'ps2p'}
+TITLE_FACE = {'obakebaito': 'pxs3', 'kabuki': 'pxs3', 'otsukai': 'pxs', 'karakuri': 'pxs', 'otenki': 'pxs'}
 MAKERS = [  # original makers (no real brand): name, mark colour, emblem (tools/lettering.py EMBLEM, hand-drawn stamps)
     ('GACHA GARAGE TOYS', 0xd8402a, 'gg'), ('KOROKORO CAPSULE', 0x2f8a4a, 'koro'), ('TOY HUTCH', 0x2a5aa8, 'hutch'),
     ('POKKE WORKS', 0xe08a1a, 'pokke'), ('MARUMARU TOYS', 0x8a3a8a, 'maru'),
@@ -173,7 +173,7 @@ def maker_mark(S, x, y, k, s=16, scale=1):
     return name
 
 
-def wrap2(name, w, face='micro5'):
+def wrap2(name, w, face='pxs'):
     """A figure's name in at most two lines of w px (long names keep their last words)."""
     words = name.upper().replace('’', "'").split(' ')
     if words[0] == 'THE' and len(words) > 1: words = words[1:]
@@ -225,16 +225,16 @@ def card(s):
         tagc = (YEL if not dark else acc) if it['secret'] else (acc if not dark else acc2)
         B.rrect(cx - cw / 2 + 2, BY - th - 2, cw - 4, th, tagc, r=2)
         for j, l in enumerate(lines):
-            B.text(l, cx, BY - th + 1 + 6 * j, 'micro5', 1, ink if it['secret'] else 0xfbf8f1, anchor='mt')
+            B.text(l, cx, BY - th + 1 + 6 * j, 'pxs', 1, ink if it['secret'] else 0xfbf8f1, anchor='mt')
     # the small print: warning block, maker, address, code, barcode
     B.warning(4, BY + 3, 148, LH - BY - 6, ink=INK, paper=0xffe14a, text=WARN_EN)
     mk = MAKER_OF.get(sid, seed % len(MAKERS))
     mname = maker_mark(B, 157, BY + 4, mk, 14)
-    B.text(mname, 175, BY + 5, 'silkb', 1, INK)
-    B.text('TOY LINE 0120-00-1999', 175, BY + 13, 'micro5', 1, INK)
+    B.text(mname, 175, BY + 5, 'pxs', 1, INK)
+    B.text('TOY LINE 0120-00-1999', 175, BY + 13, 'pxs', 1, INK)
     B.qr(LW - 25, BY + 4, 1, seed, INK)
     B.barcode(162, BY + 25, '4970' + str(seed * 7919 % 10 ** 8).zfill(8), h=7, ink=INK, bg=0xfbf8f1)
-    B.text('MADE IN JAPAN', LW - 4, LH - 4, 'micro5', 1, INK, anchor='rb')
+    B.text('MADE IN JAPAN', LW - 4, LH - 4, 'pxs', 1, INK, anchor='rb')
 
     im = base.convert('RGBA'); im.alpha_composite(upscale(B.im, 2))
 
@@ -257,7 +257,7 @@ def card(s):
     # --- the print over the toys: kind line, logotype, badges, one sticker, the hero's caption (pixel grid)
     F = Sheet(LW, LH, None)
     kind = KIND_EN.get(sid, 'MASCOT FIGURE')
-    F.text(kind, 8, 8, 'silkb', 1, ltxt if dark else txt)
+    F.text(kind, 8, 8, 'pxs', 1, ltxt if dark else txt)
     y = 20; boxes = []
     if sid in LOGO:
         al, lines, kw = LOGO[sid]
@@ -265,45 +265,45 @@ def card(s):
             b = logo(F, al, l, 6, y, sc_, acc if not dark else YEL, accent=acc2 if not dark else RED, accent2=ink, **kw)
             y = b[3] + 2; boxes.append(b)
     else:  # (series without their own logotype yet)
-        face = TITLE_FACE.get(sid, 'jersey25')
+        face = TITLE_FACE.get(sid, 'pxs3')
         for l in split_title(s['name'], face, 150):
             b = F.text(l, 8, y, face, 1, acc if not dark else YEL, shadow=(1, 1, ink), maxw=200); y = b[3] + 4; boxes.append(b)
     busy = [(b[0] - 2, b[1] - 2, b[2] + 4, b[3] + 4) for b in boxes]
     # price / types / age
     by = PH - 37
-    pw_ = text_size('%d' % s['price'], 'jersey20')[0]
+    pw_ = text_size('%d' % s['price'], 'pxs2')[0]
     F.rrect(6, by, pw_ + 30, 32, YEL, r=2, line=ink)
-    pb = F.text('%d' % s['price'], 11, by + 4, 'jersey20', 1, RED)
-    F.text('YEN', pb[2] + 3, pb[3], 'silkb', 1, RED, anchor='lb')
-    F.text('PER TURN', 6 + (pw_ + 30) // 2, by + 28, 'micro5', 1, ink, anchor='mb')
+    pb = F.text('%d' % s['price'], 11, by + 4, 'pxs2', 1, RED)
+    F.text('YEN', pb[2] + 3, pb[3], 'pxs', 1, RED, anchor='lb')
+    F.text('PER TURN', 6 + (pw_ + 30) // 2, by + 28, 'pxs', 1, ink, anchor='mb')
     x_ = 6 + pw_ + 33
     F.rect(x_, by, 44, 32, ink); F.rect(x_ + 1, by + 1, 42, 30, RED)
-    nb = F.text(str(n), x_ + 5, by + 6, 'jersey20', 1, 0xfbf8f1)
-    F.text('ALL', nb[2] + 3, by + 9, 'micro5', 1, 0xfbf8f1); F.text('TYPES', nb[2] + 3, by + 16, 'micro5', 1, 0xfbf8f1)
+    nb = F.text(str(n), x_ + 5, by + 6, 'pxs2', 1, 0xfbf8f1)
+    F.text('ALL', nb[2] + 3, by + 9, 'pxs', 1, 0xfbf8f1); F.text('TYPES', nb[2] + 3, by + 16, 'pxs', 1, 0xfbf8f1)
     x_ += 47
     F.rect(x_, by, 26, 32, ink); F.rect(x_ + 1, by + 1, 24, 30, 0xfbf8f1)
-    F.text('AGES', x_ + 13, by + 5, 'micro5', 1, ink, anchor='mt'); F.text('15+', x_ + 13, by + 14, 'jersey10', 1, ink, anchor='mt')
+    F.text('AGES', x_ + 13, by + 5, 'pxs', 1, ink, anchor='mt'); F.text('15+', x_ + 13, by + 14, 'pxs', 1, ink, anchor='mt')
     busy.append((0, by - 2, x_ + 30, by + 34))
     # the maker's stamp, top right
     maker_mark(F, LW - 28, 6, mk, scale=2)
     # one round sticker
     bw = BURST.get(sid, ('NEW!',))
     bx, byy = LW - 34, 58
-    br = max(14, max(text_size(l, 'silkb')[0] for l in bw) // 2 + 4 + 2 * (len(bw) > 1))
+    br = max(14, max(text_size(l, 'pxs')[0] for l in bw) // 2 + 4 + 2 * (len(bw) > 1))
     F.roundel(bx, byy, br, fill=YEL if acc != YEL else 0xfbf8f1, line=ink, t=1)
-    for j, l in enumerate(bw): F.text(l, bx, byy + (j - (len(bw) - 1) / 2) * 9, 'silkb', 1, RED, anchor='mm')
+    for j, l in enumerate(bw): F.text(l, bx, byy + (j - (len(bw) - 1) / 2) * 9, 'pxs', 1, RED, anchor='mm')
     # the hero's name on a tag, one arrow to it
     if hb:
         x0, y0, x1, y1 = [v // 2 for v in hb]
-        rows = wrap2(hero['name'], 92, 'silkb')
-        tw = max(text_size(r, 'silkb')[0] for r in rows); th = 9 * len(rows) + 3
+        rows = wrap2(hero['name'], 92, 'pxs')
+        tw = max(text_size(r, 'pxs')[0] for r in rows); th = 9 * len(rows) + 3
         tx = max(124, min(LW - tw - 10, x0 + 8 - tw))
         hit = lambda yy: any(not (tx + tw + 4 < a or tx - 4 > c_ or yy + th < b_ or yy - 3 > d_) for a, b_, c_, d_ in busy)
         cands = [int(y0 + (y1 - y0) * f_) for f_ in (0.42, 0.3, 0.55, 0.2, 0.66)] + list(range(30, PH - 20, 6))
         ty = next((yy for yy in cands if 26 <= yy <= PH - 12 - th and not hit(yy)), None)
         if ty is None: tx, ty = LW - tw - 8, PH - 46 - th  # no room by the logo: tuck it at the stage's right edge
         F.rect(tx - 4, ty - 3, tw + 8, th, ink); F.rect(tx - 3, ty - 2, tw + 6, th - 2, 0xfbf8f1)
-        for j, r in enumerate(rows): F.text(r, tx, ty + 9 * j, 'silkb', 1, ink)
+        for j, r in enumerate(rows): F.text(r, tx, ty + 9 * j, 'pxs', 1, ink)
         hx, hy = x0 + (x1 - x0) * 0.42, y0 + (y1 - y0) * 0.5
         if hx > tx + tw + 4: ax, ay = tx + tw + 4, ty + th // 2 - 2
         elif hx < tx - 4: ax, ay = tx - 5, ty + th // 2 - 2
@@ -314,7 +314,7 @@ def card(s):
         F.arrow([(ax, ay), mid, (hx, hy)], ink, t=1, head=3)
     # the secret's mark in the line-up
     for k, it in enumerate(items):
-        if it['secret']: F.text('?', 4 + cw * (k + 0.5), PH + 24, 'ps2p', 2, YEL if dark else 0xfbf8f1, anchor='mm')
+        if it['secret']: F.text('?', 4 + cw * (k + 0.5), PH + 24, 'pxs', 2, YEL if dark else 0xfbf8f1, anchor='mm')
     im.alpha_composite(upscale(F.im, 2))
     return PK.age(im.convert('RGB'), paper='Paper001', grain_k=0.3, fade=0.03, seed=seed % 997).convert('RGB')
 
@@ -338,7 +338,7 @@ STUDIO = {  # series -> palette, roles, backdrop tone, logotype lines, motif ink
 }
 
 
-def wrap3(name, w, face='micro5'):
+def wrap3(name, w, face='pxs'):
     """wrap2, also breaking long hyphenated words after their hyphen."""
     words = []
     for wd in name.upper().replace('’', "'").split(' '):
@@ -377,31 +377,31 @@ def card3(s):
     PW.halftone(B, photo_ref(ref), SX, M, sw, sh, P[top], T=4, over=not dark, f=f, **st['tone'])
     # label column type
     x = M + 6; y = M + 7
-    B.text(st['kind'], x, y, 'micro5', 1, acc if dark else hot)
+    B.text(st['kind'], x, y, 'pxs', 1, acc if dark else hot)
     al, lines, kw = st['logo']; y += 10
     for l in lines:
         bb = LFm.word(B, al, l, x, y, on if not dark else acc, accent=hot, accent2=hot if dark else acc, **kw); y = bb[3] + 4
     tagline, gim = meta(sid)
-    y = B.para(tagline.upper() if tagline else st['catch'], x, y + 2, SX - M - 16, 'micro5', 1, hot if not dark else on, lh=7, maxy=y + 22)
-    if st.get('blurb'): B.para(st['blurb'], x, y + 3, SX - M - 16, 'micro5', 1, on, lh=7, maxy=SY - 40)
+    y = B.para(tagline.upper() if tagline else st['catch'], x, y + 2, SX - M - 16, 'pxs', 1, hot if not dark else on, lh=7, maxy=y + 22)
+    if st.get('blurb'): B.para(st['blurb'], x, y + 3, SX - M - 16, 'pxs', 1, on, lh=7, maxy=SY - 40)
     # the facts as a ruled table: price | types | age
     ty = SY - 34
     B.rect(x, ty, SX - M - 15, 1, on)
     pb = LFm.word(B, 'figs', '%d' % s['price'], x, ty + 5, on)
-    B.text('YEN', pb[2] + 2, pb[1], 'b5', 1, acc if dark else hot); B.text('A TURN', pb[2] + 2, pb[1] + 9, 'micro5', 1, on)
+    B.text('YEN', pb[2] + 2, pb[1], 'pxs', 1, acc if dark else hot); B.text('A TURN', pb[2] + 2, pb[1] + 9, 'pxs', 1, on)
     vx = pb[2] + 34
     B.rect(vx, ty + 4, 1, 21, on)
     nb = LFm.word(B, 'figs', str(n), vx + 5, ty + 5, on)
-    B.text('TYPES', nb[2] + 2, nb[1], 'b5', 1, on); B.text('AGES 15+', nb[2] + 2, nb[1] + 9, 'micro5', 1, on)
+    B.text('TYPES', nb[2] + 2, nb[1], 'pxs', 1, on); B.text('AGES 15+', nb[2] + 2, nb[1] + 9, 'pxs', 1, on)
     # the line-up: numbered cells on the paper
     B.rect(M, LY, LW - 2 * M, 1, ink)
     cw = (LW - 2 * M) / n
     for k, it in enumerate(items):
         cx = M + cw * (k + 0.5)
-        B.text(str(k + 1), M + cw * k + 3, LY + 4, 'b5', 1, hot)
+        B.text(str(k + 1), M + cw * k + 3, LY + 4, 'pxs', 1, hot)
         lines_ = ['SECRET'] if it['secret'] else wrap3(it['name'], int(cw) - 6)
         for j, l in enumerate(lines_):
-            B.text(l, cx, BY - 5 - 6 * (len(lines_) - j), 'micro5', 1, hot if it['secret'] else ink, anchor='mt')
+            B.text(l, cx, BY - 5 - 6 * (len(lines_) - j), 'pxs', 1, hot if it['secret'] else ink, anchor='mt')
         if k: B.rect(M + cw * k, LY + 4, 1, BY - LY - 8, PW.tint(ink, 0.3))
     B.rect(M, BY, LW - 2 * M, 1, ink)
     # the small print: the warning (ruled, one ink), maker, codes
@@ -410,15 +410,15 @@ def card3(s):
     B.rect(M, wy, ww, 8, ink)
     tx = M + 3
     B.poly([(tx + 3, wy + 1), (tx + 6, wy + 7), (tx, wy + 7)], hot); B.rect(tx + 3, wy + 3, 1, 2, ink); B.rect(tx + 3, wy + 6, 1, 1, ink)
-    B.text('WARNING', tx + 10, wy + 2, 'micro5', 1, pap); B.text('CHOKING HAZARD', M + ww - 3, wy + 2, 'micro5', 1, pap, anchor='rt')
-    B.para('SMALL PARTS. NOT FOR CHILDREN UNDER 3. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER YOUR HEAD.', M + 3, wy + 11, ww - 6, 'micro5', 1, ink, lh=6, maxy=LH - M - 2)
+    B.text('WARNING', tx + 10, wy + 2, 'pxs', 1, pap); B.text('CHOKING HAZARD', M + ww - 3, wy + 2, 'pxs', 1, pap, anchor='rt')
+    B.para('SMALL PARTS. NOT FOR CHILDREN UNDER 3. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER YOUR HEAD.', M + 3, wy + 11, ww - 6, 'pxs', 1, ink, lh=6, maxy=LH - M - 2)
     mk = MAKER_OF.get(sid, seed % len(MAKERS)); name, mcol, em = MAKERS[mk]
     emblem(B, em, M + ww + 6, wy + 1, hot, ink=ink, paper=pap)
-    B.text(name, M + ww + 20, wy + 2, 'b5', 1, ink)
-    B.text('TOY LINE 0120-00-1999', M + ww + 20, wy + 11, 'micro5', 1, ink)
+    B.text(name, M + ww + 20, wy + 2, 'pxs', 1, ink)
+    B.text('TOY LINE 0120-00-1999', M + ww + 20, wy + 11, 'pxs', 1, ink)
     B.qr(LW - M - 21, wy + 2, 1, seed, ink, bg=pap)
     B.barcode(M + ww + 12, wy + 20, '4970' + str(seed * 7919 % 10 ** 8).zfill(8), h=8, ink=ink, bg=pap)
-    B.text('MADE IN JAPAN', LW - M, LH - M + 1, 'micro5', 1, ink, anchor='rb')
+    B.text('MADE IN JAPAN', LW - M, LH - M + 1, 'pxs', 1, ink, anchor='rb')
     im = upscale(B.im.convert('RGB'), 2).convert('RGBA')
     # the toys, full resolution: the hero on the stage, the line-up in its cells
     T = Sheet(W, H, None)
@@ -438,9 +438,9 @@ def card3(s):
     if hb:  # the hero's name, a museum-label caption on a paper slip with one leader rule
         x0, y0, x1, y1 = [v // 2 for v in hb]
         nm = hero['name'].upper()
-        tw = text_size(nm, 'micro5')[0]
+        tw = text_size(nm, 'pxs')[0]
         tx_, ty_ = LW - M - tw - 8, M + 6
-        F.rect(tx_ - 3, ty_ - 3, tw + 6, 11, pap); F.text(nm, tx_, ty_, 'micro5', 1, ink)
+        F.rect(tx_ - 3, ty_ - 3, tw + 6, 11, pap); F.text(nm, tx_, ty_, 'pxs', 1, ink)
         F.rect(tx_ + tw // 2, ty_ + 8, 1, max(0, int(y0 + (y1 - y0) * 0.25) - ty_ - 8), pap)
     im.alpha_composite(upscale(F.im, 2))
     return PK.age(im.convert('RGB'), paper='Paper001', grain_k=0.3, fade=0.03, seed=seed % 997).convert('RGB')
@@ -490,14 +490,14 @@ def card4(s):
     x = M + 3; by = SY - 30
     B.rrect(x, by, 62, 28, WH, r=2, line=ink)
     pb = LFm.word(B, 'figs', '%d' % s['price'], x + 4, by + 5, hot)
-    B.text('YEN', pb[2] + 2, pb[1], 'b5', 1, hot); B.text('A TURN', pb[2] + 2, pb[1] + 10, 'micro5', 1, ink)
+    B.text('YEN', pb[2] + 2, pb[1], 'pxs', 1, hot); B.text('A TURN', pb[2] + 2, pb[1] + 10, 'pxs', 1, ink)
     tx = x + 65
     B.rrect(tx, by, 40, 28, hot, r=2, line=ink)
     nb = LFm.word(B, 'figs', str(n), tx + 4, by + 5, WH)
-    B.text('ALL', nb[2] + 3, by + 7, 'micro5', 1, WH); B.text('TYPES', nb[2] + 3, by + 15, 'micro5', 1, WH)
+    B.text('ALL', nb[2] + 3, by + 7, 'pxs', 1, WH); B.text('TYPES', nb[2] + 3, by + 15, 'pxs', 1, WH)
     ax = tx + 43
     B.rrect(ax, by, 26, 28, WH, r=2, line=ink)
-    B.text('AGES', ax + 13, by + 6, 'micro5', 1, ink, anchor='mt'); B.text('15+', ax + 13, by + 15, 'b5', 1, ink, anchor='mt')
+    B.text('AGES', ax + 13, by + 6, 'pxs', 1, ink, anchor='mt'); B.text('15+', ax + 13, by + 15, 'pxs', 1, ink, anchor='mt')
     # the line-up on name tags, straight on the patterned stock
     LY = SY + 6
     cw = (LW - 2 * M) / n
@@ -506,19 +506,19 @@ def card4(s):
         lines_ = ['SECRET'] if it['secret'] else wrap3(it['name'], int(cw) - 8)
         th = 3 + 6 * len(lines_)
         B.rrect(cx - cw / 2 + 3, BY - th - 3, cw - 6, th, hot if it['secret'] else tc, r=2, line=WH)
-        for j, l in enumerate(lines_): B.text(l, cx, BY - th - 1 + 6 * j, 'micro5', 1, WH, anchor='mt')
+        for j, l in enumerate(lines_): B.text(l, cx, BY - th - 1 + 6 * j, 'pxs', 1, WH, anchor='mt')
     # the small print
     wy = BY + 2; ww = 150
     B.rrect(M, wy, ww, LH - wy - M, WH, r=1, line=hot)
     B.rect(M + 1, wy + 1, ww - 2, 8, hot)
     t0 = M + 4; yel = P.get('yellow', P.get('mustard'))
     B.poly([(t0 + 3, wy + 2), (t0 + 6, wy + 8), (t0, wy + 8)], yel); B.rect(t0 + 3, wy + 4, 1, 2, ink); B.rect(t0 + 3, wy + 7, 1, 1, ink)
-    B.text('WARNING', t0 + 10, wy + 3, 'micro5', 1, WH); B.text('CHOKING HAZARD', M + ww - 3, wy + 3, 'micro5', 1, WH, anchor='rt')
-    B.para('SMALL PARTS. NOT FOR CHILDREN UNDER 3. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER YOUR HEAD.', M + 3, wy + 12, ww - 6, 'micro5', 1, ink, lh=6, maxy=LH - M - 2)
+    B.text('WARNING', t0 + 10, wy + 3, 'pxs', 1, WH); B.text('CHOKING HAZARD', M + ww - 3, wy + 3, 'pxs', 1, WH, anchor='rt')
+    B.para('SMALL PARTS. NOT FOR CHILDREN UNDER 3. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER YOUR HEAD.', M + 3, wy + 12, ww - 6, 'pxs', 1, ink, lh=6, maxy=LH - M - 2)
     mk = MAKER_OF.get(sid, seed % len(MAKERS)); name, mcol, em = MAKERS[mk]
     B.rrect(M + ww + 3, wy, LW - 2 * M - ww - 3, LH - wy - M, WH, r=1, line=ink)
     emblem(B, em, M + ww + 7, wy + 3, mcol, ink=ink, paper=WH)
-    B.text(name, M + ww + 21, wy + 4, 'b5', 1, ink)
+    B.text(name, M + ww + 21, wy + 4, 'pxs', 1, ink)
     B.qr(LW - M - 23, wy + 4, 1, seed, ink, bg=WH)
     B.barcode(M + ww + 13, wy + 18, '4970' + str(seed * 7919 % 10 ** 8).zfill(8), h=8, ink=ink, bg=WH)
     im = base.convert('RGBA'); im.alpha_composite(upscale(B.im, 2))
@@ -534,14 +534,14 @@ def card4(s):
     im.alpha_composite(T.im)
     # over everything: the kind tag, the HUGE logo (fat white die-cut border), the secret's ?, the hero's name
     F = Sheet(LW, LH, None)
-    F.tag(M + 3, M + 3, st['kind'], fill=hot, ink=WH, line=WH, face='micro5', pad=2)
+    F.tag(M + 3, M + 3, st['kind'], fill=hot, ink=WH, line=WH, face='pxs', pad=2)
     al, lines, kw = st['logo']; y = M + 18
     for j, l in enumerate(lines):
         bb = LFm.word(F, al, l, M + 6 + (j % 2) * 10, y, lc if j % 2 == 0 else P[st['logo_c2']], border=(3, WH), **kw); y = bb[3] + 7
     for k, it in enumerate(items):
         if it['secret']: LFm.word(F, 'figs', '?', M + cw * (k + 0.5), (LY + BY) / 2 - 10, yel, anchor='mm', border=(1, WH))
     if hero is not None:
-        F.tag(LW - M - 4, SY0 + 4, hero['name'].upper(), fill=WH, ink=ink, line=ink, face='micro5', anchor='rt', pad=2)
+        F.tag(LW - M - 4, SY0 + 4, hero['name'].upper(), fill=WH, ink=ink, line=ink, face='pxs', anchor='rt', pad=2)
     im.alpha_composite(upscale(F.im, 2))
     return PK.age(im.convert('RGB'), paper='Paper001', grain_k=0.25, fade=0.0, seed=seed % 997).convert('RGB')
 
@@ -591,12 +591,12 @@ def card5(s):
     x = M + 4; by = 126
     B.rrect(x, by, 62, 28, WH, r=2, line=ink)
     pb_ = LFm.word(B, 'figs', '%d' % s['price'], x + 4, by + 5, hot)
-    B.text('YEN', pb_[2] + 2, pb_[1], 'b5', 1, hot); B.text('A TURN', pb_[2] + 2, pb_[1] + 10, 'micro5', 1, ink)
+    B.text('YEN', pb_[2] + 2, pb_[1], 'pxs', 1, hot); B.text('A TURN', pb_[2] + 2, pb_[1] + 10, 'pxs', 1, ink)
     tx = x + 65; B.rrect(tx, by, 40, 28, hot, r=2, line=ink)
     nb = LFm.word(B, 'figs', str(n), tx + 4, by + 5, WH)
-    B.text('ALL', nb[2] + 3, by + 7, 'micro5', 1, WH); B.text('TYPES', nb[2] + 3, by + 15, 'micro5', 1, WH)
+    B.text('ALL', nb[2] + 3, by + 7, 'pxs', 1, WH); B.text('TYPES', nb[2] + 3, by + 15, 'pxs', 1, WH)
     ax = tx + 43; B.rrect(ax, by, 24, 28, WH, r=2, line=ink)
-    B.text('AGES', ax + 12, by + 6, 'micro5', 1, ink, anchor='mt'); B.text('15+', ax + 12, by + 15, 'b5', 1, ink, anchor='mt')
+    B.text('AGES', ax + 12, by + 6, 'pxs', 1, ink, anchor='mt'); B.text('15+', ax + 12, by + 15, 'pxs', 1, ink, anchor='mt')
     # line-up name tags
     cw = (LW - 2 * M - 6) / n
     for k, it in enumerate(items):
@@ -604,19 +604,19 @@ def card5(s):
         lines_ = ['SECRET'] if it['secret'] else wrap3(it['name'], int(cw) - 6)
         th = 3 + 6 * len(lines_)
         B.rrect(cx - cw / 2 + 2, BY - th - 6, cw - 4, th, hot if it['secret'] else st['tag'], r=2)
-        for j, l in enumerate(lines_): B.text(l, cx, BY - th - 4 + 6 * j, 'micro5', 1, WH, anchor='mt')
-        B.text(str(k + 1), M + 3 + cw * k + 4, LY + 4, 'b5', 1, hot)
+        for j, l in enumerate(lines_): B.text(l, cx, BY - th - 4 + 6 * j, 'pxs', 1, WH, anchor='mt')
+        B.text(str(k + 1), M + 3 + cw * k + 4, LY + 4, 'pxs', 1, hot)
     # the warning / maker strip
     wy = BY + 2; ww = 150
     B.rrect(M, wy, ww, LH - wy - M, WH, r=1, line=hot); B.rect(M + 1, wy + 1, ww - 2, 8, hot)
     t0 = M + 4
     B.poly([(t0 + 3, wy + 2), (t0 + 6, wy + 8), (t0, wy + 8)], yel); B.rect(t0 + 3, wy + 4, 1, 2, ink); B.rect(t0 + 3, wy + 7, 1, 1, ink)
-    B.text('WARNING', t0 + 10, wy + 3, 'micro5', 1, WH); B.text('CHOKING HAZARD', M + ww - 3, wy + 3, 'micro5', 1, WH, anchor='rt')
-    B.para('SMALL PARTS. NOT FOR CHILDREN UNDER 3. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER YOUR HEAD.', M + 3, wy + 12, ww - 6, 'micro5', 1, ink, lh=6, maxy=LH - M - 2)
+    B.text('WARNING', t0 + 10, wy + 3, 'pxs', 1, WH); B.text('CHOKING HAZARD', M + ww - 3, wy + 3, 'pxs', 1, WH, anchor='rt')
+    B.para('SMALL PARTS. NOT FOR CHILDREN UNDER 3. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER YOUR HEAD.', M + 3, wy + 12, ww - 6, 'pxs', 1, ink, lh=6, maxy=LH - M - 2)
     mk = MAKER_OF.get(sid, seed % len(MAKERS)); name, mcol, em = MAKERS[mk]
     B.rrect(M + ww + 3, wy, LW - 2 * M - ww - 3, LH - wy - M, WH, r=1, line=ink)
     emblem(B, em, M + ww + 7, wy + 3, mcol, ink=ink, paper=WH)
-    B.text(name, M + ww + 21, wy + 4, 'b5', 1, ink)
+    B.text(name, M + ww + 21, wy + 4, 'pxs', 1, ink)
     B.qr(LW - M - 23, wy + 4, 1, seed, ink, bg=WH)
     B.barcode(M + ww + 13, wy + 18, '4970' + str(seed * 7919 % 10 ** 8).zfill(8), h=8, ink=ink, bg=WH)
     im = upscale(B.im, 2).convert('RGBA')
@@ -634,7 +634,7 @@ def card5(s):
     im.alpha_composite(T.im)
     # over everything: kind tag, the huge die-cut logo, the sound words, the secret's ?, the hero name
     F = Sheet(LW, LH, None)
-    F.tag(M + 3, M + 3, st['kind'], fill=hot, ink=WH, line=WH, face='micro5', pad=2)
+    F.tag(M + 3, M + 3, st['kind'], fill=hot, ink=WH, line=WH, face='pxs', pad=2)
     al, lines = st['logo']; y = M + 17
     for j, l in enumerate(lines):
         bb = LFm.word(F, al, l, M + 5 + (j % 2) * 8, y, st['logo_c'][j % 2], border=(3, WH), bounce=[0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1, -1], track=1)
@@ -645,7 +645,7 @@ def card5(s):
     for k, it in enumerate(items):
         if it['secret']: LFm.word(F, 'figs', '?', M + 3 + cw * (k + 0.5), (LY + BY) / 2 - 10, yel, anchor='mm', border=(1, ink))
     if hero is not None:
-        F.tag(LW - 12, 140, hero['name'].upper(), fill=WH, ink=ink, line=ink, face='micro5', anchor='rb', pad=2)
+        F.tag(LW - 12, 140, hero['name'].upper(), fill=WH, ink=ink, line=ink, face='pxs', anchor='rb', pad=2)
     im.alpha_composite(upscale(F.im, 2))
     return PK.age(im.convert('RGB'), paper='Paper001', grain_k=0.2, fade=0.0, seed=seed % 997).convert('RGB')
 

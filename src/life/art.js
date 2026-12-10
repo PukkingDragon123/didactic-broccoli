@@ -4,7 +4,7 @@
 // breaks up pixel by pixel under alphaTest, no blending, no soft fades).
 import * as THREE from 'three';
 import { Pix, FONT_EN, FONT_JP } from '../gfx/pix.js';
-import { maskPx, textWPx } from '../gfx/pixfont.js';
+import { maskPx, textWPx } from '../gfx/pixelSans.js';
 import { rng } from '../core/util.js';
 import { pixPrint } from '../gfx/printAtlas.js';
 

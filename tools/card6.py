@@ -32,11 +32,11 @@ REF_OF = {
     'sabaku': 'mandrake', 'minato': 'mandrake', 'datesha': 'mandrake',                                  # pose beasts on location
 }
 LOGO = {  # series -> (pixel face, bold, pixel italic shear): the face picked for the theme
-    'henshin': ('jersey20', 0, 0.22), 'kasabuki': ('ala', 0, 0), 'kanikan': ('jersey20', 0, 0.15), 'kaden': ('ps2p', 0, 0),
-    'yomise': ('jersey20', 0, 0), 'hashigo': ('jersey20', 0, 0), 'obakebaito': ('jersey20', 0, 0), 'sento': ('jersey20', 0, 0),
-    'nakanohito': ('jersey20', 0, 0.12), 'kabuki': ('ala', 0, 0), 'karakuri': ('ala', 0, 0), 'janru': ('ps2p', 0, 0.2),
-    'teruteru': ('jersey20', 0, 0), 'otenki': ('jersey20', 0, 0.12), 'ekiin': ('jersey20', 0, 0), 'otsukai': ('ala', 0, 0),
-    'tsuppari': ('jersey20', 0, 0.2), 'meijin': ('ps2p', 0, 0), 'sabaku': ('ala', 0, 0), 'minato': ('ala', 0, 0), 'datesha': ('ala', 0, 0),
+    'henshin': ('pxs2', 0, 0.22), 'kasabuki': ('pxs', 0, 0), 'kanikan': ('pxs2', 0, 0.15), 'kaden': ('pxs', 0, 0),
+    'yomise': ('pxs2', 0, 0), 'hashigo': ('pxs2', 0, 0), 'obakebaito': ('pxs2', 0, 0), 'sento': ('pxs2', 0, 0),
+    'nakanohito': ('pxs2', 0, 0.12), 'kabuki': ('pxs', 0, 0), 'karakuri': ('pxs', 0, 0), 'janru': ('pxs', 0, 0.2),
+    'teruteru': ('pxs2', 0, 0), 'otenki': ('pxs2', 0, 0.12), 'ekiin': ('pxs2', 0, 0), 'otsukai': ('pxs', 0, 0),
+    'tsuppari': ('pxs2', 0, 0.2), 'meijin': ('pxs', 0, 0), 'sabaku': ('pxs', 0, 0), 'minato': ('pxs', 0, 0), 'datesha': ('pxs', 0, 0),
 }
 DECOR = {  # series -> real-photo cut-outs (tools/cardref/cutouts.py: Open Images masks, CC BY 2.0, CREDITS.md)
     'henshin': ['pen_1', 'ruler_1', 'scissors_1', 'pen_2', 'adhesive_tape_0', 'pen_0'],
@@ -133,7 +133,7 @@ def title_lines(name):
     return [t]
 
 
-SMALLER = {'jersey25': 'jersey20', 'jersey20': 'jersey15', 'jersey15': 'jersey10', 'jacq24': 'jacq12', 'ala': 'silkb', 'ps2p': 'silkb', 'b5': 'micro5'}
+SMALLER = {'pxs4': 'pxs3', 'pxs3': 'pxs2', 'pxs2': 'pxs'}  # the next smaller multiple of PixelSans
 
 
 def set_lines(S, lines, box, face, fill, outline=(), shadow=None, bold=0, shear=0.0, align='l', maxk=4, gap=None, fills=None):
@@ -207,7 +207,7 @@ class Card:
         self.B = Sheet(W, H, PAPER); self.M = Sheet(W, H, None); self.F = Sheet(W, H, None)
         self.P = Sheet(2 * W, 2 * H, None); self.T = Sheet(2 * W, 2 * H, None); self.FC = Sheet(2 * W, 2 * H, None)
         self.grade_col = mixc(self.bg, self.ac, 0.25)
-        self.face, self.bold, self.shear = LOGO.get(self.sid, ('jersey20', 0, 0))
+        self.face, self.bold, self.shear = LOGO.get(self.sid, ('pxs2', 0, 0))
         name, mcol, em = ctx['maker']
         self.maker, self.mcol, self.em = name, mcol, em
         self.initials = ''.join(wd[0] for wd in name.split()[:2])
@@ -296,34 +296,34 @@ class Card:
         kw.setdefault('bold', self.bold); kw.setdefault('shear', self.shear)
         return set_lines(S, lines or title_lines(self.s['name']), box, self.face, **kw)
 
-    def names(self, S, it, cx, y, w, col=INK, face='micro5', outline=None, maxl=2):
+    def names(self, S, it, cx, y, w, col=INK, face='pxs', outline=None, maxl=2):
         ls = ['SECRET'] if it['secret'] else _wrap(it['name'], face, w, maxl)
         for j, l in enumerate(ls): S.text(l, cx, y + 6 * j, face, 1, col, anchor='mt', outline=outline)
         return len(ls)
 
     def strip(self, y, col):
         F = self.B; F.rect(0, y, W, H - y, WH)
-        F.text('* PICTURES FOR ILLUSTRATION. SMALL PARTS: NOT FOR UNDER 3.', 6, y + 4, 'micro5', 1, GREY)
-        F.text(self.maker, W - 6, y + 3, 'b5', 1, col, anchor='rt')
+        F.text('* PICTURES FOR ILLUSTRATION. SMALL PARTS: NOT FOR UNDER 3.', 6, y + 4, 'pxs', 1, GREY)
+        F.text(self.maker, W - 6, y + 3, 'pxs', 1, col, anchor='rt')
 
     def footer(self, S, y, band, red):
         """Price, ages, the warning block and the maker block (the Qualia-style footer), on a band colour."""
         S.rect(0, y, W, H - y, band)
         x0 = 6; S.rrect(x0, y + 5, 58, 36, WH, r=2)
-        S.text('%d' % self.s['price'], x0 + 29, y + 8, 'b5', 2, red, anchor='mt'); S.text('YEN A TURN', x0 + 29, y + 21, 'micro5', 1, INK, anchor='mt')
-        S.rect(x0 + 2, y + 28, 54, 11, red); S.text('%d TYPES' % len(self.items), x0 + 29, y + 30, 'b5', 1, WH, anchor='mt')
+        S.text('%d' % self.s['price'], x0 + 29, y + 8, 'pxs', 2, red, anchor='mt'); S.text('YEN A TURN', x0 + 29, y + 21, 'pxs', 1, INK, anchor='mt')
+        S.rect(x0 + 2, y + 28, 54, 11, red); S.text('%d TYPES' % len(self.items), x0 + 29, y + 30, 'pxs', 1, WH, anchor='mt')
         S.rrect(x0, y + 44, 58, H - y - 50, WH, r=2)
-        S.text('AGES', x0 + 29, y + 48, 'b5', 1, INK, anchor='mt'); S.text('15 & UP', x0 + 29, y + 58, 'b5', 1, INK, anchor='mt')
+        S.text('AGES', x0 + 29, y + 48, 'pxs', 1, INK, anchor='mt'); S.text('15 & UP', x0 + 29, y + 58, 'pxs', 1, INK, anchor='mt')
         wx = 70; ww = 140; S.rrect(wx, y + 5, ww, H - y - 11, WH, r=2)
-        S.rect(wx + 3, y + 8, ww - 6, 9, YEL); S.text('CAUTION', wx + ww // 2, y + 10, 'b5', 1, INK, anchor='mt')
+        S.rect(wx + 3, y + 8, ww - 6, 9, YEL); S.text('CAUTION', wx + ww // 2, y + 10, 'pxs', 1, INK, anchor='mt')
         S.para('SMALL PARTS. NOT FOR CHILDREN UNDER 3 YEARS. DO NOT PUT THE CAPSULE IN YOUR MOUTH OR OVER YOUR HEAD.',
-               wx + 5, y + 21, ww - 10, 'micro5', 1, red, lh=6, maxy=y + 44)
-        S.rect(wx + 3, y + 45, ww - 6, 8, YEL); S.text('WARNING: CHOKING HAZARD', wx + ww // 2, y + 46, 'micro5', 1, INK, anchor='mt')
-        S.text('PICTURES MAY DIFFER FROM THE TOY.', wx + ww // 2, y + 57, 'micro5', 1, INK, anchor='mt')
+               wx + 5, y + 21, ww - 10, 'pxs', 1, red, lh=6, maxy=y + 44)
+        S.rect(wx + 3, y + 45, ww - 6, 8, YEL); S.text('WARNING: CHOKING HAZARD', wx + ww // 2, y + 46, 'pxs', 1, INK, anchor='mt')
+        S.text('PICTURES MAY DIFFER FROM THE TOY.', wx + ww // 2, y + 57, 'pxs', 1, INK, anchor='mt')
         mx = 216; mw = W - mx - 6; S.rrect(mx, y + 5, mw, H - y - 11, WH, r=2)
         emblem(S, self.em, mx + 5, y + 9, self.mcol, ink=INK, paper=WH)
-        S.text(self.maker.split(' ')[0], mx + 20, y + 9, 'b5', 1, INK); S.text(' '.join(self.maker.split(' ')[1:]) + ' CO.', mx + 20, y + 18, 'micro5', 1, INK)
-        S.text('SCAN FOR THE', mx + 5, y + 29, 'micro5', 1, INK); S.text('MOVING VIDEO', mx + 5, y + 36, 'micro5', 1, INK)
+        S.text(self.maker.split(' ')[0], mx + 20, y + 9, 'pxs', 1, INK); S.text(' '.join(self.maker.split(' ')[1:]) + ' CO.', mx + 20, y + 18, 'pxs', 1, INK)
+        S.text('SCAN FOR THE', mx + 5, y + 29, 'pxs', 1, INK); S.text('MOVING VIDEO', mx + 5, y + 36, 'pxs', 1, INK)
         S.qr(mx + mw - 25, y + 28, 1, sum(map(ord, self.sid)), INK, bg=WH)
         S.barcode(mx + 10, y + 54, '4970%08d' % (sum(map(ord, self.sid)) * 7919 % 10 ** 8), h=7, ink=INK, bg=WH)
 
@@ -343,12 +343,12 @@ def t_crabcan(K):
     B.ellipse(8, -16, 304, 32, WH); B.ellipse(8, -16, 304, 32, WH, line=ring, t=2); B.ellipse(34, -10, 252, 20, WH, line=ring, t=1)
     # price disc and maker tile
     B.ellipse(4, 4, 50, 50, WH, line=ring, t=1)
-    F.text('%d' % K.s['price'], 29, 13, 'b5', 2, lab, anchor='mt'); F.text('YEN', 29, 29, 'micro5', 1, lab, anchor='mt')
-    F.text('%d TYPES' % len(K.items), 29, 37, 'micro5', 1, INK, anchor='mt')
-    B.rrect(274, 6, 40, 26, WH, r=3); set_lines(F, [K.initials], (276, 8, 36, 22), 'ps2p', lab, align='m', maxk=2)
+    F.text('%d' % K.s['price'], 29, 13, 'pxs', 2, lab, anchor='mt'); F.text('YEN', 29, 29, 'pxs', 1, lab, anchor='mt')
+    F.text('%d TYPES' % len(K.items), 29, 37, 'pxs', 1, INK, anchor='mt')
+    B.rrect(274, 6, 40, 26, WH, r=3); set_lines(F, [K.initials], (276, 8, 36, 22), 'pxs', lab, align='m', maxk=2)
     # the label band
     B.rrect(60, 14, 208, 58, WH, r=29)
-    F.text(K.ctx['kind'], 161, 20, 'micro5', 1, lab, anchor='mt')
+    F.text(K.ctx['kind'], 161, 20, 'pxs', 1, lab, anchor='mt')
     K.logo(F, (74, 28, 174, 40), fill=lab, align='m')
     # the product window: the themed ground, cut-outs, the transformation
     B.rrect(6, 78, 200, 120, WH, r=8); B.rrect(8, 80, 196, 116, mixc(field, WH, 0.86), r=7); K.ground(B, (12, 84, 188, 108), mixc(field, WH, 0.86)); K.decor('crabcan')
@@ -364,27 +364,27 @@ def t_crabcan(K):
     F.rrect(6, 190, 200, 8, WH, r=2)  # the window sill in front of the toys
     # the side column: the gimmick, the line, the hero's name
     bw = K.ctx['burst']
-    bb = set_lines(F, list(bw), (214, 82, 100, 46), 'jersey20', WH, shadow=(1, 1, deep(field, 0.4)), align='l', maxk=2)
+    bb = set_lines(F, list(bw), (214, 82, 100, 46), 'pxs2', WH, shadow=(1, 1, deep(field, 0.4)), align='l', maxk=2)
     ty = bb[3] + 6
-    for j, l in enumerate(_wrap(K.ctx['tagline'], 'micro5', 98, 4)): F.text(l, 214, ty + 7 * j, 'micro5', 1, WH)
-    nm = _wrap(h['name'], 'micro5', 90, 2)
+    for j, l in enumerate(_wrap(K.ctx['tagline'], 'pxs', 98, 4)): F.text(l, 214, ty + 7 * j, 'pxs', 1, WH)
+    nm = _wrap(h['name'], 'pxs', 90, 2)
     tb = 196 - 6 - 7 * len(nm); B.rrect(212, tb, 102, 7 * len(nm) + 6, WH, r=3)
-    for j, l in enumerate(nm): F.text(l, 263, tb + 4 + 7 * j, 'micro5', 1, lab, anchor='mt')
+    for j, l in enumerate(nm): F.text(l, 263, tb + 4 + 7 * j, 'pxs', 1, lab, anchor='mt')
     # the line-up tin
     B.rrect(6, 210, 230, 52, WH, r=8); B.ellipse(6, 202, 230, 16, WH, line=ring, t=2); B.ellipse(26, 205, 190, 10, WH, line=ring, t=1)
-    F.text('LINE-UP', 121, 207, 'b5', 1, lab, anchor='mt')
+    F.text('LINE-UP', 121, 207, 'pxs', 1, lab, anchor='mt')
     cw = 222 / len(K.rest)
     for k, it in enumerate(K.rest):
         cx = 10 + cw * (k + .5)
-        nl = len(['S'] if it['secret'] else _wrap(it['name'], 'micro5', cw - 4, 3))
+        nl = len(['S'] if it['secret'] else _wrap(it['name'], 'pxs', cw - 4, 3))
         K.toy(it['id'], cx, 258 - 6 * nl, 40 - 6 * nl, cw - 4, sil=it['secret'], shadow=not it['secret'])
         K.names(F, it, cx, 259 - 6 * nl, cw - 4, col=INK, maxl=3)
     # the safety tile
     B.rrect(242, 204, 72, 58, WH, r=6)
-    F.text('AGES 15+', 278, 209, 'b5', 1, lab, anchor='mt')
+    F.text('AGES 15+', 278, 209, 'pxs', 1, lab, anchor='mt')
     F.poly([(254, 220), (260, 230), (248, 230)], YEL); F.poly([(254, 222), (258, 229), (250, 229)], YEL); F.rect(253, 223, 2, 3, INK); F.rect(253, 227, 2, 1, INK)
-    F.text('CHOKING', 263, 221, 'micro5', 1, INK); F.text('HAZARD', 263, 227, 'micro5', 1, INK)
-    for j, l in enumerate(['SMALL PARTS.', 'NOT FOR UNDER 3.', 'KEEP THE CAPSULE', 'AWAY FROM FIRE.']): F.text(l, 248, 235 + 6 * j, 'micro5', 1, GREY)
+    F.text('CHOKING', 263, 221, 'pxs', 1, INK); F.text('HAZARD', 263, 227, 'pxs', 1, INK)
+    for j, l in enumerate(['SMALL PARTS.', 'NOT FOR UNDER 3.', 'KEEP THE CAPSULE', 'AWAY FROM FIRE.']): F.text(l, 248, 235 + 6 * j, 'pxs', 1, GREY)
     K.strip(266, lab)
 
 
@@ -447,9 +447,9 @@ def t_pipeotter(K):
     for it, (cx, foot, h) in zip(side, spots): K.toy(K.pose(it['id'], 1), cx, foot, h, 52)
     K.toy(K.pose(K.hero['id'], 2), 262, 150, 112, 104)
     # maker tile + the catch
-    M.rrect(6, 6, 26, 24, K.ac2, r=3); set_lines(F, [K.initials], (8, 8, 22, 14), 'ps2p', WH, align='m', maxk=2)
-    F.text('TOYS', 19, 23, 'micro5', 1, WH, anchor='mt')
-    set_lines(F, [K.ctx['tagline'].upper()], (38, 6, 236, 12), 'b5', WH, outline=[(1, deep(K.ac, 0.4))], maxk=1)
+    M.rrect(6, 6, 26, 24, K.ac2, r=3); set_lines(F, [K.initials], (8, 8, 22, 14), 'pxs', WH, align='m', maxk=2)
+    F.text('TOYS', 19, 23, 'pxs', 1, WH, anchor='mt')
+    set_lines(F, [K.ctx['tagline'].upper()], (38, 6, 236, 12), 'pxs', WH, outline=[(1, deep(K.ac, 0.4))], maxk=1)
     # the logo over the scene: the words in the series colours, white rim, hard shadow
     L = title_lines(K.s['name'])[-1].split(' ')
     if K.sid == 'obakebaito':  # bone-white letters, plum rim: no candy colours on the haunted house
@@ -461,16 +461,16 @@ def t_pipeotter(K):
     B.rect(0, 166, W, H - 166, PAPER)
     for y in range(170, 262, 8): B.rect(0, y, W, 3, mixc(K.ac, PAPER, 0.9))
     tint = mixc(K.ac, PAPER, 0.78)
-    set_lines(F, ['%d TYPES' % len(K.items)], (4, 169, 90, 22), 'b5', K.ac, outline=[(1, WH)], maxk=2)
-    F.rrect(96, 172, 74, 16, tint, r=3, line=K.ac); F.text('%d FIGURES' % len(K.reg), 133, 174, 'micro5', 1, INK, anchor='mt'); F.text('+ 1 SECRET', 133, 181, 'micro5', 1, INK, anchor='mt')
-    F.rrect(174, 172, 74, 16, tint, r=3, line=K.ac); F.text(' '.join(K.ctx['burst']).replace('- ', ''), 211, 177, 'micro5', 1, INK, anchor='mt')
-    F.rrect(252, 171, 62, 18, K.ac2 if lum(K.ac2) < 0.6 else deep(K.ac2, 0.45), r=3); F.text('%d YEN' % K.s['price'], 283, 177, 'b5', 1, WH, anchor='mt')
+    set_lines(F, ['%d TYPES' % len(K.items)], (4, 169, 90, 22), 'pxs', K.ac, outline=[(1, WH)], maxk=2)
+    F.rrect(96, 172, 74, 16, tint, r=3, line=K.ac); F.text('%d FIGURES' % len(K.reg), 133, 174, 'pxs', 1, INK, anchor='mt'); F.text('+ 1 SECRET', 133, 181, 'pxs', 1, INK, anchor='mt')
+    F.rrect(174, 172, 74, 16, tint, r=3, line=K.ac); F.text(' '.join(K.ctx['burst']).replace('- ', ''), 211, 177, 'pxs', 1, INK, anchor='mt')
+    F.rrect(252, 171, 62, 18, K.ac2 if lum(K.ac2) < 0.6 else deep(K.ac2, 0.45), r=3); F.text('%d YEN' % K.s['price'], 283, 177, 'pxs', 1, WH, anchor='mt')
     n = len(K.items); cw = (W - 12) / n
     for k, it in enumerate(K.items):
         x0 = int(6 + cw * k) + 1; x1 = int(6 + cw * (k + 1)) - 2
         B.rrect(x0, 194, x1 - x0, 68, tint, r=4); B.rrect(x0 + 3, 208, x1 - x0 - 6, 51, 0xfdfbf4, r=3)
-        ls = ['SECRET'] if it['secret'] else _wrap(it['name'], 'micro5', x1 - x0 - 4)
-        for j, l in enumerate(ls[:2]): F.text(l, (x0 + x1) / 2, 196 + 6 * j - (3 if len(ls) == 1 else 0) + 3, 'micro5', 1, INK, anchor='mt')
+        ls = ['SECRET'] if it['secret'] else _wrap(it['name'], 'pxs', x1 - x0 - 4)
+        for j, l in enumerate(ls[:2]): F.text(l, (x0 + x1) / 2, 196 + 6 * j - (3 if len(ls) == 1 else 0) + 3, 'pxs', 1, INK, anchor='mt')
         K.toy(K.pose(it['id'], 2), (x0 + x1) / 2, 256, 44, x1 - x0 - 10, sil=it['secret'], grade=0)
     K.strip(266, K.ac2)
 
@@ -496,24 +496,24 @@ def t_fruitdragon(K):
     B, M, F = K.B, K.M, K.F
     K.ground(B, (0, 0, W, 206), mixc(K.bg, PAPER, 0.4), t=0.9); K.decor('fruitdragon')
     motif(K, M, 0, 12)
-    set_lines(F, [K.ctx['tagline'].upper()], (8, 15, 178, 9), 'b5', INK, maxk=1)
+    set_lines(F, [K.ctx['tagline'].upper()], (8, 15, 178, 9), 'pxs', INK, maxk=1)
     red = K.ac2 if K.sid != 'kabuki' else K.ac2
     K.logo(F, (8, 28, 176, 64), fill=K.ac if lum(K.ac) < 0.6 else K.ac2, outline=[(2, WH), (1, INK)], align='l', maxk=3)
-    F.text(K.ctx['kind'], 12, 98, 'b5', 1, INK, outline=[(1, WH)])
+    F.text(K.ctx['kind'], 12, 98, 'pxs', 1, INK, outline=[(1, WH)])
     B.rect(0, 0, W, 1, WH)
     M.rrect(282, 16, 32, 64, WH, r=3); emblem(M, K.em, 292, 20, K.mcol, ink=INK, paper=WH)
-    for j, t in enumerate(['WATCH', 'IT MOVE']): M.text(t, 298, 32 + 6 * j, 'micro5', 1, INK, anchor='mt')
+    for j, t in enumerate(['WATCH', 'IT MOVE']): M.text(t, 298, 32 + 6 * j, 'pxs', 1, INK, anchor='mt')
     M.qr(287, 49, 1, sum(map(ord, K.sid)), INK, bg=WH)
     hb = K.toy(K.pose(K.hero['id'], 2), 226, 134, 118, 104)
-    nm = _wrap(K.hero['name'], 'micro5', 70, 2)
-    for j, l in enumerate(nm): F.text(l, 280, 112 + 7 * j, 'micro5', 1, INK, anchor='mt', outline=[(1, WH)])
+    nm = _wrap(K.hero['name'], 'pxs', 70, 2)
+    for j, l in enumerate(nm): F.text(l, 280, 112 + 7 * j, 'pxs', 1, INK, anchor='mt', outline=[(1, WH)])
     cw = (W - 16) / len(K.rest)
     for k, it in enumerate(K.rest):
         cx = 8 + cw * (k + .5)
         K.toy(K.pose(it['id'], 2), cx, 182, 46, cw - 8, sil=it['secret'], shadow=not it['secret'])
-        ls = ['SECRET'] if it['secret'] else _wrap(it['name'], 'micro5', cw - 10)
+        ls = ['SECRET'] if it['secret'] else _wrap(it['name'], 'pxs', cw - 10)
         th = 6 * len(ls) + 3; F.rrect(cx - (cw - 12) / 2, 184, cw - 12, th, WH, r=2)
-        for j, l in enumerate(ls): F.text(l, cx, 186 + 6 * j, 'micro5', 1, INK, anchor='mt')
+        for j, l in enumerate(ls): F.text(l, cx, 186 + 6 * j, 'pxs', 1, INK, anchor='mt')
     motif(K, F, 198, 8, front=True)
     K.footer(B, 206, deep(K.ac, 0.45), red)
 
@@ -524,10 +524,10 @@ def t_tamakero(K):
     B.rect(0, 0, W, H, PAPER)
     K.ground(B, (0, 50, W, 146), mixc(K.bg, K.ac, 0.12)); K.decor('tamakero')
     B.ellipse(3, 2, 48, 48, WH); B.ellipse(3, 2, 48, 48, WH, line=K.ac2, t=2)
-    F.text('%d' % K.s['price'], 27, 11, 'b5', 2, K.ac2, anchor='mt'); F.text('YEN', 27, 27, 'micro5', 1, K.ac2, anchor='mt'); F.text('%d TYPES' % len(K.items), 27, 34, 'micro5', 1, INK, anchor='mt')
+    F.text('%d' % K.s['price'], 27, 11, 'pxs', 2, K.ac2, anchor='mt'); F.text('YEN', 27, 27, 'pxs', 1, K.ac2, anchor='mt'); F.text('%d TYPES' % len(K.items), 27, 34, 'pxs', 1, INK, anchor='mt')
     K.logo(F, (56, 4, 204, 42), fill=K.tx if lum(K.tx) < 0.4 else INK, shadow=(1, 1, mixc(K.ac, PAPER, 0.5)), align='m', maxk=3)
-    B.rrect(266, 6, 48, 18, K.ac2, r=3); set_lines(F, [K.initials], (268, 8, 44, 14), 'ps2p', WH, align='m', maxk=2)
-    F.text('NEW IN', 290, 28, 'micro5', 1, INK, anchor='mt'); F.text('NOV 2026', 290, 35, 'micro5', 1, INK, anchor='mt')
+    B.rrect(266, 6, 48, 18, K.ac2, r=3); set_lines(F, [K.initials], (268, 8, 44, 14), 'pxs', WH, align='m', maxk=2)
+    F.text('NEW IN', 290, 28, 'pxs', 1, INK, anchor='mt'); F.text('NOV 2026', 290, 35, 'pxs', 1, INK, anchor='mt')
     h = K.hero
     K.toy(h['id'], 86, 192, 132, 140)
     if K.sid == 'teruteru':  # the gimmick: hang it upside down
@@ -540,19 +540,19 @@ def t_tamakero(K):
     d = M.d; c = rgb(K.ac2) + (255,)
     d.arc((150, 64, 202, 116), 200, 320, fill=c, width=3); d.arc((150, 64, 202, 116), 20, 140, fill=c, width=3)
     M.poly([(196, 70), (204, 82), (192, 82)], K.ac2); M.poly([(156, 110), (148, 98), (160, 98)], K.ac2)
-    for j, t in enumerate(badge): F.text(t, 176, 77 + 9 * j, 'b5', 1, K.ac2, anchor='mt')
+    for j, t in enumerate(badge): F.text(t, 176, 77 + 9 * j, 'pxs', 1, K.ac2, anchor='mt')
     for t, cx in labels:
-        ls = _wrap(t, 'micro5', 80, 1); tw = line_mask(ls[0], 'micro5')[0].shape[1] + 8
-        F.rrect(cx - tw / 2, 182, tw, 10, WH, r=2, line=K.ac); F.text(ls[0], cx, 184, 'micro5', 1, INK, anchor='mt')
+        ls = _wrap(t, 'pxs', 80, 1); tw = line_mask(ls[0], 'pxs')[0].shape[1] + 8
+        F.rrect(cx - tw / 2, 182, tw, 10, WH, r=2, line=K.ac); F.text(ls[0], cx, 184, 'pxs', 1, INK, anchor='mt')
     B.rect(0, 196, W, 60, mixc(K.ac, PAPER, 0.85))
     cw = (W - 12) / len(K.items); pills = [K.ac, K.ac2, deep(K.ac, 0.3), mixc(K.ac, K.ac2, 0.5)]
     for k, it in enumerate(K.items):
         cx = 6 + cw * (k + .5)
         K.toy(it['id'], cx, 238, 38, cw - 6, sil=it['secret'], shadow=not it['secret'], grade=0)
-        ls = ['SECRET'] if it['secret'] else _wrap(it['name'], 'micro5', cw - 8)
+        ls = ['SECRET'] if it['secret'] else _wrap(it['name'], 'pxs', cw - 8)
         F.rrect(cx - cw / 2 + 3, 240, cw - 6, 6 * len(ls) + 3, pills[k % 4], r=3)
-        for j, l in enumerate(ls): F.text(l, cx, 242 + 6 * j, 'micro5', 1, WH, anchor='mt')
-    set_lines(F, [K.ctx['tagline'].upper()], (6, 256, 308, 11), 'b5', K.tx if lum(K.tx) < 0.4 else INK, align='m', maxk=1)
+        for j, l in enumerate(ls): F.text(l, cx, 242 + 6 * j, 'pxs', 1, WH, anchor='mt')
+    set_lines(F, [K.ctx['tagline'].upper()], (6, 256, 308, 11), 'pxs', K.tx if lum(K.tx) < 0.4 else INK, align='m', maxk=1)
     K.strip(268, K.ac2)
 
 
@@ -560,13 +560,13 @@ def t_tamakero(K):
 def t_birdphone(K):
     B, M, F = K.B, K.M, K.F
     K.ground(B, (0, 0, W, 206), mixc(K.bg, PAPER, 0.3), t=0.9); K.decor('birdphone')
-    for j, l in enumerate(_wrap(K.ctx['tagline'], 'b5', 136, 2)): F.text(l, 8, 8 + 10 * j, 'b5', 1, INK)
+    for j, l in enumerate(_wrap(K.ctx['tagline'], 'pxs', 136, 2)): F.text(l, 8, 8 + 10 * j, 'pxs', 1, INK)
     bb = K.logo(F, (146, 6, 132, 40), fill=K.ac2 if K.sid != 'tsuppari' else K.ac2, outline=[(1, WH)], shadow=(1, 1, INK), align='m', maxk=3)
-    F.text(K.ctx['kind'], 212, bb[3] + 3, 'micro5', 1, INK, anchor='mt', outline=[(1, WH)])
+    F.text(K.ctx['kind'], 212, bb[3] + 3, 'pxs', 1, INK, anchor='mt', outline=[(1, WH)])
     M.rrect(284, 6, 30, 50, WH, r=3); emblem(M, K.em, 293, 9, K.mcol, ink=INK, paper=WH); M.qr(287, 26, 1, sum(map(ord, K.sid)), INK, bg=WH)
     K.toy(K.hero['id'], 74, 200, 150, 136)
-    nm = _wrap(K.hero['name'], 'micro5', 90, 2)
-    for j, l in enumerate(nm): F.text(l, 74, 186 + 6 * j, 'micro5', 1, INK, anchor='mt')
+    nm = _wrap(K.hero['name'], 'pxs', 90, 2)
+    for j, l in enumerate(nm): F.text(l, 74, 186 + 6 * j, 'pxs', 1, INK, anchor='mt')
     rows = [K.rest[:3], K.rest[3:]]
     for r, row in enumerate(rows):
         cw = 56; x0 = 148 + (168 - cw * len(row)) / 2; foot = 124 + 70 * r
@@ -587,15 +587,15 @@ def t_mandrake(K):
     cols = [K.ac2, PAPER, K.ac]
     for k, (x, y) in enumerate(pts[:-1]):
         F.poly([(x + 2, y), (x + 20, y + 1), (x + 11, y + 18)], cols[k % 3]); F.line([(x + 2, y), (x + 20, y + 1)], 0x3a3030, 1)
-    M.rect(282, 0, 30, 40, K.ac2); emblem(M, K.em, 291, 6, K.mcol, ink=INK, paper=WH); M.text('TOYS', 297, 22, 'micro5', 1, WH, anchor='mt'); M.text(K.initials, 297, 30, 'b5', 1, WH, anchor='mt')
+    M.rect(282, 0, 30, 40, K.ac2); emblem(M, K.em, 291, 6, K.mcol, ink=INK, paper=WH); M.text('TOYS', 297, 22, 'pxs', 1, WH, anchor='mt'); M.text(K.initials, 297, 30, 'pxs', 1, WH, anchor='mt')
     tl = title_lines(K.s['name'])
-    F.text(tl[0] + ' COLLECTION' if len(tl) > 1 else 'COLLECTION', 14, 52, 'ala', 1, WH, outline=[(1, INK)])
+    F.text(tl[0] + ' COLLECTION' if len(tl) > 1 else 'COLLECTION', 14, 52, 'pxs', 1, WH, outline=[(1, INK)])
     bb = K.logo(F, (12, 64, 176, 60), lines=[tl[-1]], fill=WH, outline=[(1, deep(K.ac, 0.3))], shadow=(2, 2, deep(K.ac, 0.5)), align='l', maxk=3)
-    F.rrect(14, bb[3] + 6, 84, 14, K.ac, r=2, line=WH); F.text('%d TYPES' % len(K.items), 56, bb[3] + 10, 'b5', 1, WH, anchor='mt')
-    F.text('%d YEN A TURN' % K.s['price'], 104, bb[3] + 10, 'micro5', 1, WH, outline=[(1, INK)])
+    F.rrect(14, bb[3] + 6, 84, 14, K.ac, r=2, line=WH); F.text('%d TYPES' % len(K.items), 56, bb[3] + 10, 'pxs', 1, WH, anchor='mt')
+    F.text('%d YEN A TURN' % K.s['price'], 104, bb[3] + 10, 'pxs', 1, WH, outline=[(1, INK)])
     K.toy(K.hero['id'], 238, 176, 150, 128)
-    nm = _wrap(K.hero['name'], 'micro5', 80, 2)
-    for j, l in enumerate(nm): F.text(l, 300, 140 + 6 * j, 'micro5', 1, WH, anchor='rt', outline=[(1, INK)])
+    nm = _wrap(K.hero['name'], 'pxs', 80, 2)
+    for j, l in enumerate(nm): F.text(l, 300, 140 + 6 * j, 'pxs', 1, WH, anchor='rt', outline=[(1, INK)])
     n = len(K.rest); cw = (W - 12) / n
     for k, it in enumerate(K.rest):
         cx = 6 + cw * (k + .5); d = min(46, cw - 8)

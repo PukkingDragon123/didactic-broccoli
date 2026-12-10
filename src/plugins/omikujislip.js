@@ -1,7 +1,7 @@
 // The fortune slip (owner: "drawing an omikuji shows a slip in the first-person hand ... you can then tie it to the
 // rope or rack near the box"). Every fortune drawn at the riverside shrine (src/plugins/river.js omikuji) comes out as
 // a slip in both hands: thin washi (the real paper scan, public/img/tex/shoji_paper.jpg) printed in the sign faces
-// (src/world/stationSigns.js: DotGothic16, GG Display for the capitals), 大吉 to 凶 with its reading and English, the
+// (src/world/stationSigns.js: PixelSans, kana and kanji in DotGothic16), 大吉 to 凶 with its reading and English, the
 // lines of the fortune under their headings. It's a tool like any other (Q puts it down, a physics prop; it keeps in
 // the inventory). Click the tying rack (musubi) with it: you step up, fold it long, reach out and knot it on a rope
 // (art/lowpix/world/made/r7_props.py mikuji_knot), where it stays (the last 12, saved; a little bigger than the other

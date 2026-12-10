@@ -4,11 +4,13 @@
 //   cardAtlas()   little handwritten shop cards, signs, kids' drawings, a clock face and a tear-off calendar.
 //                 Painted at twice the decal density (the card art in 2 x 2 texel blocks) so that every word on
 //                 them is set in a high-res pixel font at its native size (house rule: no 5x7 / tiny bitmap fonts):
-//                 Japanese in DotGothic16, Latin in Alagard, at 16 px (or a clean 2x / 3x for the big ones).
+//                 Japanese in DotGothic16 at 16 px (or a clean 2x / 3x for the big ones), Latin in PixelSans at the
+//                 whole multiple of its 11 px em for that size (src/gfx/pixelSans.js).
 // Each atlas returns { tex, size: [w, h], rect(name) -> [u0, v0, u1, v1] } (UVs with v up, three.js style).
 import * as THREE from 'three';
 import { drawPrint } from './printAtlas.js';
 import { Pix } from './pix.js';
+import { psMask, psWidth, psScale } from './pixelSans.js';
 import { hash2 } from '../core/util.js';
 
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -253,20 +255,26 @@ export function decalAtlas() {
 
 // ---------------------------------------------------------------------------------------------- glyphs
 // ---- the cards' lettering: high-res pixel fonts at their native 16 px (x s), thresholded so every texel is hard
-const FONT_JP = '"DotGothic16"', FONT_LAT = '"Alagard"';
+const FONT_JP = '"DotGothic16"';
 const GLYPHS = new Map();
 // every character the cards use, so their font files are fetched early (the JP font comes in unicode-range parts);
 // cardAtlas() repaints itself once they are in if it had to draw before
-const CARD_JP = '1回円カプセルはここへ↓両替新入荷安全第一火の用心回収ガチャ!日', CARD_LAT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!:-x ';
+const CARD_JP = '1回円カプセルはここへ↓両替新入荷安全第一火の用心回収ガチャ!日';
 const cardFonts = typeof document !== 'undefined' && document.fonts?.load
-  ? Promise.all([16, 32, 48].flatMap((z) => [document.fonts.load(`${z}px ${FONT_JP}`, CARD_JP), document.fonts.load(`${z}px ${FONT_LAT}`, CARD_LAT)])).catch(() => {})
+  ? Promise.all([16, 32, 48].map((z) => document.fonts.load(`${z}px ${FONT_JP}`, CARD_JP))).catch(() => {})
   : Promise.resolve();
-const fontsReady = () => { try { return document.fonts.check(`16px ${FONT_JP}`, CARD_JP) && document.fonts.check(`16px ${FONT_LAT}`, CARD_LAT); } catch { return true; } };
+const fontsReady = () => { try { return document.fonts.check(`16px ${FONT_JP}`, CARD_JP); } catch { return true; } };
 /** The lit texels of one character at `size` px ([[x, y]...], advance). */
 function glyph(ch, size) {
   const key = ch + '|' + size;
   if (GLYPHS.has(key)) return GLYPHS.get(key);
-  const f = /^[\x20-\x7e]$/.test(ch) ? FONT_LAT : FONT_JP;
+  if (/^[\x20-\x7e]$/.test(ch)) { // Latin: PixelSans's own pixels, its caps centred where a 16 px face's sit
+    const m = psScale(size), dy = Math.round(8.5 * size / 16 - 3.5 * m);
+    const out = { px: psMask(ch, m).map(([x, y]) => [x, y + dy]), adv: psWidth(ch + 'I', m) - psWidth('I', m) };
+    GLYPHS.set(key, out);
+    return out;
+  }
+  const f = FONT_JP;
   const c = document.createElement('canvas'), W = Math.ceil(size * 1.6), H = Math.ceil(size * 1.5);
   c.width = W; c.height = H;
   const g = c.getContext('2d', { willReadFrequently: true });
@@ -450,7 +458,7 @@ function paintCards() {
     p.rect(x, y, w, h, 0xfbf8f0);
     p.rect(x, y, w, 9, 0x2a2428); p.rect(x + 4, y + 3, 4, 3, 0xd8c890); p.rect(x + w - 8, y + 3, 4, 3, 0xd8c890);
     ink(p, 'AUG', x + w / 2, y + 12, INK, { align: 'center' });
-    ink(p, '15', x + w / 2, y + 20, RED, { s: 3, align: 'center' }); // (Alagard at a clean 3x)
+    ink(p, '15', x + w / 2, y + 20, RED, { s: 3, align: 'center' }); // (PixelSans at a clean multiple)
     ink(p, '日', x + w / 2, y + h - 10, RED, { align: 'center' });
     for (let i = 0; i < w; i++) if (hash2(i, 99) < 0.6) p.px(x + i, y + 9, 0xd8d0c0);
     p.rect(x, y + h - 1, w, 1, 0xd8d0c0);

@@ -7,6 +7,7 @@ import { meshVoxels } from '../voxel/mesher.js';
 import { voxelMaterials } from '../voxel/materials.js';
 import { preloadLP, lpReady, lpPart } from '../gachakit/lowpix.js';
 import { Pix, FONT_EN } from '../gfx/pix.js';
+import { drawPS } from '../gfx/pixelSans.js';
 import { SERIES_BY_ID } from '../data/series/index.js';
 import { capsuleColor, capsuleSize, capsuleStyle, pileGeometries, CAPSULE_R } from './Capsule.js';
 import { audio } from '../core/audio.js';
@@ -71,7 +72,7 @@ function labelTexture(series, count) {
   { // the baked label: the series' real toys on a real photo (tools/bake-misc.py 'carton:<series>'), the count stamped on
     const q = new Pix(384, 224, 6);
     if (pixPrint(q, 'misc', 'carton:' + series)) {
-      q.flush?.(); const g = q.ctx; g.fillStyle = '#c62a1f'; g.font = 'bold 40px "Alagard", "Pixelify Sans", "DotGothic16"'; g.textAlign = 'right'; g.fillText('x' + count, 372, 212); q.pull?.();
+      q.flush?.(); drawPS(q.ctx, 'x' + count, 372, 184, { s: 4, col: '#c62a1f', align: 'right' }); q.pull?.();
       const t = q.texture(); labelCache.set(k, t); return t;
     }
   }

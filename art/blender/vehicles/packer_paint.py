@@ -6,7 +6,7 @@ plate, and the wheel sheet. Run with plain python3 (PIL + numpy); packer.py then
 Everything is shapes, never single pixels: brush strokes a value step up or down, panel seams with a lit lip, dust as
 clusters of round dabs pooled toward edges, grime in lobed steps up from the bottoms, mud splashed up from the arch
 lips (dark on the lip), rust runs, a few lobed chips with a dark rim. Type is pixel type at its native grid or whole
-multiples: DotGothic16 (kana / kanji), GG Display and Alagard (tools/pixprint.py)."""
+multiples: DotGothic16 (kana / kanji), PixelSans (tools/pixprint.py)."""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -113,7 +113,7 @@ def jp(s, k=1):
     return np.kron(m, np.ones((k, k), bool)) if k > 1 else m
 
 
-def lat(s, face='ala', k=1):
+def lat(s, face='pxs', k=1):
     m = pixprint.line_mask(s, face)[0]
     rows = np.where(m.any(1))[0]
     m = m[rows[0]:rows[-1] + 1]
@@ -351,7 +351,7 @@ def lamp(V, a0, b0, a1, b1, base, dark, hi, facet=6, bezel=C('#3a3c3e'), grid=Tr
 
 
 def plate(V, a, b, top, bot, bg=C('#1f5a36'), ink=C('#f2f1e6'), rim=C('#0f3a20')):
-    """A green commercial number plate, 0.33 x 0.165 m, its lines in DotGothic16 / Alagard at the native grid."""
+    """A green commercial number plate, 0.33 x 0.165 m, its lines in DotGothic16 / PixelSans at the native grid."""
     V.rect(a - 0.165, b, a + 0.165, b + 0.165, rim, 2)
     V.rect(a - 0.165 + 1 / P, b + 1 / P, a + 0.165 - 1 / P, b + 0.165 - 1 / P, bg, 2)
     t1 = hcat(*[jp(t) if any(ord(ch) > 0x2e7f for ch in t) else lat(t) for t in top], gap=6)
@@ -398,9 +398,9 @@ def side(name):
     title = hcat(jp('森尾市', 2), jp('清掃車', 2), gap=24)
     V.stamp(outline(title, 2), -0.45, 1.98 + 2 / P, WHITE_L)
     V.stamp(title, -0.45, 1.98, BLUE_D)
-    V.stamp(lat('MORIO CITY', 'ggd', 2), -0.45, 1.33 - 1 / P, WHITE_L)
+    V.stamp(lat('MORIO CITY', 'pxs2', 2), -0.45, 1.33 - 1 / P, WHITE_L)
     V.stamp(jp('まちを きれいに'), 0.62 if name == 'px' else 0.62, 1.04, BLUE_D)
-    V.stamp(lat('No. 3', 'ala'), -1.75, 1.04, BLUE_D)
+    V.stamp(lat('No. 3', 'pxs'), -1.75, 1.04, BLUE_D)
     for z in (-1.8, -1.25, -0.7, -0.15, 0.4, 0.95):
         lamp(V, z - 0.025, 0.80, z + 0.025, 0.84, C('#f0a030'), C('#c07018'), C('#ffd890'), facet=4)
     edge_shade(V, body)
@@ -426,7 +426,7 @@ def side(name):
     V.rect(1.40, 1.17, 1.52, 1.21, C('#3a3c3e'))
     V.rect(1.41, 1.19, 1.51, 1.205, C('#c9cfd3'))
     V.stamp(jp('森尾市', 2), 1.80, 1.29, BLUE_D)
-    V.stamp(lat('MORIO CITY', 'ala'), 1.80, 0.97, BLUE_D)
+    V.stamp(lat('MORIO CITY', 'pxs'), 1.80, 0.97, BLUE_D)
     lamp(V, 2.27, 0.92, 2.33, 0.96, C('#f0a030'), C('#c07018'), C('#ffd890'), facet=4)
     edge_shade(V, cab)
     # the bumper's wrapped end
@@ -511,7 +511,7 @@ def back():
     plate(V, 0, 0.535, ['森尾', '800'], ['さ', '3-71'])
     title = jp('森尾市', 2)
     V.stamp(title, 0, 2.02, BLUE_D)
-    V.stamp(lat('MORIO CITY', 'ggd'), 0, 1.86, BLUE)
+    V.stamp(lat('MORIO CITY', 'pxs2'), 0, 1.86, BLUE)
     warn = jp('キケン 近よらないで')
     V.stamp(outline(warn, 1), 0, 1.62 + 1 / P, C('#f2f0ea'))
     V.stamp(warn, 0, 1.62, C('#b8281e'))

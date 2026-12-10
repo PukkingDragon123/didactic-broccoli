@@ -37,7 +37,7 @@ export function boxLabel(d) {
   return d.name || d.label || '';
 }
 
-// box labels: 192x128 px, Grandstander at 16 px and GG Display at 28 / 56 px (their crisp sizes)
+// box labels: 192x128 px, PixelSans (src/gfx/pix.js) at whole multiples of its 11 px em
 function labelTex(kind, info) {
   const W = 192, H = 128;
   const p = new Pix(W, H, 4);

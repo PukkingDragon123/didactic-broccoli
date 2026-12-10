@@ -1,6 +1,6 @@
 """Paint the printed labels of converted models in the game's pixel fonts (CLAUDE.md: every font is pixel art; real
 brands become original ones). Each entry: the model id, rectangles of its atlas holding the source's printed words
-(cleared to the panel's own colour) and the new words, set in the 5x7 font (b5, tools/pixprint.py) or DotGothic16.
+(cleared to the panel's own colour) and the new words, set in PixelSans (pxs, tools/pixprint.py) or DotGothic16.
   python3 art/lowpix/world/made/retouch.py <work dir> [id ...]   (extracts, paints, re-applies with retouch.mjs)
 Redo after a model is re-converted (the atlas layout changes): check the rectangles against the new atlas first.
 """
@@ -15,24 +15,24 @@ from pixprint import line_mask  # noqa: E402
 DOT = os.path.join(ROOT, 'shots', '.art-cache', 'fonts', 'DotGothic16-Regular.ttf')
 WHITE, GREEN, DGREEN = (246, 242, 232), (64, 138, 52), (40, 96, 40)
 
-# model id: [('clear', x0, y0, x1, y1) | ('b5', text, x, y, scale, colour) | ('dot', text, cx, y, colour)]
+# model id: [('clear', x0, y0, x1, y1) | ('pxs', text, x, y, scale, colour) | ('dot', text, cx, y, colour)]
 JOBS = {
-    # the red extinguisher cabinet: its Chinese labels become 消火器 (DotGothic16) and 119 / FIRE (5x7)
+    # the red extinguisher cabinet: its Chinese labels become 消火器 (DotGothic16) and 119 / FIRE (PixelSans)
     'fire_box': [('clear', 160, 182, 216, 214), ('clear', 288, 183, 341, 214), ('clear', 392, 174, 457, 197),
                  ('clear', 310, 343, 365, 373), ('clear', 418, 343, 455, 373),
-                 ('dot', '消火器', 188, 184, WHITE), ('b5', 'FIRE', 177, 204, 1, WHITE),
-                 ('dot', '消火器', 314, 184, WHITE), ('b5', '119', 328, 349, 2, WHITE), ('b5', 'FIRE', 425, 352, 1, WHITE)],
+                 ('dot', '消火器', 188, 184, WHITE), ('pxs', 'FIRE', 177, 204, 1, WHITE),
+                 ('dot', '消火器', 314, 184, WHITE), ('pxs', '119', 328, 349, 2, WHITE), ('pxs', 'FIRE', 425, 352, 1, WHITE)],
     # the fertiliser sack: a real maker's name becomes our own HANA plant food
     'fertiliser_bag': [('clear', 68, 278, 137, 321), ('clear', 179, 273, 233, 315), ('clear', 315, 270, 407, 314),
-                       ('b5', 'HANA', 78, 285, 2, GREEN), ('b5', 'PLANT FOOD', 72, 306, 1, DGREEN),
-                       ('b5', 'HANA', 182, 282, 2, GREEN), ('b5', 'FOOD', 184, 302, 1, DGREEN),
-                       ('b5', 'HANA', 336, 280, 2, GREEN), ('b5', 'PLANT FOOD', 330, 300, 1, DGREEN)],
+                       ('pxs', 'HANA', 78, 285, 2, GREEN), ('pxs', 'PLANT FOOD', 72, 306, 1, DGREEN),
+                       ('pxs', 'HANA', 182, 282, 2, GREEN), ('pxs', 'FOOD', 184, 302, 1, DGREEN),
+                       ('pxs', 'HANA', 336, 280, 2, GREEN), ('pxs', 'PLANT FOOD', 330, 300, 1, DGREEN)],
     # the paper chochin (Ramen Yamada's lantern): its brushed そば redrawn in DotGothic16, stacked vertically
     'lantern_paper': [('clear', 80, 8, 100, 106), ('clear', 48, 104, 88, 212),
                       ('dotv', 'そば', 67, 118, 2, (34, 28, 30))],
-    # the milk carton: its smooth-font REAL MILK becomes MILK in the 5x7 font, on both faces
+    # the milk carton: its smooth-font REAL MILK becomes MILK in PixelSans, on both faces
     'milk_carton2': [('clear', 83, 58, 121, 82), ('clear', 123, 58, 162, 82),
-                     ('b5', 'MILK', 85, 64, 1, (60, 130, 230)), ('b5', 'MILK', 125, 64, 1, (60, 130, 230))],
+                     ('pxs', 'MILK', 85, 64, 1, (60, 130, 230)), ('pxs', 'MILK', 125, 64, 1, (60, 130, 230))],
 }
 
 
@@ -58,9 +58,9 @@ def paint(png, ops):
             a[y0:y1, x0:x1, :3] = np.clip(c[:3] + g, 0, 255).astype(np.uint8)
     im = Image.fromarray(a)
     for op in ops:
-        if op[0] == 'b5':
+        if op[0] == 'pxs':
             _, s, x, y, k, col = op
-            m, _, _, _ = line_mask(s, 'b5')
+            m, _, _, _ = line_mask(s, 'pxs')
             for yy, xx in zip(*np.nonzero(m)):
                 for dy in range(k):
                     for dx in range(k): im.putpixel((x + xx * k + dx, y + yy * k + dy), col + (255,))

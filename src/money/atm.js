@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio.js';
 import { propMesh } from '../world/props.js';
-import { drawPx } from '../gfx/pixfont.js';
+import { drawPx } from '../gfx/pixelSans.js';
 import { formatYen } from '../core/util.js';
 import { noteStack, cashInHand, payOut, splitCash } from './cashfx.js';
 import './sfx.js';

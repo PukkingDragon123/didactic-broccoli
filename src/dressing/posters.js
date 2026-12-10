@@ -1,13 +1,14 @@
 // The salon's printed things, made when it opens: the signboard's lettering and three posters on the walls. Each poster
 // is a different layout built only from real things: a real photograph for the backdrop (CC0 / CC BY prints already
 // shipped and credited, public/img/photos/prints), a render of one of our own in-game people modelling the style (drawn
-// by the cards' preview renderer, src/dressing/previews.js snapshot), and English text set in Alagard on its pixel grid
+// by the cards' preview renderer, src/dressing/previews.js snapshot), and English text set in PixelSans on its pixel grid
 // (thresholded to hard pixels, ink outlines and hard offset shadows; no glow, no gradient). Nearest filtering, so the
 // print reads as crisp pixel art up close.
 //   const art = await salonArt(previews, set)   puts the textures on the set's sign and poster planes
 //   art.dispose()
 import * as THREE from 'three';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
+import { drawPS, psWidth } from '../gfx/pixelSans.js';
 
 const BASE = (import.meta.env?.BASE_URL ?? '/') + 'img/photos/prints/';
 const INK = '#1a0f16';
@@ -15,26 +16,17 @@ const INK = '#1a0f16';
 function img(src) {
   return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 }
-const fontReady = () => (document.fonts?.load ? Promise.all([document.fonts.load('16px "Alagard"'), document.fonts.load('32px "Alagard"'), document.fonts.load('48px "Alagard"')]).catch(() => {}) : Promise.resolve());
+const fontReady = () => Promise.resolve(); // (the type is PixelSans's own pixels: nothing to wait for)
 
-/** Text on the pixel grid: drawn, thresholded to hard pixels, then inked (outline) and shadowed (hard offset). */
+/** Text on the pixel grid in PixelSans (src/gfx/pixelSans.js) at the biggest whole multiple near size that fits the
+ *  canvas, inked (hard outline) and shadowed (hard offset). y = the top of the capitals. Returns the width. */
 function pixText(g, text, x, y, { size = 16, fill = '#f4e8cc', outline = INK, shadow = null, sx = 1, sy = 1, align = 'left' } = {}) {
-  const c = document.createElement('canvas'), m = c.getContext('2d', { willReadFrequently: true });
-  m.font = `${size}px "Alagard", "Pixelify Sans"`;
-  const w = Math.ceil(m.measureText(text).width) + 8, h = Math.ceil(size * 1.4) + 8;
-  c.width = w; c.height = h;
-  m.font = `${size}px "Alagard", "Pixelify Sans"`;
-  m.textBaseline = 'top'; m.fillStyle = '#fff';
-  m.fillText(text, 4, 4);
-  const d = m.getImageData(0, 0, w, h);
-  for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] >= 110 ? 255 : 0;
-  m.putImageData(d, 0, 0);
-  const tint = (col) => { const t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, w, h); return t; };
-  const x0 = Math.round(align === 'center' ? x - (w - 8) / 2 : align === 'right' ? x - (w - 8) : x) - 4, y0 = Math.round(y) - 4;
-  if (shadow) { const s = tint(shadow); g.drawImage(s, x0 + sx * 2, y0 + sy * 2); for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(s, x0 + sx * 2 + ox, y0 + sy * 2 + oy); }
-  if (outline) { const o = tint(outline); for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) g.drawImage(o, x0 + ox, y0 + oy); }
-  g.drawImage(tint(fill), x0, y0);
-  return w - 8;
+  const W = g.canvas.width, room = align === 'center' ? 2 * Math.min(x, W - x) - 6 : align === 'right' ? x - 3 : W - x - 3;
+  let k = Math.max(1, Math.round(size * 1.25 / 11));
+  while (k > 1 && psWidth(text, k) > room) k--;
+  if (shadow) for (const [ox, oy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) drawPS(g, text, x + sx * 2 + ox, y + sy * 2 + oy, { s: k, col: shadow, align });
+  drawPS(g, text, x, y, { s: k, col: fill, align, outline: outline || undefined, ow: 1 });
+  return psWidth(text, k);
 }
 /** A photo drawn to cover a box (cropped to fit), at the canvas's own resolution. */
 function cover(g, im, x, y, w, h, fx = 0.5, fy = 0.5) {
