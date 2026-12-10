@@ -1,6 +1,6 @@
 """posterkit.py: a small layout kit for the game's printed posters and flyers, set like a print designer would:
-pixel type only (tools/pixprint.py: PixelSans at whole multiples, DotGothic16 for kana) laid
-on the final texture grid at whole-number scales,
+pixel type only (tools/pixprint.py: Alagard for headlines and call-outs, PixelSans 1x for the small print,
+DotGothic16 for kana) laid on the final texture grid at whole-number scales,
 real photographs cover-cropped like offset print (printkit.printed), cut-outs of the actual in-game toy renders
 (tools/render-toys.mjs cache), flat ink only (hard offset shades and keylines; no glow, no gradient), on real paper
 scans (tools/paperkit.py). Coordinates are final texture px; the art is drawn k x larger and reduced once, then the
@@ -107,9 +107,10 @@ class Sheet:
         a = list(a) + [None] * (5 - len(a))
         x, y, face, scale, fill = (a[2], a[3], a[0], a[1], a[4]) if isinstance(a[0], str) else (a[0], a[1], a[2], a[3], a[4])
         face = face or 'pxs'; scale = scale or 1; fill = 0x1c1816 if fill is None else fill
+        face, scale = PX.big(face, scale, 1)  # on a poster anything past PixelSans 1x is a headline: Alagard
         x, y = round(x * self.u), round(y * self.u)
-        """A line of pixel type (tools/pixprint.py faces: PixelSans pxs / pxs2 / pxs3 / pxs4, dot for
-        kana), laid on the final texture grid after the art is reduced: one font pixel = scale texels,
+        """A line of pixel type (tools/pixprint.py faces: PixelSans pxs for the small print; pxs2 and up, the
+        headlines and call-outs, come out in Alagard (PX.big); dot for kana), laid on the final texture grid after the art is reduced: one font pixel = scale texels,
         nearest only. (x, y) in final px is the anchor of the letters' ink box ('lt', 'mb', 'rm'...). kw: track, bold,
         outline=[(r, col)], shadow=(dx, dy, col), extrude, maxw. rot 90: reads bottom to top. Returns the ink (w, h)."""
         if 'maxw' in kw: kw['maxw'] = kw['maxw'] * self.u
@@ -117,16 +118,17 @@ class Sheet:
         w, h = PX.text_size(s, face, scale, kw.get('track', 0), kw.get('bold', 0))
         return w / self.u, h / self.u
 
-    def tw(self, s, face='pxs', scale=1, track=0): return PX.text_size(s, face, scale, track)[0] / self.u
-    def th(self, face='pxs', scale=1): return PX.text_size('AH', face, scale)[1] / self.u
+    def tw(self, s, face='pxs', scale=1, track=0): return PX.text_size(s, *PX.big(face, scale, 1), track)[0] / self.u
+    def th(self, face='pxs', scale=1): return PX.text_size('AH', *PX.big(face, scale, 1))[1] / self.u
 
     def fit(self, s, face, scale, maxw, track=0):
         """The largest whole scale <= scale at which s fits maxw px."""
-        while scale > 1 and PX.text_size(s, face, scale, track)[0] > maxw * self.u: scale -= 1
+        while scale > 1 and PX.text_size(s, *PX.big(face, scale, 1), track)[0] > maxw * self.u: scale -= 1
         return scale
 
     def para(self, text, x, y, w, face='pxs', scale=1, fill=0x1c1816, lh=None, align='l', track=0):
         """Word-wrapped pixel type in a column w layout units wide from top y; returns the y under the last line."""
+        face, scale = PX.big(face, scale, 1)
         _, hh = PX.text_size('AH', face, scale)
         lh = (lh * self.u if lh else hh + 3 * scale) / self.u
         W = w * self.u

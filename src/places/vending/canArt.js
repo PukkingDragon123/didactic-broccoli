@@ -176,15 +176,15 @@ function labelBody(ctx, f, x, y, w, h, big) {
   ctx.fillStyle = css(band); ctx.fillRect(x, by, w, bandH);
   ctx.fillStyle = css(band2); ctx.fillRect(x, by - s, w, s); ctx.fillRect(x, by + bandH, w, s);
   const logo = a.logo || f.name.toUpperCase();
-  const ls = big ? (textWPx(logo, 3) < w - 8 ? 3 : 2) : 1;
-  const lw = textWPx(logo, ls);
+  const ls = big ? (textWPx(logo, 3, true) < w - 8 ? 3 : 2) : 1, la = ls > 1; // the brand name is Alagard (big type)
+  const lw = textWPx(logo, ls, la);
   const inkOnBand = lum(band) > 0.55 ? ink : 0xffffff;
-  if (lw <= w - 2) drawPx(ctx, logo, x + Math.round((w - lw) / 2), by + Math.round((bandH - 7 * ls) / 2), { s: ls, col: css(inkOnBand) });
-  else drawPx(ctx, logo.slice(0, Math.max(1, Math.floor((w - 2) / (6 * ls)))), x + 1, by + Math.round((bandH - 7 * ls) / 2), { s: ls, col: css(inkOnBand) });
+  if (lw <= w - 2) drawPx(ctx, logo, x + Math.round((w - lw) / 2), by + Math.round((bandH - 7 * ls) / 2), { s: ls, ala: la, col: css(inkOnBand) });
+  else drawPx(ctx, logo.slice(0, Math.max(1, Math.floor((w - 2) / (6 * ls)))), x + 1, by + Math.round((bandH - 7 * ls) / 2), { s: ls, ala: la, col: css(inkOnBand) });
   // sub text under the band
   const sub = a.sub || '';
   const subCol = lum(body) > 0.55 ? ink : 0xffffff;
-  if (sub) { const ss = big ? 2 : 1, sw = textWPx(sub, ss); if (sw <= w - 2) drawPx(ctx, sub, x + Math.round((w - sw) / 2), by + bandH + (big ? 6 : 3), { s: ss, col: css(subCol) }); }
+  if (sub) { const ss = big ? 2 : 1, sw = textWPx(sub, ss, big); if (sw <= w - 2) drawPx(ctx, sub, x + Math.round((w - sw) / 2), by + bandH + (big ? 6 : 3), { s: ss, ala: big, col: css(subCol) }); }
   // emblem in the upper part, kanji down the side
   if (a.emblem && a.emblem !== 'dots' && a.emblem !== 'stripes') {
     const es = big ? 4 : (w >= 26 ? 2 : 1);

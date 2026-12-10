@@ -307,7 +307,7 @@ function nearSide(t) {
   B.box(m.metal, 2.75, 0.3, 0.32, -18.715, 2.5, ZB + 0.1, { tint: 0x7a7e7a }); // arch: the shutter's box
   // the old signboard: a real board (r6 signboard) with the faded print in its frame
   t.lpi.add('signboard', -18.2, 2.84, ZB + 0.06, { s: [3.9 / 2.3, 0.6 / 0.521, 1] });
-  B.quad(t.T('oldSign', 1024, 144, { rough: 0.9 }), 3.78, 0.46, -18.2, 2.9, ZB + 0.105, {});
+  B.quad(t.T('oldSign', 2048, 288, { rough: 0.9 }), 3.78, 0.46, -18.2, 2.9, ZB + 0.105, {});
   t.sign('closedNotice', 0.32, 0.42, -18.4, 1.25, ZB + 0.045);
   // the tobacco window: red plate, sliding glass, a tiled counter ledge
   // arch-begin: the tobacco window (glass, ledge, counter)

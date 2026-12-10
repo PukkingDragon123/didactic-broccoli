@@ -273,7 +273,7 @@ function neonCanvas(design, lit) {
   } else {
     frame('#7ae8a0', '#1e3a26');
     const word = 'CAPSULE';
-    drawPx(g, word, NEON_W / 2, 9, { col: tube('#7ae8a0', '#1e3a26'), align: 'center', s: 2 });
+    drawPx(g, word, NEON_W / 2, 9, { col: tube('#7ae8a0', '#1e3a26'), align: 'center', s: 2, ala: true });
     for (let x = 18; x < 78; x += 6) { g.fillStyle = tube('#ff9ad8', '#3a2234'); g.fillRect(x, 31, 3, 2); }
   }
   return c;

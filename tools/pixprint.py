@@ -8,10 +8,12 @@ pixels, scale by whole numbers, nearest only), never anti-aliased. Effects: hard
 extruded shadows only (no glow, gradient, bevel, emboss, soft shadow, sparkles). Pictures are real photographs and the
 real in-game toy renders (tools/render-toys.mjs), resampled once into place.
 
-Faces: PixelSans (SpicyGame Studios, CC0; src/assets/fonts/PixelSans.ttf, tools/fonts/pixel_sans.py), the owner's
-face for every in-world sign and label, all paper and the gacha cards and posters, served at whole multiples of its
-native 11 px em (7 px caps): 'pxs' x1, 'pxs2' x2, 'pxs3' x3, 'pxs4' x4 (one font pixel = a 1 / 2 / 3 / 4 px block).
-Kana and kanji: 'dot' DotGothic16 (OFL, Google Fonts repo, fetched into shots/.art-cache/fonts/px; 16 px em).
+Faces (owner, latest: never low-res type): Alagard (src/assets/fonts/alagard.woff2, 16 px em, 11 px caps) for every
+BIG text (sign names, headlines, card titles, call-outs, kickers): 'ala' x1, 'ala2' x2, 'ala3' x3, 'ala4' x4.
+PixelSans (SpicyGame Studios, CC0; src/assets/fonts/PixelSans.ttf, tools/fonts/pixel_sans.py) for small print only
+(labels, prices, legends, body copy), at its native 11 px em (7 px caps) or 2x: 'pxs' x1, 'pxs2' x2 ('pxs3' / 'pxs4'
+exist but read as chunky: use Alagard instead). Kana and kanji: 'dot' DotGothic16 (OFL, Google Fonts repo, fetched
+into shots/.art-cache/fonts/px; 16 px em); in an 'ala' line at the same multiple, in a 'pxs' line at about 2 / 3.
 
   S = Sheet(w, h, bg)                                       an output-size RGB print
   S.photo(ref, x, y, w, h, f=(fx, fy, zoom), clip=None)     a real photo (printkit refs), clip: polygon points
@@ -32,12 +34,16 @@ FACES = {  # name: (repo path, native px per em): the kana / kanji face (callers
     'dot': ('dotgothic16/DotGothic16-Regular.ttf', 16),
 }
 PXS = {'pxs': 1, 'pxs2': 2, 'pxs3': 3, 'pxs4': 4}  # PixelSans at whole multiples of its 11 px em
+ALAGARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'assets', 'fonts', 'alagard.woff2')
+FACES['ala'] = (ALAGARD, 16)  # Alagard at its native 16 px em (11 px caps)
+ALA = {'ala2': 2, 'ala3': 3, 'ala4': 4}  # Alagard at whole multiples
 K = 8  # faces are rasterised at 8x their grid and sampled at the block centres (exact, whatever the outline offsets)
 TOYS = os.path.join(CACHE, 'toys')
 
 
 def _path(face):
     rel, _ = FACES[face]
+    if os.path.isabs(rel): return rel  # a font shipped with the game
     return fetch(GF + rel, os.path.join(CACHE, 'fonts', 'px', os.path.basename(rel)))
 
 
@@ -82,6 +88,11 @@ def glyph(face, ch):
         from fonts.gg_display import glyph as ggd
         rows, adv, base = ggd(ch)
         _G[k] = (np.array([[c == '#' for c in r] for r in rows], bool), adv, base)
+        return _G[k]
+    if face == 'ala' and ord(ch) > 0x2e7f: return glyph('dot', ch)  # kana / kanji in an Alagard line: DotGothic16 (16 px em too)
+    if face in ALA:  # Alagard (or its kana) at a whole multiple
+        m, adv, base = glyph('ala', ch); n = ALA[face]
+        _G[k] = (np.kron(m, np.ones((n, n), bool)), adv * n, base * n)
         return _G[k]
     if face in PXS and not (ord(ch) > 0x2e7f):  # PixelSans: the font's own pixels, a whole multiple of its 11 px em
         from fonts.pixel_sans import glyph as psg
@@ -141,7 +152,16 @@ def line_mask(s, face, track=0, bold=0, bounce=None):
     return out, 0, base - top - r0, [(a - c0, b - c0) for a, b in spans]
 
 
+def big(face, scale=1, top=2):
+    """PixelSans is small print, at 1x or 2x (top): a bigger PixelSans line is set in Alagard instead (the owner: big
+    text is Alagard, never a small face blown up), at the multiple whose 11 px caps come nearest its 7 px ones."""
+    n = PXS.get(face, 0) * scale
+    if n <= top: return face, scale
+    return 'ala', max(1, int(n * 7 / 11 + 0.5))
+
+
 def text_size(s, face, scale=1, track=0, bold=0):
+    face, scale = big(face, scale)
     m, _, _, _ = line_mask(s, face, track, bold)
     return m.shape[1] * scale, m.shape[0] * scale
 
@@ -330,12 +350,15 @@ class Sheet:
     def text(self, s, x, y, face='pxs', scale=1, fill=0x1c1816, anchor='lt', outline=None, shadow=None, extrude=None,
              track=0, bold=0, fills=None, bounce=None, band=None, maxw=None):
         """Set a line of pixel type; (x, y) is the anchor point of the letters' ink box ('lt', 'mm', 'rb'...).
-        maxw: steps the scale down (whole numbers) until it fits. Returns the letters' box (x0, y0, x1, y1)."""
+        maxw: steps the scale down (whole numbers) until it fits. Returns the letters' box (x0, y0, x1, y1).
+        PixelSans past 2x is set in Alagard (big())."""
+        f0, s0 = face, scale
         while True:
+            face, scale = big(f0, s0)
             lay, (ox, oy), hh = styled(s, face, fill, outline, shadow, extrude, track, bold, fills, bounce, band)
             core_w = styled_core_w(lay, ox, shadow, extrude)
-            if not maxw or core_w * scale <= maxw or scale <= 1: break
-            scale -= 1
+            if not maxw or core_w * scale <= maxw or s0 <= 1: break
+            s0 -= 1
         if scale != 1: lay = lay.resize((lay.width * scale, lay.height * scale), Image.NEAREST)
         cw, ch = core_w * scale, hh * scale
         X = x - {'l': 0, 'm': cw / 2, 'r': cw}[anchor[0]]

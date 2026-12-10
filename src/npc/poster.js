@@ -40,11 +40,11 @@ function draw(cv) {
   // title band
   px(0, H - 34 * s, W, 34 * s, '#f4e6c8');
   px(0, H - 35 * s, W, 2 * s, ink);
-  drawPS(g, 'GACHA GARAGE', W / 2, H - 30 * s, { s: s, col: '#c0242e', align: 'center', max: W - 8 });
-  drawPS(g, 'A BIZARRE CAPSULE ADVENTURE', W / 2, H - 17 * s, { s: 2, col: '#2a1238', align: 'center', max: W - 8 });
+  drawPS(g, 'GACHA GARAGE', W / 2, H - 30 * s, { s: s, ala: true, col: '#c0242e', align: 'center', max: W - 8 });
+  drawPS(g, 'A BIZARRE CAPSULE ADVENTURE', W / 2, H - 17 * s, { s: 2, ala: true, col: '#2a1238', align: 'center', max: W - 8 });
   drawPS(g, 'art: Kishibe Rohan', W / 2, H - 8 * s, { s: 1, col: '#6a5a52', align: 'center' });
   // top banner
-  drawPS(g, 'NOW OPEN!', 4 * s, 4 * s, { s: 2, col: '#ffd23f' });
+  drawPS(g, 'NOW OPEN!', 4 * s, 4 * s, { s: 2, ala: true, col: '#ffd23f' });
   drawPS(g, 'Vol. 1', 4 * s, 15 * s, { s: 1, col: '#f4e6c8' });
 }
 

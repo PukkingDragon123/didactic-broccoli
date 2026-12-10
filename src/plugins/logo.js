@@ -9,7 +9,7 @@ import { detailize } from '../world/surfaces.js';
 import { readLogo, setActiveLogo, writeLogo, logoURL, crestPixels, INKS, DEFAULT_NAME } from '../logo/logo.js';
 import { openLogoEditor, logoEditorOpen } from '../logo/editor.js';
 import { buildSketchbook, PAD } from '../logo/sketchbook.js';
-import { paintNoren, paintSign, NOREN, SIGN } from '../logo/shopArt.js';
+import { paintNoren, paintSign, NOREN, SIGN, TK } from '../logo/shopArt.js';
 import { Pix } from '../gfx/pix.js';
 import { GARAGE } from '../world/Garage.js';
 import { summaryHTML } from '../sim/summary.js';
@@ -32,7 +32,7 @@ function norenPanels(game) {
   return {
     paint(L) {
       out ||= panels.map((m, i) => {
-        const part = 'LCR'[i], pix = new Pix(NOREN.w, NOREN.h, 5 + i), tex = pix.texture();
+        const part = 'LCR'[i], pix = new Pix(NOREN.w, NOREN.h, 5 + i, TK), tex = pix.texture();
         const mm = mat.clone(); mm.map = tex; m.material = mm;
         return { part, pix, tex };
       });
@@ -45,7 +45,7 @@ function norenPanels(game) {
 function projectingSign(game) {
   const town = game.garage?.town, openG = town?.shop?.openG;
   if (!town) return null;
-  const H = GARAGE.height, pix = new Pix(SIGN.w, SIGN.h, 9), tex = pix.texture();
+  const H = GARAGE.height, pix = new Pix(SIGN.w, SIGN.h, 9, TK), tex = pix.texture();
   const g = new THREE.Group();
   const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.05 });
   const steel = detailize(new THREE.MeshStandardMaterial({ color: 0x2a2624, roughness: 0.55, metalness: 0.6 }), 'metal');

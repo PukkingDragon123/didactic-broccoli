@@ -1,6 +1,6 @@
 """logo3d.py: the gacha cards' 3D hand-painted title logos (the owner's direction: real 3D lettering, hand-painted like
-the toys, interactive with the series' own figures). PixelSans glyphs (the owner's face, tools/fonts/pixel_sans.py,
-the font's own pixels at its native 11 px em: 7 px caps) become extruded pixel blocks in one Blender scene (art/blender/logo3d/scene.py): every
+the toys, interactive with the series' own figures). Alagard glyphs (the owner's face for every big text,
+src/assets/fonts/alagard.woff2, the font's own pixels at its native 16 px em: 11 px caps) become extruded pixel blocks in one Blender scene (art/blender/logo3d/scene.py): every
 letter tilted, bounced and turned its own way, the top line stacked on the bottom line, letters leaning on each other,
 two or three of the series' toys sitting on / peeking behind / pushing / holding letters, lit by the toy key light with
 real contact shadows. Each series paints its letters in its own themed finish (tools/logo3d_themes.py: crab shell,
@@ -23,7 +23,9 @@ GOLD = 0xf2c84a; CREAM = 0xf6eedb
 sys.path.insert(0, os.path.join(ROOT, 'art', 'blender', 'toys', 'lib'))
 from paint import ramp  # the toy line's hue-shifted ramps
 from logo3d_themes import THEMES
-FACE = 'pxs'  # PixelSans at its native grid (tools/fonts/pixel_sans.py), one block per font pixel
+FACE = 'ala'  # Alagard at its native grid (tools/pixprint.py 'ala'), one block per font pixel
+GAP, DEPTH = 0.13, 0.3  # air between letters and the extrusion (cap height 1): Alagard's fine serifs and hairlines
+# need room and a shallower block to read at card size
 
 
 def _rgb8(c): return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
@@ -113,7 +115,7 @@ class Glyph:
                 if zlo <= z <= zhi and all(0 <= y + dy < self.h and 0 <= x + dx < self.w and self.r[y + dy][x + dx] == '1'
                                            for dy in range(-(block // 2), block - block // 2) for dx in range(-(block // 2), block - block // 2)):
                     P.append(((x + 0.5 - self.w / 2) * self.p + (0 if block % 2 else -0.5 * self.p), z + (0 if block % 2 else 0.5 * self.p)))
-        if not P and block > 1: return self.face_pts(n, zlo, zhi, rn, 1)  # PixelSans' 1 px strokes: a bit on the stroke itself
+        if not P and block > 1: return self.face_pts(n, zlo, zhi, rn, 1)  # thin 1 px strokes: a bit on the stroke itself
         rn.shuffle(P); out = []
         for q in P:  # spread out
             if all(abs(q[0] - o[0]) + abs(q[1] - o[1]) > 0.22 for o in out): out.append(q)
@@ -208,7 +210,7 @@ def spec(sid, c, items, hero, box, name=None, small=False):
     n = len(rows); two = n > 1
     # sizes: first letter of each line a step bigger, one more letter a little bigger; the lines balanced in width
     def width(row, s):
-        return sum((g['w'] * s * g['k'] + 0.06 * s) if g else 0.58 * s for g in row)
+        return sum((g['w'] * s * g['k'] + GAP * s) if g else 0.58 * s for g in row)
     for j, row in enumerate(rows):  # the big first letter only on the bottom line (a big one on top reads as a stray)
         big = rn.randrange(1, max(2, len(row)))
         for i, g in enumerate(row):
@@ -234,11 +236,11 @@ def spec(sid, c, items, hero, box, name=None, small=False):
             if j == 0 and i == lean: tilt = rn.choice([-1, 1]) * 10
             vi = (v0 + cnt) % len(V) if pick == 'cycle' else (v0 + j) % len(V) if pick == 'line' else rn.randrange(len(V)); cnt += 1
             g.update(s=sk, x=x + w / 2, y=(0.05 * (bot_line - j) + rn.uniform(-0.02, 0.04)) if top else (0.08 if i % 2 else 0.0),
-                     line=j, depth=0.4, cham=0.026, tilt=tilt, yaw=rn.uniform(-8, 8) if not g['punct'] else 0,
+                     line=j, depth=DEPTH, cham=0.026, tilt=tilt, yaw=rn.uniform(-8, 8) if not g['punct'] else 0,
                      pitch=rn.uniform(-4, 5), idx=i, **letter_paint(V[vi], rn))
             nx = row[i + 1] if i + 1 < len(row) else None
             thin = g['w'] < 0.6 or (nx is not None and (nx['punct'] or nx['w'] < 0.6))  # air around I and punctuation
-            L.append(g); x += w + (0.12 if thin else 0.06) * s
+            L.append(g); x += w + (GAP + 0.06 if thin else GAP) * s
     # toys: two or three of the series' own figures, each in a different role (never the card's hero)
     pool = [it['id'] for it in items if not it['secret'] and it['id'] != hero and os.path.exists(os.path.join(BUILD, sid, it['id'] + '.glb'))]
     rn.shuffle(pool); hs = min(sl[-1], 1.3)

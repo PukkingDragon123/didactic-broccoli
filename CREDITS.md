@@ -334,7 +334,9 @@ Background music, menu, intro and party themes by Kevin MacLeod.
 - Source: alagard.ttf, supplied by the project owner (originally published at https://www.dafont.com/alagard.font)
 - Licence: listed by the author as free to use (see the source page); supplied for this game by the project owner
 - Shipped as: `assets/fonts/alagard.woff2` (converted from TTF to WOFF2, unmodified glyphs); the game's menus, HUD,
-  speech bubbles, subtitles and PC store.
+  speech bubbles, subtitles and PC store, and every big text in the world: shop signs and noren, station boards, poster
+  headlines, gacha card titles (the 3D titles are extruded from its glyphs), call-outs and kickers (runtime canvases
+  and the baked print sheets).
 
 ### PixelSans
 
@@ -342,8 +344,8 @@ Background music, menu, intro and party themes by Kevin MacLeod.
 - Source: PixelSans.ttf from https://pixel-forge.com
 - Licence: CC0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/)
 - Shipped as: `assets/fonts/PixelSans.ttf` (unmodified; its glyph bitmaps are also read into `src/gfx/pixelSansGlyphs.js`
-  by `tools/fonts/pixel_sans.py`); the Latin type of every in-world sign and label, all paper, posters and gacha display
-  cards (runtime canvases and the baked print sheets).
+  by `tools/fonts/pixel_sans.py`); the small print in the world (labels, price tags, receipts, notice and slip body
+  text, card legends) at its native size or 2x (runtime canvases and the baked print sheets).
 
 ### DotGothic16
 
@@ -360,13 +362,14 @@ Gothic New, Zen Maru Gothic (Yoshimichi Ohira), Shippori Mincho B1 (FONTDASU), K
 (Fontworks), M PLUS 1p (M+ Fonts Project), Yuji Syuku (Kinuta Font Factory), BIZ UDPGothic (Morisawa), Anton (Vernon
 Adams), Archivo Black (Omnibus-Type), Barlow Condensed (Jeremy Tribby), Oswald (Vernon Adams), Playfair Display (Claus
 Eggers Sørensen). The fonts are only used by the bake tools (and now only with PRINT_PIXEL=0: by default every baked
-print is set in PixelSans and DotGothic16, above); the game ships the baked images, not the fonts.
+print is set in Alagard, PixelSans and DotGothic16, above); the game ships the baked images, not the fonts.
 
 ### Pixel fonts used at bake time (posters, flyers, gacha display cards)
 
 The remade posters, signs and display cards (`tools/pixprint.py`, `tools/posters_px.py`, `tools/bake-cards.py`,
-`tools/bake-signs.py`) are set in PixelSans (above, CC0) at whole multiples of its pixel grid, with DotGothic16 for kana
-and kanji; the 3D card titles are extruded from PixelSans glyphs (`tools/logo3d.py`). The title screen's logo keeps the
+`tools/bake-signs.py`) are set in Alagard (names, headlines, call-outs) and PixelSans (small print, 1x or 2x; both above)
+at whole multiples of their pixel grids, with DotGothic16 for kana and kanji; the 3D card titles are extruded from
+Alagard glyphs (`tools/logo3d.py`). The title screen's logo keeps the
 game's own hand-pixelled GG Display (`tools/fonts/gg_display.py`). The game ships the baked images, not the fonts.
 
 ## Photos (CC BY 2.0, attribution required)

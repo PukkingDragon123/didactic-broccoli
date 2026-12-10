@@ -14,7 +14,11 @@
 //   psScale(px)                          the whole multiple for type asked for at about px (an em size): never under 1
 //   psHas(ch), PS_CAP, PS_LINE, PS_EM, PS_DESC, PS_FONT (the CSS family, src/ui/fonts.css), psReady()
 //   drawPx / textWPx / maskPx / PX_CAP / PX_LINE   the same, under the old canvas-type helper's names (see the end)
+//   Owner, latest: never low-res type. PixelSans is small print only, at its native size or 2x; drawPS / psWidth set
+//   anything bigger (s > PS_MAX), and any line drawn with o.ala (sign names, headlines, call-outs), in Alagard
+//   (src/gfx/pixfont.js) at the whole multiple nearest the same cap height (alaScale), caps centred on the same line.
 import { PS_GLYPHS } from './pixelSansGlyphs.js';
+import { textWPx as alaWidth, maskPx as alaMask, PX_CAP as ALA_CAP, PX_LINE as ALA_LINE } from './pixfont.js';
 
 export const PS_EM = 11, PS_CAP = 7, PS_XH = 5, PS_ASC = 10, PS_DESC = 3, PS_LINE = 11;
 export const PS_FONT = '"PixelSans"';
@@ -84,17 +88,62 @@ function layout(str, s, track, k) {
   return { out, w: ink, adv: x };
 }
 
-/** Ink width in px of one line at scale s. */
-export function psWidth(str, s = 1, track = 0, jp = 0) {
+/** PixelSans is set at 1x or 2x only; bigger is Alagard (see the header). */
+export const PS_MAX = 2;
+/** The Alagard multiple whose 11 px caps come nearest PixelSans' 7 px caps at s. */
+export const alaScale = (s) => Math.max(1, Math.round(s * PS_CAP / ALA_CAP));
+const isAla = (s, o) => s >= 1 && (!!o.ala || s > PS_MAX);
+
+/** Ink width in px of one line at scale s (Alagard's advance when s is past PixelSans' 2x, or ala). */
+export function psWidth(str, s = 1, track = 0, jp = 0, ala = false) {
+  if (isAla(s, { ala })) return alaWidth(str, alaScale(s));
   return layout(str, s, track, jp || jpScale(s)).w;
 }
+
+/** Big type: Alagard at alaScale(s) (or o.a), its caps centred where the PixelSans caps would sit. */
+function drawAla(g, lines, x, y, s, o) {
+  const a = o.a || alaScale(s);
+  return drawAlagard(g, lines.join('\n'), x, Math.round(y + (PS_CAP * s - ALA_CAP * a) / 2), { ...o, a });
+}
+
+/** Alagard in the world's painters: o.a its multiple (a < 1 only in a context scaled up by 1 / a, so the type lands
+ *  on whole texels), o.max steps a down to fit (never under 1), y = the top of the capitals; shadow / outline / align
+ *  as drawPS. Kana and kanji come out in DotGothic16 at the same multiple (src/gfx/pixfont.js). Returns { w, h, a }. */
+export function drawAlagard(g, str, x, y, o = {}) {
+  const lines = String(str).split('\n');
+  let a = o.a || 1;
+  if (a >= 1) a = Math.max(1, Math.round(a));
+  if (o.max) while (a > 1 && Math.max(...lines.map((l) => alaWidth(l, a))) > o.max) a--;
+  const snap = (v) => (a < 1 ? Math.round(v / a) * a : Math.round(v));
+  const ow = o.ow ?? Math.max(1, a < 1 ? a : 1), sd = o.sd ?? a;
+  const gap = o.lh ?? (ALA_LINE - ALA_CAP) * a;
+  const y0 = snap(y);
+  let yy = y0, wmax = 0;
+  g.save();
+  for (const line of lines) {
+    const w = alaWidth(line, a), m = alaMask(line);
+    wmax = Math.max(wmax, w);
+    const x0 = snap(o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x);
+    const paint = (dx, dy, col) => { g.fillStyle = col; for (const [px, py] of m) g.fillRect(x0 + px * a + dx, yy + py * a + dy, a, a); };
+    if (o.shadow) paint(sd, sd, o.shadow);
+    if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) paint(dx * ow, dy * ow, o.outline);
+    paint(0, 0, o.col || '#1a1420');
+    yy += ALA_CAP * a + gap;
+  }
+  g.restore();
+  return { w: wmax, h: yy - y0 - gap, s: o.s ?? a, a };
+}
+/** Width in px of one line of Alagard at multiple a. */
+export const alagardWidth = (str, a = 1) => alaWidth(str, a);
+export const ALAGARD_CAP = ALA_CAP;
 
 /** Draw PixelSans text (see the header). */
 export function drawPS(g, str, x, y, o = {}) {
   const lines = String(str).split('\n'), track = o.track || 0;
   let s = o.s || 1; // s < 1 only in a context scaled up by 1 / s (the type then lands on whole texels)
   if (s >= 1) s = Math.max(1, Math.round(s));
-  if (o.max) while (s > 1 && Math.max(...lines.map((l) => psWidth(l, s, track, o.jp))) > o.max) s--;
+  if (o.max) while (s > 1 && Math.max(...lines.map((l) => psWidth(l, s, track, o.jp, o.ala))) > o.max) s--;
+  if (isAla(s, o)) return drawAla(g, lines, x, y, s, o);
   const snap = (v) => (s < 1 ? Math.round(v / s) * s : Math.round(v));
   const k = o.jp || jpScale(s);
   const gap = o.lh ?? (PS_LINE - PS_CAP) * s;
@@ -122,8 +171,9 @@ export function drawPS(g, str, x, y, o = {}) {
   return { w: wmax, h: yy - snap(y) - gap, s };
 }
 
-/** The lit pixels of one line at scale s (whole blocks), relative to its cap top-left. */
+/** The lit pixels of one line at scale s (whole blocks), relative to its cap top-left (Alagard past 2x). */
 export function psMask(str, s = 1, track = 0) {
+  if (isAla(s, {})) { const a = alaScale(s), out = []; for (const [px, py] of alaMask(str)) for (let j = 0; j < a; j++) for (let i = 0; i < a; i++) out.push([px * a + i, py * a + j]); return out; }
   const L = layout(str, s, track, jpScale(s)), out = [];
   for (const { gl, x, m } of L.out) {
     for (const [px, py] of gl.px) {
@@ -139,7 +189,7 @@ export function psMask(str, s = 1, track = 0) {
 // (which stays Alagard for the menus, the PC's screens and the HUD): the same calls, set in PixelSans at the same s.
 export const PX_CAP = PS_CAP, PX_LINE = PS_LINE;
 /** Width in px of one line at scale s (its ink). */
-export const textWPx = (str, s = 1) => psWidth(str, s);
+export const textWPx = (str, s = 1, ala = false) => psWidth(str, s, 0, 0, ala);
 /** drawPS with the old helper's options ({ s, col, align, lh, max }); y = the top of the capitals. */
 export const drawPx = (g, str, x, y, o = {}) => drawPS(g, str, x, y, o);
 /** The lit pixels of one line at scale 1, relative to its cap top-left. */

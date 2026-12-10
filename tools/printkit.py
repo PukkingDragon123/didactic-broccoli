@@ -378,9 +378,11 @@ def _draw_ean(im, x, y, d12, h, ink, bg, digits):
 # with a box filter to grey small print (too small to read in the world, just as on a real pack).
 #   P.ptext(s, x, y, fill, size=16, face='dot'|'pxs'|'ala', anchor='lt', vert=False, track=0, outline=None, maxw=None)
 #   ptext_w(s, size, face) -> width in px
-# face 'pxs' is PixelSans (SpicyGame Studios, CC0; tools/fonts/pixel_sans.py), the type of everything printed in the
-# world: size is then its whole multiple (1 = the 11 px em, 7 px caps); kana / kanji in the line fall back to
-# DotGothic16 on the same baseline (tools/pixprint.py glyph()).
+# face 'pxs' is PixelSans (SpicyGame Studios, CC0; tools/fonts/pixel_sans.py), the small print of everything printed
+# in the world: size is then its whole multiple, 1 or 2 only (1 = the 11 px em, 7 px caps). face 'alx' is Alagard, the
+# big type (headlines, names, call-outs; the owner: never a small face blown up): size is its whole multiple (1 = the
+# 16 px em, 11 px caps). In both, kana / kanji in the line fall back to DotGothic16 on the same baseline
+# (tools/pixprint.py glyph()).
 DOT = ('dotgothic16/DotGothic16-Regular.ttf', None)
 ALAGARD = os.path.join(ROOT, 'src', 'assets', 'fonts', 'alagard.woff2')
 _pfonts = {}
@@ -460,9 +462,29 @@ def _pxs_mask(s, n, track=0, vert=False):
     return Image.fromarray(m.astype(np.uint8) * 255)
 
 
+def _alx_mask(s, n, track=0, vert=False):
+    """Alagard at n x its pixels (kana / kanji: DotGothic16 at n x 16 on the baseline); the box starts at the caps."""
+    import pixprint as PP
+    n = max(1, int(n)); face = 'ala' if n == 1 else 'ala%d' % n
+    if n > 1: PP.ALA.setdefault(face, n)
+    if vert:
+        cells = [_alx_mask(ch, n) for ch in s if ch.strip()]
+        if not cells: return Image.new('L', (1, 1), 0)
+        gap = int(track) + 2 * n
+        W = max(c.width for c in cells); H = sum(c.height for c in cells) + gap * (len(cells) - 1)
+        out = Image.new('L', (W, H), 0); y = 0
+        for c in cells: out.paste(c, ((W - c.width) // 2, y)); y += c.height + gap
+        return out
+    m, _, base, _ = PP.line_mask(s, face, int(track))
+    pad = max(0, 11 * n - base)
+    if pad: m = np.vstack([np.zeros((pad, m.shape[1]), bool), m])
+    return Image.fromarray(m.astype(np.uint8) * 255)
+
+
 def pmask(s, size=16, face='dot', track=0, vert=False, bold=False):
     if face == 'b5': face = 'pxs'  # the old 5x7 face is gone (owner: high-res pixel fonts only)
     if face == 'pxs': return _pxs_mask(s, size, track, vert)
+    if face == 'alx': return _alx_mask(s, size, track, vert)
     if bold:  # the pixel-font bold: every stroke one font pixel wider to the right
         m = _mask_ttf(s, face, size, track, vert)
         k = max(1, int(size) // 16)
@@ -532,8 +554,10 @@ Panel.prect = _prect
 # ------------------------------------------------------------------ PIXEL: every P.text() is set in the game's pixel type
 # Layouts written for vector faces keep their positions and anchors; the size snaps to the pixel grid:
 #   kana / kanji (DotGothic16):  >= 40 px -> 48, >= 22 -> 32, >= 12.5 -> 16, smaller -> grey small print (16 reduced)
-#   Latin, and Latin mixed with kana: PixelSans at a whole multiple (about a tenth of the vector size: 15 px -> x2),
-#   its kana in DotGothic16 at 16 / 32 / 48 on the same baseline
+#   Latin: about a tenth of the vector size gives a PixelSans multiple n (15 px -> x2). Small print stays PixelSans at
+#   1x / 2x; anything bigger (n >= 3), and display faces from 2x, is Alagard (the owner: big text is Alagard, never a
+#   small face blown up) at the multiple whose 11 px caps come nearest PixelSans' 7 n (n 3 -> x2, 4-5 -> x3, 6 -> x4)
+#   Latin mixed with kana: PixelSans x2 at 16, Alagard x2 / x3 at 32 / 48, its kana in DotGothic16 on the baseline
 # A line that would overflow maxw steps down a size, then (last resort) drops whole columns.
 PIXEL = os.environ.get('PRINT_PIXEL', '1') == '1'  # on: every font is pixel art (owner, latest); PRINT_PIXEL=0 for the old OFL faces
 HEAVY = {'dela', 'kaku', 'mplus', 'maru', 'rock', 'archivo', 'anton', 'barlowx', 'tokumin', 'mincho'}
@@ -545,20 +569,28 @@ def _snap_cjk(s):
     return 48 if s >= 40 else 32 if s >= 22 else 16 if s >= 12.5 else max(6, round(s))
 
 
+BODY = {'biz', 'bizb', 'kakum', 'kakub', 'mplusb', 'marub', 'barlows', 'oldminchob'}  # text faces: 2x stays PixelSans
+
+
 def _plan(s, face, size):
     """(pface, psize) for a run of text."""
     if _is_cjk(s):
         d = _snap_cjk(size)
-        if d >= 16 and any(c.isascii() and c.isalnum() for c in s): return 'pxs', {16: 2, 32: 3, 48: 4}[d]
+        if d >= 16 and any(c.isascii() and c.isalnum() for c in s): return ('pxs', 2) if d == 16 else ('alx', d // 16)
         return 'dot', d
-    return 'pxs', max(1, int(size / 10.0 + 0.5))
+    n = max(1, int(size / 10.0 + 0.5))
+    if n >= 3 or (n == 2 and face not in BODY): return 'alx', max(1, int(n * 7 / 11 + 0.5))
+    return 'pxs', n
 
 
 def _fit(s, face, size, maxw, track=0):
     pf, ps = _plan(s, face, size)
     if not maxw: return pf, ps
     while ptext_w(s, ps, pf, track) > maxw:
-        if pf in ('b5', 'pxs'):
+        if pf == 'alx':  # Alagard steps down a multiple; past 1x the line is small print after all
+            if ps <= 1: pf, ps = 'pxs', 1
+            else: ps -= 1
+        elif pf in ('b5', 'pxs'):
             if ps <= 1: break
             ps -= 1
         elif ps > 16: ps -= 16
@@ -582,7 +614,7 @@ def _text_px(self, s, face, size, x, y, fill, anchor='mm', stroke=None, stroke2=
 def _lines_px(self, text, face, size, x, y, w, fill, lh=None, maxy=None, align='l'):
     if not PIXEL: return _orig_lines(self, text, face, size, x, y, w, fill, lh, maxy, align)
     pf, ps = _plan(text, face, size)
-    lh = max(lh or 0, (pmask('漢Ag', ps, pf).height if pf == 'dot' or _is_cjk(text) else 10 * ps) + 1)
+    lh = max(lh or 0, (pmask('漢Ag', ps, pf).height if pf == 'dot' or _is_cjk(text) else (15 if pf == 'alx' else 10) * ps) + 1)
     out, cur = [], ''
     for ch in text:
         if ch == '\n': out.append(cur); cur = ''; continue

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """bake-signs.py: the lane's shop signs, laid out like real sign-painters' work in pixel type only (tools/pixprint.py
-faces: PixelSans at whole multiples of its 11 px em, DotGothic16 for kana and kanji), set on the texture
-grid at whole-number scales (one font pixel = a block of texels, nearest only: no blur, no smoothing), with a painted
-keyline and hard pixel drop shade only (no glow, no gradient), on real board surfaces (ambientCG CC0 scans in the art
-cache) with light, real wear. The boards are drawn 4x and reduced once, then the type is laid, then the wear goes over
-both. ~200-400 px per metre of sign.
-  sign:mikawaya   Mikawa-ya's fascia (src/world/CornerShop.js, 6.15 x 0.78 m)
-  sign:tobacco    the closed tobacco shop's faded board (src/world/Neighbours.js, 3.9 x 0.55 m)
-  sign:warehouse  the warehouse lettering by the park (src/world/Park.js, 4.6 x 1.34 m)
-  sign:apt        Sakura Heights' name plate (src/world/Neighbours.js, 0.9 x 0.36 m)
-  sign:ramen      Ramen Yamada's signboard (src/places/ramen/Ramen.js, 2.3 x 0.46 m)
+faces: Alagard for every name and line on a sign (the owner: big text is Alagard, never a low-res face blown up),
+DotGothic16 for kana and kanji), set on the texture grid at whole-number scales (one font pixel = a block of texels,
+nearest only: no blur, no smoothing), with a painted keyline and hard pixel drop shade only (no glow, no gradient), on
+real board surfaces (ambientCG CC0 scans in the art cache) with light, real wear. The boards are drawn 4x and reduced
+once, then the type is laid, then the wear goes over both. Layouts are in board px; the big fascias bake at R = 2
+texels a board px (~400 px per metre) so the type's own pixels stay fine close up, and their scale numbers are in
+those texels.
+  sign:mikawaya   Mikawa-ya's fascia (src/world/CornerShop.js, 6.15 x 0.78 m; 2560 x 324)
+  sign:tobacco    the closed tobacco shop's faded board (src/world/Neighbours.js, 3.9 x 0.55 m; 2048 x 288)
+  sign:warehouse  the warehouse lettering by the park (src/world/Park.js, 4.6 x 1.34 m; 2048 x 596)
+  sign:apt        Sakura Heights' name plate (src/world/Neighbours.js, 0.9 x 0.36 m; 384 x 154)
+  sign:ramen      Ramen Yamada's signboard (src/places/ramen/Ramen.js, 2.3 x 0.46 m; 1600 x 320)
 Output: public/img/print/signs.webp + src/gfx/print/signs.json (read by the painters in src/gfx/textures.js and by
 Ramen.js; main.js waits for the sheet before the world is built).
   python3 -I tools/bake-signs.py [--sheet out.png]
@@ -34,10 +36,10 @@ def hexc(c, a=255): return ((c >> 16) & 255, (c >> 8) & 255, c & 255, a)
 
 
 class Sign:
-    """A sign face drawn at SS x its final size; every coordinate below is in final pixels."""
-    def __init__(self, w, h, base):
-        self.w, self.h = w, h
-        self.im = Image.new('RGBA', (w * SS, h * SS), hexc(base))
+    """A sign face drawn at SS x its final size; every coordinate below is in board px (R texels each)."""
+    def __init__(self, w, h, base, R=1):
+        self.R, self.w, self.h = R, w * R, h * R
+        self.im = Image.new('RGBA', (self.w * SS, self.h * SS), hexc(base))
         self.d = ImageDraw.Draw(self.im)
         self.late = []
 
@@ -53,25 +55,29 @@ class Sign:
         self.im = Image.fromarray(a.astype(np.uint8), 'RGBA'); self.d = ImageDraw.Draw(self.im)
 
     def rect(self, x, y, w, h, c, r=0, line=0):
-        box = [x * SS, y * SS, (x + w) * SS - 1, (y + h) * SS - 1]
-        if line: self.d.rounded_rectangle(box, r * SS, outline=hexc(c), width=int(line * SS))
-        else: self.d.rounded_rectangle(box, r * SS, fill=hexc(c))
+        Q = SS * self.R
+        box = [x * Q, y * Q, (x + w) * Q - 1, (y + h) * Q - 1]
+        if line: self.d.rounded_rectangle(box, r * Q, outline=hexc(c), width=int(line * Q))
+        else: self.d.rounded_rectangle(box, r * Q, fill=hexc(c))
 
     def circle(self, cx, cy, r, c, line=0):
-        box = [(cx - r) * SS, (cy - r) * SS, (cx + r) * SS, (cy + r) * SS]
-        if line: self.d.ellipse(box, outline=hexc(c), width=int(line * SS))
+        Q = SS * self.R
+        box = [(cx - r) * Q, (cy - r) * Q, (cx + r) * Q, (cy + r) * Q]
+        if line: self.d.ellipse(box, outline=hexc(c), width=int(line * Q))
         else: self.d.ellipse(box, fill=hexc(c))
 
     def photo(self, path, cx, cy, r, ring=None):
         """A real photo in a round frame (the ramen bowls on the board)."""
-        ph = printed(cover(Image.open(path).convert('RGB'), int(2 * r * SS), int(2 * r * SS)), sat=0.95, con=1.03)
+        Q = SS * self.R
+        ph = printed(cover(Image.open(path).convert('RGB'), int(2 * r * Q), int(2 * r * Q)), sat=0.95, con=1.03)
         m = Image.new('L', ph.size, 0); ImageDraw.Draw(m).ellipse([0, 0, ph.size[0] - 1, ph.size[1] - 1], fill=255)
-        self.im.paste(ph, (int((cx - r) * SS), int((cy - r) * SS)), m)
+        self.im.paste(ph, (int((cx - r) * Q), int((cy - r) * Q)), m)
         if ring: self.circle(cx, cy, r, ring[0], line=ring[1])
 
     def text(self, s, x, y, face, scale, fill, anchor='mt', **kw):
-        """Pixel type laid after the board is reduced: (x, y) final px of the ink box anchor; kw: track, shadow, outline."""
-        self.late.append((s, x, y, face, scale, fill, anchor, kw))
+        """Pixel type laid after the board is reduced: (x, y) board px of the ink box anchor, scale in final texels;
+        kw: track, shadow, outline."""
+        self.late.append((s, x * self.R, y * self.R, face, scale, fill, anchor, kw))
 
     def _type(self, im):
         P = PX.Sheet(self.w, self.h, 0xffffff); P.im = im; P.d = ImageDraw.Draw(im)
@@ -97,48 +103,48 @@ class Sign:
 # ------------------------------------------------------------------ Mikawa-ya (general store fascia)
 def mikawaya():
     W, H = 1280, 162
-    S = Sign(W, H, 0x1d5438)
+    S = Sign(W, H, 0x1d5438, R=2)
     S.surface('Planks012', None, k=0.35, scale=1.0)            # painted over tongue-and-groove boards
     S.rect(8, 8, W - 16, H - 16, 0xefe6cf, r=6, line=3)         # the cream keyline
     S.rect(15, 15, W - 30, H - 30, 0x123a26, r=3, line=1.2)
     # the shop's crest: a red disc with a cream ring and 三 (three bars: Mikawa)
     S.circle(88, H / 2, 54, 0xc33a2a); S.circle(88, H / 2, 46, 0xefe6cf, line=4)
-    S.text('三', 88, H // 2, 'dot', 2, 0xf6eedb, anchor='mm', bold=1)
-    # the name: PixelSans at 6x, a hard pixel drop shade
-    S.text('MIKAWA-YA', 600, 30, 'pxs3', 2, 0xf3ead2, shadow=(1, 1, 0x0b2216), track=1)
-    S.rect(258, 112, 684, 3, 0xd9b44a)
-    S.text('GENERAL STORE - SAKE - RICE - GROCERIES', 600, 122, 'pxs3', 1, 0xe2bd55)
+    S.text('三', 88, H // 2, 'dot', 4, 0xf6eedb, anchor='mm', bold=1)
+    # the name: Alagard at 8 texels a font px, a hard pixel drop shade
+    S.text('MIKAWA-YA', 592, 24, 'ala', 8, 0xf3ead2, shadow=(1, 1, 0x0b2216), track=1)
+    S.rect(176, 100, 832, 3, 0xd9b44a)
+    S.text('GENERAL STORE - SAKE - RICE - GROCERIES', 592, 110, 'ala', 5, 0xe2bd55)
     # right panel: the name in kanji and the phone
     S.rect(1034, 26, 2, H - 52, 0xd9b44a)
-    S.text('三河屋', 1146, 40, 'dot', 2, 0xf3ead2, shadow=(1, 1, 0x0b2216), bold=1)
-    S.text('TEL 2-1048', 1146, 104, 'pxs3', 1, 0xe2bd55)
+    S.text('三河屋', 1146, 36, 'dot', 4, 0xf3ead2, shadow=(1, 1, 0x0b2216), bold=1)
+    S.text('TEL 2-1048', 1146, 102, 'ala', 4, 0xe2bd55)
     return S.wear(k=0.12, seed=3, grime='SurfaceImperfections003')
 
 
 # ------------------------------------------------------------------ the closed tobacco shop (old enamel, faded)
 def tobacco():
     W, H = 1024, 144
-    S = Sign(W, H, 0xeee3c6)
+    S = Sign(W, H, 0xeee3c6, R=2)
     S.surface('Paper004', None, k=0.2)
     S.rect(5, 5, W - 10, H - 10, 0x6a2a20, r=10, line=6)
     S.rect(17, 17, W - 34, H - 34, 0x6a2a20, r=6, line=1.5)
-    S.circle(80, H / 2, 54, 0xb02a22); S.text('たばこ', 80, H // 2, 'dot', 2, 0xf4ead2, anchor='mm', bold=1)
-    S.circle(W - 80, H / 2, 54, 0x2a4f8a); S.text('塩', W - 80, H // 2, 'dot', 2, 0xf4ead2, anchor='mm', bold=1)
-    S.text('TOBACCO', W // 2, 28, 'pxs3', 2, 0xa22a20, track=3)
-    S.text('SALT - STAMPS - POSTCARDS', W // 2, 100, 'pxs3', 1, 0x2a3f6a, track=1)
+    S.circle(80, H / 2, 54, 0xb02a22); S.text('たばこ', 80, H // 2, 'dot', 4, 0xf4ead2, anchor='mm', bold=1)
+    S.circle(W - 80, H / 2, 54, 0x2a4f8a); S.text('塩', W - 80, H // 2, 'dot', 4, 0xf4ead2, anchor='mm', bold=1)
+    S.text('TOBACCO', W // 2, 26, 'ala', 8, 0xa22a20, track=2)
+    S.text('SALT - STAMPS - POSTCARDS', W // 2, 92, 'ala', 5, 0x2a3f6a, track=1)
     return S.wear(k=0.3, seed=11, fade=0.34, grime='SurfaceImperfections003')
 
 
 # ------------------------------------------------------------------ the warehouse by the park (painted on the boards)
 def warehouse():
     W, H = 1024, 298
-    S = Sign(W, H, 0xe6dfcd)
+    S = Sign(W, H, 0xe6dfcd, R=2)
     S.surface('Planks012', None, k=0.35, scale=0.8)
     S.rect(26, 28, W - 52, H - 56, 0x2c4a78, line=5)
-    S.text('KAMIYAMA', W // 2, 54, 'pxs', 7, 0x2c4a78, track=1)
-    S.text('WAREHOUSE CO.', W // 2, 130, 'pxs', 5, 0x2c4a78, track=1)
-    S.rect(W / 2 - 150, 202, 300, 3, 0xa8352a)
-    S.text('No. 3 - 上山倉庫', W // 2, 214, 'pxs3', 1, 0xa8352a)
+    S.text('KAMIYAMA', W // 2, 52, 'ala', 10, 0x2c4a78, track=1)
+    S.text('WAREHOUSE CO.', W // 2, 128, 'ala', 6, 0x2c4a78, track=1)
+    S.rect(W / 2 - 170, 190, 340, 3, 0xa8352a)
+    S.text('No. 3 - 上山倉庫', W // 2, 202, 'ala', 4, 0xa8352a)
     return S.wear(k=0.25, seed=21, fade=0.25, grime='SurfaceImperfections003')
 
 
@@ -149,23 +155,23 @@ def apt():
     S.surface('Paper004', None, k=0.12)
     S.rect(4, 4, W - 8, H - 8, 0x6e4a32, r=8, line=5)
     S.rect(14, 14, W - 28, H - 28, 0x6e4a32, r=4, line=1.2)
-    S.text('SAKURA', W // 2, 26, 'pxs4', 1, 0x7a2e4a, track=2)
-    S.text('HEIGHTS', W // 2, 62, 'pxs2', 1, 0x7a2e4a, track=4)
-    S.text('さくら荘', W // 2, 92, 'dot', 2, 0x3a2a1c, bold=1)
+    S.text('SAKURA', W // 2, 22, 'ala', 3, 0x7a2e4a, track=1)
+    S.text('HEIGHTS', W // 2, 62, 'ala', 2, 0x7a2e4a, track=2)
+    S.text('さくら荘', W // 2, 94, 'dot', 2, 0x3a2a1c, bold=1)
     return S.wear(k=0.12, seed=31, fade=0.1, grime='SurfaceImperfections003')
 
 
 # ------------------------------------------------------------------ Ramen Yamada (dark-stained board, two real bowls)
 def ramen():
     W, H = 800, 160
-    S = Sign(W, H, 0x3a2418)
+    S = Sign(W, H, 0x3a2418, R=2)
     S.surface('Wood051', None, k=0.6, scale=1.2)
     S.rect(6, 6, W - 12, H - 12, 0xd8b26a, r=4, line=3)
     S.photo(os.path.join(OI, '02866b5332267a21.jpg'), 82, H / 2, 56, ring=(0xd8b26a, 3))
     S.photo(os.path.join(OI, '5b1c17cb6d748fa0.jpg'), W - 82, H / 2, 56, ring=(0xd8b26a, 3))
-    S.text('RAMEN', W // 2, 30, 'pxs3', 2, 0xf1e6cc, shadow=(1, 1, 0x140a06), track=2)
-    S.rect(W / 2 - 170, 100, 340, 2, 0xc8402e)
-    S.text('YAMADA - らーめん山田', W // 2, 110, 'pxs3', 1, 0xe25a40)
+    S.text('RAMEN', W // 2, 26, 'ala', 8, 0xf1e6cc, shadow=(1, 1, 0x140a06), track=2)
+    S.rect(W / 2 - 190, 98, 380, 2, 0xc8402e)
+    S.text('YAMADA - らーめん山田', W // 2, 106, 'ala', 4, 0xe25a40)
     return S.wear(k=0.1, seed=41, grime='SurfaceImperfections003')
 
 
@@ -173,7 +179,7 @@ SIGNS = {'sign:mikawaya': mikawaya, 'sign:tobacco': tobacco, 'sign:warehouse': w
 
 if __name__ == '__main__':
     ims = {k: fn() for k, fn in SIGNS.items()}
-    out, idx = BP.pack(ims, 1280, alpha=False)
+    out, idx = BP.pack(ims, 2564, alpha=False)
     if '--sheet' in sys.argv:
         p = sys.argv[sys.argv.index('--sheet') + 1]; out.convert('RGB').save(p); print('sheet', p, out.size)
     else:

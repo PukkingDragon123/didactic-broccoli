@@ -45,8 +45,8 @@ function cardTexture(key, finish) {
       g.fillStyle = s.card?.bg || '#fff6e8'; g.fillRect(0, 140, 128, 40);
       const ink = s.card?.text || '#2a2220', nm = finish && finish !== 'normal' ? finish.toUpperCase() : (s.name || '').toUpperCase().slice(0, 20);
       drawPS(g, (it?.jp || it?.name || '').slice(0, 9), 64, 151, { s: 1, col: ink, align: 'center', max: 124 }); // (baseline 158)
-      const k = psWidth(nm, 2) <= 122 ? 2 : 1;
-      drawPS(g, nm, 64, 175 - 7 * k, { s: k, col: ink, align: 'center' });
+      const k = psWidth(nm, 2, 0, 0, true) <= 122 ? 2 : 1; // the series name in Alagard when it fits, else small print
+      drawPS(g, nm, 64, 175 - 7 * k, { s: k, ala: k > 1, col: ink, align: 'center' });
       q.pull?.(); const t = q.texture(); cardTex.set(k, t); return t;
     }
   }

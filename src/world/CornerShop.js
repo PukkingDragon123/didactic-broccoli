@@ -549,7 +549,7 @@ function buildShell(t, B, m, I, cx) {
   // signboard, awning and the dwelling upstairs
   // the signboard: a real moulded board (r6 signboard, stretched to the shop's width), the lit print set in its frame
   t.add(lpModel('signboard', cx, H1 + 0.18, z0 - 0.1, { ry: Math.PI, size: [x1 - x0 + 0.1, 0.8, 0.2], fit: 'stretch' }));
-  const sign = t.vmesh(new THREE.PlaneGeometry(x1 - x0 - 0.15, 0.6), t.T('mikawaya', 1280, 162, { glow: 0.55, rough: 0.4 }));
+  const sign = t.vmesh(new THREE.PlaneGeometry(x1 - x0 - 0.15, 0.6), t.T('mikawaya', 2560, 324, { glow: 0.55, rough: 0.4 }));
   sign.position.set(cx, H1 + 0.57, z0 - 0.16); sign.rotation.y = Math.PI; // (in the frame, in front of its recessed back)
   t.add(sign);
   if (!lp) {

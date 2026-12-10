@@ -196,9 +196,9 @@ export class Vending {
     if (mode === 'age') {
       ctx.fillStyle = '#c8302a'; ctx.fillRect(10, 40, W - 20, 30);
       kanji(ctx, '年齢確認', W / 2, 46, 16, 0xffffff, { align: 'center' });
-      drawPx(ctx, 'AGE CHECK', W / 2, 84, { s: 2, col: '#1a1a1a', align: 'center' });
+      drawPx(ctx, 'AGE CHECK', W / 2, 84, { s: 2, ala: true, col: '#1a1a1a', align: 'center' });
       drawPx(ctx, 'ARE YOU 20 OR OVER?', W / 2, 112, { s: 1, col: '#1a1a1a', align: 'center' });
-      for (const [i, x] of [[0, 40], [1, 150]]) { ctx.fillStyle = '#2a8a3a'; ctx.fillRect(x, 140, 90, 34); drawPx(ctx, 'YES', x + 45, 150, { s: 2, col: '#ffffff', align: 'center' }); void i; }
+      for (const [i, x] of [[0, 40], [1, 150]]) { ctx.fillStyle = '#2a8a3a'; ctx.fillRect(x, 140, 90, 34); drawPx(ctx, 'YES', x + 45, 150, { s: 2, ala: true, col: '#ffffff', align: 'center' }); void i; }
       drawPx(ctx, 'PRESS ANY BUTTON', W / 2, 200, { s: 1, col: '#5a5a5a', align: 'center' });
       return;
     }
@@ -220,7 +220,7 @@ export class Vending {
     y += 2;
     ctx.fillStyle = f.hot ? '#e8402a' : '#2a7ae0'; ctx.fillRect(x, y, 40, 10);
     drawPx(ctx, f.hot ? 'HOT' : 'COLD', x + 4, y + 2, { s: 1, col: '#ffffff' });
-    drawPx(ctx, yen(f.price), W - 8, y, { s: 2, col: '#1a1a1a', align: 'right' });
+    drawPx(ctx, yen(f.price), W - 8, y, { s: 2, ala: true, col: '#1a1a1a', align: 'right' });
     y += 22;
     ctx.fillStyle = '#2f8a48'; drawPx(ctx, '+', x, y, { s: 1, col: '#2f8a48' }); const y0 = y; x0wrap(ctx, f.pros, x + 8, y0, '#2f8a48'); y = y0 + 11 * lines(f.pros) + 4;
     drawPx(ctx, '-', x, y, { s: 1, col: '#c8302a' }); x0wrap(ctx, f.cons, x + 8, y, '#c8302a'); y += 11 * lines(f.cons) + 6;
@@ -232,7 +232,7 @@ export class Vending {
     // the bottom: the button
     const cash = this.game.wallet ? this.game.wallet.cash : 0;
     ctx.fillStyle = cash >= f.price ? '#2a8a3a' : '#8a8a8a'; ctx.fillRect(10, H - 54, W - 20, 30);
-    drawPx(ctx, cash >= f.price ? `INSERT ${yen(f.price)}` : 'NOT ENOUGH CASH', W / 2, H - 45, { s: 2, col: '#ffffff', align: 'center' });
+    drawPx(ctx, cash >= f.price ? `INSERT ${yen(f.price)}` : 'NOT ENOUGH CASH', W / 2, H - 45, { s: 2, ala: true, col: '#ffffff', align: 'center' });
     drawPx(ctx, `WALLET ${yen(cash)}`, W / 2, H - 16, { s: 1, col: '#5a5a5a', align: 'center' });
     function lines(t) { return Math.max(1, Math.ceil(String(t || '').length / 20)); }
     function x0wrap(c, t, xx, yy, col) {

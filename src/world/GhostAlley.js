@@ -17,7 +17,7 @@ import { menace } from '../ui/menacing.js';
 import { audio } from '../core/audio.js';
 import { archPlace } from './archModels.js';
 import { surfaceTex } from './surfaces.js';
-import { drawPx } from '../gfx/pixelSans.js';
+import { drawPx, drawAlagard } from '../gfx/pixelSans.js';
 import { SERIES, SERIES_BY_ID } from '../data/series/index.js';
 import { rollCapsule } from '../game/economy.js';
 import { formatYen, hash2 } from '../core/util.js';
@@ -61,20 +61,23 @@ function handSheet() {
   return t;
 }
 
-/** A small wooden plaque in pixels: 振り返るな / DON'T LOOK BACK. */
+/** A small wooden plaque in pixels: 振り返るな / DON'T LOOK BACK (the board at 96 x 48, the canvas twice that so the
+ *  English line is Alagard at its own pixel, never blown up). */
 function plaque() {
-  const W = 96, H = 48, cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
+  const W = 96, H = 48, K = 2, cv = document.createElement('canvas');
+  cv.width = W * K; cv.height = H * K;
   const g = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
   const draw = () => {
+    g.setTransform(K, 0, 0, K, 0, 0);
     g.fillStyle = '#4a3020'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#5c3c26'; for (let y = 3; y < H; y += 6) g.fillRect(0, y, W, 2);
     g.fillStyle = '#2a1a10'; g.fillRect(0, 0, W, 2); g.fillRect(0, H - 2, W, 2); g.fillRect(0, 0, 2, H); g.fillRect(W - 2, 0, 2, H);
     g.fillStyle = '#c8b8a0'; g.fillRect(4, 4, 2, 2); g.fillRect(W - 6, 4, 2, 2);
     drawPx(g, '振り返るな', W / 2, 14, { col: '#efe4cc', align: 'center' }); // (DotGothic16 on the line's baseline)
-    drawPx(g, 'DON\'T LOOK BACK', W / 2, 31, { col: '#e04a3a', align: 'center' });
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    drawAlagard(g, 'DON\'T LOOK BACK', W * K / 2, 31 * K + 1, { a: 1, col: '#e04a3a', align: 'center' });
     tex.needsUpdate = true;
   };
   draw();

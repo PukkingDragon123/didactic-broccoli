@@ -174,7 +174,7 @@ const idleTurn = () => new Promise((res) => (window.requestIdleCallback ? reques
 // ------------------------------------------------------------------ text: high-res pixel type (src/gfx/pixfont.js)
 const textW = textWPx;
 /** Bitmap text (see drawPx); ink colour by default. */
-const px = (g, str, x, y, o = {}) => drawPx(g, str, x, y, { col: C.ink, ...o });
+const px = (g, str, x, y, o = {}) => drawPx(g, str, x, y, { col: C.ink, ...o, ala: o.ala ?? (o.s || 1) >= 2 }); // headlines (2x up) in Alagard
 
 // ------------------------------------------------------------------ pixel helpers
 function canvas2d(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }

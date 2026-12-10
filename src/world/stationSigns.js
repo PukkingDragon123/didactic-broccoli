@@ -8,11 +8,13 @@
 //   lineMap / stationName / platformName / roadworksNotice / roadClosed / kaikanFascia(owned) / kaikanBlade(owned)
 //   kaikanBillboard(owned) / windowPaper(kind) / doorPaper(owned) / kioskSign / kissaSign / pharmacySign / taxiSign /
 //   busTimetable / carParkSign      (each draws into a canvas; call redrawSigns() after a state change)
-// Type: PixelSans (src/gfx/pixelSans.js, the font's own pixels) for every Latin letter and figure, DotGothic16 for kana
-// and kanji, both at their native grids or whole multiples, on one baseline: square-cut pixel type like a real enamel
-// sign's, never a serif or brush face.
+// Type (owner, latest: never low-res): Alagard (the font's own pixels, src/gfx/pixfont.js via drawAlagard) for every
+// sign name and big line, and for any Latin on a coarse board; PixelSans (src/gfx/pixelSans.js) only for the small
+// print on the dense boards (fares, timetables, notices), at its native size; DotGothic16 for kana and kanji, on one
+// baseline. A board under 192 texels a metre is painted at 2-4x that (signPlane supersamples: the art keeps its blocks,
+// the small type lands on the finer grid).
 import * as THREE from 'three';
-import { drawPS, psWidth, onGlyphs, PS_CAP } from '../gfx/pixelSans.js';
+import { drawPS, psWidth, onGlyphs, PS_CAP, drawAlagard, alagardWidth, ALAGARD_CAP } from '../gfx/pixelSans.js';
 import { printImage, printRegions } from '../gfx/printAtlas.js';
 
 const PX_CAP = 11; // a line's band at s = 1: DotGothic16's capitals (the kana and kanji sit at s)
@@ -20,8 +22,16 @@ const isCjk = (str) => /[\u2e80-\uffef]/.test(str);
 /** The PixelSans multiple for a line asked for at s (s: the old 16 px sign grid): capitals about as tall as the band,
  *  never wider than the old type ran (so every layout still fits), never under the native size. */
 const psK = (s) => Math.max(1, Math.round(s * 1.2));
+let SK = 1; // the supersampling of the board being painted (signPlane): texels per layout px
+/** How txt() sets a line asked for at s: Alagard at a (kana and kanji, every line from s = 2 up, a big name, and any
+ *  Latin on a supersampled coarse board, there at its finer grid), else PixelSans at its native size (small print). */
+function plan(str, s, big = false) {
+  if (s >= 2 || big || (isCjk(str) && !/[A-Za-z0-9]/.test(str))) return { ala: true, a: s };
+  if (SK > 1) return { ala: true, a: 1 / SK };
+  return { ala: false };
+}
 /** Width in px of a line as txt() would set it. */
-function textWPx(str, s = 1) { return psWidth(str, psK(s), 0, s); }
+function textWPx(str, s = 1, big = false) { const p = plan(str, s, big); return p.ala ? alagardWidth(str, p.a) : psWidth(str, psK(s), 0, s); }
 
 const LIVE = new Set();
 const again = () => { for (const r of LIVE) r(); };
@@ -40,7 +50,8 @@ function rng(seed) { let s = (seed * 9301 + 49297) % 233280 || 7; return () => {
 /** A quad facing +z with a canvas face drawn at ppm texels a metre. */
 export function signPlane(w, h, ppm, draw, { glow = null, rough = 0.6, metal = 0, alpha = false, name = 'sign', parent = null, nightGlow = null } = {}) {
   const W = Math.max(8, Math.round(w * ppm)), H = Math.max(8, Math.round(h * ppm));
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const k = ppm < 192 ? Math.ceil(192 / ppm) : 1; // a coarse board is painted finer (see the header)
+  const c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   const tex = new THREE.CanvasTexture(c);
@@ -48,7 +59,11 @@ export function signPlane(w, h, ppm, draw, { glow = null, rough = 0.6, metal = 0
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: rough, metalness: metal, transparent: false, alphaTest: alpha ? 0.5 : 0, side: THREE.FrontSide });
   if (glow) { mat.emissive = new THREE.Color(0xffffff); mat.emissiveMap = tex; mat.emissiveIntensity = glow[0]; if (nightGlow) nightGlow.push([mat, glow[0], glow[1]]); }
   mat.name = name;
-  const redraw = () => { g.clearRect(0, 0, W, H); draw(g, W, H); tex.needsUpdate = true; };
+  const redraw = () => {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W * k, H * k); g.setTransform(k, 0, 0, k, 0, 0);
+    SK = k; try { draw(g, W, H); } finally { SK = 1; g.setTransform(1, 0, 0, 1, 0, 0); }
+    tex.needsUpdate = true;
+  };
   redraw();
   LIVE.add(redraw);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -90,9 +105,14 @@ function weather(g, W, H, seed, amt = 1) {
 }
 /** Pixel text with a hard drop shadow (down-right), at whole multiples s of the type's grid: y = the top of the line's
  *  band (PX_CAP * s tall); Latin capitals centre in it, kana and kanji sit on its baseline with the Latin beside them. */
-function txt(g, str, x, y, { s = 1, col = '#1a1420', sh = null, align = 'left', max = 0 } = {}) {
+function txt(g, str, x, y, { s = 1, col = '#1a1420', sh = null, align = 'left', max = 0, big = false } = {}) {
   str = String(str);
-  if (max) while (s > 1 && textWPx(str, s) > max) s--;
+  if (max) while (s > 1 && textWPx(str, s, big) > max) s--;
+  const p = plan(str, s, big);
+  if (p.ala) {
+    const a = p.a, r = drawAlagard(g, str, x, y + (PX_CAP * s - ALAGARD_CAP * a) / 2, { a, col, align, shadow: sh, sd: a < 1 ? a : Math.max(1, Math.round(a / 2)) });
+    return { w: r.w, h: PX_CAP * s, s };
+  }
   let k = psK(s);
   if (max) while (k > 1 && psWidth(str, k, 0, s) > max) k--;
   const yy = Math.round(isCjk(str) ? y + PX_CAP * s - PS_CAP * k : y + (PX_CAP * s - PS_CAP * k) / 2);
@@ -105,7 +125,7 @@ export const drawSignText = (g, str, x, y, o = {}) => txt(g, str, x, y, { s: 1, 
 /** Vertical type: one character a row, centred on x. */
 function vtxt(g, str, x, y, { s = 1, col = '#1a1420', sh = null, step = 16 } = {}) {
   let yy = y;
-  for (const ch of str) { txt(g, ch, x, yy, { s, col, sh, align: 'center' }); yy += step * s; }
+  for (const ch of str) { txt(g, ch, x, yy, { s, col, sh, align: 'center', big: true }); yy += step * s; }
   return yy;
 }
 
@@ -255,13 +275,15 @@ export function kaikanFascia(state, o = {}) {
       // banner tied across the left half
       board(g, W, H, { bg: '#e2d8c0', rim: '#3a2a20', lip: '#efe6d2', seed: 92, wear: 1.6 });
       rect(g, 1, 1, W - 2, 8, '#b07060'); rect(g, 1, H - 9, W - 2, 8, '#b07060');
-      const ox = Math.round(W * 0.73), name = 'GACHA KAIKAN', k = 6, gap = k, nw = [...name].reduce((a, ch) => a + psWidth(ch, k) + gap, -gap);
+      // (Alagard at 4x, letter by letter with a word space: the letters were screwed on one by one)
+      const ox = Math.round(W * 0.73), name = 'GACHA KAIKAN', a = 4, gap = 2, cw = (ch) => (ch === ' ' ? 7 * a : alagardWidth(ch, a));
+      const nw = [...name].reduce((t, ch) => t + cw(ch) + gap, -gap);
       let lx = Math.round(ox - nw / 2);
       for (const [i, ch] of [...name].entries()) {
-        const gone = i === 3 || i === 9; // (the second A and the second A of KAIKAN)
-        if (ch !== ' ') drawPS(g, ch, lx, 24, { s: k, col: gone ? '#d4c8ae' : '#b0584a' });
-        if (!gone && ch !== ' ') drawPS(g, ch, lx, 24, { s: k, col: 'rgba(240,232,214,0.28)' }); // (faded)
-        lx += psWidth(ch, k) + gap;
+        const gone = i === 4 || i === 10; // (the second A of GACHA and the second A of KAIKAN: the name still reads)
+        if (ch !== ' ') drawAlagard(g, ch, lx, 22, { a, col: gone ? '#d4c8ae' : '#b0584a' });
+        if (!gone && ch !== ' ') drawAlagard(g, ch, lx, 22, { a, col: 'rgba(240,232,214,0.28)' }); // (faded)
+        lx += cw(ch) + gap;
       }
       txt(g, 'ガチャ会館', ox, 74, { s: 1, col: '#8a5a4a', align: 'center' });
       const bx = Math.round(W * 0.04), bw = Math.round(W * 0.46);
@@ -526,7 +548,7 @@ export function wallCalendar(o = {}) {
 export function excavatorDecal(o = {}) {
   return signPlane(0.64, 0.2, 256, (g, W, H) => {
     rect(g, 0, 0, W, H, '#1c1a18'); rect(g, 0, 0, W, 1, '#34302a');
-    drawPS(g, 'TSUBAME', 6, 6, { s: 2, col: '#f2ead8' });
+    drawAlagard(g, 'TSUBAME', 6, 8, { a: 1, col: '#f2ead8' }); // (the maker's name: Alagard)
     // a red swallow's tail under the name, forked at the end
     rect(g, 6, 24, W - 22, 3, '#c8302a');
     for (let i = 0; i < 8; i++) { rect(g, W - 16 + i, 24 - (i >> 1), 2, 1, '#c8302a'); rect(g, W - 16 + i, 26 + (i >> 1), 2, 1, '#c8302a'); }
@@ -542,7 +564,7 @@ export function excavatorDecal(o = {}) {
 export function excavatorPlate(o = {}) {
   return signPlane(0.3, 0.22, 256, (g, W, H) => {
     rect(g, 0, 0, W, H, '#1c1a18'); rect(g, 0, 0, W, 1, '#34302a');
-    drawPS(g, 'TS25', 5, 8, { s: 2, col: '#f2b13a' });
+    drawAlagard(g, 'TS25', 5, 8, { a: 1, col: '#f2b13a' });
     txt(g, '2.5t', 5, 28, { s: 1, col: '#f2ead8' });
     rect(g, 5, H - 9, W - 10, 2, '#c8302a');
     const r = rng(173);

@@ -111,7 +111,7 @@ export class Ramen {
     this.frontGlass.rotation.y = Math.PI;
     grp.add(this.frontGlass); // arch: the door's glazing
     // signboard, noren, lantern, the standing menu, a nobori flag
-    this.sign = pixCanvas(800, 160);
+    this.sign = pixCanvas(1600, 320);
     this.sign.tex.minFilter = THREE.LinearMipmapLinearFilter; this.sign.tex.generateMipmaps = true; this.sign.tex.anisotropy = 4;
     const signWood = pixMat('woodDark', { roughness: 0.6, bump: 0.3 }); // (the board's edges and back: textured wood, not flat paint)
     void signWood;

@@ -1,18 +1,21 @@
 // Pixel-art painter on a canvas: per-pixel ops + crisp (alpha-thresholded) pixel-font text.
 import * as THREE from 'three';
 import { rng } from '../core/util.js';
-import { textWPx as alaWidth, maskPx as alaMask } from './pixfont.js';
+import { textWPx as alaWidth, maskPx as alaMask, PX_CAP as ALA_CAP } from './pixfont.js';
 import { PS_GLYPHS } from './pixelSansGlyphs.js';
-import { psScale, psWidth, psMask, PS_CAP } from './pixelSans.js';
+import { psScale, psWidth, psMask, PS_CAP, PS_MAX, alaScale } from './pixelSans.js';
 
 // In-world type (signs, labels, packs, notices, posters): PixelSans (src/gfx/pixelSans.js, the owner's face; the font's
 // own pixels at its native 11 px em or whole multiples) for Latin, DotGothic16 for kana and kanji (as before: drawn at
 // the asked size, thresholded), on one baseline. text() and measure() pick the PixelSans multiple for the asked size
-// (psScale: 16 -> 1, 22 -> 2, 32 -> 3...). FONT_UI (Alagard, src/ui/fonts.css) is for the few UI screens painted into
-// canvases (the PC's wallpaper): crisp at 16 / 32 / 48 / 64 px, snapped to those (src/gfx/pixfont.js).
+// (psScale: 16 -> 1, 22 -> 2). Owner, latest: never low-res type, so PixelSans is small print only (1x / 2x): a size
+// that would need it at 3x or more, and FONT_DISPLAY (sign names, headlines, big call-outs) at any size, is set in
+// Alagard (the font's own pixels via src/gfx/pixfont.js, at the whole multiple nearest the same caps, caps centred on
+// the same line). FONT_UI (Alagard, src/ui/fonts.css) is for the few UI screens painted into canvases (the PC's
+// wallpaper): crisp at 16 / 32 / 48 / 64 px, snapped to those (src/gfx/pixfont.js).
 export const FONT_JP = '"DotGothic16"';
 export const FONT_EN = '"PixelSans", "DotGothic16"';
-export const FONT_DISPLAY = FONT_EN;
+export const FONT_DISPLAY = '"Alagard", "DotGothic16", fantasy'; // (its own string: text() sets it as world type)
 export const FONT_KEY = FONT_EN;
 export const FONT_UI = '"Alagard", "DotGothic16"';
 const ALAGARD = /Alagard/;
@@ -176,6 +179,7 @@ export class Pix {
   text(str, x, y, opts = {}) {
     this.flush();
     const font = opts.font || FONT_JP, K = this.k;
+    if (this.bigType(opts.size || 16, font)) return this.alaText(str, x, y, opts);
     if (ALAGARD.test(font)) return this.uiText(str, x, y, opts, font);
     // on a finer grid (k > 1) the type is set at twice the asked size in texels, never more (a k = 4 retry keeps that
     // size and so gains room); DotGothic16 then snaps to its 16 px grid
@@ -199,6 +203,26 @@ export class Pix {
     if (ox < 0 || ox + P.w > this.W + 1 || oy < -1 || oy + T > this.H + 2) this.overflow = true; // the caller may retry with a finer grid (k)
     this.putMask(mask, ox, oy, opts);
     return P.w / K;
+  }
+  /** True when world type at this size / font is set in Alagard (FONT_DISPLAY, or PixelSans past 2x). */
+  bigType(size, font) {
+    if (font === FONT_DISPLAY) return true;
+    if (ALAGARD.test(font)) return false;
+    return psScale(size * (this.k > 1 ? 2 : 1)) > PS_MAX;
+  }
+  /** The Alagard multiple for world type asked for at size (texels T). */
+  alaFor(size) { const T = size * (this.k > 1 ? 2 : 1); return { T, a: alaScale(psScale(T)) }; }
+  /** Big world type in Alagard: whole a x a blocks of the font's own pixels, caps centred where text() puts them. */
+  alaText(str, x, y, opts) {
+    const K = this.k, { T, a } = this.alaFor(opts.size || 16), w = alaWidth(str, a), mask = [];
+    for (const [i, j] of alaMask(str)) for (let v = 0; v < a; v++) for (let u = 0; u < a; u++) mask.push([i * a + u, j * a + v]);
+    let ox = Math.round(x * K);
+    if (opts.align === 'center') ox -= Math.round(w / 2);
+    else if (opts.align === 'right') ox -= w;
+    const oy = Math.round(y * K) + Math.round(T * 0.42 + 1 - ALA_CAP * a / 2);
+    if (ox < 0 || ox + w > this.W + 1 || oy < -1 || oy + ALA_CAP * a > this.H + 2) this.overflow = true;
+    this.putMask(mask, ox, oy, opts);
+    return w / K;
   }
   /** Alagard text for UI screens painted into canvases (FONT_UI), thresholded at its crisp sizes. */
   uiText(str, x, y, opts, font) {
@@ -235,6 +259,7 @@ export class Pix {
   /** Where text() puts a line's capitals: { off (from y down to the cap top), h (the cap height) } in logical px;
    *  null for FONT_UI (measure that face in CSS). */
   capBox(size = 16, font = FONT_JP) {
+    if (this.bigType(size, font)) { const { T, a } = this.alaFor(size); return { off: Math.round(T * 0.42 + 1 - ALA_CAP * a / 2) / this.k, h: ALA_CAP * a / this.k }; }
     if (ALAGARD.test(font)) return null;
     const K = this.k, T = size * (K > 1 ? 2 : 1), s = psScale(T);
     return { off: (Math.round(T * 0.42 - PS_CAP * s / 2) + 1) / K, h: PS_CAP * s / K };
@@ -242,6 +267,7 @@ export class Pix {
   /** Width of a line in logical pixels (as text() would set it). */
   measure(str, size = 16, font = FONT_JP) {
     const K = this.k, T = size * (K > 1 ? 2 : 1);
+    if (this.bigType(size, font)) return alaWidth(str, this.alaFor(size).a) / K;
     if (ALAGARD.test(font)) { this.ctx.font = `${crispSize(T, font)}px ${font}`; return this.ctx.measureText(str).width / K; }
     return plan(str, T, K > 1 ? 16 * Math.max(1, Math.round((T - 1) / 16)) : T).w / K;
   }

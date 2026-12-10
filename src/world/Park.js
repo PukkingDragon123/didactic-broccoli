@@ -175,7 +175,7 @@ function warehouse(t, mats) {
   B.box(m.pv, 0.12, 0.12, z1 - z0 + 0.3, P.wx + 0.32, H - 0.05, zc, { tint: 0x6a6a68 });
   for (const z of [-6.0, -14.6, -22.4]) { B.box(m.pv, 0.1, H - 0.1, 0.1, P.wx + 0.06, 0, z, { tint: 0x6a6a68 }); B.box(m.pv, 0.14, 0.08, 0.2, P.wx + 0.1, 0.02, z, { tint: 0x6a6a68 }); }
   // faded painted name, a row of small high windows, rust streaks
-  B.quad(t.T('warehouseSign', 1024, 298, { rough: 0.85 }), 4.6, 1.34, P.wx + 0.012, 4.15, -11.6, { ry: Math.PI / 2 });
+  B.quad(t.T('warehouseSign', 2048, 596, { rough: 0.85 }), 4.6, 1.34, P.wx + 0.012, 4.15, -11.6, { ry: Math.PI / 2 });
   for (let z = -6.8; z > -22; z -= 2.6) {
     if (Math.abs(z + 11.6) < 2.4) continue;
     B.box(t.win[hash2(z, 3) < 0.3 ? 'frost' : 'dark'], 0.9, 0.55, 0.06, P.wx + 0.01, 4.7, z, { unit: true, ry: Math.PI / 2 });

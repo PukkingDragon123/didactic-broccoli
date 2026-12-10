@@ -18,15 +18,16 @@ function img(src) {
 }
 const fontReady = () => Promise.resolve(); // (the type is PixelSans's own pixels: nothing to wait for)
 
-/** Text on the pixel grid in PixelSans (src/gfx/pixelSans.js) at the biggest whole multiple near size that fits the
- *  canvas, inked (hard outline) and shadowed (hard offset). y = the top of the capitals. Returns the width. */
+/** A headline on the pixel grid in Alagard (src/gfx/pixelSans.js drawPS ala: the owner's big-text face) at the biggest
+ *  whole multiple near size that fits the canvas, inked (hard outline) and shadowed (hard offset). y = the top of the
+ *  capitals. Returns the width. */
 function pixText(g, text, x, y, { size = 16, fill = '#f4e8cc', outline = INK, shadow = null, sx = 1, sy = 1, align = 'left' } = {}) {
   const W = g.canvas.width, room = align === 'center' ? 2 * Math.min(x, W - x) - 6 : align === 'right' ? x - 3 : W - x - 3;
   let k = Math.max(1, Math.round(size * 1.25 / 11));
-  while (k > 1 && psWidth(text, k) > room) k--;
-  if (shadow) for (const [ox, oy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) drawPS(g, text, x + sx * 2 + ox, y + sy * 2 + oy, { s: k, col: shadow, align });
-  drawPS(g, text, x, y, { s: k, col: fill, align, outline: outline || undefined, ow: 1 });
-  return psWidth(text, k);
+  while (k > 1 && psWidth(text, k, 0, 0, true) > room) k--;
+  if (shadow) for (const [ox, oy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) drawPS(g, text, x + sx * 2 + ox, y + sy * 2 + oy, { s: k, ala: true, col: shadow, align });
+  drawPS(g, text, x, y, { s: k, ala: true, col: fill, align, outline: outline || undefined, ow: 1 });
+  return psWidth(text, k, 0, 0, true);
 }
 /** A photo drawn to cover a box (cropped to fit), at the canvas's own resolution. */
 function cover(g, im, x, y, w, h, fx = 0.5, fy = 0.5) {
