@@ -291,11 +291,13 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .sl-pager button { min-width: calc(var(--u) * 8 + var(--t1) * 0.6); min-height: calc(var(--u) * 8 + var(--t1) * 0.6); }
 .sl-l3 b { font-size: var(--t2); }
 .sl-view { max-width: calc(100vw - var(--gap) * 2); }
-/* the stylist's name card: wiped in where it stands (never slid in from off the screen), and her line keeps clear of it
+/* the stylist's name card: always whole on the screen (never wiped or slid in from an edge: it steps in where it
+   stands, a few pixels up); its text shrinks to the screen's width on a narrow one. Her line keeps clear of it
    (DressingRoom.placeSay) */
-.sl-caption { transform: none; clip-path: inset(0 100% 0 0); transition: opacity .2s steps(3), clip-path .32s steps(6); max-width: calc(100vw - var(--gap) * 4); }
-.sl-caption.on { clip-path: inset(-20px -20px -20px -20px); }
-.sl-caption b { white-space: nowrap; }
+.sl-caption { transform: translateY(calc(var(--u) * 3)); clip-path: none; transition: opacity .2s steps(3), transform .2s steps(3); max-width: calc(100vw - var(--gap) * 4); }
+.sl-caption.on { transform: none; }
+.sl-caption b { white-space: nowrap; font-size: min(var(--t4), calc((100vw - var(--gap) * 4) / 11)); }
+.sl-caption span { white-space: nowrap; font-size: min(var(--t2), calc((100vw - var(--gap) * 4) / 22)); }
 /* (phase 2: the bigger text keeps its lines apart; Haiko's line sits over the pagers and names) */
 .sl-how, .sl-how .sl-lab, .sl-btn { line-height: 1.1; }
 .sl-say { z-index: 4; }

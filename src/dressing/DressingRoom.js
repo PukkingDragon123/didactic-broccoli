@@ -997,11 +997,12 @@ export class DressingRoom {
     if (!p.behind && p.x > 40 && p.x < fw - 40 && p.y > top + h * 0.5 && p.y < H - 60) { x = p.x - w / 2; y = p.y - h - 8; }
     else { x = Math.max(24, fw * 0.5 - w / 2); y = H - h - Math.max(72, H * 0.1); }
     x = Math.round(Math.max(12, Math.min(fw - w - 12, x))); y = Math.round(Math.max(top, Math.min(H - h - 60, y)));
-    // (clear of her name card while it's up: above it, or beside it)
-    const cap = this.capEl?.classList.contains('on') ? this.capEl.getBoundingClientRect() : null;
-    if (cap && x < cap.right + 12 && x + w > cap.left - 12 && y < cap.bottom + 12 && y + h > cap.top - 12) {
-      if (cap.top - h - 16 >= top) y = Math.round(cap.top - h - 16);
-      else x = Math.round(Math.min(fw - w - 12, cap.right + 24));
+    // (clear of her name card while any of it shows, fading out too: above it, beside it, or above it anyway)
+    const ce = this.capEl, cap = ce && (ce.classList.contains('on') || parseFloat(getComputedStyle(ce).opacity) > 0) ? ce.getBoundingClientRect() : null;
+    if (cap && cap.width > 0 && x < cap.right + 16 && x + w > cap.left - 16 && y < cap.bottom + 16 && y + h > cap.top - 16) {
+      if (cap.top - h - 20 >= top) y = Math.round(cap.top - h - 20);
+      else if (cap.right + 24 + w <= fw - 12) x = Math.round(cap.right + 24);
+      else y = Math.round(Math.max(8, cap.top - h - 20));
     }
     el.style.transform = `translate(${x}px, ${y}px)`;
   }
