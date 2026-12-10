@@ -211,3 +211,70 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
   .sl-sec h3 { margin-bottom: calc(var(--u) * 2); }
   .sl-grid { grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 44 + 20px), 1fr)); }
 }
+
+/* ------------------------------------------------------------------ the rooms: the arrows, the views, the pieces' names */
+/* (a room with its pieces out in 3D has no panel: the screen is the room) */
+.sl.room-3d .sl-panel, .sl.room-3d .sl-zoom { display: none; }
+.sl:not(.room-3d) .sl-views, .sl:not(.room-3d) .sl-pagers, .sl:not(.room-3d) .sl-plate { display: none; }
+.sl-arrow, .sl-views button, .sl-pager, .sl-pager button, .sl-plate { border-style: solid; image-rendering: pixelated; }
+/* the big arrows to the rooms either side: a lacquered plaque, the gilt arrowhead, the room's name */
+.sl-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3); min-height: calc(var(--u) * 14 + 16px); max-width: 26vw; color: var(--ink); pointer-events: auto;
+  border-width: calc(var(--u) * 5); border-image: var(--pf-btn-plain) 5 fill / calc(var(--u) * 5) / 0 repeat;
+  opacity: 0; transition: opacity .3s steps(4); z-index: 2;
+}
+.sl.ui-on .sl-arrow { opacity: 1; }
+.sl-arrow[hidden] { display: none; }
+.sl-arrow.l { left: max(var(--gap), env(safe-area-inset-left)); }
+.sl:not(.room-3d) .sl-arrow { top: 74%; }
+.sl-groups { display: none; }
+.sl-arrow.r { right: max(var(--gap), env(safe-area-inset-right)); flex-direction: row-reverse; }
+.sl:not(.room-3d) .sl-arrow.r { right: calc(var(--pw) + var(--gap) * 2); }
+.sl-arrow i { flex: none; width: calc(var(--px) * 9px); height: calc(var(--px) * 15px); background: var(--pi-bigR) center / contain no-repeat; image-rendering: pixelated; }
+.sl-arrow.l i { transform: scaleX(-1); }
+.sl.narrow .sl-arrow span { display: none; }
+.sl-arrow span { font-size: var(--t2); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #fff0a8; }
+.sl-arrow:hover { transform: translateY(calc(-50% - var(--u))); }
+.sl-arrow:active { border-image-source: var(--pf-btn-plainDown); transform: translateY(calc(-50% + var(--u))); }
+@media (max-width: 1100px) { .sl-arrow span { font-size: 16px; } }
+/* the views of a 3D room (bottom left, where the panel rooms have the camera chips) */
+.sl-views { display: flex; gap: calc(var(--u) * 1); flex-wrap: wrap; }
+.sl-views button { border-width: calc(var(--u) * 4); border-image: var(--pf-tab) 4 fill / calc(var(--u) * 4) / 0 repeat; padding: 0 calc(var(--u) * 2); min-height: calc(var(--u) * 8 + 16px); line-height: 16px; color: var(--cream2); text-shadow: var(--o1); white-space: nowrap; }
+.sl-views button.on { border-image-source: var(--pf-tab-on); color: #fffaee; }
+.sl-views button:hover { transform: translateY(calc(var(--u) * -1)); }
+.sl.room-3d .sl-view { max-width: calc(100vw - var(--gap) * 2); }
+/* a display's page turner, under it in the room */
+.sl-pagers { position: absolute; inset: 0; pointer-events: none; }
+.sl-pager {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(var(--u) * 2); pointer-events: auto; will-change: transform;
+  border-width: calc(var(--uc) * 8); border-image: var(--pf-plate-dark) 8 fill / calc(var(--uc) * 8) / 0 repeat; padding: 0 calc(var(--u) * 1);
+  font-family: 'PixelSans', 'Alagard'; font-size: calc(11px * var(--ps, 2)); line-height: 1; color: var(--cream); text-shadow: var(--o1); white-space: nowrap;
+  opacity: 0; transition: opacity .3s steps(4);
+}
+.sl.ui-on .sl-pager { opacity: 1; }
+.sl-pager.off { visibility: hidden; }
+.sl-pager button { border-width: calc(var(--u) * 4); border-image: var(--pf-btn-go) 4 fill / calc(var(--u) * 4) / 0 repeat; min-width: calc(var(--u) * 8 + 10px); min-height: calc(var(--u) * 8 + 10px); display: flex; align-items: center; justify-content: center; }
+.sl-pager button:active { border-image-source: var(--pf-btn-goDown); }
+.sl-pager button i { width: calc(var(--px) * 5px); height: calc(var(--px) * 7px); background: var(--pi-arrowR) center / contain no-repeat; image-rendering: pixelated; }
+.sl-pager button:first-child i { transform: scaleX(-1); }
+/* the hovered piece's name, floating over it; the part of you under the pointer */
+.sl-l3, .sl-ph { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); pointer-events: none; visibility: hidden; will-change: transform; z-index: 3; }
+.sl-l3.on, .sl-ph.on { visibility: visible; }
+.sl-l3 b, .sl-ph b { font-weight: 400; font-size: var(--t2); line-height: 1; color: var(--cream); text-shadow: var(--o2), 0 calc(var(--u) + 2px) 0 var(--ink); white-space: nowrap; }
+.sl-ph { align-items: flex-start; }
+.sl-ph b { font-size: 16px; }
+.sl-ph span { display: flex; align-items: center; gap: calc(var(--u) * 2); font-size: 16px; line-height: 16px; color: var(--gold); text-shadow: var(--o1); white-space: nowrap; }
+.sl-l3-row { display: flex; gap: calc(var(--u) * 2); align-items: center; }
+/* a price tag: a little enamel plate, PixelSans at its own grid */
+.sl-pt { display: inline-block; font-style: normal; font-family: 'PixelSans', 'Alagard'; font-size: calc(11px * var(--ps, 2)); line-height: 1; padding: calc(var(--u) * 1) calc(var(--u) * 2); color: var(--ink); background: var(--cream); box-shadow: 0 0 0 var(--uc) var(--ink), var(--uc) var(--uc) 0 calc(var(--uc)) var(--ink); white-space: nowrap; }
+.sl-pt.price { background: var(--gold); } .sl-pt.own { background: var(--mint); } .sl-pt.worn { background: #fff0a8; } .sl-pt.try { background: var(--rose); }
+.sl-pt.lock { background: var(--dim); } .sl-pt.rar { background: var(--rc, var(--cream)); }
+/* the detail plate in a 3D room: bottom right, over the room, only while a piece is picked */
+.sl-plate {
+  position: absolute; right: max(var(--gap), env(safe-area-inset-right)); bottom: max(var(--gap), env(safe-area-inset-bottom)); width: min(calc(var(--u) * 150), 44vw); pointer-events: auto;
+  border-width: calc(var(--uc) * 8); border-image: var(--pf-plate-dark) 8 fill / calc(var(--uc) * 8) / 0 repeat;
+}
+.sl-plate.idle { display: none; }
+.sl-d-sw { grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 14 + 12px), 1fr)); gap: calc(var(--u) * 2); }
+.sl-d-sw .sl-chip-n { display: none; }

@@ -2,20 +2,27 @@
 // thrown away when it closes (renderer, targets, materials it made, the GL context itself). The set is the Glass Slipper
 // (src/dressing/salon.js); you sit in the barber chair facing the room, the big bulb mirror glowing behind you (its glass
 // reflects the salon live, except on the cheapest presets), and for clothes you stand up and step onto the rug.
-// The camera has two modes, eased between (or cut, for a snap):
+// The salon is a hall of rooms side by side (src/dressing/hall.js, src/dressing/rooms.js): you walk between them along
+// the aisle in front (st.walkTo: out of the chair, along the aisle, to your spot; a longer way is a quick cut), Haiko
+// follows, the lights follow the room in view and the rooms out of sight are hidden.
+// The camera has three modes, eased between (or cut, for a snap):
 //   framing  you, framed on a part (full, upper, head, legs, feet, back) in the part of the screen the panel leaves free;
 //            the framing reads your bones each frame (sitting or standing, whatever you're wearing), so it never guesses
+//   view     a box in a room (the whole room, a display and you beside it) fitted to the screen whatever its shape
 //   shot     a fixed camera (position, look-at, lens, roll): the wide establishing shot, the JoJo-style snaps
 // The picture goes through the game's own finish in one pass: the ink outline where depth jumps (people's skin kept
 // clean), the pastel grade with lilac-lifted darks, Khronos Neutral tone mapping, plus the salon's own touch for the
 // dramatic moments: a stepped manga duotone (plum shadows, rose mids, cream lights) that flashes in and fades.
 //   const st = new Stage(game, host);  await st.load();  st.layout(freeRectCSS);  st.setLook(look, { pop });  st.frame(dt)
 //   st.zoomTo(name), st.shot(name | { pos, look, fov, roll }, { cut }), st.release(), st.sit(), st.standUp(), st.spinChair(turns)
+//   st.walkTo({ x, z, ry }, { sit, cut }) -> Promise, st.setView(box3, dir) / st.setView(null), st.pickPart(x, y)
 //   st.me (your Human), st.stylist (src/dressing/stylist.js), st.headScreen(human) -> { x, y }, st.dispose()
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
 import { buildSalon, CHAIR, STAND, ROOM } from './salon.js';
+import { HALL, BAY_X, BAY_W, BAYS } from './hall.js';
+import { BONES } from '../people/body.js';
 import { Stylist } from './stylist.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -127,7 +134,9 @@ export class Stage {
     this.standPivot = new THREE.Group();
     this.standPivot.position.set(STAND.x, 0, STAND.z);
     this.scene.add(this.standPivot);
-    this.mode = 'sit'; // 'sit' | 'stand' | 'moving'
+    this.mode = 'sit'; // 'sit' | 'stand' | 'moving' | 'walk'
+    this.restYaw = REST_YAW * 0.5; // (standing, left alone: where you settle)
+    this.route = []; this.cut = null; this.viewBox = null; this.viewDir = new THREE.Vector3(0, 0.2, 1);
     this.yaw = REST_YAW; this.yawVel = 0; this.idleT = 0; this.poseYaw = null; this.poseT = 0;
     this.chairYaw = 0; this.chairGoal = 0; this.chairSpin = null;
     this.focus = 'upper'; this.zoomK = 1;
@@ -230,18 +239,23 @@ export class Stage {
       low = Math.min(low, b.min.y);
     });
     h.root.position.y = y0;
-    this.soleY = Number.isFinite(low) ? STAND.y - (low - base) : STAND.y;
+    const fy = this.floorAt(this.standPivot.position.x, this.standPivot.position.z);
+    this.soleY = Number.isFinite(low) ? fy - (low - base) : fy;
   }
+
+  /** The floor's height under a point: the rug round the chair is a little proud of the tiles. */
+  floorAt(x, z) { return Math.abs(x - CHAIR.x) < 0.92 && Math.abs(z - (CHAIR.z + 0.15)) < 0.92 ? STAND.y : 0; }
 
   /** Stand up out of the chair and step onto the rug (about 0.8 s). */
   standUp() {
     if (this.mode === 'stand' || !this.me) return;
     this.chairGoal = 0; // (face the room first)
+    this.standPivot.position.set(STAND.x, 0, STAND.z);
     this.transition = { to: 'stand', t: 0, dur: 0.85, from: this.me.root.getWorldPosition(new THREE.Vector3()), yaw0: this.chair.rotation.y };
     this.mode = 'moving';
     this.me.sit(0);
     this.scene.attach(this.me.root);
-    this.stylist.goTo('stand');
+    if (!this.route.length) this.stylist.goTo('stand');
   }
 
   /** Back into the chair. */
@@ -276,6 +290,199 @@ export class Stage {
   spinChair(turns = 1, dur = 0.9) { this.chairSpin = { t: 0, dur, from: this.chair.rotation.y, to: Math.round(this.chair.rotation.y / (Math.PI * 2)) * Math.PI * 2 + turns * Math.PI * 2 }; }
   /** Face the chair somewhere (0 = the room, PI = the mirror). */
   turnChair(yaw, instant = false) { this.chairGoal = yaw; if (instant) { this.chair.rotation.y = yaw; this.chairYaw = yaw; } }
+
+  // ------------------------------------------------------------------------------------------ getting about
+  /**
+   * Walk to a spot { x, z, ry } (world): out of the chair first if you're in it, back along the aisle in front of the
+   * rooms if it's in another bay, into the chair at the end (opts.sit). A long way (more than a room over) is a quick
+   * cut instead (opts.cut forces one, opts.instant puts you there now). Haiko walks along too (opts.her: her spot).
+   * Resolves when you're there.
+   */
+  walkTo(spot, { sit = false, cut = null, instant = false, her = null } = {}) {
+    if (!this.me) return Promise.resolve();
+    this.route.forEach((r) => r.done?.()); this.route = [];
+    const from = this.whereAmI();
+    const far = Math.abs(spot.x - from.x) > BAY_W * 1.4;
+    const steps = [];
+    if (instant || (cut ?? far)) {
+      steps.push({ kind: 'cut', spot, sit, her, instant });
+    } else {
+      if (this.mode === 'sit' || (this.mode === 'moving' && this.transition?.to === 'sit')) steps.push({ kind: 'stand' });
+      const pts = [];
+      const lane = HALL.lane, other = Math.abs(spot.x - from.x) > BAY_W * 0.5;
+      if (other) { pts.push(new THREE.Vector3(from.x + (spot.x > from.x ? 0.35 : -0.35), 0, lane)); pts.push(new THREE.Vector3(spot.x + (spot.x > from.x ? -0.35 : 0.35), 0, lane)); }
+      const end = sit ? new THREE.Vector3(STAND.x, 0, STAND.z) : new THREE.Vector3(spot.x, 0, spot.z);
+      pts.push(end);
+      steps.push({ kind: 'walk', pts, ry: sit ? 0 : spot.ry });
+      if (sit) steps.push({ kind: 'sit' });
+      if (her) this.stylist?.goTo(her, false, { follow: true });
+    }
+    return new Promise((res) => { steps[steps.length - 1].done = res; this.route = steps; });
+  }
+  /** Where you are on the floor now (world x, z). */
+  whereAmI() {
+    const v = this._wa || (this._wa = new THREE.Vector3());
+    if (this.me) this.me.root.getWorldPosition(v); else v.set(0, 0, 0);
+    return v;
+  }
+  /** Follow the route a step. */
+  stepRoute(dt) {
+    const R = this.route[0];
+    if (!R) return;
+    const fin = () => { this.route.shift(); R.done?.(); };
+    if (R.kind === 'stand') {
+      if (!R.started) { R.started = true; if (this.mode === 'sit') this.standUp(); }
+      if (this.mode === 'stand') fin();
+      return;
+    }
+    if (R.kind === 'sit') {
+      if (!R.started) { R.started = true; this.yaw = 0; this.sit(); }
+      if (this.mode === 'sit') fin();
+      return;
+    }
+    if (R.kind === 'cut') {
+      // a quick dip to the salon's plum and back, you (and Haiko) already there
+      if (!R.started) { R.started = true; R.t = 0; R.swapped = false; this.cut = R; }
+      R.t += dt;
+      const D = R.instant ? 0 : 0.2;
+      if (!R.swapped && R.t >= D) {
+        R.swapped = true;
+        this.transition = null; this.chairSpin = null;
+        if (R.sit) { this.mode = 'sit'; this.chairGoal = 0; this.chair.rotation.y = 0; this.placeMe(); this.stylist?.goTo('work', true); }
+        else {
+          this.mode = 'stand';
+          this.standPivot.position.set(R.spot.x, 0, R.spot.z);
+          this.yaw = R.spot.ry ?? 0; this.restYaw = this.yaw; this.poseYaw = null; this.yawVel = 0;
+          this.standPivot.rotation.y = this.yaw;
+          this.placeMe();
+          if (R.her) this.stylist?.goTo(R.her, true);
+        }
+        this.updateCamera(1, true);
+      }
+      const k = R.t < D ? R.t / D : (R.t - D) / 0.28;
+      this.fade = R.instant ? 1 : R.t < D ? 1 - Math.floor(k * 4) / 4 : Math.min(1, Math.floor(k * 4 + 1) / 4);
+      if (R.t >= D + 0.28 || R.instant) { this.fade = 1; this.cut = null; fin(); }
+      return;
+    }
+    // walk: the standing pivot carries you along the points, turning to the way you go; your legs keep step
+    if (this.mode === 'moving') return; // (still getting up)
+    if (this.mode !== 'walk') {
+      if (this.mode === 'sit') { this.route.unshift({ kind: 'stand' }); return; }
+      this.mode = 'walk';
+      this.me.root.position.y = this.soleY ?? 0;
+    }
+    const p = this.standPivot.position, goal = R.pts[0];
+    const d = this._v.set(goal.x - p.x, 0, goal.z - p.z), dist = d.length();
+    const last = R.pts.length === 1;
+    const top = last ? 1.5 : 2.6, sp = Math.min(top, (R.v || 0.6) + dt * 4);
+    R.v = sp;
+    const v = Math.min(dist, sp * dt * (last ? Math.min(1, dist * 2.4 + 0.25) : 1));
+    if (dist > 1e-4) {
+      p.addScaledVector(d.normalize(), v);
+      const want = Math.atan2(d.x, d.z);
+      this.yaw += wrap(want - this.yaw) * Math.min(1, dt * 9);
+      this.standPivot.rotation.y = this.yaw;
+    }
+    this.walkSpeed = v / Math.max(1e-4, dt);
+    if (dist - v < (last ? 0.01 : 0.12)) {
+      R.pts.shift();
+      if (!R.pts.length) {
+        this.mode = 'stand'; this.walkSpeed = 0;
+        this.restYaw = R.ry ?? 0; this.poseYaw = this.restYaw; this.poseT = 1.2; this.idleT = 0; this.yawVel = 0;
+        this.measureSole();
+        fin();
+      }
+    }
+  }
+
+  /** The camera frames a box (world Box3) in the room, from about dir; null: back to framing you. */
+  setView(box, dir = null, cut = false) {
+    this.viewBox = box ? box.clone() : null;
+    if (dir) this.viewDir.set(...(dir.isVector3 ? dir.toArray() : dir)).normalize(); else this.viewDir.set(0, 0.2, 1).normalize();
+    if (cut) this.updateCamera(1, true);
+  }
+
+  /** The view's camera: back from the box along dir as far as the front wall allows, the lens fitted so all of the
+   *  box shows in the free part of the screen (whatever its shape). */
+  viewGoal() {
+    const B = this.viewBox, g = this.goal, ra = this.rectCSS, a = Math.max(0.3, ra.w / Math.max(1, ra.h));
+    const c = B.getCenter(this._v3), sz = B.getSize(this._v2);
+    const dir = this.viewDir;
+    const base = THREE.MathUtils.degToRad(40) / 2;
+    const fitH = Math.max(sz.y / 2, (sz.x / 2) / a);
+    let dist = fitH / Math.tan(base) + sz.z / 2;
+    const pos = g.pos.copy(c).addScaledVector(dir, dist);
+    // (inside the hall: short of the windows, under the ceiling, between its ends)
+    pos.z = Math.min(pos.z, ROOM.z1 - 0.14); pos.y = clamp(pos.y, 0.6, ROOM.h - 0.2); pos.x = clamp(pos.x, HALL.x0 + 0.25, HALL.x1 - 0.25);
+    g.look.copy(c);
+    // the lens: every corner of the box inside the frame (and clear of the side arrows: padX of the width each side)
+    const f = this._f || (this._f = new THREE.Vector3()), r = this._r || (this._r = new THREE.Vector3()), u = this._u || (this._u = new THREE.Vector3());
+    f.subVectors(c, pos).normalize(); r.crossVectors(f, this._up || (this._up = new THREE.Vector3(0, 1, 0))).normalize(); u.crossVectors(r, f);
+    let need = 0.05;
+    const q = this._q || (this._q = new THREE.Vector3());
+    for (let i = 0; i < 8; i++) {
+      q.set(i & 1 ? B.max.x : B.min.x, i & 2 ? B.max.y : B.min.y, i & 4 ? B.max.z : B.min.z).sub(pos);
+      const z = Math.max(0.2, q.dot(f));
+      need = Math.max(need, Math.abs(q.dot(u)) / z, Math.abs(q.dot(r)) / (z * a * (1 - 2 * (this.padX || 0))));
+    }
+    g.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(need * 1.04)), 22, 74);
+    g.roll = 0;
+  }
+
+  /** Show the rooms near the camera, hide the rest; the lights follow the room in view. */
+  stepRooms() {
+    const set = this.set;
+    if (!set?.bays) return;
+    const c = this.cam, x0 = Math.min(c.pos.x, c.look.x) - 3.4, x1 = Math.max(c.pos.x, c.look.x) + 3.4;
+    for (const id of BAYS) { const bx = BAY_X[id]; set.bays[id].visible = bx + BAY_W / 2 > x0 && bx - BAY_W / 2 < x1; }
+    const lx = clamp(c.look.x, HALL.x0 + BAY_W / 2, HALL.x1 - BAY_W / 2);
+    if (Math.abs(lx - (this.lightX ?? 1e9)) > 0.01) { this.lightX = lx; set.lightAt(lx); }
+  }
+
+  /** Which part of you is under a screen point (CSS px): 'head' | 'face' | 'glasses' | 'top' | 'bottom' | 'shoes' | 'bag',
+   *  and where (world); null if it's not you. */
+  pickPart(clientX, clientY) {
+    const h = this.me;
+    if (!h) return null;
+    const ray = this._ray || (this._ray = new THREE.Raycaster());
+    ray.setFromCamera({ x: (clientX / innerWidth) * 2 - 1, y: -(clientY / innerHeight) * 2 + 1 }, this.camera);
+    h.root.updateMatrixWorld(true);
+    let hits = [];
+    try { hits = ray.intersectObject(h.root, true); } catch { hits = []; }
+    const hit = hits.find((x) => x.object.visible !== false && x.object.isMesh);
+    if (!hit) {
+      // (between the legs, past an arm: near enough is you, the part by height where the ray crosses your middle)
+      if (!this.pick(clientX, clientY)) return null;
+      const P = this.bodyPoints(), n = this._v.subVectors(this.camera.position, P.hips).setY(0).normalize();
+      const pt = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, P.hips), new THREE.Vector3());
+      if (!pt) return null;
+      const y = pt.y, H = this.height / 1.7;
+      const part = y > P.head.y + 0.05 * H ? 'head' : y > P.head.y - 0.1 * H ? 'face' : y > P.hips.y - 0.02 ? 'top' : y > P.feet.y + 0.12 * H ? 'bottom' : 'shoes';
+      return { part, point: pt, bone: null };
+    }
+    let bone = null;
+    if (hit.object.isSkinnedMesh && hit.face) {
+      const g = hit.object.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      const tally = {};
+      for (const i of [hit.face.a, hit.face.b, hit.face.c]) for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); tally[b] = (tally[b] || 0) + w; }
+      const best = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+      bone = best ? BONES[+best[0]]?.[0] : null;
+    } else {
+      for (let o = hit.object; o && o !== h.root; o = o.parent) { if (o.isBone) { bone = o.name; break; } }
+    }
+    const P = this.bodyPoints(), y = hit.point.y, H = this.height;
+    let part = 'top';
+    if (bone === 'head' || bone === 'neck' || bone === 'tailL' || bone === 'tailR') {
+      const eye = h.root.localToWorld(this._v.set(0, h.P.eyeY, 0)).y;
+      if (!hit.object.isSkinnedMesh && y < eye + 0.035 * H / 1.7 && y > eye - 0.06 * H / 1.7) part = 'glasses';
+      else if (y > eye + 0.045 * H / 1.7 || bone === 'tailL' || bone === 'tailR') part = 'head';
+      else part = bone === 'neck' ? 'top' : 'face';
+    } else if (bone === 'bag' || bone === 'box') part = 'bag';
+    else if (bone === 'footL' || bone === 'footR') part = 'shoes';
+    else if (bone === 'hips' || bone === 'skirt' || /^thigh|^shin/.test(bone || '')) part = y < P.feet.y + 0.1 * H / 1.7 ? 'shoes' : 'bottom';
+    else if (/^hand/.test(bone || '') && !hit.object.isSkinnedMesh) part = 'bag';
+    return { part, point: hit.point.clone(), bone };
+  }
 
   squash(k = 1) { this.squashT = 0; this.squashK = k; }
   hop(k = 1) { this.hopT = 0; this.hopK = k; }
@@ -371,6 +578,7 @@ export class Stage {
 
   updateCamera(dt, cut = false) {
     if (this.shotGoal) { const S = this.shotGoal; this.goal.pos.copy(S.pos); this.goal.look.copy(S.look); this.goal.fov = S.fov; this.goal.roll = S.roll; }
+    else if (this.viewBox) this.viewGoal();
     else this.framingGoal();
     const c = this.cam, g = this.goal, k = cut ? 1 : 1 - Math.exp(-dt * this.camRate);
     c.pos.lerp(g.pos, k); c.look.lerp(g.look, k); c.fov = lerp(c.fov, g.fov, k); c.roll = lerp(c.roll, g.roll, k);
@@ -406,7 +614,7 @@ export class Stage {
         this.yawVel *= Math.exp(-dt * 2.6);
         if (Math.abs(this.yawVel) < 0.02) this.yawVel = 0;
         this.yaw += this.yawVel * dt;
-        if (!this.yawVel && (this.idleT += dt) > 6) this.yaw += wrap(REST_YAW * 0.5 - this.yaw) * Math.min(1, dt * 1.2);
+        if (!this.yawVel && (this.idleT += dt) > 6) this.yaw += wrap(this.restYaw - this.yaw) * Math.min(1, dt * 1.2);
       }
       this.standPivot.rotation.y = this.yaw;
     }
@@ -431,6 +639,7 @@ export class Stage {
       }
     }
     this.stepTransition(dt);
+    this.stepRoute(dt);
     // squash, hop (on the you inside the pivot)
     let sy = 1, hy = 0;
     if (this.squashT < 1) {
@@ -444,14 +653,16 @@ export class Stage {
     }
     if (h) {
       h.root.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
-      if (this.mode === 'stand') h.root.position.y = hy + (this.soleY ?? 0);
-      h.update(Math.min(dt, 0.05), { lookAt: this.lookAtFor(h) });
+      if (this.mode === 'stand' || this.mode === 'walk') h.root.position.y = hy + (this.soleY ?? 0);
+      h.update(Math.min(dt, 0.05), { speed: this.mode === 'walk' ? this.walkSpeed || 0 : 0, lookAt: this.mode === 'walk' ? null : this.lookAtFor(h) });
     }
     this.stylist?.update(dt);
     this.set?.update(dt);
     // the duotone eases toward its goal (a flash in, a slower fade out)
     this.biz = lerp(this.biz, this.bizGoal, 1 - Math.exp(-dt * (this.bizGoal > this.biz ? 30 : 5)));
     this.updateCamera(dt);
+    this.stepRooms();
+    this.fx?.update(dt);
     if (!this.noRender) this.render();
   }
 

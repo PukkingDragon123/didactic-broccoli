@@ -1,0 +1,21 @@
+{
+ "id": "salon_pegrail",
+ "src": "art/lowpix/world/made/salon_pegrail.glb",
+ "credit": {
+  "title": "Rosewood peg rail (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_pegrail.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 808,
+ "tex": 512,
+ "size": [
+  1.8,
+  0.11,
+  0.125
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

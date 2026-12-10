@@ -8583,6 +8583,42 @@
   ],
   "bytes": 38636
  },
+ "salon_hatshelf": {
+  "id": "salon_hatshelf",
+  "name": "Rosewood hat shelf on brass brackets (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_hatshelf.glb",
+  "title": "Rosewood hat shelf on brass brackets (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_hatshelf.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 236,
+  "tex": 512,
+  "size": [
+   1.911,
+   0.282,
+   0.306
+  ],
+  "bytes": 70188
+ },
+ "salon_headform": {
+  "id": "salon_headform",
+  "name": "Milliner's head form on a turned stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_headform.glb",
+  "title": "Milliner's head form on a turned stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_headform.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 916,
+  "tex": 512,
+  "size": [
+   0.152,
+   0.344,
+   0.201
+  ],
+  "bytes": 75792
+ },
  "salon_mirror": {
   "id": "salon_mirror",
   "name": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
@@ -8600,6 +8636,42 @@
    0.172
   ],
   "bytes": 76048
+ },
+ "salon_pegrail": {
+  "id": "salon_pegrail",
+  "name": "Rosewood peg rail (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_pegrail.glb",
+  "title": "Rosewood peg rail (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_pegrail.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 808,
+  "tex": 512,
+  "size": [
+   1.8,
+   0.11,
+   0.125
+  ],
+  "bytes": 75356
+ },
+ "salon_rail": {
+  "id": "salon_rail",
+  "name": "Brass garment rail on rosewood feet (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_rail.glb",
+  "title": "Brass garment rail on rosewood feet (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_rail.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 816,
+  "tex": 512,
+  "size": [
+   1.84,
+   1.696,
+   0.507
+  ],
+  "bytes": 77140
  },
  "salon_rug": {
   "id": "salon_rug",
@@ -8636,6 +8708,24 @@
    0.071
   ],
   "bytes": 21184
+ },
+ "salon_shoeshelf": {
+  "id": "salon_shoeshelf",
+  "name": "Stepped rosewood shoe shelf (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_shoeshelf.glb",
+  "title": "Stepped rosewood shoe shelf (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_shoeshelf.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 452,
+  "tex": 512,
+  "size": [
+   1.5,
+   1.05,
+   0.472
+  ],
+  "bytes": 75724
  },
  "salon_sign": {
   "id": "salon_sign",

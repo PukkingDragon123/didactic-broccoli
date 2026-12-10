@@ -4,9 +4,10 @@
 //   game.dressing.close(), game.dressing.isOpen
 // While it covers the screen the game's own frame isn't drawn (its canvas is hidden under the salon anyway).
 // Test helpers: window.dbg.dressing (open, tab, hover, choose, equip, buy, pay, unlockAll, zoom, shot, spin, moment, skip,
-// stand, sit, face, state, step...).
+// stand, sit, face, state, step, room, view, page, displays, build, where, hoverAt, tapAt...).
 import { DressingRoom } from './DressingRoom.js';
 import { TABS } from './catalog.js';
+import { ROOMS } from './rooms.js';
 import { COSMETIC_BY_ID } from '../people/cosmetics.js';
 
 export function installDressing(game) {
@@ -69,12 +70,28 @@ export function installDressing(game) {
     makeNew: (id) => { const A = g.state.avatar; if (!A.owned.includes(id)) A.owned.push(id); const r = get(); r.S.seen = r.S.seen.filter((x) => x !== id); if (r.isOpen) r.render(); return true; },
     /** Where you are: the mode, the seat, your lowest point and the floor. */
     ground: () => { const st = get().stage; if (!st?.me) return null; const P = st.bodyPoints(); return { mode: st.mode, feet: +P.feet.y.toFixed(3), hips: +P.hips.y.toFixed(3), head: +P.head.y.toFixed(3) }; },
-    state: () => { const r = get(); const st = r.stage; return { open: r.isOpen, ready: !!r.ready, intro: !r.introDone, tab: r.tab, sel: r.sel, confirm: r.confirm, sticky: r.sticky, hover: r.hover, covering: r.covering, mode: st?.mode, focus: st?.focus, previews: r.previews?.entries.size ?? 0 }; },
+    state: () => { const r = get(); const st = r.stage; return { open: r.isOpen, ready: !!r.ready, intro: !r.introDone, room: r.roomId, view: r.viewId, tab: r.tab, sel: r.sel, confirm: r.confirm, sticky: r.sticky, hover: r.hover, covering: r.covering, mode: st?.mode, focus: st?.focus, previews: r.previews?.entries.size ?? 0 }; },
     /** Run the salon for `sec` seconds of game time right now (drawing only the last frame): headless screenshots. */
     step: (sec = 1, dt = 1 / 30) => { const r = get(); if (!r.isOpen || !r.stage) return 0; const n = Math.max(1, Math.round(sec / dt)); for (let i = 0; i < n; i++) { r.stage.noRender = i < n - 1; r.frame(dt); } r.stage.noRender = false; return r.frames; },
     frames: () => get().frames || 0,
     /** Hold the salon's own loop (nothing redraws until step() or pause(false)): big headless screenshots. */
     pause: (on = true) => { get().paused = !!on; return !!on; },
+    /** Go to a room ('hair' | 'chair' | 'hats' | 'clothes' | 'build'); now = no walk, a cut. */
+    room: (id, now = false) => { const r = get(); r.goRoom(id, { instant: now }); return r.roomId; },
+    rooms: () => ROOMS.map((x) => x.id),
+    /** A 3D room's view ('room' or a display: hats, glasses, tops, bottoms, shoes). */
+    view: (id, now = false) => { const r = get(); r.setView(id, { instant: now }); return r.viewId; },
+    /** Turn a display's page (dir +1 / -1). */
+    page: (id, dir = 1) => { const r = get(); const p = r.displays?.page(id, dir); r.renderViews(); return p; },
+    /** What's out on the room's displays: [{ id, page, pages, spots: [{ uid, built, away }] }]. */
+    displays: () => { const D = get().displays; if (!D) return null; return D.inRoom().map((d) => ({ id: d.id, page: d.page, pages: D.pages(d), spots: d.spots.map((s) => ({ uid: s.item?.uid || null, built: !!s.entry, away: !!s.away, flying: !!s.flying })) })); },
+    /** Build every piece out on the room's displays now (headless shots). */
+    build: () => { const D = get().displays; if (!D) return 0; let n = 0; while (D.buildOne() && n < 64) n++; return n; },
+    /** The screen point (CSS px) of a piece on a display (by uid), or of a part of you ('head', 'top', 'legs', 'feet'). */
+    where: (what) => { const r = get(), st = r.stage, D = r.displays; if (!st) return null; const P = st.bodyPoints(); const part = { head: P.top.clone().setY(P.top.y - 0.04), face: P.head, top: P.chest, legs: P.hips.clone().lerp(P.feet, 0.4), feet: P.feet.clone().setY(P.feet.y + 0.04) }[what]; if (part) { const p = st.toScreen(part); return { x: Math.round(p.x), y: Math.round(p.y) }; } for (const d of D?.inRoom() || []) for (const s of d.spots) if (s.item?.uid === what || s.item?.value === what) { const t = D.spotTop(s).clone(); t.y -= s.item.key === 'hat' || s.item.key === 'face' ? 0.07 : s.item.key === 'shoes' ? 0.03 : s.item.key === 'bag' ? 0.12 : 0.16; const p = st.toScreen(t); return { x: Math.round(p.x), y: Math.round(p.y) }; } return null; },
+    /** Hover / tap a screen point as the pointer would. */
+    hoverAt: (x, y) => { const r = get(); r.hoverAt(x, y); return { piece: r.l3Spot?.item?.uid || null, part: r.phEl?.classList.contains('on') ? r.phEl.textContent : null }; },
+    tapAt: (x, y) => { const r = get(); r.tapAt(x, y); return { room: r.roomId, view: r.viewId, sel: r.sel }; },
     scrollTo: (uid) => { const r = get(), el = r.scroll?.querySelector(`[data-uid="${CSS.escape(uid)}"]`); if (el) r.reveal(el, true); return !!el; },
   };
   // (window.dbg is made by src/debug.js, which may come after the plugins: hook in whenever it's there)

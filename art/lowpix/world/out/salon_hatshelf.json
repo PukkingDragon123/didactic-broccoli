@@ -1,0 +1,21 @@
+{
+ "id": "salon_hatshelf",
+ "src": "art/lowpix/world/made/salon_hatshelf.glb",
+ "credit": {
+  "title": "Rosewood hat shelf on brass brackets (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_hatshelf.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 236,
+ "tex": 512,
+ "size": [
+  1.911,
+  0.282,
+  0.306
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

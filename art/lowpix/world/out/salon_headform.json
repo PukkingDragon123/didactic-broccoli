@@ -1,0 +1,21 @@
+{
+ "id": "salon_headform",
+ "src": "art/lowpix/world/made/salon_headform.glb",
+ "credit": {
+  "title": "Milliner's head form on a turned stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_headform.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 916,
+ "tex": 512,
+ "size": [
+  0.152,
+  0.344,
+  0.201
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -228,3 +228,36 @@ for i, R in enumerate([RAMPS['gold'], RAMPS['ink'], RAMPS['chrome'], RAMPS['pink
         for x in range(i * 64, i * 64 + 64):
             bt.putpixel((x, y), R[[1, 2, 3, 4, 5, 4, 3, 2][((x - i * 64) * 8) // 64]])
 save(bt, 'bottles')
+
+# ---- the wardrobe rooms' pieces (head forms, rails): a natural linen canvas for the milliner's head forms, woven texel
+# by texel: over-and-under threads two texels wide (lit top, shaded under), a few thicker slub threads running across,
+# and a little stain where hands lift them (no noise: every texel belongs to a thread)
+def linen(name, R, size=256, seed=0):
+    rnd = random.Random(seed)
+    im = Image.new('RGB', (size, size), R[3]); px = im.load()
+    slub_rows = set(rnd.sample(range(0, size, 2), size // 14))
+    slub_cols = set(rnd.sample(range(0, size, 2), size // 18))
+    for y in range(size):
+        for x in range(size):
+            cx, cy = x // 2, y // 2
+            over = (cx + cy) % 2 == 0           # the weft over the warp here (a plain weave)
+            sub = (y % 2) if over else (x % 2)  # which texel of the thread: its lit side or its shaded one
+            t = 4 if sub == 0 else 3
+            if not over: t -= 1
+            if (y - y % 2) in slub_rows and over: t = min(5, t + 1)
+            if (x - x % 2) in slub_cols and not over: t = max(1, t - 1)
+            px[x, y] = R[t]
+    # two soft handling marks (stepped, one tone down), wrapped
+    for _ in range(2):
+        cx, cy, r = rnd.randrange(size), rnd.randrange(size), rnd.randrange(10, 22)
+        for y in range(-r, r + 1):
+            for x in range(-r, r + 1):
+                if x * x + y * y <= r * r and ((x + y) % 2 == 0):
+                    X, Y = (cx + x) % size, (cy + y) % size
+                    c = px[X, Y]; i = R.index(c) if c in R else 3
+                    px[X, Y] = R[max(1, i - 1)]
+    save(im, name)
+
+linen('linen', ramp('#4e463e', '#7e7468', '#a89c8a', '#c8bca6', '#ddd2bc', '#efe6d2'), seed=41)
+# brass tubing (rails, uprights): the reflection bands run along the tube, not round it
+metal('gold_tube', RAMPS['gold'], size=128, horizontal=False, seed=42)

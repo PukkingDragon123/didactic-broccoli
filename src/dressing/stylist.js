@@ -210,12 +210,21 @@ export class Stylist {
   get human() { return this.h; }
   headPos() { return this.h.headTop(this._hp || (this._hp = new THREE.Vector3())).setY(this.h.root.position.y + this.h.P.eyeY); }
 
-  /** Walk to a mark (or appear there). */
-  goTo(name, instant = false) {
-    const S = SPOTS[name] || SPOTS.work;
-    this.spot = name;
-    this.goal.set(S.x, 0, S.z); this.goalYaw = S.ry;
-    if (instant) { this.pos.copy(this.goal); this.yaw = this.goalYaw; }
+  /** Walk to a mark (a name in SPOTS, or { x, z, ry } in the world), or appear there. Another room: out to the aisle,
+   *  along it and in, at a brisk pace (follow: she's keeping up with you). */
+  goTo(name, instant = false, { follow = false } = {}) {
+    const S = name && typeof name === 'object' ? name : SPOTS[name] || SPOTS.work;
+    this.spot = typeof name === 'string' ? name : 'room';
+    this.goalYaw = S.ry ?? 0;
+    this.path = [];
+    if (instant) { this.pos.set(S.x, 0, S.z); this.goal.copy(this.pos); this.yaw = this.goalYaw; return; }
+    if (Math.abs(S.x - this.pos.x) > 2.4) {
+      const lane = 1.25;
+      this.path.push(new THREE.Vector3(this.pos.x + Math.sign(S.x - this.pos.x) * 0.3, 0, lane), new THREE.Vector3(S.x - Math.sign(S.x - this.pos.x) * 0.3, 0, lane));
+    }
+    this.path.push(new THREE.Vector3(S.x, 0, S.z));
+    this.goal.copy(this.path.shift());
+    this.fast = follow || this.path.length > 0;
   }
 
   /** A move on you: kind in snip | comb | brush | spray | place | present | push. Returns its length (s). */
@@ -294,8 +303,11 @@ export class Stylist {
     d.subVectors(this.goal, this.pos);
     const dist = d.length();
     let speed = 0;
+    if (this.path?.length && dist < 0.15) { this.goal.copy(this.path.shift()); d.subVectors(this.goal, this.pos); }
+    else if (!this.path?.length && dist < 0.02) this.fast = false;
     if (dist > 0.02) {
-      const v = Math.min(dist, 1.2 * dt * Math.min(1, dist * 3 + 0.3));
+      const top = this.fast ? 2.4 : 1.2;
+      const v = Math.min(dist, top * dt * (this.path?.length ? 1 : Math.min(1, dist * 3 + 0.3)));
       this.pos.addScaledVector(d.normalize(), v); speed = v / Math.max(1e-4, dt);
       const walkYaw = Math.atan2(d.x, d.z);
       this.yaw += Math.atan2(Math.sin(walkYaw - this.yaw), Math.cos(walkYaw - this.yaw)) * Math.min(1, dt * 8);

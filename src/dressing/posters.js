@@ -112,13 +112,14 @@ export async function salonArt(previews, set) {
   const W = 256, H = 360;
   const photos = await Promise.all(POSTERS.map((p) => img(BASE + p.photo)));
   const mats = [];
-  // the posters: on the back wall either side of the mirror, and over the sofa
+  // the posters: on the back wall either side of the mirror, and over the sofa in the hair bay next door
   const spots = [
     { x: -1.42, y: 1.58, z: set.room.z0 + 0.012, ry: 0 },
     { x: 1.4, y: 1.58, z: set.room.z0 + 0.012, ry: 0 },
-    { x: set.room.x0 + 0.012, y: 1.62, z: 1.55, ry: Math.PI / 2 },
+    ...(set.posterSpots || []),
   ];
   POSTERS.forEach((P, i) => {
+    if (!spots[i]) return;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     let who = null;
@@ -131,7 +132,7 @@ export async function salonArt(previews, set) {
     const S = spots[i];
     mesh.position.set(S.x, S.y, S.z); mesh.rotation.y = S.ry;
     mesh.receiveShadow = true;
-    set.group.add(mesh);
+    (S.parent || set.group).add(mesh);
     made.push(t, m, geo); mats.push(mesh);
   });
   // the signboard's lettering: gilt on the plum lacquer

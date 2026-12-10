@@ -81,6 +81,16 @@ art('puff', [
   ['..b..bb.', '.ba.ab..', 'b.aa..bc', '.a...b.c', 'b.ab..cd', '..c.cd..', '...d....'],
   ['.c....c.', '....c...', 'c......d', '...c....', '.d...c..', '.....d..', '..d.....'],
 ]);
+// --- poof: the cartoon cloud a change of clothes goes on in (the salon): a lumpy cloud that pops up, swells, breaks
+// into lumps and blows away in wisps (tinted cream, rose, lilac)
+art('poof', [
+  ['..bb...', '.baab..', 'baaaabb', 'baaabbc', '.bbbcc.', '..cc...'],
+  ['...bbb.....', '..baaab.bb.', '.baaaaabaab', 'baaaaaaaaab', 'baaaaaaaabc', 'baaaaaabbbc', '.baaabbbccc', '..bbcccccd.', '....cdd....'],
+  ['....bbb.......', '...baaab..bbb.', '..baaaaabbaaab', '.bbaaaaaaaaaab', 'baaaaaaaaaaabc', 'baaaaaaaaaabbc', 'baaaaaaaaabbcc', '.baaaaaabbbccc', '.bbaabbbbcccd.', '..bccbccccdd..', '...cdd.ddd....'],
+  ['.....bb........', '..bb.baab..bb..', '.baab.aab.baab.', 'baaaab...baaab.', 'baaaa.b.baaaabc', '.baa.bab.baabcc', '..b.baaab.bbcc.', '.bb.baaabb.cc..', 'baab.bbbcc.bc..', 'baabc.ccc.bccd.', '.bcc...d..ccd..', '..d.........d..'],
+  ['......b........', '..b...a....b...', '.bab......bab..', '..b...........c', 'b.....c........', '............b..', '...c.......bc..', '..bab..........', '...c.......c...', 'c........b.....', '.......c.....d.', '..d............'],
+  ['...............', '.....c.........', '..c.......c....', '...............', '.c..........c..', '...............', '.......d.......', '..d.......d....'],
+]);
 // --- steam: a thin wisp off something hot, curling up as it rises, thinning and breaking up (tinted white / grey)
 art('steam', [
   ['.a.', 'ab.', '.b.'],

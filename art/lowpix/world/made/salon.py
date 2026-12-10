@@ -342,4 +342,124 @@ def sign():
     obj_from_bm(bm, face, 'box', 1)
     finish()
 
-{'mirror': mirror, 'dresser': dresser, 'dryer': dryer, 'rug': rug, 'scissors': scissors, 'comb': comb, 'brush': brush, 'bottles': bottles, 'sign': sign}[name]()
+# ------------------------------------------------------------------------------------------------------------- the rooms
+# The wardrobe rooms' furniture (src/dressing/rooms.js): the hat wall's shelves and the milliner's head forms the hats sit
+# on, the garment rails, the peg rail for bags, the stepped shoe shelf. Rosewood, brass, the linen canvas.
+
+def headform():
+    """A milliner's head form: a featureless linen-covered head (the size of a wearer's head: the hats are fitted to it
+    in the game's head units, the head-bone origin 0.15 m above the base) on a short turned rosewood stand."""
+    linen, wood, gold = mat('linen', 0.9), mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    O = 0.15
+    # head and neck in one lathe (r across, h above O), then made deeper than wide and the face pushed forward
+    prof = [(0.034, -0.118), (0.035, -0.09), (0.037, -0.06), (0.045, -0.042), (0.056, -0.028), (0.064, -0.006), (0.07, 0.025),
+            (0.074, 0.06), (0.076, 0.095), (0.074, 0.125), (0.068, 0.148), (0.058, 0.166), (0.044, 0.18), (0.026, 0.19), (0.0, 0.194)]
+    bm = bmesh.new(); rings = []; segs = 18
+    for (r, h) in prof:
+        ring = []
+        for i in range(segs):
+            a = 2 * math.pi * i / segs
+            if r <= 1e-6: ring = [bm.verts.new((0, 0, O + h))] * segs; break
+            # deeper than wide (1.22), the face (-y) fuller than the back of the head; the neck stays round and set back
+            head = max(0.0, min(1.0, (h + 0.05) / 0.06))
+            x, y = r * math.cos(a), r * math.sin(a)
+            y *= 1.0 + 0.22 * head
+            y -= 0.028 * head
+            if y < 0: y *= 1.0 + 0.06 * head  # (a little more in front: the brow and the cheeks)
+            ring.append(bm.verts.new((x, y, O + h)))
+        rings.append(ring)
+    for j in range(len(rings) - 1):
+        A, B = rings[j], rings[j + 1]
+        for i in range(segs):
+            vs = []
+            for v in (A[i], A[(i + 1) % segs], B[(i + 1) % segs], B[i]):
+                if v not in vs: vs.append(v)
+            if len(vs) >= 3:
+                try: bm.faces.new(vs)
+                except ValueError: pass
+    bm.faces.new(list(reversed(rings[0])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = obj_from_bm(bm, linen, 'cyl', k=2.2, smooth=True)
+    # the collar the neck stands in, the spindle and the turned base
+    lathe([(0.044, 0.026), (0.048, 0.03), (0.046, 0.036), (0.038, 0.04), (0.036, 0.034)], gold, segs=16, k=6, cap_bot=False, cap_top=False)
+    lathe([(0.074, 0.0), (0.076, 0.006), (0.074, 0.012), (0.064, 0.016), (0.03, 0.019), (0.022, 0.024), (0.024, 0.028), (0.04, 0.029), (0.0, 0.03)], wood, segs=18, k=2)
+    finish()
+
+def hatshelf():
+    """A rosewood wall shelf for the hat wall, 1.9 m: a moulded board on three brass brackets."""
+    wood, gold = mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    L, D, T = 1.9, 0.3, 0.032
+    # the board, its front edge rounded over (a loft of the profile along x)
+    prof = [(0.0, 0.0), (-D + 0.012, 0.0), (-D, 0.006), (-D - 0.004, T * 0.5), (-D, T - 0.006), (-D + 0.012, T), (0.0, T)]
+    loft([[(-L / 2, y, z) for y, z in prof], [(L / 2, y, z) for y, z in prof]], wood, closed=True, k=0.5, cap_first=True, cap_last=True)
+    # a rail at the back (keeps the forms off the wall) and three brackets: a brass knee under the board
+    box(-L / 2, -0.03, T, L / 2, 0.0, T + 0.05, wood, bev=0.004, k=0.5)
+    for x in (-L / 2 + 0.16, 0.0, L / 2 - 0.16):
+        pts = [(0.0, 0.0), (0.0, -0.2), (-0.03, -0.2), (-0.03, -0.12), (-0.2, -0.0)]
+        extrude2d([(px_, pz) for px_, pz in [(-p[1], p[0]) for p in pts]], 0.018, gold, y0=0.0, k=6, bev=0.002, plane='xz')
+        o = PARTS[-1]
+        for v in o.data.vertices:
+            v.co = Vector((x + (v.co.y + 0.009), -v.co.x, v.co.z))
+    finish()
+
+def rail():
+    """A freestanding garment rail: two brass uprights on splayed rosewood feet, the top bar with ball finials, a low
+    rosewood stretcher between the feet. 1.7 m across, the bar at 1.66 m."""
+    wood, gold, tube = mat('rosewood', 0.5), mat('gold', 0.3, 0.6), mat('gold_tube', 0.3, 0.6)
+    L, Hb = 1.7, 1.66
+    for sx in (-1, 1):
+        x = sx * L / 2
+        # the foot: a long rosewood block, chamfered, running front to back, a brass shoe at each end
+        box(x - 0.03, -0.24, 0.0, x + 0.03, 0.24, 0.05, wood, bev=0.008, k=0.5)
+        for y in (-0.24, 0.24):
+            lathe([(0.02, 0.0), (0.024, 0.006), (0.0, 0.012)], gold, segs=10, at=(x, y * 0.96, -0.0), k=8)
+        # the upright and its collars
+        lathe([(0.03, 0.05), (0.03, 0.07), (0.016, 0.085), (0.014, 0.1)], gold, segs=12, at=(x, 0, 0), k=6, cap_bot=False)
+        lathe([(0.0135, 0.1), (0.0135, Hb - 0.02)], tube, segs=10, at=(x, 0, 0), k=1, cap_bot=False, cap_top=False)
+        lathe([(0.016, Hb - 0.035), (0.02, Hb - 0.02), (0.02, Hb + 0.02), (0.016, Hb + 0.032), (0.0, Hb + 0.036)], gold, segs=12, at=(x, 0, 0), k=6, cap_bot=False)
+    # the bar (lathed along x) with the finials past the uprights
+    rot = __import__('mathutils').Matrix.Rotation(math.pi / 2, 3, 'Y')
+    lathe([(0.0, -L / 2 - 0.07), (0.018, -L / 2 - 0.066), (0.024, -L / 2 - 0.05), (0.018, -L / 2 - 0.034), (0.012, -L / 2 - 0.02), (0.012, L / 2 + 0.02),
+           (0.018, L / 2 + 0.034), (0.024, L / 2 + 0.05), (0.018, L / 2 + 0.066), (0.0, L / 2 + 0.07)], gold, segs=10, rot=rot, at=(0, 0, Hb), k=6)
+    # the stretcher between the feet
+    box(-L / 2 + 0.03, -0.02, 0.1, L / 2 - 0.03, 0.02, 0.14, wood, bev=0.006, k=0.5)
+    finish()
+
+def pegrail():
+    """A Shaker peg rail for the bags: a moulded rosewood board, 1.8 m, eight turned pegs with brass tips."""
+    wood, gold = mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    L, Hh = 1.8, 0.11
+    prof = [(0.0, 0.0), (-0.012, 0.0), (-0.02, 0.008), (-0.022, Hh * 0.5), (-0.02, Hh - 0.008), (-0.012, Hh), (0.0, Hh)]
+    loft([[(-L / 2, y, z) for y, z in prof], [(L / 2, y, z) for y, z in prof]], wood, closed=True, k=0.5, cap_first=True, cap_last=True)
+    for i in range(8):
+        x = -L / 2 + 0.1125 + i * (L - 0.225) / 7
+        lathe([(0.016, 0.0), (0.012, 0.02), (0.011, 0.07), (0.014, 0.085), (0.017, 0.1), (0.0, 0.108)], wood, segs=10, axis='-y', at=(x, -0.02, Hh * 0.5), k=2,
+              rot=__import__('mathutils').Matrix.Rotation(-0.25, 3, 'X'))
+    finish()
+
+def shoeshelf():
+    """A stepped shoe shelf: four slanted rosewood tiers with a brass lip each, on two moulded side frames. 1.5 m wide,
+    1.05 m tall, 0.46 m deep."""
+    wood, gold = mat('rosewood', 0.5), mat('gold', 0.35, 0.6)
+    L = 1.5
+    tiers = [(0.12, 0.40), (0.38, 0.30), (0.64, 0.20), (0.9, 0.10)]  # (height at the front edge, depth of the step)
+    for sx in (-1, 1):
+        x = sx * (L / 2 - 0.015)
+        side = [(0.0, 0.0), (0.0, -0.46), (0.1, -0.46), (0.36, -0.36), (0.62, -0.26), (0.9, -0.16), (1.05, -0.06), (1.05, 0.0)]
+        extrude2d([(p[1], p[0]) for p in side], 0.03, wood, y0=0.0, k=0.5, bev=0.004, plane='xz')
+        o = PARTS[-1]
+        for v in o.data.vertices: v.co = Vector((x + v.co.y + 0.015, v.co.x, v.co.z))
+    for z, d in tiers:
+        y0 = -0.46 + (0.4 - d) + 0.0
+        y0 = -(0.46 - (0.40 - d))
+        # a slanted board (the front lower) and its brass lip
+        loft([[(-L / 2 + 0.03, y0, z), (-L / 2 + 0.03, y0 + d + 0.06, z + 0.06), (-L / 2 + 0.03, y0 + d + 0.06, z + 0.08), (-L / 2 + 0.03, y0, z + 0.02)],
+              [(L / 2 - 0.03, y0, z), (L / 2 - 0.03, y0 + d + 0.06, z + 0.06), (L / 2 - 0.03, y0 + d + 0.06, z + 0.08), (L / 2 - 0.03, y0, z + 0.02)]], wood, closed=True, k=0.5, cap_first=True, cap_last=True)
+        box(-L / 2 + 0.03, y0 - 0.012, z, L / 2 - 0.03, y0, z + 0.045, gold, bev=0.003, k=4)
+    # the back board
+    box(-L / 2 + 0.03, -0.012, 0.05, L / 2 - 0.03, 0.0, 1.02, wood, bev=0.004, k=0.5)
+    finish()
+
+
+{'mirror': mirror, 'dresser': dresser, 'dryer': dryer, 'rug': rug, 'scissors': scissors, 'comb': comb, 'brush': brush, 'bottles': bottles, 'sign': sign,
+ 'headform': headform, 'hatshelf': hatshelf, 'rail': rail, 'pegrail': pegrail, 'shoeshelf': shoeshelf}[name]()

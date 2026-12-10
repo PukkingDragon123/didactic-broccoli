@@ -10,16 +10,26 @@
 // clock, plants, lamps...). Walls and floor are the house HD pixel textures (src/gfx/hdtex.js).
 // Light: bright and warm, a touch of the game's soft cel steps (src/gfx/sunMask.js patches every lit material): a warm sky
 // fill, a soft key with shadows from the front right, the mirror's bulbs and the pendants as warm point lights.
+// The salon is one long hall of five bays side by side along x (src/dressing/rooms.js: hair, the chair, hats, clothes,
+// build), each a room of its own (its back wall, its own wallpaper tint, partition walls between) opening onto a shared
+// front aisle by the windows, where the camera moves from bay to bay. This file builds the hall's shell and the chair
+// bay (the styling station); rooms.js furnishes the other bays. Each bay's furniture sits in its own group so the
+// bays out of sight are hidden; the lights move with the bay in view (set.lightAt(x)).
 //   const set = await buildSalon(game, { cheap });  scene.add(set.group)
 //   set.chair (the pivot that spins, you sit in it), set.seat { y, z } (chair-local), set.stand (where you stand, world),
-//   set.mirror { group, glass: { w, h, r, y, z } }, set.spots (the stylist's marks), set.sun, set.update(dt), set.dispose()
+//   set.mirror { group, glass: { w, h, r, y, z } }, set.spots (the stylist's marks), set.sun, set.bays { id: Group },
+//   set.put(id, x, y, z, opts), set.lightAt(x), set.update(dt), set.dispose()
 import * as THREE from 'three';
 import { preloadAssets, assetNow, assetSlot } from '../kit/assets.js';
 import { lpAsset } from '../kit/lowpixWorld.js';
 import { hdMap, inHD } from '../gfx/hdtex.js';
+import { ROOM, BAY_W, BAYS, BAY_X, HALL } from './hall.js';
+import { ROOM_MODELS, furnishBays } from './rooms.js';
 
 // the room: x across (the left wall at -X), z from the back wall (the mirror) to the front (the window), y up
-export const ROOM = { x0: -2.7, x1: 2.7, z0: -2.4, z1: 3.0, h: 2.65, dado: 0.9 };
+export { ROOM };
+/** Each bay's wallpaper and dado tints (the house HD wallpaper and boards, tinted). */
+const TINT = { hair: [0xffe4d6, 0xd0a090], chair: [0xffe6e4, 0xd8a8a0], hats: [0xe4f2e6, 0x9cc4b2], clothes: [0xf0e2f4, 0xb8a0c8], build: [0xfff0d4, 0xc8ac84] };
 export const CHAIR = { x: 0, z: -1.02, scale: 0.86 };
 /** Where you stand for the clothes (in front of the chair, on the rug, facing the room). */
 export const STAND = new THREE.Vector3(0, 0.012, -0.12); // (y: the rug's top)
@@ -35,12 +45,14 @@ export const SPOTS = {
 const MODELS = ['chair_barber', 'salon_mirror', 'salon_dresser', 'salon_dryer', 'salon_rug', 'salon_sign', 'salon_bottles', 'salon_comb', 'salon_brush', 'salon_scissors',
   'sofa_02', 'table_side', 'books_stack', 'showcase', 'cash_register', 'call_bell_p', 'radio_old', 'pendulum_clock', 'floor_lamp', 'plant_monstera', 'plant_pot2',
   'plant_pothos', 'lamp_pendant', 'wear_towel', 'spray_bottle', 'hair_dryer', 'cabinet_drawer', 'chair_green', 'clothes_folded', 'hatbox_own', 'umbrella_stand', 'wall_shelf_jars',
-  'clock_wall', 'pot_small2', 'hanger_wood', 'kokeshi'];
+  'clock_wall', 'pot_small2', 'hanger_wood', 'kokeshi', ...ROOM_MODELS];
 export const SALON_MODELS = MODELS;
 
 export async function buildSalon(game, { cheap = false } = {}) {
   const group = new THREE.Group();
   group.name = 'salon';
+  // each bay's furniture in a group of its own (hidden while the bay is out of sight)
+  const bays = Object.fromEntries(BAYS.map((id) => { const g = new THREE.Group(); g.name = 'bay:' + id; group.add(g); return [id, g]; }));
   const own = { geo: new Set(), mat: new Set(), tex: new Set() }; // made here: freed on close (the models' are shared)
   const keep = (o) => { o.traverse?.((m) => { if (m.isMesh) { if (m.geometry) own.geo.add(m.geometry); } }); return o; };
   // (the set waits for its models, up to a point: one still on its way later drops into its place when it arrives)
@@ -64,42 +76,63 @@ export async function buildSalon(game, { cheap = false } = {}) {
     const p = new THREE.Mesh(g, mat); p.position.set(...pos); p.rotation.set(...rot);
     p.receiveShadow = true; group.add(p); return p;
   };
-  const R = ROOM, W = R.x1 - R.x0, D = R.z1 - R.z0, cx = (R.x0 + R.x1) / 2, cz = (R.z0 + R.z1) / 2;
-  // floor: the checked tiles at 0.5 m (the HD sheet is 2 m with 1 m tiles: half size)
-  plane(W, D, surf('mallTile1', 0, 0, { rep: [W, D], rough: 0.5 }), [cx, 0, cz], [-Math.PI / 2, 0, 0]);
+  const R = ROOM, D = R.z1 - R.z0, cz = (R.z0 + R.z1) / 2, HW = HALL.x1 - HALL.x0, hx = (HALL.x0 + HALL.x1) / 2;
+  // floor: the checked tiles at 0.5 m (the HD sheet is 2 m with 1 m tiles: half size), the whole hall
+  plane(HW, D, surf('mallTile1', 0, 0, { rep: [HW, D], rough: 0.5 }), [hx, 0, cz], [-Math.PI / 2, 0, 0]);
   // ceiling
-  plane(W, D, surf('mallCeil', 0, 0, { rep: [W / 2, D / 2], color: 0xfff6ee }), [cx, R.h, cz], [Math.PI / 2, 0, 0]);
-  // walls: the dado (dark boards) below, wallpaper above, a rosewood rail, skirting and cornice
-  const walls = [
-    { len: W, pos: [cx, 0, R.z0], ry: 0 }, // back
-    { len: W, pos: [cx, 0, R.z1], ry: Math.PI }, // front
-    { len: D, pos: [R.x0, 0, cz], ry: Math.PI / 2 }, // left
-    { len: D, pos: [R.x1, 0, cz], ry: -Math.PI / 2 }, // right
-  ];
-  for (const w of walls) {
-    const g = new THREE.Group(); g.position.set(...w.pos); g.rotation.y = w.ry; group.add(g);
-    const pm = surf('wallpaper', 0, 0, { color: 0xffe6e4, rep: [w.len / 2, (R.h - R.dado) / 2] });
-    const dm = surf('koshiita', 0, 0, { color: 0xd8a8a0, rep: [w.len / 2, R.dado] });
-    const up = new THREE.Mesh(new THREE.PlaneGeometry(w.len, R.h - R.dado), pm); up.position.y = R.dado + (R.h - R.dado) / 2; up.receiveShadow = true;
-    const lo = new THREE.Mesh(new THREE.PlaneGeometry(w.len, R.dado), dm); lo.position.y = R.dado / 2; lo.receiveShadow = true;
-    own.geo.add(up.geometry); own.geo.add(lo.geometry);
+  plane(HW, D, surf('mallCeil', 0, 0, { rep: [HW / 2, D / 2], color: 0xfff6ee }), [hx, R.h, cz], [Math.PI / 2, 0, 0]);
+  // walls: the dado (dark boards) below, wallpaper above, a rosewood rail, skirting and cornice; each bay in its tint
+  const mats = {};
+  const tinted = (bay) => mats[bay] || (mats[bay] = {
+    paper: surf('wallpaper', 0, 0, { color: TINT[bay][0], rep: [1, 1] }), dado: surf('koshiita', 0, 0, { color: TINT[bay][1], rep: [1, 1] }),
+  });
+  const trimM = surf('woodDark', 0, 0, { rep: [1, 1], rough: 0.55 });
+  const unitUV = (geo, w, h, su, sv) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * su, uv.getY(i) * h * sv); };
+  const wall = (len, pos, ry, bay, { trim = true } = {}) => {
+    const g = new THREE.Group(); g.position.set(...pos); g.rotation.y = ry; group.add(g);
+    const T = tinted(bay);
+    const ug = new THREE.PlaneGeometry(len, R.h - R.dado); unitUV(ug, len, R.h - R.dado, 0.5, 0.5);
+    const lg = new THREE.PlaneGeometry(len, R.dado); unitUV(lg, len, R.dado, 0.5, 1);
+    const up = new THREE.Mesh(ug, T.paper); up.position.y = R.dado + (R.h - R.dado) / 2; up.receiveShadow = true;
+    const lo = new THREE.Mesh(lg, T.dado); lo.position.y = R.dado / 2; lo.receiveShadow = true;
+    own.geo.add(ug); own.geo.add(lg);
     g.add(up, lo);
     // the rail on the dado's top, the skirting, the cornice (wood strips, a little proud of the wall)
-    for (const [y, hh, dd] of [[R.dado, 0.05, 0.03], [0.05, 0.1, 0.018], [R.h - 0.05, 0.1, 0.03]]) {
-      const bg = new THREE.BoxGeometry(w.len, hh, dd); own.geo.add(bg);
-      const tm = surf('woodDark', 0, 0, { rep: [w.len / 2, Math.max(0.04, hh / 2)], rough: 0.55 });
-      const b = new THREE.Mesh(bg, tm); b.position.set(0, y, dd / 2); b.castShadow = false; b.receiveShadow = true; g.add(b);
+    if (trim) for (const [y, hh, dd] of [[R.dado, 0.05, 0.03], [0.05, 0.1, 0.018], [R.h - 0.05, 0.1, 0.03]]) {
+      const bg = new THREE.BoxGeometry(len, hh, dd); unitUV(bg, len, hh, 0.5, 0.5); own.geo.add(bg);
+      const b = new THREE.Mesh(bg, trimM); b.position.set(0, y, dd / 2); b.receiveShadow = true; g.add(b);
     }
+    return g;
+  };
+  const PT = HALL.part, PL = HALL.zP - R.z0;
+  for (const id of BAYS) {
+    const x = BAY_X[id];
+    wall(BAY_W, [x, 0, R.z0], 0, id); // back
+    wall(BAY_W, [x, 0, R.z1], Math.PI, id); // front
   }
-  // the front window onto the lane: an opening with a wooden frame and mullions, the lane beyond it lit by the day
-  {
-    const g = new THREE.Group(); g.position.set(0.2, 0, R.z1 - 0.005); g.rotation.y = Math.PI; group.add(g);
+  wall(D, [HALL.x0, 0, cz], Math.PI / 2, 'hair'); // the hall's two ends
+  wall(D, [HALL.x1, 0, cz], -Math.PI / 2, 'build');
+  // the partitions between the bays: a wall face to each side, a rosewood pilaster capping the end, a beam across the
+  // aisle above (the bays read as rooms; the camera passes under it)
+  const pilM = surf('woodDark', 0, 0, { rep: [1, 1], rough: 0.5, color: 0xc89c88 });
+  for (let i = 0; i < BAYS.length - 1; i++) {
+    const x = BAY_X[BAYS[i]] + BAY_W / 2, zc = R.z0 + PL / 2;
+    wall(PL, [x - PT / 2, 0, zc], -Math.PI / 2, BAYS[i]);
+    wall(PL, [x + PT / 2, 0, zc], Math.PI / 2, BAYS[i + 1]);
+    const pg = new THREE.BoxGeometry(PT + 0.06, R.h, 0.1); unitUV(pg, PT + 0.06, R.h, 0.5, 0.5); own.geo.add(pg);
+    const pil = new THREE.Mesh(pg, pilM); pil.position.set(x, R.h / 2, HALL.zP + 0.05); pil.castShadow = true; pil.receiveShadow = true; group.add(pil);
+    const bmg = new THREE.BoxGeometry(PT + 0.06, 0.26, R.z1 - HALL.zP); unitUV(bmg, PT + 0.06, R.z1 - HALL.zP, 0.5, 0.5); own.geo.add(bmg);
+    const beam = new THREE.Mesh(bmg, pilM); beam.position.set(x, R.h - 0.13, (HALL.zP + R.z1) / 2); beam.receiveShadow = true; group.add(beam);
+  }
+  // a front window onto the lane in every bay: an opening with a wooden frame and mullions, the lane beyond lit by the day
+  const view = surf('view_lane', 0, 0, { rep: [1, 1], emissive: 0.85, color: 0xffffff });
+  view.color.setScalar(0.25);
+  const fm = surf('woodDark', 0, 0, { rep: [1, 0.1], rough: 0.5, color: 0xc8a090 });
+  for (const id of BAYS) {
+    const g = new THREE.Group(); g.position.set(BAY_X[id] + 0.2, 0, R.z1 - 0.005); g.rotation.y = Math.PI; group.add(g);
     const ww = 2.4, wh = 1.25, wy = 1.0;
-    const view = surf('view_lane', 0, 0, { rep: [1, 1], emissive: 0.85, color: 0xffffff });
-    view.color.setScalar(0.25);
     const vp = new THREE.Mesh(new THREE.PlaneGeometry(ww - 0.04, wh - 0.04), view); own.geo.add(vp.geometry);
     vp.position.set(0, wy + wh / 2, 0.004); g.add(vp);
-    const fm = surf('woodDark', 0, 0, { rep: [1, 0.1], rough: 0.5, color: 0xc8a090 });
     const bar = (w, h, x, y, d = 0.06) => { const bg = new THREE.BoxGeometry(w, h, d); own.geo.add(bg); const b = new THREE.Mesh(bg, fm); b.position.set(x, y, d / 2); b.receiveShadow = true; g.add(b); };
     bar(ww + 0.1, 0.07, 0, wy - 0.035, 0.12); bar(ww + 0.1, 0.07, 0, wy + wh + 0.035);
     bar(0.07, wh + 0.14, -ww / 2 - 0.035, wy + wh / 2); bar(0.07, wh + 0.14, ww / 2 + 0.035, wy + wh / 2);
@@ -108,7 +141,7 @@ export async function buildSalon(game, { cheap = false } = {}) {
   }
 
   // ------------------------------------------------------------------ the pieces
-  const put = (id, x, y, z, { ry = 0, s = 1, rx = 0, rz = 0, parent = group, name = null } = {}) => {
+  const put = (id, x, y, z, { ry = 0, s = 1, rx = 0, rz = 0, parent = bays.chair, name = null } = {}) => {
     let o = assetNow(lpAsset(id));
     const shade = (x) => x.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     if (!o) { // (late: a slot now, the model when it lands)
@@ -136,22 +169,16 @@ export async function buildSalon(game, { cheap = false } = {}) {
   put('spray_bottle', 0.66, top, Z0 + 0.36, { ry: -0.4 });
   // the chair on its rug: a pivot that spins (you sit in it)
   put('salon_rug', 0, 0, CHAIR.z + 0.15);
-  const chair = new THREE.Group(); chair.name = 'salon-chair'; chair.position.set(CHAIR.x, 0, CHAIR.z); group.add(chair);
+  const chair = new THREE.Group(); chair.name = 'salon-chair'; chair.position.set(CHAIR.x, 0, CHAIR.z); bays.chair.add(chair);
   const chairModel = put('chair_barber', 0, 0, 0, { parent: chair, s: CHAIR.scale });
-  // the left wall: two hood dryers over their seats, a little shelf of jars between, the sofa with a side table of
-  // magazines, a monstera by the window
-  const L = R.x0;
+  // the left partition: two hood dryers over their seats, a little shelf of jars between (the sofa, the magazines and
+  // the monstera are in the hair bay next door now)
+  const L = R.x0 + HALL.part / 2;
   for (const z of [-1.62, -0.5]) {
     put('salon_dryer', L + 0.4, 0, z, { ry: Math.PI / 2 });
     put('chair_green', L + 0.76, 0, z, { ry: Math.PI / 2 });
   }
   put('wall_shelf_jars', L + 0.1, 1.5, -1.06, { ry: Math.PI / 2, s: 0.85 });
-  put('sofa_02', L + 0.46, 0, 1.6, { ry: Math.PI / 2, s: 0.88 });
-  put('table_side', L + 1.2, 0, 0.62, { ry: 0.2, s: 0.82 });
-  put('books_stack', L + 1.2, 0.452, 0.62, { ry: 0.7, s: 0.8 });
-  put('pot_small2', L + 1.12, 0.452, 0.48, { s: 0.9 });
-  put('plant_monstera', L + 0.4, 0, 2.62, { ry: 0.6 });
-  put('umbrella_stand', L + 0.35, 0, 0.42, { s: 0.75 });
   // the back wall's corners: the shelf of towels, hat boxes and products (right), a pothos and the lamp (left)
   const cab = R.x1 - 0.62;
   put('cabinet_drawer', cab, 0, Z0 + 0.24, { s: 0.92 });
@@ -163,18 +190,14 @@ export async function buildSalon(game, { cheap = false } = {}) {
   put('plant_pothos', L + 0.55, 0, Z0 + 0.42, { ry: 0.3, s: 0.75 });
   put('floor_lamp', -1.95, 0, Z0 + 0.3);
   put('clock_wall', 1.32, 2.12, Z0 + 0.002);
-  // the right wall: the counter with the till, the bell, the radio and a little plant; the pendulum clock; a plant by the window
-  const X1 = R.x1;
-  put('showcase', X1 - 0.4, 0, 1.2, { ry: -Math.PI / 2, s: 0.95 });
-  put('cash_register', X1 - 0.38, 0.912, 1.58, { ry: -Math.PI / 2 + 0.15, s: 0.62 });
-  put('call_bell_p', X1 - 0.5, 0.912, 1.0, { ry: -0.3 });
-  put('radio_old', X1 - 0.34, 0.912, 0.66, { ry: -Math.PI / 2 - 0.2, s: 0.9 });
-  put('pot_small2', X1 - 0.36, 0.912, 0.42, { s: 0.9, ry: 0.4 });
+  // the right partition: the pendulum clock and a hanger on a nail (the counter is in the clothes bay now)
+  const X1 = R.x1 - HALL.part / 2;
   put('pendulum_clock', X1 - 0.002, 1.3, -0.7, { ry: -Math.PI / 2 });
   put('hanger_wood', X1 - 0.01, 1.62, -1.55, { ry: -Math.PI / 2 });
-  put('plant_pot2', X1 - 0.42, 0, 2.62, { ry: 1.2 });
-  // the pendants over the chair and the waiting area
-  for (const [x, z] of [[0, -0.75], [-1.7, 0.7], [1.7, 0.7]]) put('lamp_pendant', x, R.h - 0.5, z);
+  // the pendants over the chair and the aisle
+  for (const [x, z] of [[0, -0.75], [-1.7, 0.9], [1.7, 0.9]]) put('lamp_pendant', x, R.h - 0.5, z);
+  // the other bays' furniture (src/dressing/rooms.js)
+  const extra = furnishBays({ put, bays, room: R, hall: HALL, bayX: BAY_X });
 
   // the bulbs glow (their material lit from inside)
   const glowMats = [];
@@ -188,10 +211,9 @@ export async function buildSalon(game, { cheap = false } = {}) {
   mirror?.addEventListener('ready', glow);
   // the pendants' shades glow a little too (their bulbs are inside)
   // ------------------------------------------------------------------ light
+  // (one rig for the whole hall, moved with the bay in view: lightAt(x); the counts never change, so no shader rebuilds)
   const hemi = new THREE.HemisphereLight(0xfff0f2, 0xd8b4a4, 1.35);
   const sun = new THREE.DirectionalLight(0xfff0de, 1.7);
-  sun.position.set(2.4, 4.2, 3.0);
-  sun.target.position.set(0, 0.6, -1.2);
   sun.castShadow = true;
   const sc = sun.shadow.camera;
   sc.left = -3.6; sc.right = 3.6; sc.top = 3.2; sc.bottom = -2.6; sc.near = 0.5; sc.far = 12;
@@ -199,16 +221,23 @@ export async function buildSalon(game, { cheap = false } = {}) {
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3;
   sc.updateProjectionMatrix();
   const fill = new THREE.DirectionalLight(0xe2dcff, 0.55); // the window's cool fill, from the front
-  fill.position.set(-1, 2.2, 6); fill.target.position.set(0, 0.8, -1);
-  const bulbs = new THREE.PointLight(0xffd8a8, 2.2, 4.6, 1.2); bulbs.position.set(0, 1.55, Z0 + 0.55);
-  const pend = new THREE.PointLight(0xffe4c0, 1.3, 5.5, 1.3); pend.position.set(0, R.h - 0.62, -0.8);
+  const bulbs = new THREE.PointLight(0xffd8a8, 2.2, 4.6, 1.2);
+  const pend = new THREE.PointLight(0xffe4c0, 1.3, 5.5, 1.3);
   group.add(hemi, sun, sun.target, fill, fill.target, bulbs, pend);
+  const lightAt = (x) => {
+    sun.position.set(x + 2.4, 4.2, 3.0); sun.target.position.set(x, 0.6, -1.2);
+    fill.position.set(x - 1, 2.2, 6); fill.target.position.set(x, 0.8, -1);
+    bulbs.position.set(x, 1.55, Z0 + 0.55); pend.position.set(x, R.h - 0.62, -0.8);
+    sun.target.updateMatrixWorld(); fill.target.updateMatrixWorld();
+  };
+  lightAt(0);
 
   // the glass in the mirror (mirror-local, glTF axes): the frame's opening, for the live reflection
   const glass = { w: 1.02, h: 0.78, r: 0.06, y: 0.52, z: 0.0375 };
   let t = 0;
   return {
     group, chair, chairModel, sign, room: ROOM, mirror: { group: mirror, glass }, sun, hemi, fill, bulbs, pend, floorY: 0,
+    bays, put, lightAt, extra, posterSpots: extra.posterSpots,
     /** Chair-local seat: the cushion's top (y) and where your hips go (z, toward the back), at the chair's scale. */
     seat: { y: 0.66 * CHAIR.scale / 0.86, z: -0.16, foot: 0.13 * CHAIR.scale / 0.86 },
     update(dt) {

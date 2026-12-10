@@ -1,0 +1,21 @@
+{
+ "id": "salon_rail",
+ "src": "art/lowpix/world/made/salon_rail.glb",
+ "credit": {
+  "title": "Brass garment rail on rosewood feet (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_rail.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 816,
+ "tex": 512,
+ "size": [
+  1.84,
+  1.696,
+  0.507
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

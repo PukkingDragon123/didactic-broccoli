@@ -5948,6 +5948,46 @@
    "direct": true
   },
   {
+   "id": "salon_headform",
+   "src": "art/lowpix/world/made/salon_headform.glb",
+   "h": 0.344,
+   "name": "Milliner's head form on a turned stand (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_hatshelf",
+   "src": "art/lowpix/world/made/salon_hatshelf.glb",
+   "h": 0.282,
+   "name": "Rosewood hat shelf on brass brackets (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_rail",
+   "src": "art/lowpix/world/made/salon_rail.glb",
+   "h": 1.696,
+   "name": "Brass garment rail on rosewood feet (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_pegrail",
+   "src": "art/lowpix/world/made/salon_pegrail.glb",
+   "h": 0.11,
+   "name": "Rosewood peg rail (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "salon_shoeshelf",
+   "src": "art/lowpix/world/made/salon_shoeshelf.glb",
+   "h": 1.05,
+   "name": "Stepped rosewood shoe shelf (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
    "id": "rw_excavator",
    "src": "art/lowpix/world/made/rw_excavator.glb",
    "h": 2.482,

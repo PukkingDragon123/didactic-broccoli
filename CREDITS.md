@@ -2713,6 +2713,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Bath mirror (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/bath_mirror.glb), CC0 1.0. Shipped as `models/lowpix/world/bath_mirror.glb`
 - Bento wrapped in a karakusa furoshiki (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/furoshiki_bento.glb), CC0 1.0. Shipped as `models/lowpix/world/furoshiki_bento.glb`
 - Bin fill (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/binfill.glb), CC0 1.0. Shipped as `models/lowpix/world/binfill_own.glb`
+- Brass garment rail on rosewood feet (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_rail.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_rail.glb`
 - Broombin (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/broombin_own.glb), CC0 1.0. Shipped as `models/lowpix/world/broombin_own.glb`
 - Bundle of folded fortune slips (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mikuji_slips.glb), CC0 1.0. Shipped as `models/lowpix/world/mikuji_slips.glb`
 - Bus stop sign (バス停) by Gacha Garage (made for the game, art/lowpix/world/made/busstop.glb), CC0 1.0. Shipped as `models/lowpix/world/busstop.glb`
@@ -2801,6 +2802,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - milk carton by Gacha Garage (made for the game, art/lowpix/world/made/goodsmilk.glb), CC0 1.0. Shipped as `models/lowpix/world/goodsmilk.glb`
 - milk carton by Gacha Garage (made for the game, art/lowpix/world/made/milkcarton.glb), CC0 1.0. Shipped as `models/lowpix/world/milkcarton.glb`
 - Milk delivery box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/milk_box.glb), CC0 1.0. Shipped as `models/lowpix/world/milk_box.glb`
+- Milliner's head form on a turned stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_headform.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_headform.glb`
 - Mini fridge by Gacha Garage (made for the game, art/lowpix/world/made/minifridge.glb), CC0 1.0. Shipped as `models/lowpix/world/minifridge.glb`
 - mk broom bin by Gacha Garage (made for the game, art/lowpix/world/made/broombin.glb), CC0 1.0. Shipped as `models/lowpix/world/broombin.glb`
 - mk dairy case by Gacha Garage (made for the game, art/lowpix/world/made/dairycase.glb), CC0 1.0. Shipped as `models/lowpix/world/dairycase.glb`
@@ -2841,6 +2843,8 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Road barricade (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/barricade.glb), CC0 1.0. Shipped as `models/lowpix/world/barricade.glb`
 - Robot vacuum dock (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/vacuum_dock.glb), CC0 1.0. Shipped as `models/lowpix/world/vacuum_dock_m.glb`
 - room cupnoodle by Gacha Garage (made for the game, art/lowpix/world/made/goodsnoodle.glb), CC0 1.0. Shipped as `models/lowpix/world/goodsnoodle.glb`
+- Rosewood hat shelf on brass brackets (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_hatshelf.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_hatshelf.glb`
+- Rosewood peg rail (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_pegrail.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_pegrail.glb`
 - Rosewood styling-station dresser (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_dresser.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_dresser.glb`
 - Round make-up brush (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_brush.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_brush.glb`
 - Round rice cake (maru-mochi) (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/maru_mochi.glb), CC0 1.0. Shipped as `models/lowpix/world/maru_mochi.glb`
@@ -2885,6 +2889,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Steel H-column with base plate (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_column.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_column.glb`
 - Steel road plate (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_plate.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_plate.glb`
 - Steel sash window with wooden sill (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_window.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_window.glb`
+- Stepped rosewood shoe shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_shoeshelf.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_shoeshelf.glb`
 - Stock-pot range (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stock_stove.glb), CC0 1.0. Shipped as `models/lowpix/world/stock_stove.glb`
 - Stop sign (止まれ) by Gacha Garage (made for the game, art/lowpix/world/made/tomare.glb), CC0 1.0. Shipped as `models/lowpix/world/tomare.glb`
 - Storage bin with lid (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_bin.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_bin.glb`

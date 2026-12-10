@@ -5,7 +5,7 @@
 // at any window size. Nothing is smooth: hard bevels (light top-left, shade bottom-right), an ink keyline, hand-placed
 // corner ornaments and a damask velvet tile. No gradients, no glows.
 //   installPixUI(rootEl)   sets the custom properties (cached art, built once per page)
-//   icon(name, scale)      a data: URL of one of the small icons (lock, check, arrow, star, pin, scissors)
+//   icon(name, scale)      a data: URL of one of the small icons (lock, check, arrow, star, pin, scissors, the big arrow)
 //   PAL                    the palette (for canvases drawn elsewhere: the posters, the sign)
 
 export const PAL = {
@@ -186,6 +186,8 @@ const ICONS = {
   pin: ['.kkk.', 'kRSRk', 'kRRRk', '.kRk.', '..k..', '..k..'],
   snip: ['kk...kk', 'kEk.kEk', '.kEkEk.', '..kyk..', '.kAkAk.', 'kAk.kAk', 'kk...kk'],
   arrowR: ['kk...', 'kCk..', 'kDCk.', 'kkDCk', 'kDCk.', 'kCk..', 'kk...'],
+  // the big gilt arrowhead on the room arrows (lit along its upper edge, shaded under)
+  bigR: ['kk.......', 'kYk......', 'kyYk.....', 'kyyYk....', 'kyyyYk...', 'kGyyyYk..', 'kGGyyyYk.', 'kGGGyyyYk', 'kgGGGyyk.', 'kgGGGyk..', 'kggGGk...', 'kgggk....', 'kggk.....', 'kgk......', 'kk.......'],
 };
 const iconCache = new Map();
 export function icon(name, scale = 1) {
