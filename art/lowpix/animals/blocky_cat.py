@@ -22,16 +22,24 @@ from blocky_dog import R, L, ear_sec, grow
 from coat import vnoise3
 from glbio import write_glb, read_glb
 from coat import hash2
-from eyes import eyeball, lid, lid_texels, closest_uv, frame_basis
+from eyes import eyeball, lid, lid_texels, closest_uv, frame_basis, paint_iris
 from face import mouth_bowl, mouth_lens, paint_open_mouth
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 OUT = os.path.join(ROOT, 'public', 'models', 'lowpix', 'animals')
 ART = os.path.join(HERE, 'out')
 
-# the eyes: one calm dark shape each (the owner: no iris rings, no white, no rims), the lids giving the shape; every
-# pupil frame the same dark, so CatRig's pupil swaps change nothing (the catchlight is the glossy eye material's)
+# the eyes (the owner, latest: detailed and realistic): the iris in the cat's colour (Mikan amber, the stray tabby
+# green-gold) painted as pixel art in each of CatRig's pupil frames (round, normal, narrow, slit: a vertical slit
+# pupil, eyes.paint_iris): a dark limbal ring, fibres, lighter round the pupil, the upper lid's shadow, one small hard
+# highlight; the lids give the shape
 EYE_DARK = '#18130c'
+IRIS = {
+    'mikan': dict(ball='#2a1c0c', outer='#9a6418', mid='#c48a26', inner='#dcaa3a', fibre_l='#ecc65a', fibre_d='#7a4c14',
+                  limbus='#3a2408', shadow='#4a300e', pupil='#080605', glint='#f4f0e4', size=0.86),
+    'stray': dict(ball='#1e2410', outer='#5e7a26', mid='#8a9e30', inner='#bcae3c', fibre_l='#d0c45a', fibre_d='#4a5e1c',
+                  limbus='#1e2a0c', shadow='#2e3a12', pupil='#060706', glint='#f2f0e4', size=0.86),
+}
 PUPILS = {'round': (0.34, 0.4), 'normal': (0.26, 0.66), 'narrow': (0.13, 0.76), 'slit': (0.05, 0.8)}
 MOUTH = dict(lip='#2a1a1a', inside='#5c2226', throat='#2e0f12', ridge='#7a3439', tongue='#c27a7c', tongueD='#9a5658', tooth='#ece6d8')
 PART = {'eyeL': 2, 'eyeR': 3, 'lidUL': 4, 'lidDL': 5, 'lidUR': 6, 'lidDR': 7, 'tongue': 8, 'mouth': 9}
@@ -323,7 +331,7 @@ def build(kind='stray', view=False):
     fx, fy = rc['frames'][:2]
     fuv = {}
     for k, (name, pup) in enumerate(PUPILS.items()):
-        tex[fy:fy + 64, fx + k * 64:fx + (k + 1) * 64] = hx(EYE_DARK).astype(np.uint8)
+        tex[fy:fy + 64, fx + k * 64:fx + (k + 1) * 64] = paint_iris(64, IRIS[kind], pup, seed=3 + k)
         fuv[name] = (round((fx + k * 64) / Wt, 6), round(fy / Ht, 6), round(64 / Wt, 6), round(64 / Ht, 6))
     # the tongue patch and the open mouth
     tx, ty = rc['tongue'][:2]

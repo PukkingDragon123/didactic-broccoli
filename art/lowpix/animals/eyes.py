@@ -148,8 +148,9 @@ def paint_iris(size, iris, pupil, seed=3):
     # catchlight (the window, upper left of the pupil) and a faint second one lower right
     g1 = ((x + 0.3) / 0.13) ** 2 + ((y + 0.34) / 0.1) ** 2 < 1
     out[g1] = col(iris['glint'])
-    g2 = ((x - 0.33) / 0.05) ** 2 + ((y - 0.38) / 0.04) ** 2 < 1
-    out[g2] = out[g2] * 0.4 + col(iris['glint2']) * 0.6
+    if iris.get('glint2'):
+        g2 = ((x - 0.33) / 0.05) ** 2 + ((y - 0.38) / 0.04) ** 2 < 1
+        out[g2] = out[g2] * 0.4 + col(iris['glint2']) * 0.6
     return majority(np.clip(out, 0, 255).astype(np.uint8), K, keep=[iris['glint'], iris['pupil']])
 
 

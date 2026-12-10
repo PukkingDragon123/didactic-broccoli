@@ -11,9 +11,16 @@
 // (_swim: 0 snout .. 1 tail tip; aCurve: the turn's curvature per fish), no skinning, no per-fish objects.
 // Imported for its side effect by src/animals/props.js; the models load in the background (a placed prop fills in
 // when they arrive).
+// The planting mixes the models' 3D stems, leaves and flowers with alpha-cut cards from the park's ground-cover kit
+// (src/nature/bushed: sedge, fine grass, cattails, reeds, ferns, moss cushions, card lily pads and water lilies round
+// the pond; hair grass, java fern, java moss and stem-plant leaves in the tank), placed where the build's extras say
+// (deco). The air stone's bubbles and the filter's outflow are hand-pixelled 2D sprite frames, stepped.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PROPS } from '../world/props.js';
+import { MeshBuilder } from '../nature/bushed/geom.js';
+import { grassClump, cattails, crossed, flats, swordFern } from '../nature/bushed/protos.js';
+import { vegMaterial } from '../nature/bushed/materials.js';
 
 const BASE = `${import.meta.env?.BASE_URL ?? '/'}models/lowpix/`;
 const uTime = { value: 0 };
@@ -185,7 +192,144 @@ function pixelWater({ shallow, deep, a0 = 0.32, a1 = 0.62, px = 64, refl = '#c8d
   return m;
 }
 
-const glassMat = () => new THREE.MeshPhysicalMaterial({ color: 0xf2fbf8, transparent: true, opacity: 0.12, roughness: 0.03, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
+// (front faces only: the far panes would only veil the dark backing a second time)
+const glassMat = () => new THREE.MeshPhysicalMaterial({ color: 0xf2fbf8, transparent: true, opacity: 0.12, roughness: 0.03, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false });
+
+/** A small hand-pixelled texture from rows of characters (top row first) and a palette char -> [r, g, b, a]. */
+function pixTex(rows, pal) {
+  const h = rows.length, w = rows[0].length, data = new Uint8Array(w * h * 4);
+  rows.forEach((row, r) => {
+    for (let c = 0; c < w; c++) data.set(pal[row[c]] || [0, 0, 0, 0], ((h - 1 - r) * w + c) * 4);
+  });
+  const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  return t;
+}
+
+// ------------------------------------------------------------------ card plants
+/** Place a ground-cover builder into vb at p, turned ry and scaled s (its wind sway scaled with it). */
+function placeVeg(vb, b, p, ry, s) {
+  const m4 = new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(s, s, s)).setPosition(p[0], p[1], p[2]);
+  const n3 = new THREE.Matrix3().setFromMatrix4(m4), v = new THREE.Vector3();
+  for (let i = 0; i < b.pos.length; i += 3) {
+    v.set(b.pos[i], b.pos[i + 1], b.pos[i + 2]).applyMatrix4(m4); b.pos[i] = v.x; b.pos[i + 1] = v.y; b.pos[i + 2] = v.z;
+    v.set(b.nrm[i], b.nrm[i + 1], b.nrm[i + 2]).applyMatrix3(n3).normalize(); b.nrm[i] = v.x; b.nrm[i + 1] = v.y; b.nrm[i + 2] = v.z;
+  }
+  for (let i = 0; i < b.wind.length; i += 4) { b.wind[i] *= s; b.wind[i + 1] *= s; b.wind[i + 2] *= s; }
+  vb.append(b);
+}
+
+function vegMesh(vb, sway, name) {
+  const veg = vegMaterial();
+  veg.u.uWindAmt.value = sway;
+  const m = new THREE.Mesh(vb.build({ moss: false }), veg.mat);
+  m.customDepthMaterial = veg.depth;
+  m.castShadow = true; m.receiveShadow = true;
+  m.userData.noRim = true; m.name = name;
+  return m;
+}
+
+/** The pond's card planting (extras.deco from the build): [x, y, z, turn, scale] each. */
+function pondPlants(D) {
+  const vb = new MeshBuilder();
+  D.sedge.forEach(([x, y, z, ry, s], i) => placeVeg(vb, grassClump(300 + i, ['grass_sedge', 'grass_green', 'grass_lush'], 14, 0.62, 0.16, [0.88, 0.95, 0.82]), [x, y, z], ry, s));
+  D.tuft.forEach(([x, y, z, ry, s], i) => placeVeg(vb, grassClump(340 + i, ['grass_fine', 'grass_lush', 'grass_short'], 10, 0.42, 0.1, [0.9, 1, 0.85]), [x, y, z], ry, s));
+  D.moss.forEach(([x, y, z, ry, s], i) => placeVeg(vb, crossed(380 + i, 'moss_tuft', 2, 0.045, 0.09, 0.012, 2, [0.82, 0.92, 0.76], 0.04), [x, y, z], ry, s));
+  D.cattail.forEach(([x, y, z, ry, s], i) => placeVeg(vb, cattails(400 + i, 16, 3, 0.22), [x, y, z], ry, s));
+  D.reed.forEach(([x, y, z, ry, s], i) => placeVeg(vb, crossed(420 + i, 'reed', 4, 0.48, 0.24, 0.05, 2, [0.9, 0.95, 0.85], 0.3), [x, y, z], ry, s));
+  D.fern.forEach(([x, y, z, ry, s], i) => placeVeg(vb, swordFern(440 + i, i % 2 ? 'fern_a' : 'fern_b', 8, 0.7), [x, y, z], ry, s));
+  D.pad.forEach(([x, y, z, ry, s], i) => placeVeg(vb, flats(460 + i, ['lilypad', 'lilypad', 'lilypad_old'], 3, [0.085, 0.12], 0.07, [0, 0.0018], 0, [0.9, 0.95, 0.88]), [x, y, z], ry, s));
+  D.lily.forEach(([x, y, z, ry, s], i) => placeVeg(vb, flats(480 + i, ['water_lily'], 1, [0.06, 0.07], 0, [0, 0], 0.04), [x, y, z], ry, s));
+  return vegMesh(vb, 0.3, 'pond-plants');
+}
+
+/** The tank's card planting: hair grass, java fern and java moss, the stem plants' leaves round their 3D stems. */
+function tankPlants(D) {
+  const vb = new MeshBuilder();
+  D.carpet.forEach(([x, y, z, ry, s], i) => placeVeg(vb, grassClump(500 + i, ['grass_short', 'grass_lush', 'grass_fine'], 12, 0.4, 0.26, [0.8, 1.05, 0.78]), [x, y, z], ry, s));
+  D.fern.forEach(([x, y, z, ry, s], i) => placeVeg(vb, swordFern(520 + i, i % 2 ? 'fern_a' : 'fern_b', 7, 0.7), [x, y, z], ry, s));
+  D.moss.forEach(([x, y, z, ry, s], i) => placeVeg(vb, crossed(540 + i, 'moss_tuft', 3, 0.3, 0.6, 0.1, 2, [0.7, 0.88, 0.66], 0.05), [x, y, z], ry, s));
+  D.stems.forEach(([x, y, z, h], i) => placeVeg(vb, crossed(560 + i, 'clubmoss', 1, h, h * 0.62, 0, 2, [0.78, 1, 0.72], 0.2), [x, y, z], i * 0.9, 1));
+  return vegMesh(vb, 0.12, 'tank-plants');
+}
+
+// ------------------------------------------------------------------ bubbles
+// hand-pixelled 8 x 8 frames: tiny, small, medium (two wobble frames), big (two wobble frames); ' ' clear, '-' the
+// inside, 'o' the lit rim, 'd' the rim's shaded underside, 'h' the highlight
+const BUBBLE_FRAMES = [
+  ['        ', '        ', '        ', '   ho   ', '   od   ', '        ', '        ', '        '],
+  ['        ', '        ', '   oo   ', '  oh-o  ', '  o--d  ', '   dd   ', '        ', '        '],
+  ['        ', '  oooo  ', ' oh---o ', ' o----o ', ' o----d ', ' od--dd ', '  dddd  ', '        '],
+  ['        ', '        ', '  oooo  ', ' oh---o ', ' o----d ', ' od--dd ', '  dddd  ', '        '],
+  ['  oooo  ', ' oh---o ', 'oh-----o', 'o------o', 'o------d', 'o-----dd', ' d---dd ', '  dddd  '],
+  ['        ', ' oooooo ', 'oh-----o', 'oh-----o', 'o------d', 'od----dd', ' dddddd ', '        '],
+];
+const BUBBLE_PAL = { '-': [168, 214, 222, 46], o: [214, 240, 244, 230], d: [112, 158, 170, 205], h: [255, 255, 255, 255] };
+let bubbleTex = null;
+
+/**
+ * Rising bubbles as camera-facing pixel sprites: emitters = [{ at: [x, y, z], n, rise, drift, period, sizes }]; each
+ * bubble loops from its emitter up by rise (and along x by drift), stepped at 12 frames a second, snapped to the
+ * sprite's own pixel grid, swelling a size on the way up and wobbling between two frames.
+ */
+function bubbles(emitters) {
+  if (!bubbleTex) bubbleTex = pixTex(BUBBLE_FRAMES[0].map((_, r) => BUBBLE_FRAMES.map((f) => f[r]).join('')), BUBBLE_PAL);
+  const N = emitters.reduce((a, e) => a + e.n, 0);
+  const A = new Float32Array(N * 4), B = new Float32Array(N * 4);
+  let k = 0;
+  for (const e of emitters) {
+    for (let i = 0; i < e.n; i++, k++) {
+      const h = (Math.sin(k * 12.9898) * 43758.5453) % 1, hh = Math.abs(h);
+      A.set([e.at[0] + (hh - 0.5) * 0.004, e.at[1], e.at[2] + ((k * 0.37) % 1 - 0.5) * 0.004, e.rise], k * 4);
+      B.set([(i / e.n + hh * 0.13) % 1, e.period * (0.85 + 0.3 * ((k * 0.61) % 1)), e.sizes[i % e.sizes.length], e.drift * (0.7 + 0.6 * hh)], k * 4);
+    }
+  }
+  const base = new THREE.PlaneGeometry(1, 1);
+  const g = new THREE.InstancedBufferGeometry();
+  g.index = base.index;
+  g.setAttribute('position', base.attributes.position);
+  g.setAttribute('uv', base.attributes.uv);
+  g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4));
+  g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 4));
+  g.instanceCount = N;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uT: uTime, uMap: { value: bubbleTex }, uPx: { value: 0.00125 } },
+    vertexShader: /* glsl */ `
+      attribute vec4 iA; attribute vec4 iB;
+      uniform float uT, uPx;
+      varying vec2 vUv; varying float vF; varying float vK;
+      void main() {
+        float T = floor(uT * 12.0) / 12.0;
+        float t = fract(T / iB.y + iB.x);
+        float c = min(3.0, iB.z + step(0.55, t) * step(0.5, iB.z));
+        float wob = step(0.5, fract(T * 3.0 + iB.x * 7.0));
+        vF = c < 0.5 ? 0.0 : (c < 1.5 ? 1.0 : (c < 2.5 ? 2.0 + wob : 4.0 + wob));
+        vK = step(t, 0.985);
+        vec3 p = iA.xyz + vec3(iB.w * sqrt(t) + sin(T * 5.0 + iB.x * 40.0) * 0.0025 * t, iA.w * t, cos(T * 4.0 + iB.x * 23.0) * 0.0015 * t);
+        p = floor(p / uPx + 0.5) * uPx;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        mv.xy += position.xy * 8.0 * uPx * length(modelMatrix[0].xyz);
+        gl_Position = projectionMatrix * mv;
+        vUv = uv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      varying vec2 vUv; varying float vF; varying float vK;
+      void main() {
+        vec4 c = texture2D(uMap, vec2((vF + vUv.x) / 6.0, vUv.y));
+        if (c.a < 0.02 || vK < 0.5) discard;
+        gl_FragColor = c;
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false,
+  });
+  const m = new THREE.Mesh(g, mat);
+  m.frustumCulled = false; m.renderOrder = 2; m.userData.noRim = true; m.name = 'tank-bubbles';
+  m.onBeforeRender = tick;
+  return m;
+}
 
 // ------------------------------------------------------------------ loading
 let SETS = null, PONDM = null, TANKM = null;
@@ -253,6 +397,7 @@ function buildPond(g) {
     { species: 'kohaku', at: lane(0.18, 0.15, 0.42, 1.0, 0.078, -1) }, { species: 'showa', at: lane(0.18, 0.15, 0.42, 1.0 + Math.PI, 0.08, -1) },
   ];
   for (const m of school(SETS.koi, koi, new THREE.Sphere(new THREE.Vector3(0, 0.08, 0), 0.55))) g.add(m);
+  if (PONDM.userData.deco) g.add(pondPlants(PONDM.userData.deco));
 }
 
 // ------------------------------------------------------------------ the aquarium
@@ -268,18 +413,19 @@ function buildTank(g) {
   glass.renderOrder = 3; glass.userData.noRim = true;
   g.add(glass);
   // the water: a faint tint on its front and sides, the rippling surface a little below the top trim
-  const wh = T.water - y0;
-  const tint = new THREE.MeshStandardMaterial({ color: 0x9cd4c8, transparent: true, opacity: 0.1, roughness: 0.1, depthWrite: false, side: THREE.DoubleSide });
-  const vol = new THREE.Mesh(new THREE.BoxGeometry(iw * 2, wh, id * 2), tint);
+  // (the water fills the glass: its tint volume and surface run to the panes' inner faces)
+  const wh = T.water - y0, gw = T.w / 2 - 0.0045, gd = T.d / 2 - 0.0045;
+  const tint = new THREE.MeshStandardMaterial({ color: 0x9cd4c8, transparent: true, opacity: 0.1, roughness: 0.1, depthWrite: false });
+  const vol = new THREE.Mesh(new THREE.BoxGeometry(gw * 2, wh, gd * 2), tint);
   vol.position.set(0, y0 + wh / 2, 0);
   vol.renderOrder = 1; vol.userData.noRim = true;
   g.add(vol);
-  const sg = new THREE.PlaneGeometry(iw * 2, id * 2, 8, 4);
+  const sg = new THREE.PlaneGeometry(gw * 2, gd * 2, 8, 4);
   sg.rotateX(-Math.PI / 2);
   const dep = new Float32Array(sg.attributes.position.count);
   for (let i = 0; i < dep.length; i++) {
     const x = sg.attributes.position.getX(i), z = sg.attributes.position.getZ(i);
-    dep[i] = Math.min(1, Math.min(iw - Math.abs(x), id - Math.abs(z)) / 0.06);
+    dep[i] = Math.min(1, Math.min(gw - Math.abs(x), gd - Math.abs(z)) / 0.06);
   }
   sg.setAttribute('aDepth', new THREE.BufferAttribute(dep, 1));
   const surf = new THREE.Mesh(sg, pixelWater({ shallow: '#8cc8c0', deep: '#4a9a98', a0: 0.22, a1: 0.38, px: 256, refl: '#e4f0ee' }));
@@ -291,6 +437,33 @@ function buildTank(g) {
   lamp.rotation.x = Math.PI / 2;
   lamp.position.set(0, y1 + T.trim * 0.6 - 0.002, -0.045);
   g.add(lamp);
+  // the hood's LED strip along its front underside: a row of hand-pixelled lit diodes on a dark board
+  const led = pixTex(['bbbbbbbb', 'bLwbbLwb', 'bwwbbwwb', 'bbbbbbbb'], { b: [34, 36, 40, 255], L: [255, 255, 255, 255], w: [214, 236, 255, 255] });
+  led.wrapS = THREE.RepeatWrapping; led.repeat.set(Math.round((T.w - 0.06) / 0.016), 1);
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(T.w - 0.06, 0.008), new THREE.MeshBasicMaterial({ map: led }));
+  strip.rotation.x = Math.PI / 2;
+  strip.position.set(0, y1 + T.trim * 0.6 - 0.0025, T.d / 2 - 0.03);
+  strip.userData.noRim = true;
+  g.add(strip);
+  // the water line on the glass: a bright meniscus row over a darker one, a pixel each, round all four panes; the
+  // panes' green front edges
+  const men = pixTex(['w', 'w', 'd', ' ', ' ', 'l', ' ', ' '], { w: [228, 246, 244, 235], d: [86, 132, 128, 190], l: [200, 232, 228, 70] });
+  const menMat = new THREE.MeshBasicMaterial({ map: men, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const mh = 0.008, my = T.water - mh / 2 + 0.0015;
+  for (const [sx, sz, ry, len] of [[0, 1, 0, gw * 2], [0, -1, 0, gw * 2], [1, 0, Math.PI / 2, gd * 2], [-1, 0, Math.PI / 2, gd * 2]]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(len, mh), menMat);
+    m.position.set(sx * (gw + 0.0008), my, sz * (gd + 0.0008));
+    m.rotation.y = ry;
+    m.renderOrder = 2; m.userData.noRim = true;
+    g.add(m);
+  }
+  const edgeMat = new THREE.MeshStandardMaterial({ color: 0x5f9484, transparent: true, opacity: 0.5, roughness: 0.1, depthWrite: false });
+  for (const sx of [-1, 1]) {
+    const e = new THREE.Mesh(new THREE.PlaneGeometry(0.005, T.h - T.trim * 1.6), edgeMat);
+    e.position.set(sx * (T.w / 2 - 0.0055), T.y0 + T.h / 2, T.d / 2 - 0.0028);
+    e.renderOrder = 3; e.userData.noRim = true;
+    g.add(e);
+  }
   // the fish: two goldfish on a figure of eight, a school of medaka near the surface, the catfish on the gravel
   const gy = TANKM.userData.gravelY;
   const fig = (cx, ax, az, w, ph, y, by) => (t) => {
@@ -307,6 +480,16 @@ function buildTank(g) {
   const cyF = T.y0 + T.trim * 0.4 + gy[0] + 0.011;
   fish.push({ species: 'catfish', at: (t) => { const a = 0.22 * t + 0.25 * Math.sin(0.45 * t); return [0.1 + 0.24 * Math.sin(a), cyF + 0.003 * Math.sin(a * 3), 0.135 + 0.008 * Math.sin(2 * a)]; } });
   for (const m of school(SETS.tank, fish, new THREE.Sphere(new THREE.Vector3(0, 0.75, 0), 0.6))) g.add(m);
+  const D = TANKM.userData.deco;
+  if (D) {
+    g.add(tankPlants(D));
+    // the air stone's column (fine bubbles, a few swelling to medium) and the filter's outflow (a spray of fine
+    // bubbles carried along under the surface)
+    g.add(bubbles([
+      { at: D.bubbles, n: 34, rise: T.water - D.bubbles[1] - 0.004, drift: 0.0, period: 2.2, sizes: [0, 1, 0, 1, 2, 0, 1, 0, 3] },
+      { at: D.outlet, n: 14, rise: T.water - D.outlet[1] - 0.004, drift: 0.07, period: 0.9, sizes: [0, 0, 1] },
+    ]));
+  }
 }
 
 const own = (id, build) => { if (PROPS[id]) PROPS[id].mesh = () => slot(build); };

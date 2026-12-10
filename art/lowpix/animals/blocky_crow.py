@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from blocky import Model, Tube, Ring, ring, bsec, mirror, fields, nrm, raycast
 from blockypaint import ramp_hex, put, form, spheres_of, ao, ground, under, scales, jag, hx, to_u8, relief
-from blockyface import place_eyes, paint_eyes
+from blockyface import place_eyes, paint_eye, EYES
 from blocky_dog import R
 from glbio import write_skinned_glb
 from coat import hash2
@@ -222,7 +222,7 @@ def clips():
 
 
 # ------------------------------------------------------------------ painting
-def paint(G):
+def paint(G, E):
     T = fields(G)
     H, W = T['H'], T['W']
     out = np.zeros((H, W, 3), np.float32)
@@ -284,15 +284,15 @@ def paint(G):
     scute = np.where((Y_ % 4) == 0, -1.0, np.where((Y_ % 4) == 1, 0.6, 0.0))
     put(out, ok & leg & ~trous, LEG, form(T, k=1.4) + scute - ground(T, 0.03, 0.5), 0.45)
     # the eyes: one small dark round shape each, set just behind the bill base on a plate lined up with its facet
-    paint_eyes(out, T, tname, hx('#08070a'), side=hx('#040405'))
+    paint_eye(out, T, tname, E, EYES['crow'], skin=part == 'head')
     return to_u8(out)
 
 
 def build(view=False):
     M = build_model()
-    place_eyes(M, dict(x=0.034, y=0.279, z=0.172, axis=(1.0, 0.08, 0.3), w=0.0049, h=0.0047, shape='round'), rise=0.0012, depth=0.0025)
+    E = place_eyes(M, dict(x=0.034, y=0.279, z=0.172, axis=(1.0, 0.08, 0.3), w=0.0049, h=0.0047, shape='round'), rise=0.0012, depth=0.0025)
     G = M.build(atlas=(1024, 1024), dens=900)
-    tex = paint(G)
+    tex = paint(G, E)
     J, W = skin(G)
     png = io.BytesIO(); Image.fromarray(tex).save(png, 'PNG', optimize=True)
     write_skinned_glb(os.path.join(OUT, 'crow.glb'), G['P'], G['N'], G['UV'], G['F'], png.getvalue(), J, W, BONES, clips(), name='crow', rough=0.62,

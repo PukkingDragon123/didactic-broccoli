@@ -2680,7 +2680,10 @@ textures photo-bashed from CC0 Poly Haven textures)
 - Iggy the Boston terrier: own blocky low-poly model, no third-party mesh; coat photo-bash from the two photos below (models/lowpix/animals/dog_iggy.glb)
 - BOSTON TERRIER, Vingardens Essi von Richards by Svenska Massan (https://www.flickr.com/people/36333395@N06), CC BY 2.0: https://commons.wikimedia.org/wiki/File:BOSTON_TERRIER,_Ving%C3%A5rdens_Essi_von_Richards_(23995273800).2.jpg (Iggy's coat: black sheen, white chest)
 - Boston Terrier DSC 0004 by Pets Adviser (http://www.petsadviser.com), CC BY 2.0: https://commons.wikimedia.org/wiki/File:Boston_Terrier_DSC_0004_(16399046489).2.jpg (Iggy's coat: brindle)
-- The koi (kohaku, showa, ogon), the aquarium fish (goldfish, medaka, a small catfish), the koi pond and the aquarium: own blocky low-poly models, no third-party mesh (animals/fish_koi, animals/fish_tank, decor/koi_pond, decor/aquarium)
+- The koi (kohaku, showa, ogon), the aquarium fish (goldfish, medaka, a small catfish), the koi pond and the aquarium: own blocky low-poly models, no third-party mesh (animals/fish_koi, animals/fish_tank, decor/koi_pond, decor/aquarium); the fish's scales photo-bashed from the three photos below
+- white koi by VangieAdH, CC BY 2.0: https://www.flickr.com/photos/vangieam/399032551 (Open Images 35f21a5881189976; goldfish and medaka scales)
+- Pair of common carp (Cyprinus carpio) by robposse, CC BY 2.0: https://www.flickr.com/photos/51274664@N06/6837144573 (Open Images 369f0c72fbe894ba; kohaku, showa and catfish scales)
+- Koi by Becky Wetherington, CC BY 2.0: https://www.flickr.com/photos/macbeck/3836052374 (Open Images 7212aa7b22ef847b; ogon scales)
 
 [print15:start]
 ## Printed matter, phase 15 (posters, display cards, packaging, paper)

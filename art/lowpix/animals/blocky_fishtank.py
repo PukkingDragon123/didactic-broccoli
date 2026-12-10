@@ -2,12 +2,16 @@
 assets): the koi pond and the aquarium, built the same way as the blocky animals (lofted chamfered tubes, flat-shaded,
 one hand-painted pixel-art atlas each). The water, the glass and the lamp's diffuser are real materials added in code
 (src/animals/fishDecor.js), and the fish swim in them (art/lowpix/animals/blocky_fish.py).
-  koi_pond  a raised garden pond (2 m): an earth-and-moss bank round a sunken basin of river pebbles, granite rim
-            boulders with moss on their tops, floating lily pads with a lotus in flower and a bud, a clump of
-            hanashobu irises at the back
-  aquarium  a 90 cm tank on a dark-stained wooden stand (frame-and-panel doors, brass knobs, a plinth), black trims,
-            a bed of natural river gravel sloping up to the back, stones, a piece of driftwood, eelgrass, an anubias
-            and a marimo, the black hood with its lamp
+  koi_pond  a raised garden pond (2 m): an earth-and-moss bank round a sunken basin of river pebbles and stones, granite
+            rim boulders with moss on their tops and north sides, floating lily pads with a lotus in flower and a bud, a
+            clump of hanashobu irises at the back, a granite yukimi-doro lantern on the crest with one leg in the water
+  aquarium  a 90 cm tank on a dark-stained wooden stand (frame-and-panel doors, brass knobs, a plinth), black trims and
+            silicone corner beads, a bed of natural river gravel sloping up to the back, stones and a rock pile, two
+            pieces of driftwood with roots, a red ceramic taiko bridge, eelgrass, an anubias, stem plants and a marimo,
+            a heater on suction cups, an internal filter, an air stone and its air line, the black hood with its lamp,
+            switch and cord
+The extras' deco lists say where fishDecor.js puts the card plants (sedge, grass, moss, cattails, reeds, ferns, card
+lily pads; hair grass, java fern and moss, the stem plants' leaves) and the bubbles.
     python3 art/lowpix/animals/blocky_fishtank.py [koi_pond] [aquarium] [--view]
 Writes public/models/lowpix/decor/<id>.glb (extras: the water's outline / the tank's inside) and a review sheet
 art/lowpix/animals/out/<id>.png.
@@ -69,6 +73,23 @@ def stalk(name, pts, r, part, dens=1.0):
     return Tube(name, rs, part=part, ref=(1, 0, 0), cap0='flat', cap1=('dome', r[-1]), dens=dens, flipx=False)
 
 
+def ngon(r, n=6, rot=0.0):
+    """A regular n-gon section (bottom first, counter-clockwise; vertices at -90 deg + k * 360 / n)."""
+    return [(np.cos(rot - np.pi / 2 + j * TAU / n) * r, np.sin(rot - np.pi / 2 + j * TAU / n) * r) for j in range(n)]
+
+
+def rod(name, pts, r, part, n=6, dens=1.0, cap0='flat', cap1='flat', ref=(1, 0, 0), rot=0.0):
+    """A lean n-sided rod along pts (radius per point): pipes, cables, posts, legs."""
+    rs = [ring(np.asarray(p, float), loop=ngon(ri, n, rot)) for p, ri in zip(pts, r)]
+    return Tube(name, rs, part=part, ref=ref, cap0=cap0, cap1=cap1, dens=dens, flipx=False)
+
+
+def vprism(name, c, rings_, part, n=6, dens=1.0, cap0='flat', cap1='flat', rot=0.0):
+    """An upright n-sided solid of revolution: rings_ = [(y, r), ...] (bottom up) about the vertical through c."""
+    rs = [ring((c[0], y, c[2]), loop=ngon(r, n, rot), up=(0, 0, 1), t=(0, 1, 0)) for y, r in rings_]
+    return Tube(name, rs, part=part, ref=(0, 0, 1), cap0=cap0, cap1=cap1, dens=dens, flipx=False)
+
+
 def pebbles(P, size, seed, axes=(0, 2), vary=0.0):
     """Rounded pebbles on a surface (a jittered grid of cells in two world axes): per texel the cell's id, the distance
     to its edge (the gap between stones) and the offset from its centre (for the pebble's own light and shade)."""
@@ -107,13 +128,62 @@ def pond_r(a):
     return POND['r0'] + POND['a2'] * np.sin(2 * a + POND['p2']) + POND['a3'] * np.sin(3 * a + POND['p3'])
 
 
+BANK = [(0, 0), (0.15, 0), (0.128, 0.05), (0.094, 0.113), (0.052, 0.154), (0, 0.167), (-0.038, 0.164), (-0.066, 0.152),
+        (-0.083, 0.112), (-0.094, 0.06), (-0.108, 0.03), (-0.112, 0.0)]
+LANTERN_A = 5.35            # the yukimi-doro stands on the bank's crest here (back right), the irises at 4.4
+
+
+def bank_y(x, z):
+    """The ground's height over (x, z): the bank's surface (its section run outward from the ring's centre line), the
+    basin's floor inside it, 0 beyond its foot."""
+    a = np.arctan2(z, x)
+    s = np.hypot(x, z) - (pond_r(a) + 0.04)
+    ss, uu = [p[0] for p in BANK[1:]], [p[1] for p in BANK[1:]]
+    return float(max(np.interp(s, ss[::-1], uu[::-1], left=0.0, right=0.0), POND['floor'] if s < 0 else 0.0))
+
+
+def lantern(M, cx, cz, S=1.45):
+    """A granite yukimi-doro (snow-viewing lantern) on the bank, one of its three splayed legs standing in the water:
+    a hexagonal platform, the firebox (its windows and sun and moon cut-outs painted), the wide roof with curled-up
+    corners, the jewel on top. Returns its feet."""
+    g0 = bank_y(cx, cz)
+    c = (cx, 0.0, cz)
+    a_in = np.arctan2(-cz, -cx)                 # (toward the pond's middle)
+    feet = []
+    for k in range(3):
+        a = a_in + k * TAU / 3
+        d = np.array([np.cos(a), 0, np.sin(a)])
+        sp = S * (1.33 if k == 0 else 1.0)
+        fx, fz = cx + d[0] * 0.075 * sp, cz + d[2] * 0.075 * sp
+        foot = bank_y(fx, fz) - 0.014
+        pts = [np.array([cx, g0 + 0.122 * S, cz]) + d * 0.026 * S, np.array([cx, g0 + 0.085 * S, cz]) + d * 0.05 * sp,
+               np.array([cx, g0 + 0.035 * S, cz]) + d * 0.068 * sp, np.array([fx, foot, fz])]
+        M.add(rod('lantern_leg%d' % k, pts, [0.011 * S, 0.012 * S, 0.013 * S, 0.016 * S], 'lantern', n=6, dens=1.8, rot=a))
+        feet.append((fx, foot + 0.014, fz))
+    b = g0 + 0.118 * S
+    M.add(vprism('lantern_deck', c, [(b, 0.048 * S), (b + 0.005 * S, 0.06 * S), (b + 0.02 * S, 0.06 * S), (b + 0.024 * S, 0.052 * S)], 'lantern', dens=1.8))
+    M.add(vprism('lantern_box', c, [(b + 0.022 * S, 0.04 * S), (b + 0.094 * S, 0.04 * S)], 'lantern', dens=2.4))
+    r0 = b + 0.092 * S
+    M.add(vprism('lantern_roof', c, [(r0, 0.045 * S), (r0 - 0.006 * S, 0.12 * S), (r0 + 0.01 * S, 0.124 * S), (r0 + 0.02 * S, 0.11 * S), (r0 + 0.053 * S, 0.045 * S),
+                                     (r0 + 0.06 * S, 0.03 * S)], 'lantern', dens=1.8))
+    for j in range(6):
+        a = -np.pi / 2 + j * TAU / 6
+        d = np.array([np.cos(a), 0, np.sin(a)])
+        p = np.array([cx, r0 + 0.004 * S, cz]) + d * 0.118 * S
+        M.add(rod('lantern_curl%d' % j, [p, p + (d * 0.008 + (0, 0.012, 0)) * S, p + (d * 0.002 + (0, 0.02, 0)) * S], [0.008 * S, 0.007 * S, 0.0045 * S], 'lantern', n=5,
+                  dens=1.8, cap1=('dome', 0.003 * S)))
+    t = r0 + 0.06 * S
+    M.add(vprism('lantern_jewel', c, [(t - 0.002 * S, 0.02 * S), (t + 0.006 * S, 0.026 * S), (t + 0.018 * S, 0.024 * S), (t + 0.028 * S, 0.012 * S), (t + 0.034 * S, 0.003 * S)],
+                 'lantern', n=8, dens=2.0, cap1=('dome', 0.004 * S)))
+    return feet
+
+
 def koi_pond():
     M = Model()
     rng = np.random.default_rng(7)
     # the bank: an earth ring round the basin, lofted round in four quarters; its section (out from the ring's centre
     # line, up): the outer foot, the slope, the rounded top, the inner lip, the wall down to the basin's floor
-    prof = [(0, 0), (0.15, 0), (0.128, 0.05), (0.094, 0.113), (0.052, 0.154), (0, 0.167), (-0.038, 0.164), (-0.066, 0.152),
-            (-0.083, 0.112), (-0.094, 0.06), (-0.108, 0.03), (-0.112, 0.0)]
+    prof = BANK
     NQ = 9
     for q in range(4):
         rs = []
@@ -148,20 +218,35 @@ def koi_pond():
     M.add(Tube('basin', rs, part='basin', ref=(0, 1, 0), cap0='flat', cap1='flat', dens=1.0, flipx=False))
     # granite rim boulders along the inner lip (a gap at the back for the irises), a few smaller ones between
     k = 0
+    near = lambda a, b, w: abs(((a - b) + np.pi) % TAU - np.pi) < w
+    tops = []                                   # (x, top y, z, size): the card moss and grass go on and between them
     for i in range(15):
         a = i * TAU / 15 + (rng.random() - 0.5) * 0.12
-        if abs(((a - 4.4) + np.pi) % TAU - np.pi) < 0.32: continue
+        if near(a, 4.4, 0.32): continue
         rr = pond_r(a) + 0.02 + rng.random() * 0.03
         s = 0.15 + rng.random() * 0.09
-        M.add(rock('stone%d' % k, (np.cos(a) * rr, 0.13, np.sin(a) * rr), (s, s * (0.62 + rng.random() * 0.2), 0.08 + rng.random() * 0.07),
-                   a + np.pi / 2 + (rng.random() - 0.5) * 0.6, 100 + i, 'stone', dens=1.2))
-        k += 1
+        sz = (s, s * (0.62 + rng.random() * 0.2), 0.08 + rng.random() * 0.07)
+        yaw = a + np.pi / 2 + (rng.random() - 0.5) * 0.6
+        if not near(a, LANTERN_A, 0.3):
+            M.add(rock('stone%d' % k, (np.cos(a) * rr, 0.13, np.sin(a) * rr), sz, yaw, 100 + i, 'stone', dens=1.2))
+            tops.append((np.cos(a) * rr, 0.13 + sz[2] * 0.72, np.sin(a) * rr, s))
+            k += 1
         if rng.random() < 0.55:
             a2 = a + TAU / 30
             rr2 = pond_r(a2) + 0.09 + rng.random() * 0.03
             s2 = 0.07 + rng.random() * 0.04
-            M.add(rock('stone%d' % k, (np.cos(a2) * rr2, 0.15, np.sin(a2) * rr2), (s2, s2 * 0.75, 0.05 + rng.random() * 0.03), rng.random() * TAU, 300 + i, 'stone', dens=1.2))
+            sz2 = (s2, s2 * 0.75, 0.05 + rng.random() * 0.03)
+            yaw2 = rng.random() * TAU
+            if near(a2, LANTERN_A, 0.32): continue
+            M.add(rock('stone%d' % k, (np.cos(a2) * rr2, 0.15, np.sin(a2) * rr2), sz2, yaw2, 300 + i, 'stone', dens=1.2))
+            tops.append((np.cos(a2) * rr2, 0.15 + sz2[2] * 0.72, np.sin(a2) * rr2, s2))
             k += 1
+    # the stone lantern on the crest, a few small stones in the basin
+    lx, lz = np.cos(LANTERN_A) * (pond_r(LANTERN_A) + 0.045), np.sin(LANTERN_A) * (pond_r(LANTERN_A) + 0.045)
+    feet = lantern(M, lx, lz)
+    for j, (a, f, s) in enumerate([(0.9, 0.55, 0.05), (2.4, 0.7, 0.04), (3.9, 0.45, 0.06), (5.7, 0.62, 0.035), (1.6, 0.3, 0.045)]):
+        rr = pond_r(a) * f
+        M.add(rock('bstone%d' % j, (np.cos(a) * rr, POND['floor'] - 0.004, np.sin(a) * rr), (s, s * 0.7, s * 0.45), a * 1.7, 700 + j, 'stone', n=7, dens=1.2, sink=0.35))
     # lily pads floating on the water (thin discs with their notch), a lotus in flower on one and a bud
     wy = POND['water']
     pads = []
@@ -220,9 +305,39 @@ def koi_pond():
             d2 = np.array([np.cos(a + np.pi / 3), 0, np.sin(a + np.pi / 3)])
             M.add(blade('iris_std%d_%d' % (j, i), [top + d2 * 0.003, top + d2 * 0.012 + (0, 0.018, 0), top + d2 * 0.016 + (0, 0.032, 0)],
                         [0.003, 0.008, 0.004], 0.0012, tuple(d2), 'iris', dens=2.2, cup=0.25))
-    G = M.build(atlas=(2048, 2048), dens=420, parts=['bank', 'basin', 'stone', 'pad', 'lotus', 'stem', 'leaf', 'iris'])
+    G = M.build(atlas=(2048, 2048), dens=480, parts=['bank', 'basin', 'stone', 'pad', 'lotus', 'stem', 'leaf', 'iris', 'lantern'])
     tex = paint_pond(G, pads)
-    extras = {'pond': {k: float(v) for k, v in POND.items()}, 'pads': [[float(a) for a in p] for p in pads]}
+    # where the card plants go (src/animals/fishDecor.js builds them from the park's ground-cover kit): [x, y, z, turn,
+    # scale]; sedge round the bank's foot, fine grass on the crest between the stones, moss cushions on the stones and
+    # round the lantern's feet, cattails and reeds standing in the shallows, ferns by the lantern, card lily pads and
+    # water lilies among the modelled ones
+    r5 = lambda *v: [round(float(a), 4) for a in v]
+    at = lambda a, ds: (np.cos(a) * (pond_r(a) + ds), np.sin(a) * (pond_r(a) + ds))
+    deco = {k: [] for k in ('sedge', 'tuft', 'moss', 'cattail', 'reed', 'fern', 'pad', 'lily')}
+    for j in range(16):
+        a = j * TAU / 16 + 0.15
+        x, z = at(a, 0.205)
+        deco['sedge'].append(r5(x, 0.0, z, a * 2.3, 0.38 + 0.08 * (j % 3)))
+    for j in range(11):
+        a = j * TAU / 11 + 0.42
+        if near(a, LANTERN_A, 0.28) or near(a, 4.4, 0.3): continue
+        x, z = at(a, 0.075)
+        deco['tuft'].append(r5(x, bank_y(x, z) - 0.006, z, a * 1.9, 0.3 + 0.05 * (j % 2)))
+    for (x, ty, z, s) in tops[::2]:
+        deco['moss'].append(r5(x, ty - 0.014, z, x * 40, 0.7 + s * 2))
+    for (x, fy, z) in feet[1:]:
+        deco['moss'].append(r5(x, fy - 0.01, z, x * 20, 0.9))
+    x, z = at(3.3, -0.12); deco['cattail'].append(r5(x, POND['floor'], z, 0.4, 0.33))
+    x, z = at(3.75, -0.1); deco['reed'].append(r5(x, POND['floor'], z, 1.1, 1.0))
+    x, z = at(2.75, -0.11); deco['reed'].append(r5(x, POND['floor'], z, 2.2, 0.85))
+    for da in (-0.22, 0.24):
+        x, z = at(LANTERN_A + da, 0.17)
+        deco['fern'].append(r5(x, bank_y(x, z) - 0.01, z, LANTERN_A + da, 0.34))
+    for (x, z) in [(-0.22, -0.26), (0.0, 0.2), (0.3, -0.25)]:
+        deco['pad'].append(r5(x, wy + 0.0026, z, x * 9 + z * 5, 1.0))
+    for (x, z) in [(-0.2, -0.24), (0.31, -0.23)]:
+        deco['lily'].append(r5(x, wy + 0.009, z, x * 7, 1.0))
+    extras = {'pond': {k: float(v) for k, v in POND.items()}, 'pads': [[float(a) for a in p] for p in pads], 'deco': deco}
     return G, tex, extras
 
 
@@ -290,8 +405,43 @@ def paint_pond(G, pads):
     put(out, st, G_, tone * 1.2 + gpatch * 0.8 + 0.2, 0.52)
     vein = st & (np.abs(vnoise3(x * 30, y * 30, z * 30, 14) - 0.5) < 0.012)
     out[vein] = out[vein] * 1.18
-    smoss = st & (N[..., 1] > 0.84 - jg * 0.12) & (vnoise3(x * 22, y * 22, z * 22, 19) > 0.6)   # (small cushions on the tops only)
+    # moss: cushions on the tops, creeping down the shaded north sides in tongues, thin in the cracks
+    mn = vnoise3(x * 22, y * 22, z * 22, 19)
+    smoss = st & (((N[..., 1] > 0.7 - jg * 0.12) & (mn > 0.46)) | ((N[..., 1] > 0.1) & (N[..., 2] < -0.3) & (mn > 0.4 + (0.22 - y) * 2)))
     put(out, smoss, Mo, tone + tuft * 0.7 - 0.1, 0.6)
+    medge = st & ~smoss & (N[..., 1] > 0.4) & (mn > 0.4) & (mn <= 0.46)
+    out[medge] = out[medge] * 0.7 + Mo[3] * 0.3
+    # the lantern: weathered granite (the same stone, darker and greyer with age), rain streaks under the roof's edge,
+    # pale lichen rosettes, moss on the roof and the platform; the firebox's openings deep black, its sun and moon
+    # cut-outs shadowed
+    la = ok & (part == 'lantern')
+    lpatch = (vnoise3(x * 18, y * 18, z * 18, 41) - 0.5) * 1.8 + relief(T, 1.2, 1.2, 0.45, seed=44, low=0.35)
+    streak = np.where(vnoise3(x * 160, y * 6, z * 160, 43) > 0.6, -0.55, 0.0)
+    put(out, la, G_, tone * 1.25 + lpatch * 0.7 + streak - 0.35, 0.5)
+    lich = la & (vnoise3(x * 60, y * 60, z * 60, 45) > 0.68)
+    out[lich] = out[lich] * 0.45 + hx('#b8b89a') * 0.55
+    lmn = vnoise3(x * 34, y * 34, z * 34, 47)
+    lmoss = la & (N[..., 1] > 0.55) & (lmn > 0.56)
+    put(out, lmoss, Mo, tone + tuft * 0.7 - 0.5, 0.6)
+    ledge = la & ~lmoss & (N[..., 1] > 0.4) & (lmn > 0.5)
+    out[ledge] = out[ledge] * 0.75 + Mo[2] * 0.25
+    box = la & (tname == 'lantern_box') & (np.abs(N[..., 1]) < 0.5)
+    lcx, lcz = np.cos(LANTERN_A) * (pond_r(LANTERN_A) + 0.045), np.sin(LANTERN_A) * (pond_r(LANTERN_A) + 0.045)
+    fa = np.arctan2(z - lcz, x - lcx)                       # (each face's own index from its centre angle)
+    face = np.round((fa + np.pi / 3) / (np.pi / 3)).astype(int) % 6
+    fc = face * (np.pi / 3) - np.pi / 3
+    hor = -(x - lcx) * np.sin(fc) + (z - lcz) * np.cos(fc)  # across the face, m
+    yb = y - y[box].min() if box.any() else y
+    LS = 1.45                                               # (the lantern's scale)
+    hor, vy = hor / LS, ((yb - 0.036 * LS) if box.any() else yb) / LS
+    win = box & np.isin(face, [1, 4]) & (np.abs(hor) < 0.012) & (np.abs(vy) < 0.022)
+    out[win] = hx('#08080a')
+    sun = box & np.isin(face, [2, 5]) & (np.hypot(hor, vy) < 0.011)
+    out[sun] = hx('#0e0e10')
+    moon = box & np.isin(face, [0, 3]) & (np.hypot(hor, vy) < 0.012) & (np.hypot(hor - 0.006, vy + 0.002) > 0.01)
+    out[moon] = hx('#0e0e10')
+    rim = box & ~(win | sun | moon) & ((np.abs(np.abs(hor) - 0.014) < 0.002) & np.isin(face, [1, 4]) & (np.abs(vy) < 0.025))
+    out[rim] = out[rim] * 0.7
     stw = st & (y < wy + 0.006)
     out[stw] = out[stw] * 0.6
     # lily pads: glossy green, the veins running out from the centre, a red-brown rim
@@ -386,6 +536,10 @@ def aquarium():
     # the hood: a low black lid with the lamp housing along its back, a vent grille on top
     M.add(box_tube('hood', -w / 2 - 0.004, w / 2 + 0.004, y0 + h + 0.018, 0.0, d / 2 + 0.004, 0.018, 'hood', bev=0.4))
     M.add(box_tube('lamp', -w / 2 + 0.02, w / 2 - 0.02, y0 + h + 0.046, -0.045, 0.07, 0.012, 'hood', bev=0.45))
+    # (the lamp's rocker switch on the lid, its cord down the back to the stand)
+    M.add(box_tube('hood_switch', w / 2 - 0.085, w / 2 - 0.06, y0 + h + 0.039, 0.115, 0.009, 0.004, 'plastic', bev=0.4))
+    M.add(rod('lamp_cord', [(w / 2 - 0.03, y0 + h + 0.046, -0.1), (w / 2 - 0.02, y0 + h + 0.03, -d / 2 - 0.012), (w / 2 - 0.015, y0 + h * 0.5, -d / 2 - 0.016),
+                            (w / 2 - 0.01, y0 + 0.004, -d / 2 - 0.018)], [0.003, 0.003, 0.003, 0.003], 'plastic', n=5, dens=1.5))
     # the gravel bed: lofted across the tank (rings along x), sloping up toward the back, a little hollow in front
     gb, gf = TANK['gravel_back'], TANK['gravel_front']
     rs = []
@@ -408,8 +562,86 @@ def aquarium():
     M.add(stalk('drift0', dw, [0.016, 0.013, 0.01, 0.006], 'drift', dens=2.0))
     M.add(stalk('drift1', [dw[1], dw[1] + (0.03, 0.05, 0.03), dw[1] + (0.045, 0.1, 0.05)], [0.008, 0.006, 0.0035], 'drift', dens=2.0))
     M.add(stalk('drift2', [dw[0] + (0.02, 0.003, 0), dw[0] + (-0.05, 0.02, 0.04), dw[0] + (-0.09, 0.03, 0.07)], [0.009, 0.007, 0.004], 'drift', dens=2.0))
+    gyt = lambda x, zz: gy(x, zz) + 0.006 * np.sin(x * 11 + zz * 7) - 0.008 * np.exp(-((x - 0.12) ** 2 + (zz - 0.08) ** 2) / 0.006)
+    # (the driftwood's roots running into the gravel, a branch up from its high end, a second small piece lying in front)
+    M.add(stalk('drift3', [dw[0] + (0.004, 0.003, -0.004), dw[0] + (0.0, -0.004, -0.045), dw[0] + (0.022, -0.012, -0.075)], [0.008, 0.006, 0.0035], 'drift', dens=2.0))
+    M.add(stalk('drift4', [dw[2] + (0.0, 0.0, 0.0), dw[2] + (-0.02, 0.055, -0.012), dw[2] + (-0.05, 0.1, -0.026)], [0.006, 0.0045, 0.0025], 'drift', dens=2.0))
+    M.add(stalk('drift5', [dw[1] + (0.012, -0.01, 0.004), dw[1] + (0.05, -0.022, 0.03), dw[1] + (0.08, -0.03, 0.035)], [0.006, 0.0045, 0.003], 'drift', dens=2.0))
+    d6 = [np.array(p) for p in [(-0.225, gyt(-0.225, -0.02) - 0.004, -0.02), (-0.17, gyt(-0.17, 0.0) + 0.004, 0.0), (-0.125, gyt(-0.125, 0.02) + 0.002, 0.024)]]
+    M.add(stalk('drift6', d6, [0.0095, 0.008, 0.005], 'drift', dens=2.0))
+    M.add(stalk('drift7', [d6[1], d6[1] + (0.01, 0.03, -0.012), d6[1] + (0.004, 0.055, -0.02)], [0.0045, 0.0035, 0.002], 'drift', dens=2.0))
+    # a rock pile at the front left (one stone resting on two), small stones scattered over the gravel
+    for i, (sx, sz, s, hgt, yaw, lift, sk) in enumerate([(-0.315, 0.07, 0.09, 0.05, 0.3, 0.0, 0.3), (-0.255, 0.105, 0.06, 0.035, 1.4, 0.0, 0.3),
+                                                         (-0.3, 0.08, 0.062, 0.032, 2.1, 0.027, 0.15), (-0.2, 0.03, 0.03, 0.016, 0.5, 0.0, 0.3),
+                                                         (0.35, 0.05, 0.035, 0.018, 1.1, 0.0, 0.3), (-0.02, -0.02, 0.028, 0.015, 2.4, 0.0, 0.3),
+                                                         (-0.37, -0.03, 0.032, 0.017, 0.8, 0.0, 0.3), (0.115, -0.135, 0.03, 0.017, 1.9, 0.0, 0.3)]):
+        M.add(rock('tstone%d' % (4 + i), (sx, gyt(sx, sz) + lift, sz), (s, s * 0.72, hgt), yaw, 520 + i, 'tstone', n=8 if s > 0.05 else 6, dens=2.0, sink=sk))
+    # a red ceramic taiko bridge on the gravel at the front right: the arched deck, a rail each side on its posts,
+    # bronze giboshi on the end posts
+    bxc, bzc, span, bh, bw = 0.22, 0.035, 0.15, 0.048, 0.02
+    by = gyt(bxc, bzc) - 0.004
+    us = np.linspace(-1, 1, 11)
+    arch = lambda u: np.array([bxc + u * span / 2, by + bh * (1 - u * u) ** 0.85, bzc])
+    rs = []
+    for u in us:
+        tg = nrm(arch(min(u + 0.01, 1)) - arch(max(u - 0.01, -1)))
+        rs.append(ring(arch(u), bsec(0.0035, 0.0035, bw, bw, bev=0.3, mid=False, m=2), t=tg))
+    M.add(Tube('bridge_deck', rs, part='ceramic', ref=(0, 0, 1), cap0='flat', cap1='flat', dens=2.6, flipx=False))
+    nrmA = lambda u: nrm(np.cross(np.array([0, 0, 1.0]), nrm(arch(min(u + 0.01, 1)) - arch(max(u - 0.01, -1)))))
+    for sd in (-1, 1):
+        rail = [arch(u) + nrmA(u) * 0.019 + (0, 0, sd * (bw - 0.002)) for u in us[1:-1]]
+        M.add(rod('bridge_rail%d' % (sd > 0), rail, [0.0022] * len(rail), 'ceramic', n=5, dens=2.6, ref=(0, 0, 1)))
+        for j, u in enumerate((-0.8, -0.4, 0.0, 0.4, 0.8)):
+            b0 = arch(u) + nrmA(u) * 0.003 + (0, 0, sd * (bw - 0.002))
+            t0 = arch(u) + nrmA(u) * 0.019 + (0, 0, sd * (bw - 0.002))
+            M.add(rod('bridge_post%d_%d' % (sd > 0, j), [b0, t0], [0.0024, 0.0024], 'ceramic', n=4, dens=2.6, ref=(0, 0, 1)))
+            if abs(u) > 0.7:
+                M.add(rod('giboshi%d_%d' % (sd > 0, j), [t0, t0 + (0, 0.004, 0), t0 + (0, 0.008, 0), t0 + (0, 0.012, 0)], [0.0032, 0.0042, 0.0026, 0.0006],
+                          'ceramic', n=6, dens=2.6, ref=(0, 0, 1)))
+    # the heater: a glass tube on two suction cups in the back right corner, its black cap above the water, the cable
+    # running up under the hood
+    hx_, hz_ = 0.395, -d / 2 + 0.026
+    M.add(rod('heater_glass', [(hx_, 0.63, hz_), (hx_, 0.638, hz_), (hx_, 0.925, hz_)], [0.005, 0.0085, 0.0085], 'heater', n=8, dens=2.6, cap0=('dome', 0.004)))
+    M.add(rod('heater_cap', [(hx_, 0.918, hz_), (hx_, 0.925, hz_), (hx_, 0.962, hz_), (hx_, 0.968, hz_)], [0.0095, 0.011, 0.011, 0.0085], 'plastic', n=8, dens=2.6))
+    M.add(rod('heater_cable', [(hx_, 0.966, hz_), (hx_, 0.978, hz_ - 0.006), (hx_ - 0.01, 0.986, -d / 2 + 0.01)], [0.0026, 0.0026, 0.0026], 'plastic', n=5, dens=2.0))
+    for j, yy in enumerate((0.69, 0.87)):
+        M.add(rod('heater_cup%d' % j, [(hx_, yy, -d / 2 + 0.0045), (hx_, yy, -d / 2 + 0.008), (hx_, yy, -d / 2 + 0.017)], [0.009, 0.006, 0.0028], 'plastic', n=8,
+                  dens=2.4, ref=(0, 1, 0)))
+        M.add(rod('heater_clip%d' % j, [(hx_, yy - 0.004, hz_), (hx_, yy + 0.004, hz_)], [0.0105, 0.0105], 'plastic', n=8, dens=2.4))
+    # an internal power filter in the back left corner: a slotted body on suction cups, the motor head, the outlet
+    # nozzle just under the surface, the venturi air line up under the hood
+    fx_, fz_ = -0.395, -d / 2 + 0.031
+    M.add(box_tube('filter_body', 0.625, 0.885, fx_, fz_, 0.0165, 0.027, 'plastic', bev=0.3, axis='y'))
+    M.add(box_tube('filter_head', 0.885, 0.928, fx_, fz_, 0.019, 0.029, 'plastic', bev=0.35, axis='y'))
+    M.add(rod('filter_out', [(fx_ + 0.027, 0.912, fz_ + 0.004), (fx_ + 0.042, 0.914, fz_ + 0.006), (fx_ + 0.046, 0.914, fz_ + 0.006)], [0.0065, 0.006, 0.0075], 'plastic',
+              n=6, dens=2.4, ref=(0, 1, 0)))
+    M.add(rod('filter_air', [(fx_ - 0.012, 0.927, fz_ - 0.006), (fx_ - 0.012, 0.96, fz_ - 0.008), (fx_ - 0.012, 0.986, -d / 2 + 0.008)], [0.0028, 0.0028, 0.0028], 'plastic', n=5, dens=2.0))
+    for j, yy in enumerate((0.7, 0.84)):
+        M.add(rod('filter_cup%d' % j, [(fx_, yy, -d / 2 + 0.0045), (fx_, yy, -d / 2 + 0.008), (fx_, yy, fz_ - 0.0155)], [0.009, 0.006, 0.0035], 'plastic', n=8,
+                  dens=2.4, ref=(0, 1, 0)))
+    # the air stone (a porous cylinder half in the gravel at the back) and its air line up the back glass
+    ax0, az0 = -0.09, -0.145
+    ay0 = gyt(ax0, az0) + 0.006
+    M.add(rod('airstone', [(ax0 - 0.016, ay0, az0), (ax0 - 0.014, ay0, az0), (ax0 + 0.014, ay0, az0), (ax0 + 0.016, ay0, az0)], [0.009, 0.011, 0.011, 0.009], 'airstone',
+              n=8, dens=3.0, ref=(0, 1, 0)))
+    M.add(rod('airline', [(ax0 - 0.016, ay0, az0), (ax0 - 0.026, ay0 + 0.004, az0 - 0.012), (ax0 - 0.03, ay0 + 0.03, -d / 2 + 0.0075), (ax0 - 0.03, 0.986, -d / 2 + 0.0075)],
+              [0.0026, 0.0026, 0.0026, 0.0026], 'plastic', n=5, dens=2.0))
+    # silicone beads up the four inside corners of the glass
+    for j, (sx, sz) in enumerate([(-1, -1), (1, -1), (1, 1), (-1, 1)]):
+        cxx, czz = sx * (w / 2 - 0.0062), sz * (d / 2 - 0.0062)
+        M.add(rod('seam%d' % j, [(cxx, y0 + tr, czz), (cxx, y0 + h - tr, czz)], [0.0032, 0.0032], 'trim', n=4, rot=np.pi / 4, dens=1.0))
+    # stem plants (3D stems; fishDecor.js hangs card foliage on them) behind the driftwood
+    stems = []
+    for j in range(7):
+        sx = 0.02 + j * 0.032 + rng.random() * 0.01
+        sz = -0.15 + rng.random() * 0.018
+        b = np.array([sx, gyt(sx, sz) - 0.004, sz])
+        hh = 0.17 + rng.random() * 0.12
+        top = b + (np.sin(j * 1.7) * 0.012, hh, np.cos(j * 2.3) * 0.008)
+        M.add(rod('stem%d' % j, [b, b + (top - b) * 0.5 + (0.004, 0, 0), top], [0.0016, 0.0015, 0.0012], 'plant', n=4, dens=2.0, cap1=('dome', 0.002)))
+        stems.append([float(v) for v in b] + [float(hh)] + [float(v) for v in top])
     # eelgrass (vallisneria): long ribbons from a clump at the back left, bending over at the surface
-    vx, vz = -0.33, -0.12
+    vx, vz = -0.3, -0.115
     wl = TANK['water']
     for i in range(14):
         a = rng.random() * TAU
@@ -438,14 +670,32 @@ def aquarium():
         M.add(blade('anub_leaf%d' % i, q, [0.006, 0.016, 0.014, 0.005], 0.0012, tuple(nrm(np.cross(tipd, np.cross((0, 1, 0), tipd)) + np.array([0, 0.6, 0]))), 'plant', dens=2.2, cup=0.15))
     # a marimo moss ball on the gravel at the front
     mx, mz = -0.1, 0.09
-    my = gy(mx, mz) + 0.02
+    my = gyt(mx, mz) + 0.018
     rs = [ring((mx, my - 0.021, mz), loop=loop_poly(0.008, 0.008, 10, rng, jit=0.05), t=(0, 1, 0), up=(0, 0, 1))]
     for yy, rr in ((-0.014, 0.017), (0.0, 0.022), (0.014, 0.017)):
         rs.append(ring((mx, my + yy, mz), loop=loop_poly(rr, rr, 10, rng, jit=0.08), t=(0, 1, 0), up=(0, 0, 1)))
     M.add(Tube('marimo', rs, part='marimo', ref=(0, 0, 1), cap0='flat', cap1=('dome', 0.007), dens=2.5, flipx=False))
-    G = M.build(atlas=(2048, 2048), dens=520, parts=['wood', 'brass', 'trim', 'hood', 'gravel', 'tstone', 'drift', 'plant', 'marimo', 'backing'])
+    G = M.build(atlas=(2048, 2048), dens=520, parts=['wood', 'brass', 'trim', 'hood', 'gravel', 'tstone', 'drift', 'plant', 'marimo', 'backing',
+                                                    'ceramic', 'heater', 'plastic', 'airstone'])
     tex = paint_tank(G)
-    extras = {'tank': {k: float(v) for k, v in TANK.items()}, 'gravelY': [float(gf), float(gb)], 'inner': [float(iw), float(idp)]}
+    # where the card plants and the bubbles go (src/animals/fishDecor.js): a carpet of hair grass in three patches
+    # along the front, java fern and java moss tied onto the driftwood and a stone, the stem plants' leaf cards, the air
+    # stone's bubble column and the filter's outlet
+    r5 = lambda *v: [round(float(a), 4) for a in v]
+    deco = {'carpet': [], 'fern': [], 'moss': [], 'stems': stems}
+    crng = np.random.default_rng(5)
+    for (x0, x1, z0, z1, n) in [(-0.41, -0.21, 0.02, 0.15, 9), (-0.07, 0.11, -0.005, 0.085, 6), (0.31, 0.41, -0.03, 0.15, 6)]:
+        for j in range(n):
+            x, z = x0 + (x1 - x0) * crng.random(), z0 + (z1 - z0) * crng.random()
+            deco['carpet'].append(r5(x, gyt(x, z) - 0.002, z, crng.random() * TAU, 0.075 + crng.random() * 0.03))
+    for (p, sc, turn) in [(dw[1] + (0.0, 0.006, 0.0), 0.11, 0.4), (dw[2] + (0.0, 0.004, 0.0), 0.09, 2.2), (d6[1] + (0, 0.006, 0), 0.08, 4.0)]:
+        deco['fern'].append(r5(*p, turn, sc))
+    for (p, sc) in [(dw[0] * 0.5 + dw[1] * 0.5 + (0, 0.008, 0), 0.07), (dw[2] * 0.6 + dw[3] * 0.4 + (0, 0.006, 0), 0.05), (d6[0] * 0.4 + d6[1] * 0.6 + (0, 0.008, 0), 0.06),
+                    (np.array([-0.3, gyt(-0.3, 0.08) + 0.055, 0.08]), 0.05)]:
+        deco['moss'].append(r5(*p, float(p[0]) * 30, sc))
+    deco['bubbles'] = r5(ax0, ay0 + 0.01, az0)
+    deco['outlet'] = r5(fx_ + 0.046, 0.914, fz_ + 0.006)
+    extras = {'tank': {k: float(v) for k, v in TANK.items()}, 'gravelY': [float(gf), float(gb)], 'inner': [float(iw), float(idp)], 'deco': deco}
     return G, tex, extras
 
 
@@ -511,6 +761,55 @@ def paint_tank(G):
     mar = ok & (part == 'marimo')
     put(out, mar, ramp_hex(['#14280e', '#1c3412', '#244218', '#2e501e', '#3a5e26', '#486e30']),
         tone + relief(T, 1.0, 1.0, 1.1, seed=7, low=0.3) + strands(T, L=(2, 3), p_dark=0.3, p_light=0.3, seed=2) * 0.6 + 0.3, 0.5)
+    stm = pm & np.char.startswith(tname, 'stem')
+    put(out, stm, ramp_hex(['#2a1e10', '#3a2a16', '#4c3a1c', '#5e4a24', '#6e5a2c', '#7e6a36']), tone + np.where(T['X'] % 3 == 0, 0.5, 0.0) + 0.2, 0.5)
+    # the taiko bridge: vermilion glaze, glossy on the lit facets, the deck's treads across it, a film of brown-green
+    # algae where it meets the gravel; bronze giboshi
+    ce = ok & (part == 'ceramic')
+    VER = ramp_hex(['#2e0a06', '#4a120a', '#681a0e', '#862212', '#a42c16', '#be3a1c', '#d24c24', '#e2622e', '#ee7e44', '#f6a070'])
+    put(out, ce, VER, form(T, k=1.8) * 1.2 + tone * 0.4 + relief(T, 2.0, 2.0, 0.2, seed=21, low=0.2) + 0.5, 0.5)
+    deck = ce & (tname == 'bridge_deck') & (N[..., 1] > 0.3)
+    tread = deck & (((x - 0.22) * 90) % 1.0 < 0.14)
+    out[tread] = out[tread] * 0.62
+    gib = ce & np.char.startswith(tname, 'giboshi')
+    put(out, gib, ramp_hex(['#2a1e0c', '#463214', '#62481e', '#7e5e2a', '#9c763a', '#b8904e', '#d0aa66']), form(T, k=2.2) + 0.4, 0.5)
+    alg = ce & (y < 0.556 + (vnoise3(x * 90, y * 90, z * 90, 23) - 0.5) * 0.012)
+    out[alg] = out[alg] * 0.55 + hx('#4a4a26') * 0.4
+    # the heater: a glass tube, the coiled element and its white ceramic core seen through it, a lit edge down one side
+    hg = ok & (part == 'heater')
+    put(out, hg, ramp_hex(['#24302e', '#34423f', '#4a5a56', '#62746e', '#7e908a', '#9eb0a8', '#c2d0ca', '#e2ece6']), form(T, k=1.4) + 0.3, 0.5)
+    ang = np.arctan2(z + 0.154, x - 0.395)
+    coil = hg & (y > 0.66) & (y < 0.9) & (((y * 230 + ang / TAU) % 1.0) < 0.4)
+    out[coil] = out[coil] * 0.45 + hx('#6a4430') * 0.5
+    core = hg & (y > 0.655) & (y < 0.905) & ~coil
+    out[core] = out[core] * 0.75 + hx('#d8d2c4') * 0.25
+    glint = hg & (np.abs(ang - 1.0) < 0.22)
+    out[glint] = out[glint] * 0.5 + hx('#f2f8f4') * 0.5
+    # plastics: the filter and the heater's cap black, the suction cups and air lines clear (pale and see-through
+    # looking), the filter's intake slots, its outlet, the heater's lamp and dial
+    pls = ok & (part == 'plastic')
+    put(out, pls, PL, form(T, k=1.6) + relief(T, 3.0, 9.0, 0.2, seed=13, low=0.2) - 0.1, 0.45)
+    cup = pls & (np.char.find(tname, 'cup') >= 0)
+    put(out, cup, ramp_hex(['#4a5254', '#626c6e', '#7e8888', '#9aa4a4', '#b4bcbc', '#ccd2d2']), form(T, k=1.4) + 0.4, 0.5)
+    line = pls & ((tname == 'airline') | (tname == 'filter_air'))
+    put(out, line, ramp_hex(['#2c3a34', '#405248', '#56685e', '#6e8276', '#8a9c90']), form(T, k=1.4) + 0.3, 0.5)
+    fb = pls & (tname == 'filter_body')
+    acr = np.where(np.abs(N[..., 0]) > 0.6, z + 0.149, x + 0.395)
+    slot_ = fb & (y < 0.86) & (((y - 0.62) * 125) % 1.0 < 0.38) & (np.abs(acr) < 0.012) & (np.abs(N[..., 1]) < 0.5)
+    out[slot_] = PL[0] * 0.6
+    fo = pls & (tname == 'filter_out') & (x > -0.352)
+    out[fo] = PL[0] * 0.5
+    led = pls & (tname == 'heater_cap') & (N[..., 2] > 0.5) & (np.abs(x - 0.395) < 0.0026) & (np.abs(y - 0.952) < 0.0026)
+    out[led] = hx('#ff9a2a')
+    dial = pls & (tname == 'heater_cap') & (N[..., 1] > 0.8)
+    out[dial] = out[dial] * 0.6 + hx('#8a8e90') * 0.4
+    tick_ = dial & (np.abs(z + 0.154 - 0.004) < 0.0012) & (np.abs(x - 0.395) < 0.006)
+    out[tick_] = hx('#e8e4da')
+    # the air stone: blue-grey, porous (its pits a clustered pattern, darker underneath)
+    ast = ok & (part == 'airstone')
+    put(out, ast, ramp_hex(['#222c36', '#303c48', '#404e5a', '#52606c', '#66737e', '#7c8892']), tone + form(T, k=1.2) * 0.6 + 0.4, 0.5)
+    pit = ast & (vnoise3(x * 520, y * 520, z * 520, 25) > 0.66)
+    out[pit] = out[pit] * 0.55
     # the backing: deep blue-green, darker toward the bottom in a few soft steps
     bk = ok & (part == 'backing')
     put(out, bk, ramp_hex(['#06100f', '#081614', '#0b1c1a', '#0e2422', '#122c2a', '#163432']), (y - 0.5) * 9 + relief(T, 4.0, 8.0, 0.25, seed=5, low=0.3) - 1.2, 0.5)

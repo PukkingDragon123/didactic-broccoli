@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from blocky import Model, Tube, ring, bsec, mirror, fields, nrm, raycast
 from blockypaint import ramp, ramp_hex, put, form, spheres_of, ao, ground, under, clumps, strands, strokes, jag, hx, to_u8, relief
-from blockyface import place_eyes, paint_eyes, nostrils
+from blockyface import place_eyes, paint_eye, nostrils, EYES
 from glbio import write_glb
 from coat import hash2, vnoise3
 
@@ -539,8 +539,9 @@ def paint_pochi(G, E, kind='pochi'):
     else:
         brow = head & (np.hypot((ax - 0.022) / 1.4, y - 0.4815) < 0.0042) & (z > 0.262) & (N[..., 2] > 0.2)
         if C['brow']: out[brow] = CREAM[6]
-    # eyes: one dark almond shape each, on plates lined up with the facet they sit on
-    paint_eyes(out, T, tube, hx('#1e130c'))
+    # eyes: a detailed dark-brown almond eye on each plate (lined up with its facet), the black eye-rim, lid crease and
+    # lower lid round it on the head
+    paint_eye(out, T, tube, E, EYES['kishu' if kind == 'shiro' else ('mutt' if kind in ('chibi', 'ghost') else 'shiba')], skin=part == 'head')
     # pads
     pads = ok & leg & (N[..., 1] < -0.6) & (y < 0.004)
     out[pads] = hx('#2a2220')
@@ -619,8 +620,9 @@ def paint_iggy(G, E):
     IE = ramp_hex(['#3a2a2a', '#5a3e3c', '#7a5652', '#946a64', '#a87c74', '#b88c82'])
     k = np.clip(np.round(2.6 + (np.abs(T['lx']) - 0.007) * 110 - (y - 0.47) * 36 + strands(T, flow=1, L=(3, 5), p_dark=0.25, p_light=0.2) * 1.2), 0, 5).astype(int)
     out[inner_ear] = IE[k[inner_ear]]
-    # eyes: big, round and dark, set wide in the corners of the skull, one dark shape each on a slightly proud plate
-    paint_eyes(out, T, tube, hx('#1f1009'), side=hx('#0a0605'))
+    # eyes: big, round and dark, set wide in the corners of the skull, on slightly proud plates: a detailed dark-brown
+    # eye with the eye-rim and lids round it
+    paint_eye(out, T, tube, E, EYES['boston'], skin=part == 'head')
     pads = ok & leg & (N[..., 1] < -0.6) & (y < 0.004)
     out[pads] = hx('#3a2e2c')
     toes = ok & leg & (y < 0.026) & (N[..., 2] * np.where(fl_, 1, -1) > 0.3) & (np.abs((ax - np.where(fl_, 0.059, 0.057)) % 0.0118 - 0.0059) < 0.0008)

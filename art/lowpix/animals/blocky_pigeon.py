@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from blocky import Model, Tube, Ring, ring, bsec, mirror, fields, nrm
 from blockypaint import ramp_hex, put, form, spheres_of, ao, ground, under, scales, jag, hx, to_u8, relief
-from blockyface import place_eyes, paint_eyes
+from blockyface import place_eyes, paint_eye, EYES
 from blocky_dog import R
 from glbio import write_glb
 
@@ -239,7 +239,7 @@ def facet_normals(P, F):
 
 
 # ------------------------------------------------------------------ painting
-def paint(G):
+def paint(G, E):
     T = fields(G)
     H, W = T['H'], T['W']
     out = np.zeros((H, W, 3), np.float32)
@@ -319,16 +319,16 @@ def paint(G):
     claw = leg & np.char.startswith(tname, 'toe') & (T['vf'] > 0.82)
     out[claw] = hx('#2a2220')
     # the eyes: one small dark round shape each, on plates lined up with the facet
-    paint_eyes(out, T, tname, hx('#1a0d08'), side=hx('#0c0605'))
+    paint_eye(out, T, tname, E, EYES['pigeon'], skin=part == 'head')
     return to_u8(out)
 
 
 def build(view=False):
     M = build_model()
     e = tilt([0.0158, 0.1915, 0.0815])
-    place_eyes(M, dict(x=e[0], y=e[1], z=e[2], axis=tuple(rotx(-TILT) @ np.array([1.0, 0.12, 0.2])), w=0.0034, h=0.0034, shape='round'), rise=0.0008, depth=0.002)
+    E = place_eyes(M, dict(x=e[0], y=e[1], z=e[2], axis=tuple(rotx(-TILT) @ np.array([1.0, 0.12, 0.2])), w=0.0034, h=0.0034, shape='round'), rise=0.0008, depth=0.002)
     G = M.build(atlas=(1024, 1024), dens=1700)
-    tex = paint(G)
+    tex = paint(G, E)
     F = G['F']
     poses = [dict(peck=1), dict(bob=1), dict(wing='up'), dict(wing='down')]
     extra = {'_PART': (G['part'][:, None].astype(np.float32), 'SCALAR')}
