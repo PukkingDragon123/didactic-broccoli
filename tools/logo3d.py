@@ -26,6 +26,15 @@ from logo3d_themes import THEMES
 FACE = 'ala'  # Alagard at its native grid (tools/pixprint.py 'ala'), one block per font pixel
 GAP, DEPTH = 0.13, 0.3  # air between letters and the extrusion (cap height 1): Alagard's fine serifs and hairlines
 # need room and a shallower block to read at card size
+AIR = 0.07  # the least clear air between two letters' faces once tilted, leaned and turned (cap height 1)
+# Alagard glyphs redrawn for the extruder only (flat text keeps Alagard's own): extruded and tilted, its T's curled
+# crossbar reads as a C, its flag-serifed I as a 1 and its three-stemmed M as III. Same 11-row grid, 2-pixel stems.
+GLYPH = {
+    'T': ['##########', '##########', '#...##...#'] + ['....##....'] * 7 + ['...####...'],
+    'I': ['####'] + ['.##.'] * 9 + ['####'],
+    'M': ['##......##', '###....###', '####..####', '##.####.##', '##..##..##'] + ['##......##'] * 4
+         + ['###....###', '##......##'],
+}
 
 
 def _rgb8(c): return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
@@ -126,6 +135,36 @@ class Glyph:
 TOP = ('spike', 'drip', 'puff', 'rib', 'cactus', 'lure', 'staple', 'antenna', 'horn', 'shide', 'bubble', 'drop')
 
 
+def _edges(g, q):
+    """g's front face tilted in the card plane about its foot and rested on its lowest corner: per height band (q card
+    units) its leftmost and rightmost ink about the letter's centre, in card units (+-inf where it has no ink)."""
+    t = math.radians(g['tilt']); sk, p = g['s'], g['p']; R, W = len(g['rows']), len(g['rows'][0])
+    ys, xs = np.nonzero(np.array([[c == '1' for c in r] for r in g['rows']]))
+    u = np.linspace(0.0, 1.0, 5)
+    cx = ((xs[:, None, None] + u[None, :, None]) * p - W * p / 2) * sk
+    cz = ((R - ys[:, None, None] - u[None, None, :]) * p) * sk
+    cx, cz = [a.ravel() for a in np.broadcast_arrays(cx, cz)]
+    X = cx * math.cos(t) + cz * math.sin(t); Z = -cx * math.sin(t) + cz * math.cos(t); Z -= Z.min()
+    bd = np.floor(Z / q).astype(int); n = bd.max() + 1
+    lo = np.full(n, np.inf); hi = np.full(n, -np.inf)
+    np.minimum.at(lo, bd, X); np.maximum.at(hi, bd, X)
+    return lo, hi
+
+
+def _need(A, B, cam=27.0):
+    """The least centre-to-centre distance from letter A to its right-hand neighbour B: their tilted faces never
+    closer than AIR at any height (half a font pixel of slack for uneven resting), plus room for the turned letters'
+    wider faces, the staggered depth and part of the visible extruded side."""
+    q = A['p'] / 4; (_, hA), (lB, _) = _edges(A, q), _edges(B, q); n = max(len(hA), len(lB)) + 2
+    hA = np.concatenate([hA, np.full(n - len(hA), -np.inf)]); lB = np.concatenate([lB, np.full(n - len(lB), np.inf)])
+    hF = np.max([np.roll(hA, k) for k in (-2, -1, 0, 1, 2)], 0)  # the padding keeps the roll from wrapping ink round
+    d = np.max(hF - lB); req = float(d) if np.isfinite(d) else 0.0
+    ca = math.cos(math.radians(cam))
+    turn = sum(g['w'] * g['s'] / 2 * max(0.0, math.cos(math.radians(cam - abs(g['yaw']))) / ca - 1) for g in (A, B))
+    side = 0.6 * max(A['depth'] * A['s'], B['depth'] * B['s']) * math.sin(math.radians(cam + max(abs(A['yaw']), abs(B['yaw']))))
+    return req + AIR * max(A['s'], B['s']) + turn + abs(A['y'] - B['y']) * math.tan(math.radians(cam)) + side
+
+
 def plan_bits(L, T, th, rn, small):
     """Puts the theme's sculpted bits on letters (never where a toy sits / pushes), -> skewer specs."""
     sits = {t['at'] for t in T if t['role'] == 'sit'}; sides = {t['at'] for t in T if t['role'] != 'sit'}
@@ -203,9 +242,9 @@ def spec(sid, c, items, hero, box, name=None, small=False):
         row = []
         for i, ch in enumerate(txt):
             if ch == ' ': row.append(None); continue
-            m, _, b, _ = line_mask(ch, face)
-            row.append(dict(ch=ch, rows=[''.join('1' if v else '0' for v in r) for r in m], b=int(b), p=p, w=m.shape[1] * p,
-                            punct=not ch.isalnum()))
+            if ch in GLYPH: gr = [r.replace('#', '1').replace('.', '0') for r in GLYPH[ch]]; b = len(gr)
+            else: m, _, b, _ = line_mask(ch, face); gr = [''.join('1' if v else '0' for v in r) for r in m]
+            row.append(dict(ch=ch, rows=gr, b=int(b), p=p, w=len(gr[0]) * p, punct=not ch.isalnum()))
         rows.append(row)
     n = len(rows); two = n > 1
     # sizes: first letter of each line a step bigger, one more letter a little bigger; the lines balanced in width
@@ -236,11 +275,27 @@ def spec(sid, c, items, hero, box, name=None, small=False):
             if j == 0 and i == lean: tilt = rn.choice([-1, 1]) * 10
             vi = (v0 + cnt) % len(V) if pick == 'cycle' else (v0 + j) % len(V) if pick == 'line' else rn.randrange(len(V)); cnt += 1
             g.update(s=sk, x=x + w / 2, y=(0.05 * (bot_line - j) + rn.uniform(-0.02, 0.04)) if top else (0.08 if i % 2 else 0.0),
-                     line=j, depth=DEPTH, cham=0.026, tilt=tilt, yaw=rn.uniform(-8, 8) if not g['punct'] else 0,
+                     line=j, depth=DEPTH * (0.75 if small else 1), cham=0.026, tilt=tilt, yaw=rn.uniform(-8, 8) if not g['punct'] else 0,
                      pitch=rn.uniform(-4, 5), idx=i, **letter_paint(V[vi], rn))
             nx = row[i + 1] if i + 1 < len(row) else None
             thin = g['w'] < 0.6 or (nx is not None and (nx['punct'] or nx['w'] < 0.6))  # air around I and punctuation
             L.append(g); x += w + (GAP + 0.06 if thin else GAP) * s
+    for g in L: g['x0'] = g['x']
+    def kern():
+        """Re-spaces every line once the tilts are known: each neighbour pair keeps at least its old spacing and opens
+        up where tilted tops (or a lean) close in, so a tilt or a lean never merges two letters; lines stay aligned."""
+        grow = {}
+        for j in range(n):
+            ln = [g for g in L if g['line'] == j]; x = ln[0]['x0']; ln[0]['x'] = x
+            for A, B in zip(ln, ln[1:]):
+                x += max(B['x0'] - A['x0'], _need(A, B)); B['x'] = x
+            grow[j] = (ln[-1]['x'] - ln[-1]['x0'])
+        db = grow[bot_line]
+        for j in range(n):
+            sh = -db / 2 if j == bot_line or al == 'l' else db / 2 - grow[j] if al == 'r' else -grow[j] / 2
+            for g in L:
+                if g['line'] == j: g['x'] += sh
+    kern()
     # toys: two or three of the series' own figures, each in a different role (never the card's hero)
     pool = [it['id'] for it in items if not it['secret'] and it['id'] != hero and os.path.exists(os.path.join(BUILD, sid, it['id'] + '.glb'))]
     rn.shuffle(pool); hs = min(sl[-1], 1.3)
@@ -279,6 +334,7 @@ def spec(sid, c, items, hero, box, name=None, small=False):
         yaw = {'push': -62 if where == 'r' else 62, 'peek': -24 if where == 'r' else 24}.get(role, rn.uniform(-25, 25))
         T.append(dict(glb=os.path.join(BUILD, sid, pool[k] + '.glb'), role=role, at=at, h=h, side=where, yaw=yaw,
                       dx=(-0.8 if at == bot[0] else 0.8) if role == 'hold' else rn.uniform(-0.15, 0.15), id=pool[k]))
+    kern()  # again: a pushed end letter leans in
     sk = plan_bits(L, T, th, rn, small)
     return dict(letters=L, toys=T, box=list(box), skewers=sk, shelf={str(j): 0.98 * sum(sl[j + 1:]) for j in range(n)},
                 cam=dict(elev=rn.uniform(13, 18), azim=rn.choice([-1, 1]) * rn.uniform(20, 27), dist=2.3),  # 3/4, low, perspective
