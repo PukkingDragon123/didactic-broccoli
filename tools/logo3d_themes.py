@@ -88,8 +88,8 @@ THEMES = {
     'nakanohito': dict(v=[
         P(0x4c6c3a, spots(9, 0.22, 0x6a8a4a, sq=(1, 1, 1.6)), cells(9, 0.05, 0x22321a, sq=(1, 1, 1.6)),
           stripes(9, 0.3, 0x8a9858, zlt=0.32), s=0x2a3a20, chip=0xa8b888),
-        P(0x4a504c, spots(9, 0.22, 0x666e66, sq=(1, 1, 1.6)), cells(9, 0.05, 0x1e2220, sq=(1, 1, 1.6)),
-          stripes(9, 0.3, 0x8a8a78, zlt=0.32), s=0x262a28, chip=0xb0b4a8)],
+        P(0x2e5a54, spots(9, 0.22, 0x467a70, sq=(1, 1, 1.6)), cells(9, 0.05, 0x12221e, sq=(1, 1, 1.6)),
+          stripes(9, 0.3, 0x7a9a7c, zlt=0.32), s=0x16302a, chip=0xa0c0b0)],
         bits=[B('spike', 'top', 4, paint=0xd8d0b4, per=2)]),
     # Stationery Beasts: a green cutting mat with its grid, a two-tone eraser, red pencil lacquer; staples
     'henshin': dict(v=[
@@ -177,11 +177,11 @@ THEMES = {
         P(0x24305a, stripes(5, 0.06, 0x121a30, w=0.02), below(0.24, 0xeef0ee, w=0.03), below(0.18, 0xa8302a, w=0.03),
           blot(7, 0.7, 0x8a4a2a, sq=(1, 1, 0.3)), s=0x161e36, chip=0xc8d0e8)],
         bits=[B('barnacle', 'bot', 2, paint=0xc8c2b4)]),
-    # Dandy Gang: suit cloth, charcoal and navy pinstripe, brown windowpane tweed
+    # Dandy Gang: suit cloth, wine and cobalt pinstripe, rust windowpane tweed (a dandy's loud suits, saturated)
     'datesha': dict(v=[
-        P(0x34343c, stripes(13, 0.08, 0xd4d4cc, ax=(1, 0, 0), w=0.01), s=0x1a1a20, sL=[], chip=0x7a7a84),
-        P(0x2a3050, stripes(13, 0.08, 0xc8ccd8, ax=(1, 0, 0), w=0.01), s=0x161a2c, sL=[], chip=0x6a7090),
-        P(0x5a4434, stripes(5, 0.07, 0xb08a5a, ax=(1, 0, 0), w=0.01), stripes(5, 0.07, 0xb08a5a, w=0.01), s=0x2e2218, sL=[], chip=0x9a8070)]),
+        P(0x7a1e34, stripes(13, 0.08, 0xe8d4d0, ax=(1, 0, 0), w=0.01), s=0x3a0e1a, sL=[], chip=0xb07a84),
+        P(0x22388e, stripes(13, 0.08, 0xd0d8f0, ax=(1, 0, 0), w=0.01), s=0x101c4a, sL=[], chip=0x6a7ab8),
+        P(0x8a4a1e, stripes(5, 0.07, 0xd8a45a, ax=(1, 0, 0), w=0.01), stripes(5, 0.07, 0xd8a45a, w=0.01), s=0x3e200c, sL=[], chip=0xc09070)]),
     # National Animal Parade: parade-balloon rubber, a colour per letter, a painted gloss dab; tied knots
     'okuni': dict(v=[
         P(c, dab((-0.2, 0.76), 0.085, h, w=0.05), below(0.16, d, w=0.12), s=d, chip=h)
@@ -190,15 +190,16 @@ THEMES = {
         bits=[B('knot', 'all', paint='front')]),
     # The game's own title (tools/menulogo.py, the title screen): GACHA in Shōwa enamel-sign tin, vermilion over navy
     # pin-bands, chipped to black iron with rust bleeding out; GARAGE in the lane's green corrugated shutter steel, ribbed,
-    # rust running down from the foot; galvanised tin sides; screw heads in the faces, the shutter key in the last E
+    # rust running down from the foot; strongly saturated (the owner, latest), each line's sides its own hue, darker;
+    # screw heads in the faces
     'garage': dict(pick='line', v=[
-        P(0xc0302a, below(0.14, 0x22306a, w=0.03), below(0.95, 0x22306a, gt=0.88, w=0.02),
-          blot(8, 0.74, 0x7a3a1e, w=0.05, c2=0xa45a2c), spots(24, 0.028, 0x241c22),
-          s=0x5a5e66, sL=[stripes(9, 0.18, 0x44474e, w=0.02), blot(7, 0.72, 0x7a3a1e, w=0.05)], chip=0x2a2428),
-        P(0x5a8a74, stripes(9, 0.34, 0x3e6a58, ax=(1, 0, 0), w=0.02), stripes(9, 0.08, 0x8ab4a0, ax=(1, 0, 0), w=0.02),
-          below(0.2, 0x8a4a24, w=0.14, c2=0x6a3418), blot(10, 0.76, 0x9a5a2c, w=0.05),
-          s=0x5a5e66, sL=[stripes(9, 0.18, 0x44474e, w=0.02), below(0.22, 0x6a3418, w=0.1)], chip=0x2e3432)],
-        bits=[B('rivet', 'all', paint=0xb8bcc4), B('key', 'last', paint=0xb08a3a, s=1.6)]),
+        P(0xd42a22, below(0.14, 0x1e2e8a, w=0.03), below(0.95, 0x1e2e8a, gt=0.88, w=0.02),
+          blot(8, 0.76, 0x8a2a14, w=0.05, c2=0xb04a20), spots(24, 0.028, 0x2a1418),
+          s=0x5e1210, sL=[stripes(9, 0.18, 0x4a0e0c, w=0.02), blot(7, 0.72, 0x7a3a1e, w=0.05)], chip=0x2a1c20),
+        P(0x2a8a56, stripes(9, 0.34, 0x1f6e44, ax=(1, 0, 0), w=0.02), stripes(9, 0.08, 0x5cc48a, ax=(1, 0, 0), w=0.02),
+          below(0.2, 0x9a4a1c, w=0.14, c2=0x7a3414), blot(10, 0.78, 0xa85a24, w=0.05),
+          s=0x133e28, sL=[stripes(9, 0.18, 0x0e3020, w=0.02), below(0.22, 0x6a3418, w=0.1)], chip=0x1e2a24)],
+        bits=[B('rivet', 'all', paint=0xb8bcc4)]),  # (no shutter key out of the last E: it read as a colon)
 }
 
 

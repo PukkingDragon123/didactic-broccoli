@@ -1,10 +1,13 @@
 """logo3d.py: the gacha cards' 3D hand-painted title logos (the owner's direction: real 3D lettering, hand-painted like
-the toys, interactive with the series' own figures). Alagard glyphs (the owner's face for every big text,
-src/assets/fonts/alagard.woff2, the font's own pixels at its native 16 px em: 11 px caps) become extruded pixel blocks in one Blender scene (art/blender/logo3d/scene.py): every
+the toys, interactive with the series' own figures). Handjet glyphs (the owner's face for the title logo and the series
+titles: OFL, src/assets/fonts/Handjet.ttf at wght 800 / ELSH 1, tools/fonts/handjet.py; rasterised with no anti-alias at
+3 x 3 px per font element, 34 px caps: a high-res, blocky "real font") become extruded pixel blocks in one Blender scene
+(art/blender/logo3d/scene.py): every
 letter tilted, bounced and turned its own way, the top line stacked on the bottom line, letters leaning on each other,
 two or three of the series' toys sitting on / peeking behind / pushing / holding letters, lit by the toy key light with
 real contact shadows. Each series paints its letters in its own themed finish (tools/logo3d_themes.py: crab shell,
-turtle scutes, sushi toppings on rice, bath tiles, wagasa paper... never a default yellow) with small sculpted themed
+turtle scutes, sushi toppings on rice, bath tiles, wagasa paper... never a default yellow; every colour pushed to a strong
+saturation here, VIVID) with small sculpted themed
 bits growing off them (claws, legs, flippers, drips, steam, ribs, a skewer...); then pixel-snapped here: hard alpha,
 a clean quantised palette, a 1-grid-pixel ink keyline and a hard ink ground shadow, at the card's 2x scale. No glow,
 gradient, chrome or bevel presets.
@@ -23,12 +26,17 @@ GOLD = 0xf2c84a; CREAM = 0xf6eedb
 sys.path.insert(0, os.path.join(ROOT, 'art', 'blender', 'toys', 'lib'))
 from paint import ramp  # the toy line's hue-shifted ramps
 from logo3d_themes import THEMES
-FACE = 'ala'  # Alagard at its native grid (tools/pixprint.py 'ala'), one block per font pixel
-GAP, DEPTH = 0.13, 0.3  # air between letters and the extrusion (cap height 1): Alagard's fine serifs and hairlines
-# need room and a shallower block to read at card size
+FACE = 'hj3'  # Handjet, 3 x 3 px per font element (tools/pixprint.py 'hj3'), one block per raster pixel
+GAP, DEPTH = 0.12, 0.3  # air between letters and the extrusion (cap height 1)
+CHAM = 0.5  # the facet-edge rim, in raster pixels (small enough to keep Handjet's stepped wedges crisp)
+PLATE = 1.4  # Handjet: how far the wedge face stands proud of the body (raster pixels)
+NOTCH = 0.26  # and how much darker the body between the wedges is (the same hue)
+THIN, SPACE = 0.36, 0.7  # a letter narrower than THIN (cap heights) gets more air; a word space
 AIR = 0.07  # the least clear air between two letters' faces once tilted, leaned and turned (cap height 1)
-# Alagard glyphs redrawn for the extruder only (flat text keeps Alagard's own): extruded and tilted, its T's curled
-# crossbar reads as a C, its flag-serifed I as a 1 and its three-stemmed M as III. Same 11-row grid, 2-pixel stems.
+VIVID = 1.55  # the owner (latest): titles in strongly saturated colours; every theme colour's saturation x VIVID (near
+# greys, whites and blacks stay neutral)
+# Alagard glyphs redrawn for the extruder only (FACE 'ala'; flat text keeps Alagard's own): extruded and tilted, its T's
+# curled crossbar reads as a C, its flag-serifed I as a 1 and its three-stemmed M as III. Same 11-row grid.
 GLYPH = {
     'T': ['##########', '##########', '#...##...#'] + ['....##....'] * 7 + ['...####...'],
     'I': ['####'] + ['.##.'] * 9 + ['####'],
@@ -37,10 +45,36 @@ GLYPH = {
 }
 
 
+def glyph_rows(ch, face):
+    """One letter for the extruder -> (face rows of '1' / '0', body rows or None, baseline row), trimmed to its ink.
+    Handjet ('hj<k>'): the face is the ELSH 1 letter (the owner's stepped wedges), the body its ELSH 2 square-element
+    letter on the same grid (the block is extruded from the body; the face is laid on it as a plate, so every notch
+    between the wedges shows the darker body, as on the owner's specimen)."""
+    if face.startswith('hj') and face[2:].isdigit():
+        from fonts.handjet import pair
+        a, b, _, base = pair(ch, int(face[2:]))
+        A = np.array([[c == '#' for c in r] for r in a], bool); B = np.array([[c == '#' for c in r] for r in b], bool) | A
+        ys, xs = np.flatnonzero(B.any(1)), np.flatnonzero(B.any(0))
+        if not len(ys): return ['0'], None, 1
+        sl = (slice(ys[0], ys[-1] + 1), slice(xs[0], xs[-1] + 1))
+        bits = lambda M: [''.join('1' if v else '0' for v in r) for r in M[sl]]
+        return bits(A), bits(B), base - ys[0]
+    if face == 'ala' and ch in GLYPH: gr = [r.replace('#', '1').replace('.', '0') for r in GLYPH[ch]]; return gr, None, len(gr)
+    m, _, b, _ = line_mask(ch, face)
+    return [''.join('1' if v else '0' for v in r) for r in m], None, b
+
+
 def _rgb8(c): return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
 
 
-def _rgb(c): return ((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255
+def _rgb(c):
+    """hex -> 0..1 sRGB for the scene, its saturation pushed by VIVID (a near grey keeps its calm)."""
+    r, g, b = ((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255
+    if VIVID == 1: return r, g, b
+    import colorsys
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    t = min(1.0, max(0.0, (s - 0.06) / 0.16))  # 0 for greys / whites, 1 from about 22 % saturation up
+    return colorsys.hsv_to_rgb(h, min(1.0, s * (1 + (VIVID - 1) * t)), v)
 
 
 def tones(c, ix=(2, 3, 5)):
@@ -80,7 +114,9 @@ def letter_paint(v, rn):
     rL = [dict(l, c=mixc(l['c'], 0xfff8e8, 0.3), **({'c2': mixc(l['c2'], 0xfff8e8, 0.3)} if l.get('c2') else {})) for l in L]
     st = (rn.uniform(-1.4, 1.4), rn.uniform(2.6, 4.0), rn.uniform(0.7, 1.0)); off = (rn.uniform(-6, 6), rn.uniform(-6, 6), rn.uniform(-6, 6))
     ch = v.get('chip', mixc(f, 0xf4ecdc, 0.55))
+    nL = [dict(l, c=deep(l['c'], NOTCH), **({'c2': deep(l['c2'], NOTCH)} if l.get('c2') else {})) for l in L]
     return dict(front=_paint(f, L, st, off, (_rgb(ch), 0.76), v.get('rough')),
+                notch=_paint(deep(f, NOTCH), nL, st, off, None, v.get('rough')),  # the body between the wedges: same hue, darker
                 rim=dict(_paint(mixc(f, 0xfff8e8, 0.4), rL, st, off, (_rgb(deep(s, 0.5)), 0.62), v.get('rough')), t=tones(mixc(f, 0xfff8e8, 0.4), (3, 5, 6))),
                 side=dict(_paint(s, sL, (st[0] + 1.2, st[1], st[2]), off, (_rgb(mixc(s, ch, 0.45)), 0.7), v.get('rough')), t=tones(s, (1, 3, 4))))
 
@@ -88,7 +124,8 @@ def letter_paint(v, rn):
 class Glyph:
     """Anchor points on one glyph's pixel grid, in letter space (cap height 1, x centred, z up from the baseline)."""
     def __init__(self, g):
-        self.r = g['rows']; self.b = g['b']; self.p = g['p']; self.h = len(self.r); self.w = len(self.r[0])
+        self.r = g.get('body', g['rows']); self.f = g['rows']  # the block's silhouette; its painted face (Handjet: the wedges)
+        self.b = g['b']; self.p = g['p']; self.h = len(self.r); self.w = len(self.r[0])
         self.top = [next((y for y in range(self.h) if self.r[y][x] == '1'), None) for x in range(self.w)]
         self.bot = [next((y for y in range(self.h - 1, -1, -1) if self.r[y][x] == '1'), None) for x in range(self.w)]
     def X(self, c): return (c + 0.5 - self.w / 2) * self.p
@@ -121,7 +158,7 @@ class Glyph:
         for y in range(self.h):
             for x in range(self.w):
                 z = (self.b - y - 0.5) * self.p
-                if zlo <= z <= zhi and all(0 <= y + dy < self.h and 0 <= x + dx < self.w and self.r[y + dy][x + dx] == '1'
+                if zlo <= z <= zhi and all(0 <= y + dy < self.h and 0 <= x + dx < self.w and self.f[y + dy][x + dx] == '1'
                                            for dy in range(-(block // 2), block - block // 2) for dx in range(-(block // 2), block - block // 2)):
                     P.append(((x + 0.5 - self.w / 2) * self.p + (0 if block % 2 else -0.5 * self.p), z + (0 if block % 2 else 0.5 * self.p)))
         if not P and block > 1: return self.face_pts(n, zlo, zhi, rn, 1)  # thin 1 px strokes: a bit on the stroke itself
@@ -132,14 +169,16 @@ class Glyph:
         return out
 
 
-TOP = ('spike', 'drip', 'puff', 'rib', 'cactus', 'lure', 'staple', 'antenna', 'horn', 'shide', 'bubble', 'drop')
+TOP = ('spike', 'drip', 'puff', 'rib', 'cactus', 'lure', 'staple', 'antenna', 'horn', 'shide', 'bubble', 'drop', 'key')
+FOOT = ('legs', 'flipper', 'toes')  # bits splayed out of a letter's foot: only on letters a foot can't turn into another
+OPEN_FOOT = set('CFGIJOPQSTUVY0123456789')  # (an F with toes reads as #, a U with a flipper as J, an S as 8...)
 
 
 def _edges(g, q):
     """g's front face tilted in the card plane about its foot and rested on its lowest corner: per height band (q card
     units) its leftmost and rightmost ink about the letter's centre, in card units (+-inf where it has no ink)."""
-    t = math.radians(g['tilt']); sk, p = g['s'], g['p']; R, W = len(g['rows']), len(g['rows'][0])
-    ys, xs = np.nonzero(np.array([[c == '1' for c in r] for r in g['rows']]))
+    rows = g.get('body', g['rows']); t = math.radians(g['tilt']); sk, p = g['s'], g['p']; R, W = len(rows), len(rows[0])
+    ys, xs = np.nonzero(np.array([[c == '1' for c in r] for r in rows]))
     u = np.linspace(0.0, 1.0, 5)
     cx = ((xs[:, None, None] + u[None, :, None]) * p - W * p / 2) * sk
     cz = ((R - ys[:, None, None] - u[None, None, :]) * p) * sk
@@ -180,6 +219,7 @@ def plan_bits(L, T, th, rn, small):
         elif on == 'top': cand = ln(top_line)
         elif on == 'bot': cand = ln(bot_line)
         else: cand = list(real)
+        if k in FOOT: cand = [q for q in cand if L[q]['ch'].upper() not in OPEN_FOOT]
         if on != 'all': cand = [q for q in cand if q not in sides and not (k in TOP and q in sits)
                                 and not any(x['k'] in TOP for x in L[q].get('bits', []) if k in TOP)
                                 and not any(x['k'] == k for x in L[q].get('bits', []))]
@@ -200,7 +240,7 @@ def plan_bits(L, T, th, rn, small):
                 sg = (-1, 1)[(j + (on == 'last')) % 2]; x, _ = G.side_at(sg, 0.06); d.update(x=x - sg * 0.12, z=0.0, sg=sg)
             elif k == 'head': x, z = G.side_at(-1, 0.28); d.update(x=x, z=z, sg=-1)
             elif k == 'tail': x, z = G.side_at(1, 0.22); d.update(x=x, z=z, sg=1)
-            elif k == 'key': x, z = G.side_at(1, 0.5); d.update(x=x, z=z, sg=1)
+            elif k == 'key': x, z, _ = G.top_at(0.5); d.update(x=x, z=z)
             elif k == 'knot': x, z = G.side_at(-1, 0.04); d.update(x=x + 0.06, z=z, a=205)
             elif k == 'toes': x, z = G.bot_at(rn.choice([0.2, 0.8])); d.update(x=x, z=z)
             elif k == 'spike':
@@ -236,20 +276,19 @@ def spec(sid, c, items, hero, box, name=None, small=False):
     name = name or sid; rn = random.Random(name * 3); face = FACE; lines = c['lines']
     th = THEMES.get(sid) or dict(v=[dict(f=c.get('col', 0xc8302a), L=[])])
     V = th['v']; v0 = rn.randrange(len(V)); pick = th.get('pick', 'cycle')
-    cap = line_mask('H', face)[2]; p = 1.0 / cap
+    cap = glyph_rows('H', face)[2]; p = 1.0 / cap
     L, rows = [], []
     for j, txt in enumerate(lines):
         row = []
         for i, ch in enumerate(txt):
             if ch == ' ': row.append(None); continue
-            if ch in GLYPH: gr = [r.replace('#', '1').replace('.', '0') for r in GLYPH[ch]]; b = len(gr)
-            else: m, _, b, _ = line_mask(ch, face); gr = [''.join('1' if v else '0' for v in r) for r in m]
-            row.append(dict(ch=ch, rows=gr, b=int(b), p=p, w=len(gr[0]) * p, punct=not ch.isalnum()))
+            gr, bo, b = glyph_rows(ch, face)
+            row.append(dict(ch=ch, rows=gr, b=int(b), p=p, w=len(gr[0]) * p, punct=not ch.isalnum(), **({'body': bo} if bo else {})))
         rows.append(row)
     n = len(rows); two = n > 1
     # sizes: first letter of each line a step bigger, one more letter a little bigger; the lines balanced in width
     def width(row, s):
-        return sum((g['w'] * s * g['k'] + GAP * s) if g else 0.58 * s for g in row)
+        return sum((g['w'] * s * g['k'] + GAP * s) if g else SPACE * s for g in row)
     for j, row in enumerate(rows):  # the big first letter only on the bottom line (a big one on top reads as a stray)
         big = rn.randrange(1, max(2, len(row)))
         for i, g in enumerate(row):
@@ -268,17 +307,17 @@ def spec(sid, c, items, hero, box, name=None, small=False):
         x = (-W2 / 2 + 0.12 * s if al == 'l' else W2 / 2 - Wj - 0.05 if al == 'r' else -Wj / 2) if top else -W2 / 2
         x += rn.uniform(-0.08, 0.08) if top else 0
         for i, g in enumerate(row):
-            if not g: x += 0.58 * s; continue
+            if not g: x += SPACE * s; continue
             if g['punct']: x += 0.1 * s  # punctuation stands clear of the word (never hides a letter)
             sk = s * g['k']; w = g['w'] * sk; sgn = -sgn
             tilt = sgn * rn.choice([2, 3, 5, 6]) if not g['punct'] else 0
             if j == 0 and i == lean: tilt = rn.choice([-1, 1]) * 10
             vi = (v0 + cnt) % len(V) if pick == 'cycle' else (v0 + j) % len(V) if pick == 'line' else rn.randrange(len(V)); cnt += 1
-            g.update(s=sk, x=x + w / 2, y=(0.05 * (bot_line - j) + rn.uniform(-0.02, 0.04)) if top else (0.08 if i % 2 else 0.0),
-                     line=j, depth=DEPTH * (0.75 if small else 1), cham=0.026, tilt=tilt, yaw=rn.uniform(-8, 8) if not g['punct'] else 0,
+            g.update(s=sk, x=x + w / 2, y=(0.1 + 0.05 * (bot_line - j) + rn.uniform(0.0, 0.04)) if top else (0.08 if i % 2 else 0.0),
+                     line=j, depth=DEPTH * (0.75 if small else 1), cham=CHAM * p, plate=PLATE * p, tilt=tilt, yaw=rn.uniform(-8, 8) if not g['punct'] else 0,
                      pitch=rn.uniform(-4, 5), idx=i, **letter_paint(V[vi], rn))
             nx = row[i + 1] if i + 1 < len(row) else None
-            thin = g['w'] < 0.6 or (nx is not None and (nx['punct'] or nx['w'] < 0.6))  # air around I and punctuation
+            thin = g['w'] < THIN or (nx is not None and (nx['punct'] or nx['w'] < THIN))  # air around I and punctuation
             L.append(g); x += w + (GAP + 0.06 if thin else GAP) * s
     for g in L: g['x0'] = g['x']
     def kern():
@@ -318,7 +357,7 @@ def spec(sid, c, items, hero, box, name=None, small=False):
             cand = top if where in ('top', 'top2') and top else bot
             if where == 'bot_end':  # an end letter of the bottom line, only where no top-line letter stands on it
                 e = bot[-1] if free == 'r' else bot[0]
-                cand = [e] if all(abs(L[e]['x'] - L[q]['x']) > 0.75 for q in top) else top or bot
+                cand = [e] if all(abs(L[e]['x'] - L[q]['x']) > 1.3 for q in top) else top or bot
             cand = [q for q in cand if q not in used and L[q]['idx'] != lean] or cand
             far = lambda q: min([abs(L[q]['x'] - L[u]['x']) for u in used] or [0])  # toys spread out, never stacked
             at = max(cand, key=far) if used else rn.choice(cand)

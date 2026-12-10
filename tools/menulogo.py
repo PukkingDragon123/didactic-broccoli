@@ -1,7 +1,7 @@
 """menulogo.py: the title screen's 3D hand-painted GACHA GARAGE title (src/menu/logo.js shows it). Same pipeline as the
-gacha cards' titles (tools/logo3d.py + art/blender/logo3d/scene.py): our own GG Display glyphs extruded into chunky
-blocks, painted in the game's own theme (tools/logo3d_themes.py 'garage': enamel-sign tin with rust chips over the lane's
-green corrugated shutter steel, screw heads, the shutter key), under the toy key light with real contact shadows; then
+gacha cards' titles (tools/logo3d.py + art/blender/logo3d/scene.py): Handjet glyphs (the owner's title face) extruded
+into chunky blocks, painted in the game's own theme (tools/logo3d_themes.py 'garage': vermilion enamel-sign tin with rust
+chips over the lane's green corrugated shutter steel, strongly saturated, screw heads), under the toy key light with real contact shadows; then
 pixel-snapped (hard alpha, quantised palette, ink die-cut keyline; the baked ground shadow dropped: it hangs). One scene, rendered at a few
 pixel grids so the menu can always show it at a whole-number scale (crisp at 1080p, 1440p and 4K):
   python3 -I tools/menulogo.py            -> public/img/menu/title_<w>.png (+ title.json: sizes, hanging points)"""
@@ -11,7 +11,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import logo3d
 from printkit import ROOT
-logo3d.FACE = 'ggd'  # the title screen keeps its GG Display letters (a menu; the cards' titles are PixelSans)
+logo3d.FACE = 'hj4'  # Handjet (the owner's title face, tools/fonts/handjet.py) a grid finer than the cards' (45 px caps)
 
 WIDTHS = (300, 400, 540, 700)  # texel grids (the menu picks size x integer scale for the viewport)
 DST = os.path.join(ROOT, 'public', 'img', 'menu')

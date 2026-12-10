@@ -1,6 +1,6 @@
 """The one scene template for the gacha cards' 3D title logos (tools/logo3d.py writes the specs, renders, composites).
-Every letter is a PixelSans glyph (tools/fonts/pixel_sans.py, the font's own pixels; the title screen's logo keeps
-GG Display, tools/fonts/gg_display.py) extruded into a solid block, chamfered on its face edges (the facet-edge rim), painted like the toy line in the series' own themed finish
+Every letter is a Handjet glyph (tools/fonts/handjet.py, the font's own pixels, the owner's face for the title logo
+and the series titles: its square-element body extruded, its stepped-wedge face laid on it as a thin plate) extruded into a solid block, chamfered on its face edges (the facet-edge rim), painted like the toy line in the series' own themed finish
 (paint(): brush-stroke colour bands plus hard-edged painted pattern layers: crab-shell bumps, turtle scutes, rice,
 tiles, paper ribs, carapace bands...; chipped wear), with small sculpted themed bits growing off the letters (bit():
 claws, legs, flippers, spikes, drips, steam puffs, umbrella ribs, a skewer...), tilted and bounced, the top line
@@ -206,10 +206,10 @@ def bit(B, i, j, parent, mats):
     elif k == 'knob':  # an appliance dial on the letter's face, a pointer ridge on it
         part(lambda bm: _tube(bm, [V(x, 0.01, z), V(x, -0.08 * s, z)], [0.12 * s, 0.11 * s], 10))
         part(lambda bm: _prism(bm, [(x - 0.02 * s, z), (x + 0.02 * s, z), (x + 0.02 * s, z + 0.1 * s), (x - 0.02 * s, z + 0.1 * s)], -0.08 * s, -0.11 * s), 'm2')
-    elif k == 'key':  # a wind-up key out of the letter's side: shaft and butterfly bow
-        e = V(x + g * 0.2 * s, D, z)
-        part(lambda bm: _tube(bm, [V(x - g * 0.03, D, z), e], [0.035 * s, 0.035 * s], 6))
-        for sz in (1, -1): part(lambda bm, sz=sz: _blob(bm, e + V(g * 0.06 * s, 0, sz * 0.09 * s), (0.06 * s, 0.035 * s, 0.1 * s)))
+    elif k == 'key':  # a wind-up key standing in the letter's top: shaft and butterfly bow (out of the side it read as
+        e = V(x, D, z + 0.17 * s)  # a colon)
+        part(lambda bm: _tube(bm, [V(x, D, z - 0.05), e], [0.035 * s, 0.035 * s], 6))
+        for sx in (1, -1): part(lambda bm, sx=sx: _blob(bm, e + V(sx * 0.09 * s, 0, 0.06 * s), (0.1 * s, 0.035 * s, 0.06 * s)))
     elif k == 'cactus':  # a saguaro on the letter's top
         part(lambda bm: _tube(bm, [V(x, D, z - 0.05), V(x, D, z + 0.36 * s)], [0.085 * s, 0.08 * s], 8))
         part(lambda bm: _blob(bm, (x, D, z + 0.36 * s), (0.08 * s, 0.08 * s, 0.05 * s)))
@@ -265,21 +265,28 @@ def bit(B, i, j, parent, mats):
 
 
 def letter(L, i):
-    """One glyph block: front faces at y = 0 facing the camera (-y), extruded to y = depth, face edges chamfered."""
+    """One glyph block: front faces at y = 0 facing the camera (-y), extruded to y = depth, face edges chamfered.
+    With a 'body' (Handjet), the block is extruded from the body's rows behind a thin plate of the face rows (the
+    wedges) standing L['plate'] proud of it: the body's face shows, darker, in every notch between the wedges."""
     rows, b, p, d = L['rows'], L['b'], L['p'], L['depth']
-    h, w = len(rows), len(rows[0]); bm = bmesh.new(); V = {}
-    def v(x, z):
-        if (x, z) not in V: V[(x, z)] = bm.verts.new(((x - w / 2) * p, 0.0, (b - z) * p))
-        return V[(x, z)]
-    fr = [bm.faces.new((v(x, z + 1), v(x + 1, z + 1), v(x + 1, z), v(x, z))) for z, r in enumerate(rows) for x, c in enumerate(r) if c == '1']
-    ex = bmesh.ops.extrude_face_region(bm, geom=fr, use_keep_orig=True)
-    for g in ex['geom']:
-        if isinstance(g, bmesh.types.BMVert): g.co.y += d
+    body = L.get('body'); t = L.get('plate', 0.0) if body else 0.0
+    h, w = len(rows), len(rows[0]); bm = bmesh.new()
+    def solid(R, y0, y1):
+        V = {}
+        def v(x, z):
+            if (x, z) not in V: V[(x, z)] = bm.verts.new(((x - w / 2) * p, y0, (b - z) * p))
+            return V[(x, z)]
+        fr = [bm.faces.new((v(x, z + 1), v(x + 1, z + 1), v(x + 1, z), v(x, z))) for z, r in enumerate(R) for x, c in enumerate(r) if c == '1']
+        ex = bmesh.ops.extrude_face_region(bm, geom=fr, use_keep_orig=True)
+        for g in ex['geom']:
+            if isinstance(g, bmesh.types.BMVert): g.co.y += y1 - y0
+    solid(rows, 0.0, t if body else d)
+    if body: solid(body, t, d)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bmesh.ops.dissolve_limit(bm, angle_limit=0.01, verts=list(bm.verts), edges=list(bm.edges))
     bw = bm.edges.layers.float.get('bevel_weight_edge') or bm.edges.layers.float.new('bevel_weight_edge')
-    for f in bm.faces:
-        f.material_index = 0 if f.normal.y < -0.9 else 2; f.smooth = False
+    for f in bm.faces:  # the face (front at y 0), the body showing between its wedges (front at y = plate), the sides
+        f.material_index = (0 if not body or f.calc_center_median().y < t * 0.5 else 3) if f.normal.y < -0.9 else 2; f.smooth = False
     for e in bm.edges:
         if any(f.material_index == 0 for f in e.link_faces): e[bw] = 1.0
     me = bpy.data.meshes.new('L%d' % i); bm.to_mesh(me); bm.free()
@@ -308,7 +315,7 @@ def bbox(ob):
 
 def drop(ob, floor=0.0):
     """Lower ob straight down until it rests on whatever is below it (letters, toys, the ground)."""
-    bpy.context.view_layer.update(); P = world_verts(ob); o = ob.location.copy()
+    bpy.context.view_layer.update(); P = world_verts(ob, 4000); o = ob.location.copy()  # (dense: narrow letters under small feet)
     ob.location.z += 1000; bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; need = -1e9
     for q in P:
@@ -346,6 +353,8 @@ def build(S):
     obs = {}
     for i, L in enumerate(S['letters']):
         L['mats'] = [paint('f%d' % i, L['front']), paint('r%d' % i, L['rim']), paint('s%d' % i, L['side'])]
+        if L.get('notch'): L['mats'].append(paint('n%d' % i, L['notch']))
+        else: L['mats'].append(L['mats'][2])
         ob = letter(L, i); obs[i] = ob
         for n, B in enumerate(L.get('bits', [])):  # the theme's sculpted bits, parented so they tilt and rest with it
             pt = B.get('paint', 'front')
@@ -385,14 +394,14 @@ def build(S):
         if T['role'] == 'sit':
             back = max(0.0, hd - (ahi.y - alo.y) / 2)  # a deep base sits back, its front flush with the letter's face
             R.location = ((alo.x + ahi.x) / 2 + T.get('dx', 0) * (ahi.x - alo.x), (alo.y + ahi.y) / 2 + 0.04 + back, 0)
-        elif T['role'] == 'peek':
-            R.location = ((alo.x + ahi.x) / 2 + (ahi.x - alo.x) * (0.22 if T['side'] == 'r' else -0.22), ahi.y + hd + 0.03, 0)
+        elif T['role'] == 'peek':  # behind the end letter, out past its outer edge, so the letter stays readable
+            aw = ahi.x - alo.x; R.location = ((ahi.x + hw - 0.45 * aw) if T['side'] == 'r' else (alo.x - hw + 0.45 * aw), ahi.y + hd + 0.03, 0)
         elif T['role'] == 'push':
             mid = [q for q in world_verts(A, 3000) if abs(q.z - (alo.z + ahi.z) / 2) < (ahi.z - alo.z) * 0.3]
             ex = max(q.x for q in mid) if T['side'] == 'r' else min(q.x for q in mid)
             R.location = (ex + (hw * 0.82 if T['side'] == 'r' else -hw * 0.82), (alo.y + ahi.y) / 2 - 0.05, 0)
-        elif T['role'] == 'hold':
-            R.location = ((alo.x + ahi.x) / 2 + T.get('dx', 0) * (ahi.x - alo.x), alo.y - hd - 0.02, 0)
+        elif T['role'] == 'hold':  # in front, hugging the end letter's outer corner (covering only its edge)
+            aw = ahi.x - alo.x; R.location = ((ahi.x + hw - 0.22 * aw) if T.get('dx', 0) > 0 else (alo.x - hw + 0.22 * aw), alo.y - hd - 0.02, 0)
         bpy.context.view_layer.update()
         if T['role'] == 'sit': drop(R)
         else: R.location.z = -min(q.z for q in world_verts(R, 3000)); bpy.context.view_layer.update()

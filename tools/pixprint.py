@@ -12,7 +12,8 @@ Faces (owner, latest: never low-res type): Alagard (src/assets/fonts/alagard.wof
 BIG text (sign names, headlines, card titles, call-outs, kickers): 'ala' x1, 'ala2' x2, 'ala3' x3, 'ala4' x4.
 PixelSans (SpicyGame Studios, CC0; src/assets/fonts/PixelSans.ttf, tools/fonts/pixel_sans.py) for small print only
 (labels, prices, legends, body copy), at its native 11 px em (7 px caps) or 2x: 'pxs' x1, 'pxs2' x2 ('pxs3' / 'pxs4'
-exist but read as chunky: use Alagard instead). Kana and kanji: 'dot' DotGothic16 (OFL, Google Fonts repo, fetched
+exist but read as chunky: use Alagard instead). Handjet (OFL, src/assets/fonts/Handjet.ttf, tools/fonts/handjet.py) for
+the game title logo and the 3D series titles only: 'hj3' (3 x 3 px per font element, 33 px caps), 'hj4'... Kana and kanji: 'dot' DotGothic16 (OFL, Google Fonts repo, fetched
 into shots/.art-cache/fonts/px; 16 px em); in an 'ala' line at the same multiple, in a 'pxs' line at about 2 / 3.
 
   S = Sheet(w, h, bg)                                       an output-size RGB print
@@ -87,6 +88,11 @@ def glyph(face, ch):
     if face == 'ggd':  # the title screen's 3D logo only (tools/menulogo.py, a menu: not PixelSans): GG Display
         from fonts.gg_display import glyph as ggd
         rows, adv, base = ggd(ch)
+        _G[k] = (np.array([[c == '#' for c in r] for r in rows], bool), adv, base)
+        return _G[k]
+    if face.startswith('hj') and face[2:].isdigit():  # Handjet (tools/fonts/handjet.py): the title logo and the 3D series
+        from fonts.handjet import glyph as hjg          # titles only, k x k px per font element ('hj3': 33 px caps)
+        rows, adv, base = hjg(ch, int(face[2:]))
         _G[k] = (np.array([[c == '#' for c in r] for r in rows], bool), adv, base)
         return _G[k]
     if face == 'ala' and ord(ch) > 0x2e7f: return glyph('dot', ch)  # kana / kanji in an Alagard line: DotGothic16 (16 px em too)

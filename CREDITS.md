@@ -335,8 +335,18 @@ Background music, menu, intro and party themes by Kevin MacLeod.
 - Licence: listed by the author as free to use (see the source page); supplied for this game by the project owner
 - Shipped as: `assets/fonts/alagard.woff2` (converted from TTF to WOFF2, unmodified glyphs); the game's menus, HUD,
   speech bubbles, subtitles and PC store, and every big text in the world: shop signs and noren, station boards, poster
-  headlines, gacha card titles (the 3D titles are extruded from its glyphs), call-outs and kickers (runtime canvases
-  and the baked print sheets).
+  headlines and kickers (runtime canvases and the baked print sheets).
+
+### Handjet
+
+- Author: David Březina, Rosetta Type (Copyright 2018 The Handjet Project Authors, https://github.com/rosettatype/Handjet)
+- Source: the Google Fonts repository, https://github.com/google/fonts/tree/main/ofl/handjet
+- Licence: SIL Open Font License 1.1 (https://openfontlicense.org); the licence text ships beside the font
+  (`src/assets/fonts/Handjet-OFL.txt`)
+- Used as: `src/assets/fonts/Handjet.ttf` (the variable font cut to its Latin characters, glyphs unmodified), set at
+  wght 800, ELGR 1, ELSH 1 by the bake tools (`tools/fonts/handjet.py`) and baked into images: the game's title logo
+  (title screen and credits) and the gacha series titles and call-outs on the display cards (3D lettering extruded
+  from its glyphs).
 
 ### PixelSans
 
