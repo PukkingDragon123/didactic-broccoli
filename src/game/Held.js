@@ -38,6 +38,8 @@ export const POSES = {
 };
 
 // tools held in your hands: their own pose and a natural size (largest dimension, m), overriding data/tools.js
+/** Tools that sweep like the broom (the swing on a click, the mop hold): plugins add theirs (the shrine's bamboo houki). */
+export const BROOMS = new Set(['broom']);
 const HOLD = { notebook: ['book', 0.19], milk: ['carton', 0.165], flyers: ['sheets', 0.2], toolkit: ['case', 0.26], batteries: [null, 0.14], cash_tin: [null, 0.16], watch: [null, 0.1], broom: ['broom', 0.86], trash_bag: ['bag', 0.26] };
 
 /** A carried tool's mesh, centred on its holder so poses rotate it nicely. */
@@ -336,7 +338,7 @@ export class Held {
     }
     // mopping / scrubbing with the broom (a hold with anim 'mop'): a heavy figure-eight, the bristles pressed down on
     // the push, both fists riding the handle (FPBody follows the stick)
-    const mop = it.kind === 'tool' && it.data.id === 'broom' && g.interaction.holding?.handler?.anim === 'mop';
+    const mop = it.kind === 'tool' && BROOMS.has(it.data.id) && g.interaction.holding?.handler?.anim === 'mop';
     if (mop && !this.trans) {
       this.mopT = (this.mopT || 0) + dt;
       this.mopK = Math.min(1, (this.mopK || 0) + dt / 0.35);
@@ -348,10 +350,10 @@ export class Held {
       obj.position.copy(P.pos).sub(piv).applyQuaternion(q).add(piv);
       obj.position.y -= (0.012 + Math.max(0, Math.sin(t * 2)) * 0.014) * e;
       obj.position.z -= Math.sin(t * 2) * 0.02 * e;
-    } else if (this.mopK > 0) { this.mopK = 0; this.mopT = 0; if (it.kind === 'tool' && it.data.id === 'broom') this.startTrans(this.pose, 0.3, 0, { settle: true }); }
+    } else if (this.mopK > 0) { this.mopK = 0; this.mopT = 0; if (it.kind === 'tool' && BROOMS.has(it.data.id)) this.startTrans(this.pose, 0.3, 0, { settle: true }); }
     // broom sweeps, pivoting near the upper hand: a quick push of the bristles across (pressed into the floor), then an
     // easier swing back that drifts a touch past rest and settles
-    if (!mop && it.kind === 'tool' && it.data.id === 'broom' && this.swing > 0 && !this.trans) {
+    if (!mop && it.kind === 'tool' && BROOMS.has(it.data.id) && this.swing > 0 && !this.trans) {
       const P = POSES[this.pose], u = 1 - this.swing;
       const v = (u - 0.35) / 0.65, io = v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
       const k = u < 0.35 ? ease.outCubic(u / 0.35) : 1 - io - 0.16 * Math.sin(Math.PI * v);

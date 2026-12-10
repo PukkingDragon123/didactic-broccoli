@@ -1,0 +1,33 @@
+{
+ "id": "gomi_bin_round",
+ "src": "art/lowpix/world/made/gomi_bin_round.glb",
+ "credit": {
+  "title": "Sorting bin, round opening (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/gomi_bin_round.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 590,
+ "tex": 512,
+ "size": [
+  0.44,
+  0.802,
+  0.4
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#1c1d25",
+   "#25282f",
+   "#303339",
+   "#3b3e42",
+   "#46484a",
+   "#616161",
+   "#7a7a7a",
+   "#939393",
+   "#adadad"
+  ]
+ },
+ "warnings": []
+}

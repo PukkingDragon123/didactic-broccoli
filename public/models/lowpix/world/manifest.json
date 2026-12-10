@@ -463,6 +463,24 @@
   ],
   "bytes": 109204
  },
+ "bike_wheel": {
+  "id": "bike_wheel",
+  "name": "Rusty bicycle wheel out of the river (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/bike_wheel.glb",
+  "title": "Rusty bicycle wheel out of the river (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/bike_wheel.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1272,
+  "tex": 512,
+  "size": [
+   0.666,
+   0.666,
+   0.16
+  ],
+  "bytes": 74600
+ },
  "bin_bags": {
   "id": "bin_bags",
   "name": "Trash bags",
@@ -3582,6 +3600,24 @@
   ],
   "bytes": 126372
  },
+ "furoshiki_bento": {
+  "id": "furoshiki_bento",
+  "name": "Bento wrapped in a karakusa furoshiki (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/furoshiki_bento.glb",
+  "title": "Bento wrapped in a karakusa furoshiki (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/furoshiki_bento.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 448,
+  "tex": 152,
+  "size": [
+   0.19,
+   0.169,
+   0.12
+  ],
+  "bytes": 24184
+ },
  "futon_set": {
   "id": "futon_set",
   "name": "Japanese futon/bed",
@@ -4107,6 +4143,60 @@
    1.32
   ],
   "bytes": 164392
+ },
+ "gomi_bin_round": {
+  "id": "gomi_bin_round",
+  "name": "Sorting bin, round opening (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/gomi_bin_round.glb",
+  "title": "Sorting bin, round opening (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/gomi_bin_round.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 590,
+  "tex": 512,
+  "size": [
+   0.44,
+   0.802,
+   0.4
+  ],
+  "bytes": 51712
+ },
+ "gomi_bin_slot": {
+  "id": "gomi_bin_slot",
+  "name": "Sorting bin, slot opening (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/gomi_bin_slot.glb",
+  "title": "Sorting bin, slot opening (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/gomi_bin_slot.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 590,
+  "tex": 512,
+  "size": [
+   0.44,
+   0.802,
+   0.4
+  ],
+  "bytes": 51740
+ },
+ "gomu_boot": {
+  "id": "gomu_boot",
+  "name": "Gumboot out of the river (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/gomu_boot.glb",
+  "title": "Gumboot out of the river (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/gomu_boot.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 842,
+  "tex": 256,
+  "size": [
+   0.359,
+   0.151,
+   0.309
+  ],
+  "bytes": 44888
  },
  "goods_shelf": {
   "id": "goods_shelf",
@@ -5402,6 +5492,24 @@
   ],
   "bytes": 153272
  },
+ "magazine_soggy": {
+  "id": "magazine_soggy",
+  "name": "Waterlogged fishing magazine (our own model; cover photo koi_fish.jpg and back-cover sunflowers.jpg, credited with the prints)",
+  "src": "art/lowpix/world/made/magazine_soggy.glb",
+  "title": "Waterlogged fishing magazine (our own model; cover photo koi_fish.jpg and back-cover sunflowers.jpg, credited with the prints)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/magazine_soggy.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 568,
+  "tex": 512,
+  "size": [
+   0.21,
+   0.073,
+   0.28
+  ],
+  "bytes": 97828
+ },
  "mahjong": {
   "id": "mahjong",
   "name": "Japanese mahjong tiles",
@@ -5531,6 +5639,24 @@
   ],
   "bytes": 7856
  },
+ "maru_mochi": {
+  "id": "maru_mochi",
+  "name": "Round rice cake (maru-mochi) (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/maru_mochi.glb",
+  "title": "Round rice cake (maru-mochi) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/maru_mochi.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 140,
+  "tex": 128,
+  "size": [
+   0.059,
+   0.024,
+   0.059
+  ],
+  "bytes": 5828
+ },
  "menu_easel": {
   "id": "menu_easel",
   "name": "Menu easel (our own model, hand-painted)",
@@ -5566,6 +5692,78 @@
    0.746
   ],
   "bytes": 167696
+ },
+ "mikuji_bako": {
+  "id": "mikuji_bako",
+  "name": "Fortune slip box (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mikuji_bako.glb",
+  "title": "Fortune slip box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_bako.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 396,
+  "tex": 240,
+  "size": [
+   0.18,
+   0.1,
+   0.146
+  ],
+  "bytes": 27428
+ },
+ "mikuji_bako_lid": {
+  "id": "mikuji_bako_lid",
+  "name": "Fortune slip box lid (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mikuji_bako_lid.glb",
+  "title": "Fortune slip box lid (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_bako_lid.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 344,
+  "tex": 256,
+  "size": [
+   0.186,
+   0.031,
+   0.15
+  ],
+  "bytes": 13716
+ },
+ "mikuji_fill": {
+  "id": "mikuji_fill",
+  "name": "Folded fortune slips heaped in the box (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mikuji_fill.glb",
+  "title": "Folded fortune slips heaped in the box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_fill.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1496,
+  "tex": 256,
+  "size": [
+   0.176,
+   0.042,
+   0.121
+  ],
+  "bytes": 69716
+ },
+ "mikuji_slips": {
+  "id": "mikuji_slips",
+  "name": "Bundle of folded fortune slips (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mikuji_slips.glb",
+  "title": "Bundle of folded fortune slips (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_slips.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1800,
+  "tex": 256,
+  "size": [
+   0.079,
+   0.037,
+   0.074
+  ],
+  "bytes": 68772
  },
  "milk_box": {
   "id": "milk_box",
@@ -6495,6 +6693,24 @@
    0.1
   ],
   "bytes": 425808
+ },
+ "pet_bottle": {
+  "id": "pet_bottle",
+  "name": "Dented PET bottle (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/pet_bottle.glb",
+  "title": "Dented PET bottle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/pet_bottle.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 594,
+  "tex": 256,
+  "size": [
+   0.068,
+   0.22,
+   0.067
+  ],
+  "bytes": 16428
  },
  "petal_drift_own": {
   "id": "petal_drift_own",
@@ -7916,14 +8132,14 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 500,
-  "tex": 512,
+  "tris": 488,
+  "tex": 464,
   "size": [
    0.623,
    1.07,
    0.427
   ],
-  "bytes": 85672
+  "bytes": 79148
  },
  "rv_rod": {
   "id": "rv_rod",
@@ -8421,6 +8637,24 @@
   ],
   "bytes": 8940
  },
+ "sanbo": {
+  "id": "sanbo",
+  "name": "Sanbō offering stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/sanbo.glb",
+  "title": "Sanbō offering stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/sanbo.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 306,
+  "tex": 240,
+  "size": [
+   0.24,
+   0.17,
+   0.24
+  ],
+  "bytes": 25644
+ },
  "sandals": {
   "id": "sandals",
   "name": "Geta",
@@ -8457,6 +8691,24 @@
    0.63
   ],
   "bytes": 17900
+ },
+ "school_cap": {
+  "id": "school_cap",
+  "name": "Yellow primary-school safety cap (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/school_cap.glb",
+  "title": "Yellow primary-school safety cap (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/school_cap.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 700,
+  "tex": 240,
+  "size": [
+   0.256,
+   0.168,
+   0.256
+  ],
+  "bytes": 32728
  },
  "screen_folding": {
   "id": "screen_folding",
@@ -9584,6 +9836,42 @@
    0.01
   ],
   "bytes": 34108
+ },
+ "take_houki": {
+  "id": "take_houki",
+  "name": "Bamboo broom, takebōki (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/take_houki.glb",
+  "title": "Bamboo broom, takebōki (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/take_houki.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2688,
+  "tex": 512,
+  "size": [
+   0.463,
+   1.557,
+   0.121
+  ],
+  "bytes": 134484
+ },
+ "tamo_net": {
+  "id": "tamo_net",
+  "name": "Landing net (tamo-ami) (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tamo_net.glb",
+  "title": "Landing net (tamo-ami) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tamo_net.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 678,
+  "tex": 512,
+  "size": [
+   0.413,
+   1.727,
+   0.332
+  ],
+  "bytes": 47400
  },
  "tansu": {
   "id": "tansu",

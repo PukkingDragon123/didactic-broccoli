@@ -1,0 +1,66 @@
+{
+ "id": "mikuji_bako_lid",
+ "src": "art/lowpix/world/made/mikuji_bako_lid.glb",
+ "credit": {
+  "title": "Fortune slip box lid (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_bako_lid.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 344,
+ "tex": 256,
+ "size": [
+  0.186,
+  0.031,
+  0.15
+ ],
+ "colours": 25,
+ "palette": {
+  "m0": [
+   "#7b3d24",
+   "#9d5a32",
+   "#be7b42",
+   "#c79c69",
+   "#d2b98f",
+   "#d6c7a0",
+   "#dbd2b1",
+   "#e0ddc1",
+   "#e7e6d1"
+  ],
+  "m1": [
+   "#140f11",
+   "#1a1416",
+   "#1f1a1b",
+   "#242020",
+   "#282626",
+   "#454545",
+   "#626262",
+   "#808080",
+   "#9e9e9e"
+  ],
+  "m2": [
+   "#5f3218",
+   "#794922",
+   "#93632d",
+   "#ab7f39",
+   "#be9b4a",
+   "#c4af66",
+   "#cbc181",
+   "#d2cf9b",
+   "#dbdbb4"
+  ],
+  "m3": [
+   "#1e0908",
+   "#270f0c",
+   "#2f1610",
+   "#371e14",
+   "#3e2618",
+   "#66452a",
+   "#8c683f",
+   "#ae8d57",
+   "#beac81"
+  ]
+ },
+ "warnings": []
+}

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { R, groundAt } from '../world/River.js';
 import { opener } from './roster.js';
 import { makeToolMesh } from '../game/Held.js';
+import { TOOLS } from '../data/tools.js';
 import { holdIn, free } from './streetProps.js';
 import { lpModel } from '../kit/place.js';
 import { audio } from '../core/audio.js';
@@ -188,7 +189,8 @@ const MIZUNO = {
       yield* riverEnter(L, n, RIVER_SPOTS.mizunoSweep, { door: RIVER_SPOTS.mizunoDoor });
       if (!n.props?.length) {
         let broom = null;
-        try { broom = makeToolMesh('broom'); broom.scale.setScalar(broom.userData.handScale || 1); } catch { broom = null; }
+        // (his bamboo houki, src/plugins/shrinechores.js; the lane's broom if that isn't there)
+        try { broom = makeToolMesh(TOOLS.houki ? 'houki' : 'broom'); broom.scale.setScalar(broom.userData.handScale || 1); } catch { broom = null; }
         if (broom) { holdIn(n.h, broom, 'R', [0, -0.25, 0.08]); broom.rotation.x = 0.5; n.props = [broom]; }
       }
       const pts = [[-41.6, -3.6], [-40.4, -1.0], [-41.2, -5.6], [-40.6, 0.4], [-41.8, -2.2]];

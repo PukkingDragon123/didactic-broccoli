@@ -1,0 +1,33 @@
+{
+ "id": "mikuji_slips",
+ "src": "art/lowpix/world/made/mikuji_slips.glb",
+ "credit": {
+  "title": "Bundle of folded fortune slips (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_slips.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1800,
+ "tex": 256,
+ "size": [
+  0.079,
+  0.037,
+  0.074
+ ],
+ "colours": 7,
+ "palette": {
+  "m0": [
+   "#8d603c",
+   "#b18655",
+   "#c2a982",
+   "#d4c8ad",
+   "#e8e4d6",
+   "#eae8dc",
+   "#edece3",
+   "#f0f0e9",
+   "#f3f3ee"
+  ]
+ },
+ "warnings": []
+}

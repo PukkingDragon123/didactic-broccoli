@@ -84,6 +84,9 @@ export class Items {
   spawnTool(data, pos, rotY = 0) {
     const g = this.game;
     const obj = makeToolMesh(data.id);
+    // a tool modelled hanging or standing that rests on its side (TOOLS[id].lie = [x, z] tilt: a key on its ring)
+    const lie = TOOLS[data.id]?.lie;
+    if (Array.isArray(lie)) { obj.rotation.set(lie[0], rotY, lie[1], 'YXZ'); obj.updateMatrixWorld(true); }
     const box = new THREE.Box3().setFromObject(obj);
     obj.position.copy(pos).add(new THREE.Vector3(0, -box.min.y, 0));
     obj.rotation.y = rotY;

@@ -9,5 +9,14 @@
   "licence": "CC BY 4.0",
   "note": "Modelled in Blender and textured in Substance Painter by the artist after his own cat (2020)."
  },
+ "sketchfab:45a169ef98804f06a9b7a4af1a04d6f9": {
+  "used_for": "The jungle crows at the riverside shrine (src/animals/crow.js): the body, feathers and painted texture; rescaled, eye patches, bill and legs repainted crow-black, feather relief baked into the colour, a 10-bone rig and idle / hop / peck / fly clips added (art/lowpix/animals/crow.py)",
+  "name": "Crow",
+  "author": "zixisun02",
+  "author_url": "https://sketchfab.com/zixisun51",
+  "source": "https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9",
+  "licence": "CC BY 4.0",
+  "note": "Sculpted in ZBrush and painted in Substance Painter by the artist over about 32 hours (June to August 2020); ai-check OK."
+ },
  "_candidates": "sketchfab:ddd5ef4a94eb4159937a9de25c45697c (pigeon candidates, checked)"
 }

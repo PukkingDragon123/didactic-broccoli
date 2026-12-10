@@ -1,0 +1,44 @@
+{
+ "id": "furoshiki_bento",
+ "src": "art/lowpix/world/made/furoshiki_bento.glb",
+ "credit": {
+  "title": "Bento wrapped in a karakusa furoshiki (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/furoshiki_bento.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 448,
+ "tex": 152,
+ "size": [
+  0.19,
+  0.169,
+  0.12
+ ],
+ "colours": 13,
+ "palette": {
+  "m0": [
+   "#0f3228",
+   "#154030",
+   "#1b4d37",
+   "#225a3c",
+   "#2a6641",
+   "#3c8752",
+   "#4fa662",
+   "#70b77a",
+   "#94c597"
+  ],
+  "m1": [
+   "#14080b",
+   "#190b0d",
+   "#1e0f0f",
+   "#231312",
+   "#281816",
+   "#4e342e",
+   "#725347",
+   "#947563",
+   "#ab9889"
+  ]
+ },
+ "warnings": []
+}

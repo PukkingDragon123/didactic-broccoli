@@ -1,0 +1,55 @@
+{
+ "id": "pet_bottle",
+ "src": "art/lowpix/world/made/pet_bottle.glb",
+ "credit": {
+  "title": "Dented PET bottle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/pet_bottle.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 594,
+ "tex": 256,
+ "size": [
+  0.068,
+  0.22,
+  0.067
+ ],
+ "colours": 24,
+ "palette": {
+  "m0": [
+   "#3d5e62",
+   "#537c7d",
+   "#6a9794",
+   "#8aa8a3",
+   "#a8bab6",
+   "#b6c1be",
+   "#c3cac7",
+   "#d0d2d1",
+   "#dcdcdc"
+  ],
+  "m1": [
+   "#152253",
+   "#1d346a",
+   "#264880",
+   "#315f96",
+   "#3c78aa",
+   "#5094bc",
+   "#6facc4",
+   "#8dc0cd",
+   "#a9d1d7"
+  ],
+  "m2": [
+   "#293a69",
+   "#385387",
+   "#496fa2",
+   "#648db4",
+   "#85a8c0",
+   "#98b7c6",
+   "#abc5cd",
+   "#bcd1d5",
+   "#cddcde"
+  ]
+ },
+ "warnings": []
+}

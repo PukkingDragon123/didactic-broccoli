@@ -1,0 +1,33 @@
+{
+ "id": "maru_mochi",
+ "src": "art/lowpix/world/made/maru_mochi.glb",
+ "credit": {
+  "title": "Round rice cake (maru-mochi) (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/maru_mochi.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 140,
+ "tex": 128,
+ "size": [
+  0.059,
+  0.024,
+  0.059
+ ],
+ "colours": 6,
+ "palette": {
+  "m0": [
+   "#a15e34",
+   "#c38754",
+   "#d1af86",
+   "#e2d2b7",
+   "#f4f0e6",
+   "#f5f3ea",
+   "#f6f5ee",
+   "#f8f7f1",
+   "#f9f9f5"
+  ]
+ },
+ "warnings": []
+}

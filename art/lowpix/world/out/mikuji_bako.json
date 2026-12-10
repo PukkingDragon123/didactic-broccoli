@@ -1,0 +1,66 @@
+{
+ "id": "mikuji_bako",
+ "src": "art/lowpix/world/made/mikuji_bako.glb",
+ "credit": {
+  "title": "Fortune slip box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_bako.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 396,
+ "tex": 240,
+ "size": [
+  0.18,
+  0.1,
+  0.146
+ ],
+ "colours": 24,
+ "palette": {
+  "m0": [
+   "#140f11",
+   "#1a1416",
+   "#1f1a1b",
+   "#242020",
+   "#282626",
+   "#454545",
+   "#626262",
+   "#808080",
+   "#9e9e9e"
+  ],
+  "m1": [
+   "#7d3c24",
+   "#a05a32",
+   "#c07b43",
+   "#c99d6b",
+   "#d4ba91",
+   "#d8c8a2",
+   "#dcd3b3",
+   "#e2ddc2",
+   "#e8e6d2"
+  ],
+  "m2": [
+   "#260c0b",
+   "#31130f",
+   "#3b1c13",
+   "#452518",
+   "#4e301e",
+   "#734f30",
+   "#977143",
+   "#b3935f",
+   "#c2b187"
+  ],
+  "m3": [
+   "#633317",
+   "#7f4b20",
+   "#9a662b",
+   "#b48437",
+   "#c4a04c",
+   "#c9b468",
+   "#cfc582",
+   "#d6d39c",
+   "#dedeb5"
+  ]
+ },
+ "warnings": []
+}

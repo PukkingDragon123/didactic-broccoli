@@ -1,0 +1,55 @@
+{
+ "id": "bike_wheel",
+ "src": "art/lowpix/world/made/bike_wheel.glb",
+ "credit": {
+  "title": "Rusty bicycle wheel out of the river (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/bike_wheel.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1272,
+ "tex": 512,
+ "size": [
+  0.666,
+  0.666,
+  0.16
+ ],
+ "colours": 24,
+ "palette": {
+  "m0": [
+   "#424557",
+   "#595e6f",
+   "#717886",
+   "#8d9298",
+   "#a8aaac",
+   "#b6b6b6",
+   "#c1c1c1",
+   "#cdcdcd",
+   "#d9d9d9"
+  ],
+  "m1": [
+   "#150f0f",
+   "#1b1514",
+   "#201b19",
+   "#25211f",
+   "#2a2725",
+   "#474543",
+   "#636362",
+   "#808080",
+   "#9e9e9e"
+  ],
+  "m2": [
+   "#47100e",
+   "#5b1c14",
+   "#6e2b1b",
+   "#803d23",
+   "#92502b",
+   "#b16e39",
+   "#c38e52",
+   "#ccaa76",
+   "#d5c398"
+  ]
+ },
+ "warnings": []
+}

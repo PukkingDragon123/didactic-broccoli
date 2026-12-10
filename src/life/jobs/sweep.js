@@ -1,6 +1,8 @@
 // Side job: the neighbourhood association's lane clean-up. Drifts of cherry petals and the odd can, scrap of paper and
 // cigarette butts lie along the lane between the tunnels: sweep each one up with your broom (hold click), bag the lot,
 // and put the bag out at the garbage station. The association's money comes out of the box on the board.
+// Reused by other sweeps (the shrine's leaves, src/plugins/shrinechores.js): new StreetSweep(game, null, null, opts) with
+// opts { spots: [[id, x, z, y?]], tool, secs (a pile), mesh(id, spot), label(it, holding), dust(it), onSwept(it), onClean() }.
 import * as THREE from 'three';
 import { propMesh } from '../../world/props.js';
 import { audio } from '../../core/audio.js';
@@ -14,52 +16,58 @@ const SPOTS = [
 const DUST = [0xb8a894, 0xffc2d4, 0xa8946a];
 
 export class StreetSweep {
-  constructor(game, jobs, def) {
+  constructor(game, jobs, def, opts = {}) {
     this.game = game;
     this.jobs = jobs;
     this.def = def;
+    this.o = opts;
+    this.tool = opts.tool || 'broom';
     this.items = [];
     this.stage = 'sweep';
   }
 
   start() {
     const g = this.game;
-    for (const [id, x, z] of SPOTS) {
-      const m = propMesh(id, { fallbackSize: [0.3, 0.05, 0.3], fallbackColor: 0xffc2d4 });
-      m.position.set(x, 0.004, z);
-      m.rotation.y = (x * 7 + z) % 6;
+    const o = this.o, tool = this.tool;
+    for (const spot of o.spots || SPOTS) {
+      const [id, x, z, y = 0.004] = spot;
+      const m = o.mesh ? o.mesh(id, spot) : propMesh(id, { fallbackSize: [0.3, 0.05, 0.3], fallbackColor: 0xffc2d4 });
+      m.position.set(x, y, z);
+      if (!o.mesh) m.rotation.y = (x * 7 + z) % 6;
       if (id === 'petal_drift') m.scale.setScalar(1.3);
       g.scene.add(m);
-      const it = { id, m, k: 0, petals: id === 'petal_drift' };
+      const it = { id, m, k: 0, petals: id === 'petal_drift' || !!o.petals, s0: m.scale.x, spot };
       this.items.push(it);
       g.interaction.add(m, {
         reach: 2.4,
-        hint: () => (g.held.holding('broom') ? { key: 'Hold LMB', text: it.petals ? 'Sweep up the petals' : 'Sweep it up', sub: it.k > 0 ? `${Math.round(it.k * 100)}%` : `${this.left()} left on the lane` } : { key: '', text: it.petals ? 'Cherry petals and leaves' : 'Litter', sub: 'Hold your broom' }),
-        use: () => (g.held.holding('broom') ? undefined : false),
-        hold: { canStart: () => g.held.holding('broom'), start: () => { it.next = 0; }, update: (dt) => this.sweep(it, dt), done: () => it.k >= 1 },
+        hint: () => (o.label ? o.label(it, g.held.holding(tool)) : g.held.holding(tool) ? { key: 'Hold LMB', text: it.petals ? 'Sweep up the petals' : 'Sweep it up', sub: it.k > 0 ? `${Math.round(it.k * 100)}%` : `${this.left()} left on the lane` } : { key: '', text: it.petals ? 'Cherry petals and leaves' : 'Litter', sub: 'Hold your broom' }),
+        use: () => (g.held.holding(tool) ? undefined : false),
+        hold: { canStart: () => g.held.holding(tool), start: () => { it.next = 0; }, update: (dt) => this.sweep(it, dt), done: () => it.k >= 1 },
       });
     }
-    this.off = g.events.on('trashOut', ({ item }) => { if (item?.bag === 'street') this.done(); });
+    if (!o.onClean) this.off = g.events.on('trashOut', ({ item }) => { if (item?.bag === 'street') this.done(); });
   }
 
   left() { return this.items.filter((i) => i.k < 1).length; }
 
   sweep(it, dt) {
     const g = this.game, p = it.m.position;
-    it.k = Math.min(1, it.k + dt / (it.petals ? 1.3 : 0.8));
+    it.k = Math.min(1, it.k + dt / (this.o.secs || (it.petals ? 1.3 : 0.8)));
     it.next -= dt;
     if (it.next <= 0) {
       it.next = 0.4;
       g.held.swing = 1;
       audio.play('sweep', { pos: p, vol: 0.7 });
-      g.effects.sparks({ pos: p.clone().add(V(0, 0.06, 0)), count: it.petals ? 8 : 4, colors: DUST, speed: 0.3, size: it.petals ? 0.016 : 0.03, gravity: -0.05, life: 1.1, star: 0, drag: 1.4, radius: 0.3 });
+      if (this.o.dust) this.o.dust(it); else g.effects.sparks({ pos: p.clone().add(V(0, 0.06, 0)), count: it.petals ? 8 : 4, colors: DUST, speed: 0.3, size: it.petals ? 0.016 : 0.03, gravity: -0.05, life: 1.1, star: 0, drag: 1.4, radius: 0.3 });
     }
-    const s = (it.petals ? 1.3 : 1) * (1 - it.k * 0.85);
+    const s = (this.o.mesh ? it.s0 : it.petals ? 1.3 : 1) * (1 - it.k * 0.85);
     it.m.scale.set(s, s, s);
     if (it.k < 1) return;
     g.interaction.remove(it.m);
     it.m.parent?.remove(it.m);
     audio.play('dust', { pos: p, vol: 0.6 });
+    this.o.onSwept?.(it);
+    if (!this.left() && this.o.onClean) { this.stage = 'done'; this.o.onClean(); return; }
     if (!this.left()) {
       // into a bag with it
       this.stage = 'bag';

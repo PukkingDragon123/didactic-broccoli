@@ -1,0 +1,21 @@
+{
+ "id": "magazine_soggy",
+ "src": "art/lowpix/world/made/magazine_soggy.glb",
+ "credit": {
+  "title": "Waterlogged fishing magazine (our own model; cover photo koi_fish.jpg and back-cover sunflowers.jpg, credited with the prints)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/magazine_soggy.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 568,
+ "tex": 512,
+ "size": [
+  0.21,
+  0.073,
+  0.28
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

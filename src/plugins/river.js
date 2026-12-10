@@ -159,10 +159,13 @@ export function install(game) {
   /** Draw a fortune: shake the box, a stick, a slip. The first one of the day counts. */
   async function omikuji() {
     if (!free()) return false;
+    const empty = g.omikujiHook?.blocked?.(); // (the slip box: src/plugins/shrinechores.js)
+    if (empty) { if (typeof empty === 'string') say(empty); return false; } // (true: it took over, the refill)
     if (!g.spend(100)) return false;
     busy = true;
     try {
       const at = new THREE.Vector3(S.omikuji.x, 1.0, S.omikuji.z);
+      g.events.emit('omikujiDraw', { at });
       sfx('omikujiShake', { pos: at }); await pause(0.7);
       sfx('omikujiDraw', { pos: at }); await pause(0.6);
       const id = drawFortune(), f = FORTUNES[id], first = !st.fortune || st.fortune.day !== day();
@@ -236,6 +239,8 @@ export function install(game) {
   hitBox(0.7, 1.1, 0.5, S.omikuji.x, 0, S.omikuji.z, -Math.PI / 2, {
     hint: () => {
       if (busy) return null;
+      const hk = g.omikujiHook?.hint?.();
+      if (hk !== undefined) return hk;
       const q = g.sideQuests, mika = q?.isActive('tetsu_mika') && q.stepIndex('tetsu_mika') === 0;
       return { key: 'LMB', text: mika ? 'Draw a fortune for Mika' : 'Draw a fortune', sub: `${formatYen(100)} · ${st.fortune?.day === day() && !mika ? 'only the first of the day counts' : 'shake the box, take the slip'}` };
     },

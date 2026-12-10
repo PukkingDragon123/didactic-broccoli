@@ -99,6 +99,14 @@ art('petal', [
   ['LPPD'],
   ['.PL.', 'DPPL', '.DP.'],
 ], { L: 0xffe2ec, P: 0xffb4c8, D: 0xe08aa4 });
+// --- a dry leaf tumbling (tinted: russet, ochre, the camphor's old green), its midrib and stalk in the darker shades
+art('leaf', [
+  ['...ab', '.aabc', 'abbc.', 'bcd..', 'd....'],
+  ['..ab.', '.abc.', '.abc.', '.bcd.', '..d..'],
+  ['.....', 'aabbc', 'bbccd', '.....'],
+  ['ba...', 'cbaa.', '.cbba', '..dcb', '....d'],
+  ['.ba..', '.cba.', '.cba.', '.dcb.', '..d..'],
+]);
 // --- coin: a gold go-en with its hole, spinning (face, three-quarter, half, edge)
 code('coin', 6, 8, 8, (k, set) => {
   const ws = [8, 6, 4, 2, 4, 6], w = ws[k], cx = 3.5, cy = 3.5, rx = w / 2, ry = 4;

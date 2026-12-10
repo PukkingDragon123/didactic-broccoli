@@ -582,3 +582,21 @@ export function excavatorPlate(o = {}) {
 }
 
 export const _test = { PX_CAP };
+
+/** The sorting-bin stickers by the river (src/plugins/rivercleanup.js): kind 'burn' | 'nonburn' | 'can' | 'pet'. */
+export const BIN_KINDS = {
+  burn: { jp: '燃えるゴミ', en: 'BURNABLE', sub: 'kitchen, paper, rubber', bg: '#2f7a46', lip: '#58a06a', rim: '#123a20' },
+  nonburn: { jp: '燃えないゴミ', en: 'NON-BURNABLE', sub: 'metal, glass, china', bg: '#3e5e8a', lip: '#6a8ab4', rim: '#16263e' },
+  can: { jp: 'カン', en: 'CANS', sub: 'rinse, then crush', bg: '#c89a1c', lip: '#e8c050', rim: '#4a3608' },
+  pet: { jp: 'ペットボトル', en: 'PET BOTTLES', sub: 'cap and label off', bg: '#d0662a', lip: '#ec9258', rim: '#4a1e08' },
+};
+export function binLabel(kind, o = {}) {
+  const K = BIN_KINDS[kind] || BIN_KINDS.burn;
+  return signPlane(0.3, 0.2, 512, (g, W, H) => {
+    board(g, W, H, { bg: '#f2eee2', rim: K.rim, lip: '#fffcf2', seed: 91 + kind.length, wear: 0.7, bolts: false });
+    rect(g, 1, 1, W - 2, 34, K.bg); rect(g, 1, 1, W - 2, 1, K.lip); rect(g, 1, 35, W - 2, 1, K.rim);
+    txt(g, K.jp, W / 2, 6, { s: 2, col: '#fffaf0', sh: K.rim, align: 'center', max: W - 8 });
+    txt(g, K.en, W / 2, 46, { s: 2, col: '#22201c', align: 'center', max: W - 10 });
+    txt(g, K.sub, W / 2, 76, { s: 1, col: '#5a5448', align: 'center', max: W - 8 });
+  }, { name: 'bin_label_' + kind, rough: 0.55, ...o });
+}

@@ -1,0 +1,44 @@
+{
+ "id": "sanbo",
+ "src": "art/lowpix/world/made/sanbo.glb",
+ "credit": {
+  "title": "Sanbō offering stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/sanbo.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 306,
+ "tex": 240,
+ "size": [
+  0.24,
+  0.17,
+  0.24
+ ],
+ "colours": 13,
+ "palette": {
+  "m0": [
+   "#7e3d23",
+   "#a25a31",
+   "#c17b43",
+   "#ca9e6b",
+   "#d5bb92",
+   "#d9c8a3",
+   "#ddd4b3",
+   "#e2dec3",
+   "#e8e7d2"
+  ],
+  "m1": [
+   "#140f11",
+   "#1a1416",
+   "#1f1a1b",
+   "#242020",
+   "#282626",
+   "#454545",
+   "#626262",
+   "#808080",
+   "#9e9e9e"
+  ]
+ },
+ "warnings": []
+}

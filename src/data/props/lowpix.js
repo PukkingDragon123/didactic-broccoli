@@ -43,4 +43,23 @@ export default {
   okamochi: M('okamochi_own'), // Ramen Yamada's delivery box
   okamochi_lid: M('okamochi_lid_own'), // its sliding front
   coffee_gum_pack: M('coffee_gum_own'), // Iggy's coffee gum (Mikawa-ya, by the till)
+  // ---------------------------------------------------------------- side quests, round 2 (our own models, art/lowpix/world/made/r7_props.py)
+  take_houki: M('take_houki'), // Mr. Mizuno's bamboo broom (src/plugins/shrinechores.js)
+  leaf_basket: M('basket'), // his wicker basket for the swept leaves
+  mikuji_slips: M('mikuji_slips'), // a bundle of fortune slips, banded
+  mikuji_bako: M('mikuji_bako'), // the slip box on the fortune stand
+  mikuji_bako_lid: M('mikuji_bako_lid'), // its hinged lid
+  mikuji_fill: M('mikuji_fill'), // the slips loose inside it
+  sanbo: M('sanbo'), // the offering stand
+  maru_mochi: M('maru_mochi'), // a round rice cake on it
+  tamo_net: M('tamo_net'), // Old Sasaki's landing net (src/plugins/rivercleanup.js)
+  pet_bottle: M('pet_bottle'),
+  bike_wheel: M('bike_wheel'),
+  magazine_soggy: M('magazine_soggy'),
+  gomu_boot: M('gomu_boot'),
+  gomi_bin_round: M('gomi_bin_round'), // the sorting bins: round mouth (cans, PET)
+  gomi_bin_slot: M('gomi_bin_slot'), // slot mouth (burnable, non-burnable)
+  furoshiki_bento: M('furoshiki_bento'), // Mr. Suzuki's lunch (src/plugins/lostfound.js)
+  school_cap: M('school_cap'), // Gonta's yellow school hat
+  lf_house_key: M('keychain_m'), // Mrs. Kimura's house key on its ring, at the model's own 8 cm (mk_trinket_keychain is a 3 cm charm)
 };

@@ -1,0 +1,33 @@
+{
+ "id": "mikuji_fill",
+ "src": "art/lowpix/world/made/mikuji_fill.glb",
+ "credit": {
+  "title": "Folded fortune slips heaped in the box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mikuji_fill.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1496,
+ "tex": 256,
+ "size": [
+  0.176,
+  0.042,
+  0.121
+ ],
+ "colours": 6,
+ "palette": {
+  "m0": [
+   "#8d603c",
+   "#b18655",
+   "#c2a982",
+   "#d4c8ad",
+   "#e8e4d6",
+   "#eae8dc",
+   "#edece3",
+   "#f0f0e9",
+   "#f3f3ee"
+  ]
+ },
+ "warnings": []
+}

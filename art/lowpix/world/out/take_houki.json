@@ -1,0 +1,33 @@
+{
+ "id": "take_houki",
+ "src": "art/lowpix/world/made/take_houki.glb",
+ "credit": {
+  "title": "Bamboo broom, takebōki (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/take_houki.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 2688,
+ "tex": 512,
+ "size": [
+  0.463,
+  1.557,
+  0.121
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#412217",
+   "#53311f",
+   "#644229",
+   "#745533",
+   "#84683e",
+   "#9e854f",
+   "#af9f6a",
+   "#bbb489",
+   "#c9c7a7"
+  ]
+ },
+ "warnings": []
+}

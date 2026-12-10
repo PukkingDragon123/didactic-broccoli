@@ -1,0 +1,55 @@
+{
+ "id": "school_cap",
+ "src": "art/lowpix/world/made/school_cap.glb",
+ "credit": {
+  "title": "Yellow primary-school safety cap (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/school_cap.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 700,
+ "tex": 240,
+ "size": [
+  0.256,
+  0.168,
+  0.256
+ ],
+ "colours": 21,
+ "palette": {
+  "m0": [
+   "#793901",
+   "#9c5704",
+   "#be7b08",
+   "#dea30d",
+   "#eec523",
+   "#edd944",
+   "#eee965",
+   "#efef84",
+   "#f1f1a2"
+  ],
+  "m1": [
+   "#0d0c10",
+   "#111014",
+   "#151419",
+   "#19191c",
+   "#1e1e20",
+   "#3e3e3e",
+   "#5d5d5d",
+   "#7b7b7b",
+   "#9a9a9a"
+  ],
+  "m2": [
+   "#8a6646",
+   "#ab8b64",
+   "#bfae90",
+   "#d5cdba",
+   "#eceae2",
+   "#eeede7",
+   "#f0f0eb",
+   "#f3f3ef",
+   "#f5f5f3"
+  ]
+ },
+ "warnings": []
+}

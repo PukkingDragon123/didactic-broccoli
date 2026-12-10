@@ -10,7 +10,7 @@ suzu_rope       0.3 x 1.95 x 0.3   the bell rope: a brass suzu on an iron hanger
 ema_kake        2.0 x 1.86 x 0.5   the ema rack: two silvered cedar posts on granite footings, two hanging bars with
                 brass hooks, a small gabled shingle roof (bars at 1.02 and 1.38 m, hooks every 0.12 m, face z = +0.03)
 omikuji_stand   0.62 x 1.07 x 0.42 the fortune stand: a cedar stand with a sloped top, the hexagonal shaker box resting
-                on it, a small slotted coin box beside it
+                on it (the slip box beside it is its own model: r7_props.py mikuji_bako)
 musubi_rack     1.8 x 1.32 x 0.3   the fortune-tying rack: two posts and three ropes thick with tied paper slips
 koma_base       0.64 x 0.78 x 0.64 a komainu pedestal: two granite tiers on a footing stone, its top at 0.78 m"""
 import bpy, bmesh, sys, os, math, random
@@ -183,9 +183,8 @@ def omikuji_stand():
           rot=(0, math.pi / 2, 0.15))
     cyl(0.012, 0.01, (-0.235, -0.04, 0.99), 'black', 8, rot=(0, math.pi / 2, 0))
     for k in (-0.08, 0.08): cyl(0.078, 0.012, (-0.1 + k, -0.02, 0.99), 'black', 6, rot=(0, math.pi / 2, 0.15))  # iron bands
-    # the coin box with its slot
-    box(0.16, 0.14, 0.12, (0.18, 0.02, 0.98), 'box_wood', 0.006, rot=(-0.12, 0, 0))
-    box(0.08, 0.02, 0.006, (0.18, 0.02, 1.042), 'black', 0.002, rot=(-0.12, 0, 0))
+    # (the lidded slip box with its coin slot stands on the right of the top: r7_props.py mikuji_bako, placed by
+    # src/plugins/shrinechores.js so its lid can open)
 
 
 def musubi_rack():

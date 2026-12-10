@@ -1,0 +1,33 @@
+{
+ "id": "gomu_boot",
+ "src": "art/lowpix/world/made/gomu_boot.glb",
+ "credit": {
+  "title": "Gumboot out of the river (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/gomu_boot.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 842,
+ "tex": 256,
+ "size": [
+  0.359,
+  0.151,
+  0.309
+ ],
+ "colours": 8,
+ "palette": {
+  "m0": [
+   "#111c16",
+   "#17241c",
+   "#1e2b22",
+   "#253228",
+   "#2c382e",
+   "#475548",
+   "#647164",
+   "#848a83",
+   "#a3a3a3"
+  ]
+ },
+ "warnings": []
+}

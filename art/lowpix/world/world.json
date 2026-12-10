@@ -6601,6 +6601,151 @@
    "name": "KISSA coffee gum pack (our own model; label photo Coffee Beans by Pen Waggener, CC BY 2.0)",
    "cap": 256,
    "direct": true
+  },
+  {
+   "id": "take_houki",
+   "src": "art/lowpix/world/made/take_houki.glb",
+   "h": 1.5573,
+   "ppm": 300,
+   "tris": 2800,
+   "cap": 512,
+   "name": "Bamboo broom, takebōki (our own model, hand-painted)"
+  },
+  {
+   "id": "mikuji_slips",
+   "src": "art/lowpix/world/made/mikuji_slips.glb",
+   "h": 0.0365,
+   "ppm": 900,
+   "tris": 1800,
+   "cap": 256,
+   "name": "Bundle of folded fortune slips (our own model, hand-painted)"
+  },
+  {
+   "id": "mikuji_bako",
+   "src": "art/lowpix/world/made/mikuji_bako.glb",
+   "h": 0.1,
+   "ppm": 500,
+   "tris": 400,
+   "cap": 256,
+   "name": "Fortune slip box (our own model, hand-painted)"
+  },
+  {
+   "id": "mikuji_bako_lid",
+   "src": "art/lowpix/world/made/mikuji_bako_lid.glb",
+   "h": 0.031,
+   "ppm": 500,
+   "tris": 400,
+   "cap": 256,
+   "name": "Fortune slip box lid (our own model, hand-painted)"
+  },
+  {
+   "id": "mikuji_fill",
+   "src": "art/lowpix/world/made/mikuji_fill.glb",
+   "h": 0.042,
+   "ppm": 700,
+   "tris": 1500,
+   "cap": 256,
+   "name": "Folded fortune slips heaped in the box (our own model, hand-painted)"
+  },
+  {
+   "id": "tamo_net",
+   "src": "art/lowpix/world/made/tamo_net.glb",
+   "h": 1.7265,
+   "ppm": 300,
+   "tris": 800,
+   "cap": 512,
+   "name": "Landing net (tamo-ami) (our own model, hand-painted)",
+   "alpha": true
+  },
+  {
+   "id": "pet_bottle",
+   "src": "art/lowpix/world/made/pet_bottle.glb",
+   "h": 0.22,
+   "ppm": 700,
+   "tris": 620,
+   "cap": 256,
+   "name": "Dented PET bottle (our own model, hand-painted)"
+  },
+  {
+   "id": "bike_wheel",
+   "src": "art/lowpix/world/made/bike_wheel.glb",
+   "h": 0.666,
+   "ppm": 300,
+   "tris": 1300,
+   "cap": 512,
+   "name": "Rusty bicycle wheel out of the river (our own model, hand-painted)"
+  },
+  {
+   "id": "furoshiki_bento",
+   "src": "art/lowpix/world/made/furoshiki_bento.glb",
+   "h": 0.1693,
+   "ppm": 500,
+   "tris": 500,
+   "cap": 256,
+   "name": "Bento wrapped in a karakusa furoshiki (our own model, hand-painted)"
+  },
+  {
+   "id": "school_cap",
+   "src": "art/lowpix/world/made/school_cap.glb",
+   "h": 0.1681,
+   "ppm": 500,
+   "tris": 740,
+   "cap": 256,
+   "name": "Yellow primary-school safety cap (our own model, hand-painted)"
+  },
+  {
+   "id": "gomi_bin_round",
+   "src": "art/lowpix/world/made/gomi_bin_round.glb",
+   "h": 0.802,
+   "ppm": 260,
+   "tris": 600,
+   "cap": 512,
+   "name": "Sorting bin, round opening (our own model, hand-painted)"
+  },
+  {
+   "id": "gomi_bin_slot",
+   "src": "art/lowpix/world/made/gomi_bin_slot.glb",
+   "h": 0.802,
+   "ppm": 260,
+   "tris": 600,
+   "cap": 512,
+   "name": "Sorting bin, slot opening (our own model, hand-painted)"
+  },
+  {
+   "id": "sanbo",
+   "src": "art/lowpix/world/made/sanbo.glb",
+   "h": 0.1695,
+   "ppm": 400,
+   "tris": 320,
+   "cap": 256,
+   "name": "Sanbō offering stand (our own model, hand-painted)"
+  },
+  {
+   "id": "maru_mochi",
+   "src": "art/lowpix/world/made/maru_mochi.glb",
+   "h": 0.024,
+   "ppm": 900,
+   "tris": 170,
+   "cap": 256,
+   "name": "Round rice cake (maru-mochi) (our own model, hand-painted)"
+  },
+  {
+   "id": "magazine_soggy",
+   "src": "art/lowpix/world/made/magazine_soggy.glb",
+   "h": 0.0729,
+   "cap": 512,
+   "direct": true,
+   "rough": 0.6,
+   "name": "Waterlogged fishing magazine (our own model; cover photo koi_fish.jpg and back-cover sunflowers.jpg, credited with the prints)"
+  },
+  {
+   "id": "gomu_boot",
+   "src": "art/lowpix/world/made/gomu_boot.glb",
+   "h": 0.1507,
+   "ppm": 500,
+   "tris": 900,
+   "cap": 256,
+   "name": "Gumboot out of the river (our own model, hand-painted)"
   }
  ]
 }
