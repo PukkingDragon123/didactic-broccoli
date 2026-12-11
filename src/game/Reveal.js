@@ -156,24 +156,29 @@ export class Reveal {
     held.busy = true;
     held.removeTag();
     mesh.position.y = -size.y * 0.5;
-    holder.scale.setScalar(0.35);
+    // the hero shot (shots/tour/CRITIQUE.md UI 3): the prize comes up to the middle of the view at about a third of its
+    // height, turning, with the HUD put away until it's in your hand
+    const hero = Math.max(1, Math.min(2.6, 0.13 / Math.max(0.02, size.y)));
+    holder.scale.setScalar(0.35 * hero);
+    document.body.classList.add('ui-reveal');
     const isNew = g.discover(data.key, data.finish);
     const dur = DUR[data.rarity] || 1;
-    g.tweens.add({ dur: 0.5, ease: ease.outBack, update: (k) => holder.scale.setScalar(0.35 + 0.65 * k) });
+    g.tweens.add({ dur: 0.5, ease: ease.outBack, update: (k) => holder.scale.setScalar((0.35 + 0.65 * k) * hero) });
     // spin during reveal
     const spinStart = holder.rotation.y;
     g.tweens.add({
       dur, ease: ease.outCubic,
       update: (k) => { mesh.rotation.y = spinStart + k * Math.PI * 2 * (data.rarity === 'secret' ? 2 : 1); },
-      done: () => {
+      done: () => g.tweens.wait(0.9, () => { // (a beat to look at it, then it comes down into your hand)
         mesh.rotation.y = 0;
         mesh.position.y = 0;
         held.busy = false;
+        document.body.classList.remove('ui-reveal');
         held.startTrans('toy', 0.45);
         held.attachTag({ key: data.key, finish: data.finish, ...withVariant(data.variant) }, isNew);
         g.lighting.dim(false, 2.5);
         g.save();
-      },
+      }),
     });
     this.effects(holder, data, isNew);
     this.caption(data, isNew);
@@ -331,6 +336,7 @@ export class Reveal {
   }
 
   update(dt, t) {
+    if (!this.game.held.busy && document.body.classList.contains('ui-reveal')) document.body.classList.remove('ui-reveal'); // (never left on)
     this.updateTool(dt);
     this.updateDebris(dt, t);
   }

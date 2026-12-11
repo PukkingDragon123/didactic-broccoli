@@ -83,7 +83,7 @@ export function speaker(who, opts = {}) {
 // ------------------------------------------------------------------ floating choices
 /** A stack of numbered options floating at a screen point (projected from the world each frame). */
 class ChoiceList {
-  constructor(talk, options, { time = 0, at, prompt = '', quick = false, beside = false } = {}) {
+  constructor(talk, options, { time = 0, at, prompt = '', quick = false, beside = false, recap = null } = {}) {
     this.beside = beside; // left edge just right of the anchor (quick replies float beside the person asking)
     this.talk = talk;
     this.options = options;
@@ -95,6 +95,12 @@ class ChoiceList {
     this.acc = 0;
     const el = this.el = document.createElement('div');
     el.className = `tk-choices${quick ? ' quick' : ''}${time ? ' timed' : ''}`;
+    // the speaker's last line stays up over the choices (their name in their colour): you answer what you can read
+    if (recap?.text) {
+      const r = el.appendChild(Object.assign(document.createElement('div'), { className: 'tk-recap' }));
+      if (recap.name) { const b = r.appendChild(document.createElement('b')); b.textContent = recap.name; if (recap.color) r.style.setProperty('--who', recap.color); }
+      r.appendChild(document.createTextNode(recap.text));
+    }
     if (prompt) el.appendChild(Object.assign(document.createElement('div'), { className: 'tk-prompt', textContent: prompt }));
     this.btns = options.map((o, i) => {
       const b = document.createElement('button');
@@ -170,7 +176,11 @@ class ChoiceList {
     // position: beside the world anchor (your shoulder) or at the bottom centre
     const W = innerWidth, H = innerHeight;
     let x = W / 2 - this.w / 2, y = H - this.h - Math.max(110, H * 0.2);
-    if (this.at) {
+    if (!this.quick) {
+      // a chat's choices: a fixed place low on the left, clear of the hotbar and the two faces
+      const gut = Math.max(24, (W - H * 16 / 9) / 2 + 24);
+      x = gut; y = H - this.h - Math.max(96, H * 0.12);
+    } else if (this.at) {
       const p = this.at(_u).project(g.camera);
       if (p.z < 1) {
         x = (p.x * 0.5 + 0.5) * W - (this.beside ? -36 : this.w / 2);
@@ -441,6 +451,7 @@ class Session {
     const B = g.bubbles;
     const style = o.style || (isMe ? 'me' : 'say');
     this.line = B.say(who.target, text, { big: true, name: isMe ? 'You' : who.name, color: isMe ? '#bfe8ff' : who.color, style, hold: true, onChar: who.onChar, cps: 34 });
+    if (!isMe) this.lastSaid = { name: who.name, color: who.color, text };
     this.talk.speech?.speak(text, who.tts, { priority: 'talk' });
     const read = Math.min(3.4, 0.9 + text.length * 0.03);
     let after = 0, armed = false;
@@ -462,7 +473,8 @@ class Session {
     if (!shown.length) return { index: -1 };
     const texts = shown.map((o) => this.fmt(o.text));
     const at = (out) => { this.mePos(out); return out; };
-    const list = new ChoiceList(this.talk, texts, { time: st.time || 0, at, prompt: st.prompt ? this.fmt(st.prompt) : '' });
+    const list = new ChoiceList(this.talk, texts, { time: st.time || 0, at, prompt: st.prompt ? this.fmt(st.prompt) : '', recap: this.lastSaid });
+    this.lastSaid = null;
     this.choice = list;
     if (st.time) this.game.events.emit('talk:timed', { who: this.spk, time: st.time }); // a tense moment (src/jojo: ゴゴゴ)
     await this.talk.until((dt) => list.update(dt));
@@ -620,6 +632,8 @@ class Session {
     g.held.anchor.visible = true;
     g.clock?.release('talk');
     document.body.classList.remove('cine', 'talking');
+    if (this.choice) { this.choice.dispose(); this.choice = null; }
+    for (const el of document.querySelectorAll('.tk-choices:not(.quick)')) el.remove(); // (none outlive the chat)
     // the pointer came loose during the chat (Esc): now show the pause menu the game would have shown
     if (!g.input.locked && !g.input.touch && !/autotest/.test(location.search)) g.input.onLockChange?.(false);
     const ref = this.spk.ref;

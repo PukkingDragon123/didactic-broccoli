@@ -29,6 +29,8 @@ import { DISPLAY_STYLES, STYLE_ORDER, styleTile } from '../museum/styles.js';
 import { SHELF_SLOTS } from '../world/Garage.js';
 import { SUPPLIES } from '../data/supplies.js';
 import { TOOLS } from '../data/tools.js';
+import { spinIcons } from './spinIcons.js';
+import { makeToolMesh } from '../game/Held.js';
 
 // ------------------------------------------------------------------ helpers
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -805,7 +807,7 @@ export class ShopUI {
       <div class="cn-board">
         <header class="cn-head"><div><h1>Price List</h1><p>MIKAWA-YA General Store &middot; odds and ends since 1962</p></div>
           <div class="sui-wallet cn-wallet">${pkReady() ? `<img class="px-icon pk-purse" src="${pkURL('purse')}" width="40" height="36" alt="" draggable="false">` : ic('wallet', 2)}<span class="v" data-money>${yen(this.game.state.money)}</span></div></header>
-        <div class="cn-items"></div>
+        <div class="cn-items"></div><i class="cn-more off" aria-hidden="true"></i>
         <p class="cn-note">"Take your time, dear. Everything is cash only." <span>- Mrs. Mikawa</span></p>
       </div>
     </div>`;
@@ -819,11 +821,26 @@ export class ShopUI {
       const T = TOOLS[sp.tool] || {};
       const fn = () => (can ? g.buySupply(sp.id) : { ok: false, msg: 'The shopkeeper is out. Please come back later.' });
       return `<article class="cn-tag" style="--tilt:${[-1.2, 0.8, -0.5, 1.1, -0.9, 0.6][i % 6]}deg">
-        <span class="cn-pin"></span><div class="cn-ic">${ic(T.icon || 'bag')}</div>
+        <span class="cn-pin"></span><div class="cn-ic">${ic(T.icon || 'bag')}<i class="cn-spin" data-tool="${esc(sp.tool)}"></i></div>
         <div class="cn-txt"><h2>${esc(sp.name)}</h2><p>${esc(sp.desc)}</p>${sp.uses ? `<span class="cn-uses">${sp.uses} in a pack</span>` : ''}</div>
         <div class="cn-price">${yen(sp.price)}</div>${this.buy(fn, { price: sp.price, label: 'Buy', icon: 'bag', text: { title: 'Thank you!', icon: T.icon } })}</article>`;
     }).join('');
     if (!keep) { this.el.page.classList.remove('in'); void this.el.page.offsetWidth; this.el.page.classList.add('in'); }
+    // each tag's real model, turning (src/ui/spinIcons.js; the same sheets as the hotbar's)
+    const spin = spinIcons(g);
+    for (const el of this.el.page.querySelectorAll('.cn-spin')) {
+      const id = el.dataset.tool;
+      if (TOOLS[id]) spin.apply(el, `tool:${id}`, () => makeToolMesh(id));
+    }
+    // a brass hand points down while there's more of the board below
+    const board = this.el.main, more = this.frame.querySelector('.cn-more');
+    if (board && more && !board.__more) {
+      board.__more = true;
+      const upd = () => more.classList.toggle('off', board.scrollTop + board.clientHeight >= board.scrollHeight - 8);
+      board.addEventListener('scroll', upd, { passive: true });
+      new ResizeObserver(upd).observe(board);
+      requestAnimationFrame(upd);
+    }
     this.updateAfford();
   }
 }

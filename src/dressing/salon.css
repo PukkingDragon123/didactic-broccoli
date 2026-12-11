@@ -302,3 +302,132 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .sl-how, .sl-how .sl-lab, .sl-btn { line-height: 1.1; }
 .sl-say { z-index: 4; }
 .sl-say-who { font-size: var(--t1); line-height: 1; }
+
+/* ================================================================== UI pass 2: the salon's things (owner: "I hate block UI
+   with just text"). Built from the game's physical kit (src/ui/phys.js, the --ph-* textures on the page) at the salon's
+   card scale (--uc screen px a texel): the room plaque a riveted plum enamel sign, the way to the next room a cream sign
+   with a brass pointing hand, the camera chips tin tickets, the purse a tin coin box, a piece's name a celluloid tag on
+   twine that swings as it's hung, its state stamped on in rubber-stamp ink, the colours real things (dye bottles, thread
+   spools, enamel chips), and a look card: you, turning, in a tin photo frame. */
+.sl-sign {
+  border-width: calc(var(--uc) * 9) calc(var(--uc) * 9) calc(var(--uc) * 12); padding: 0 calc(var(--uc) * 3);
+  border-image: var(--ph-sign-plum) 9 9 12 fill / calc(var(--uc) * 9) calc(var(--uc) * 9) calc(var(--uc) * 12) repeat;
+  rotate: -1deg; filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 2) 0 rgba(26, 15, 22, .5));
+}
+.sl-sign b { color: var(--gold); text-shadow: var(--o1), 0 calc(var(--uc) + 1px) 0 var(--ink); }
+.sl-sign span { color: var(--rose); text-shadow: var(--o1); }
+.sl-back {
+  border-width: calc(var(--uc) * 9) calc(var(--uc) * 9) calc(var(--uc) * 12); padding: 0 calc(var(--uc) * 2);
+  border-image: var(--ph-sign-cream) 9 9 12 fill / calc(var(--uc) * 9) calc(var(--uc) * 9) calc(var(--uc) * 12) repeat; min-height: 0;
+  filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 2) 0 rgba(26, 15, 22, .5));
+}
+.sl-back:hover { translate: 0 calc(var(--uc) * -1); }
+.sl-back:active { border-image-source: var(--ph-sign-cream); translate: 0 calc(var(--uc) * 2); filter: none; }
+/* the purse: a red tin coin box with a wine enamel face */
+.sl-wallet {
+  border-width: calc(var(--uc) * 10); border-image: var(--ph-tin-red) 10 / calc(var(--uc) * 10) repeat;
+  background: var(--ph-enamel-wine) 0 0 / calc(var(--uc) * 64) calc(var(--uc) * 64); background-clip: padding-box; padding: 0 calc(var(--uc) * 3);
+  color: var(--gold); image-rendering: pixelated;
+}
+.sl-wallet b { color: var(--gold); text-shadow: var(--o1), 0 calc(var(--uc) + 1px) 0 var(--ink); }
+/* the way to the next room: a cream sign, the brass hand pointing, nudging as if to say "this way" */
+.sl-arrow {
+  border-width: calc(var(--uc) * 9) calc(var(--uc) * 9) calc(var(--uc) * 12); padding: 0 calc(var(--uc) * 2); min-height: 0;
+  border-image: var(--ph-sign-cream) 9 9 12 fill / calc(var(--uc) * 9) calc(var(--uc) * 9) calc(var(--uc) * 12) repeat;
+  filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 2) 0 rgba(26, 15, 22, .5));
+}
+.sl-arrow:active { border-image-source: var(--ph-sign-cream); filter: none; }
+.sl-arrow i { width: calc(var(--uc) * 24); height: calc(var(--uc) * 13); background: var(--ph-hand) 0 0 / 100% 100% no-repeat; animation: sl-nudge 1.4s steps(1) infinite; }
+.sl-arrow:hover i { animation-duration: .5s; }
+@keyframes sl-nudge { 0%, 60% { translate: 0 0; } 61%, 100% { translate: calc(var(--uc) * 2) 0; } }
+.sl-arrow.l i { transform: scaleX(-1); animation-name: sl-nudgeL; }
+@keyframes sl-nudgeL { 0%, 60% { translate: 0 0; } 61%, 100% { translate: calc(var(--uc) * -2) 0; } }
+.sl-arrow span { color: #2e140e; text-shadow: none; }
+/* the camera chips and the looks of a 3D room: tin tickets (cream; the one in use red) */
+.sl-views button, .sl-zoom button {
+  border-width: calc(var(--uc) * 5) calc(var(--uc) * 5) calc(var(--uc) * 9) calc(var(--uc) * 7); min-height: 0; padding: 0 calc(var(--uc) * 1);
+  border-image: var(--ph-ticket-cream) 5 5 9 7 fill / calc(var(--uc) * 5) calc(var(--uc) * 5) calc(var(--uc) * 9) calc(var(--uc) * 7) repeat;
+  color: #2e140e; text-shadow: none;
+}
+.sl-views button.on, .sl-zoom button.on { border-image-source: var(--ph-ticket-red); color: #fff4de; text-shadow: var(--o1); translate: 0 calc(var(--uc) * -2); }
+.sl-views button:hover, .sl-zoom button:hover { transform: none; translate: 0 calc(var(--uc) * -1); }
+.sl-view { gap: calc(var(--u) * 3); align-items: flex-end; }
+.sl-views, .sl-zoom { gap: calc(var(--uc) * 2); }
+/* the toast: a gold tin ticket that swings in */
+.sl-toast {
+  border-width: calc(var(--uc) * 5) calc(var(--uc) * 5) calc(var(--uc) * 9) calc(var(--uc) * 7); padding: 0 calc(var(--uc) * 3);
+  border-image: var(--ph-ticket-gold) 5 5 9 7 fill / calc(var(--uc) * 5) calc(var(--uc) * 5) calc(var(--uc) * 9) calc(var(--uc) * 7) repeat;
+}
+.sl-toast.on { rotate: -1deg; }
+/* a piece's name: a cream celluloid tag hung on twine by a brass eyelet, swinging to rest as it's hung */
+.sl-l3 { padding-top: calc(var(--uc) * 16); }
+.sl-tg {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--uc) * 2);
+  border-style: solid; border-width: calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7); padding: calc(var(--uc) * 2) calc(var(--uc) * 3) 0;
+  border-image: var(--ph-tag-cream) 8 5 7 fill / calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7) repeat; image-rendering: pixelated;
+  transform-origin: 50% calc(var(--uc) * -14); animation: sl-swing 1.2s steps(10) both;
+  filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 3) 0 rgba(26, 15, 22, .45));
+}
+.sl-tg::before, .sl-tg::after { content: ''; position: absolute; left: 50%; image-rendering: pixelated; }
+.sl-tg::before { top: calc(var(--uc) * -6); width: calc(var(--uc) * 9); height: calc(var(--uc) * 9); margin-left: calc(var(--uc) * -4.5); background: var(--ph-eyelet) 0 0 / 100% 100%; z-index: 1; }
+.sl-tg::after { top: calc(var(--uc) * -16); width: calc(var(--uc) * 4); height: calc(var(--uc) * 12); margin-left: calc(var(--uc) * -2); background: var(--ph-twine) 0 0 / calc(var(--uc) * 4) calc(var(--uc) * 8) repeat-y; }
+@keyframes sl-swing { 0% { rotate: 9deg; } 30% { rotate: -5deg; } 55% { rotate: 3deg; } 78% { rotate: -1deg; } 100% { rotate: 0deg; } }
+.sl-l3 .sl-tg b { color: #2e140e; text-shadow: none; }
+.sl-l3-row { flex-wrap: wrap; justify-content: center; gap: calc(var(--uc) * 3); }
+/* its state, stamped on: price red, yours green, wearing navy, trying on red, locked navy and faded */
+.sl-pt {
+  background: none; box-shadow: none; padding: 0 calc(var(--uc) * 2); border-style: solid; border-width: calc(var(--uc) * 5);
+  border-image: var(--ph-stamp-navy) 5 / calc(var(--uc) * 5) repeat; color: #26346e; rotate: -3deg; image-rendering: pixelated;
+}
+.sl-pt.price, .sl-pt.try { border-image-source: var(--ph-stamp-red); color: #c0302a; background: none; }
+.sl-pt.own { border-image-source: var(--ph-stamp-green); color: #2f7a48; background: none; rotate: 2deg; }
+.sl-pt.worn { border-image-source: var(--ph-stamp-navy); color: #26346e; background: none; }
+.sl-pt.lock { border-image-source: var(--ph-stamp-navy); color: #26346e; background: none; opacity: .7; }
+.sl-pt.rar { border-image-source: var(--ph-stamp-navy); background: var(--rc, var(--cream)); background-clip: padding-box; color: var(--ink); rotate: 0deg; }
+/* the detail plate's "wearing" mark, stamped the same */
+.sl-d-on { border: calc(var(--uc) * 4) solid transparent; border-image: var(--ph-stamp-green) 5 / calc(var(--uc) * 4) repeat; padding: 0 calc(var(--uc) * 2); rotate: -3deg; color: var(--mint); image-rendering: pixelated; }
+/* the colours as things: hair dye in a glass bottle, cloth colours wound on a wooden spool (the colour shows through the
+   sprite's window: --ph-bottle-m / --ph-spool-m), skin and eyes enamel chips in a gilt rim (above) */
+.sl-sw.spool, .sl-sw.bottle {
+  position: relative; width: calc(var(--u) * 14); height: calc(var(--u) * 18); aspect-ratio: auto; margin: 0 auto;
+  border: 0; border-image: none; background: none; box-shadow: none; filter: drop-shadow(calc(var(--u) * 1) calc(var(--u) * 1) 0 rgba(26, 15, 22, .5));
+}
+.sl-sw.bottle { height: calc(var(--u) * 20); }
+.sl-sw.spool::before, .sl-sw.bottle::before, .sl-sw.spool::after, .sl-sw.bottle::after { content: ''; position: absolute; inset: 0; image-rendering: pixelated; }
+.sl-sw.spool::before { background: var(--c, #888); -webkit-mask: var(--ph-spool-m) 0 0 / 100% 100% no-repeat; mask: var(--ph-spool-m) 0 0 / 100% 100% no-repeat; }
+.sl-sw.bottle::before { background: var(--c, #888); -webkit-mask: var(--ph-bottle-m) 0 0 / 100% 100% no-repeat; mask: var(--ph-bottle-m) 0 0 / 100% 100% no-repeat; }
+.sl-sw.spool.auto::before { background: repeating-linear-gradient(0deg, #3a4c70 0 calc(var(--u) * 2), #8a8466 calc(var(--u) * 2) calc(var(--u) * 4), #24242a calc(var(--u) * 4) calc(var(--u) * 6)); }
+.sl-sw.spool::after { background: var(--ph-spool) 0 0 / 100% 100% no-repeat; }
+.sl-sw.bottle::after { background: var(--ph-bottle) 0 0 / 100% 100% no-repeat; }
+.sl-chip:hover .sl-sw.spool, .sl-chip:hover .sl-sw.bottle { translate: 0 calc(var(--u) * -1); }
+.sl-chip.worn .sl-sw.spool, .sl-chip.worn .sl-sw.bottle { translate: 0 calc(var(--u) * -2); filter: drop-shadow(calc(var(--u) * 1) calc(var(--u) * 3) 0 rgba(26, 15, 22, .55)); }
+.sl-chip.worn .sl-chip-n::before { content: ''; display: inline-block; width: calc(var(--px) * 7px); height: calc(var(--px) * 7px); margin-right: calc(var(--u) * 1); background: var(--pi-check) center / contain no-repeat; image-rendering: pixelated; vertical-align: baseline; }
+.sl-chip.worn .sl-chip-n { overflow: visible; }
+.sl-d-sw:has(.spool, .bottle) { grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 16), 1fr)); row-gap: calc(var(--u) * 1); }
+/* the look card, top left: you, turning, in a red tin photo frame; "trying on" hangs under it on a red tag */
+.sl-look {
+  position: absolute; left: max(var(--gap), env(safe-area-inset-left)); top: calc(var(--gap) * 2 + var(--top-h, 80px));
+  display: flex; flex-direction: column; align-items: center; gap: calc(var(--uc) * 1); pointer-events: none;
+  border-style: solid; border-width: calc(var(--uc) * 10); border-image: var(--ph-tin-red) 10 / calc(var(--uc) * 10) repeat; padding: 0 calc(var(--uc) * 1) calc(var(--uc) * 1);
+  background: var(--ph-enamel-wine) 0 0 / calc(var(--uc) * 64) calc(var(--uc) * 64); background-clip: padding-box; image-rendering: pixelated;
+  rotate: 1.5deg; filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 3) 0 rgba(26, 15, 22, .5));
+  opacity: 0; transition: opacity .3s steps(4);
+}
+.sl.ui-on .sl-look { opacity: 1; }
+.sl-look-pic { display: block; width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-color: #1c0c1c; background-position: center; box-shadow: inset 0 0 0 var(--uc) var(--ink), inset 0 calc(var(--uc) * 2) 0 #120812; }
+.sl-look > b { font-weight: 400; font-size: var(--t1); line-height: 1; color: var(--gold); text-shadow: var(--o1), 0 calc(var(--uc) + 1px) 0 var(--ink); white-space: nowrap; }
+.sl-look .sl-trying {
+  position: absolute; left: 50%; top: calc(100% + var(--uc) * 22); transform: translateX(-50%); rotate: -1.5deg; display: block; min-height: 0;
+  border-width: calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7); padding: calc(var(--uc) * 1) calc(var(--uc) * 2) 0;
+  border-image: var(--ph-tag-red) 8 5 7 fill / calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7) repeat;
+  color: #fff4de; text-shadow: var(--o1); white-space: nowrap; line-height: 1; opacity: 0; visibility: hidden;
+}
+.sl-look .sl-trying.on { opacity: 1; visibility: visible; transform: translateX(-50%); animation: sl-swing 1.2s steps(10) both; transform-origin: 50% calc(var(--uc) * -18); }
+.sl-look .sl-trying::before, .sl-look .sl-trying::after { content: ''; position: absolute; left: 50%; image-rendering: pixelated; }
+.sl-look .sl-trying::before { top: calc(var(--uc) * -6); width: calc(var(--uc) * 9); height: calc(var(--uc) * 9); margin-left: calc(var(--uc) * -4.5); background: var(--ph-eyelet) 0 0 / 100% 100%; z-index: 1; }
+.sl-look .sl-trying::after { top: calc(var(--uc) * -28); width: calc(var(--uc) * 4); height: calc(var(--uc) * 24); margin-left: calc(var(--uc) * -2); background: var(--ph-twine) 0 0 / calc(var(--uc) * 4) calc(var(--uc) * 8) repeat-y; }
+@media (max-height: 860px) { .sl-look-pic { width: calc(var(--u) * 26); height: calc(var(--u) * 26); } }
+.sl.narrow .sl-look > b { display: none; }
+/* (until you've been rendered standing, the frame isn't hung: only the "trying on" tag shows) */
+.sl-look:has(.sl-look-pic:not(.spin)) { border-image: none; border-color: transparent; background: none; filter: none; }
+.sl-look:has(.sl-look-pic:not(.spin)) > :not(.sl-trying) { visibility: hidden; }

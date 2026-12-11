@@ -20,7 +20,7 @@ export const POSES = {
   box: { pos: new THREE.Vector3(0.02, -0.3, -0.55), rot: new THREE.Euler(0.15, 0.2, 0) },
   tool: { pos: new THREE.Vector3(0.2, -0.26, -0.46), rot: new THREE.Euler(-0.75, 0.55, 0.3) },
   inspect: { pos: new THREE.Vector3(0, -0.005, -0.24), rot: new THREE.Euler(0.1, 0, 0) },
-  reveal: { pos: new THREE.Vector3(0, -0.05, -0.39), rot: new THREE.Euler(0.05, 0, 0) },
+  reveal: { pos: new THREE.Vector3(0, -0.012, -0.27), rot: new THREE.Euler(0.05, 0, 0) },
   twist: { pos: new THREE.Vector3(0.02, -0.095, -0.4), rot: new THREE.Euler(0.4, 0.15, 0.05) },
   pet: { pos: new THREE.Vector3(0.1, -0.2, -0.47), rot: new THREE.Euler(0.15, Math.PI + 0.45, 0) },
   item: { pos: new THREE.Vector3(0.14, -0.14, -0.4), rot: new THREE.Euler(0.2, -0.45, 0.05) },

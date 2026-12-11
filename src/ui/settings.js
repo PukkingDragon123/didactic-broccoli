@@ -7,6 +7,7 @@
 //   const ui = installPauseUI(game, { onResume, onCredits });
 //   ui.open(view = 'menu' | 'settings')   ui.view(v)   ui.close()
 import { fillRanges } from './staticIcons.js';
+import { pkReady, pkURL } from './pixelkit.js';
 
 const TABS = [
   ['Sound', ['vol-master', 'vol-music', 'vol-amb', 'voice-tts']],
@@ -133,6 +134,9 @@ export function installPauseUI(game, { onResume, onCredits } = {}) {
       if (el.parentNode !== secs[k]) secs[k].appendChild(el);
       if (tip) { tip.style.order = (order < 0 ? 50 : order * 2) + 1; if (tip.parentNode !== secs[k]) secs[k].appendChild(tip); }
     }
+    // Reset save: a small plate at the very end of the Game tab (never beside "Esc to resume", never looking primary)
+    const reset = $('reset-btn'), game_ = secs[TABS.findIndex(([n]) => n === 'Game')];
+    if (reset && game_ && reset.parentNode !== game_) { reset.style.order = 99; game_.appendChild(reset); }
     for (const b of tabs.children) b.hidden = !secs.find((x) => x.dataset.sec === b.dataset.sec)?.children.length;
     readouts();
     fillRanges();
@@ -157,11 +161,30 @@ export function installPauseUI(game, { onResume, onCredits } = {}) {
     if (root.dataset.view === 'settings') { e.preventDefault(); e.stopImmediatePropagation(); setView('menu'); $('settings-btn')?.focus({ preventScroll: true }); }
   }, true);
 
+  // ---- the "today" sign on the right of the column: the day, the time, your money, what you're doing
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const today = () => {
+    let el = root.querySelector('.pz-today');
+    const c = game.clock;
+    if (!c || game.titleMenu != null) { el?.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'pz-today'; el.setAttribute('aria-label', 'Today'); root.appendChild(el); }
+    const date = game.calendar?.format?.(c.day, true) || '';
+    const goal = document.querySelector('#guide .g-t')?.textContent?.trim() || '';
+    const step = document.querySelector('#guide .g-s')?.textContent?.trim() || '';
+    const quests = document.querySelectorAll('#sidequests .sq-q').length;
+    const money = Math.max(0, Math.floor(game.state.money || 0)).toLocaleString('en-US');
+    el.innerHTML = `<small>Today</small><div class="td-day">Day ${c.day} &middot; ${esc(c.time)}</div>${date ? `<div>${esc(date)}</div>` : ''}
+      <div class="td-yen">${pkReady() ? `<img class="px-icon pz-purse" src="${pkURL('purse')}" width="40" height="36" alt="" draggable="false">` : ''}¥${money}</div>
+      ${goal ? `<div class="td-goal"><small>Goal</small><b>${esc(goal)}</b>${step ? esc(step) : ''}</div>` : ''}
+      ${quests ? `<div class="td-goal"><small>Side quests</small>${quests} on the go</div>` : ''}`;
+  };
+
   const api = {
     open(v = 'menu') {
       root.classList.remove('hidden');
       const c = game.clock;
       foot.textContent = c && game.titleMenu == null ? `Day ${c.day} · ${c.time}` : '';
+      try { today(); } catch { /* (a sign less) */ }
       setView(v);
       if (v === 'menu') setTimeout(() => $('resume-btn')?.offsetParent && $('resume-btn').focus({ preventScroll: true }), 60);
     },

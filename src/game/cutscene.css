@@ -1,5 +1,5 @@
 /* Cutscene text (src/game/Cutscene.js), per the house rules: subtitles are plain floating text with a hard ink outline
-   (no box, no paper, no glow), small (16 px up to 1080p, 32 px at 1440p), and the skip hint is a small floating label
+   (no box, no paper, no glow), sized as reading text (--t2, set in src/ui/pixui.css), and the skip hint is a small floating label
    over a thin bar. The base layout is in src/ui/hud.css; these rules win on specificity (html body #cutscene.on).
    Alagard only at whole multiples of 16 px. */
 html body #cutscene.on .sub {

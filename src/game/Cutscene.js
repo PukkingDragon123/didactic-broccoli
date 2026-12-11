@@ -82,7 +82,7 @@ export class Cutscene {
     g.interaction.enabled = false;
     g.held.anchor.visible = false; // the cinematic camera shouldn't carry what's in your hands
     g.uiCine = true;
-    document.body.classList.add('cine');
+    document.body.classList.add('cine', 'cutscene'); // (cutscene: the chat choices and barks step aside, src/ui/pixui.css)
     this.el.classList.toggle('letterbox', letterbox);
     this.el.classList.add('on');
     return new Promise((res) => { this.resolve = res; });
@@ -100,7 +100,7 @@ export class Cutscene {
     g.interaction.enabled = true;
     g.held.anchor.visible = true;
     g.uiCine = false;
-    document.body.classList.remove('cine');
+    document.body.classList.remove('cine', 'cutscene');
     this.el.classList.remove('on', 'letterbox');
     this.subEl.classList.remove('show');
     this.titleEl.classList.remove('show');

@@ -718,3 +718,281 @@ html body #photo-hud .ph-tag small, html body #photo-hud .ph-tag span, html body
 html body #photo-hud .ph-tag b { font-size: var(--t2); line-height: 1.125; text-shadow: var(--d2); }
 html body #photo-hud .ph-note b { color: var(--gold); }
 html body #photo-hud kbd { margin: 0 var(--px) calc(var(--px) * 3); }
+
+/* ================================================================ UI pass 2 (owner: "never a block UI of plain boxes with
+   text"; shots/tour/CRITIQUE.md UI 1-7). Every panel is a made object from the kit in src/ui/phys.js: painted tin boxes
+   with rolled rims and rivets (--ph-tin-*), a dark enamel field (--ph-enamel-dk), riveted enamel signs (--ph-sign-*), a
+   nailed crate on planks (--ph-crate, --ph-planks), celluloid tags on a brass eyelet and twine (--ph-tag-*, --ph-eyelet,
+   --ph-twine), tin tickets with a punched edge (--ph-ticket-*), rubber stamps (--ph-stamp-*) and a brass pointing hand. */
+
+/* ---------------------------------------------------------------- one z table: world text < HUD < chat < shop / modals <
+   cutscene < day card < pause < questions < pixel fx. (Each layer's own order inside it is kept.) */
+html body .ft-layer { z-index: 3; }
+html body #hud { z-index: 8; }
+html body #tk-self { z-index: 19; }
+html body .tk-choices { z-index: 20; }
+html body #memory-vignette { z-index: 48; }
+html body #fade, html body #flash, html body #ph-trans, html body #cine-bars { z-index: 49; }
+html body #cutscene { z-index: 50; }
+html body #cine-card { z-index: 51; }
+html body #photo-hud { z-index: 52; } html body #photo-print { z-index: 53; } html body #photo-shutter { z-index: 54; }
+html body #daysum { z-index: 58; }
+html body #pause { z-index: 60; }
+html body #share { z-index: 62; }
+html body .ui-modal { z-index: 64; }
+html body #ph-fx { z-index: 90; }
+/* whatever takes over the screen (pause, a shop, the day's card, a question, a cutscene, a capsule's reveal) puts the chat
+   choices, the barks and the quest list away until it's gone */
+body:has(#pause:not(.hidden)) .tk-choices, body.sui-on .tk-choices, body:has(#daysum.on) .tk-choices, body:has(.ui-modal) .tk-choices,
+body.cutscene .tk-choices, body.ui-reveal .tk-choices,
+body:has(#pause:not(.hidden)) .ft-layer, body.sui-on .ft-layer, body:has(#daysum.on) .ft-layer, body.ui-reveal .ft-layer,
+body:has(#pause:not(.hidden)) #sidequests, body:has(#pause:not(.hidden)) #guide, body:has(#pause:not(.hidden)) #waypoint, body:has(#pause:not(.hidden)) #sq-banner,
+body:has(#pause:not(.hidden)) #tk-self, body:has(#daysum.on) #tk-self { visibility: hidden !important; }
+/* the reveal: nothing but the toy and its caption */
+body.ui-reveal #guide, body.ui-reveal #sidequests, body.ui-reveal #waypoint, body.ui-reveal #hint, body.ui-reveal #crosshair, body.ui-reveal #news,
+body.ui-reveal #simclock, body.ui-reveal #money, body.ui-reveal #hotbar, body.ui-reveal #sq-banner, body.ui-reveal #sq-marks, body.ui-reveal #tk-self { opacity: 0 !important; transition: opacity .2s steps(2); }
+
+/* ---------------------------------------------------------------- reading text: subtitles, chat choices, the NPC's line, the
+   goal and the banner titles at --t2 (a clean 2x of Alagard at 1080p); labels and counters stay at --t1 */
+html body #cutscene .sub, html body #cutscene.on .sub { font-size: var(--t2); line-height: 1.25; text-shadow: var(--d2); width: min(calc(1100px * var(--ui-s)), 90vw); }
+html body #cutscene .sub .who, html body #cutscene.on .sub .who { font-size: var(--t1); }
+html body #tk-self span { font-size: var(--t2); line-height: 1.25; text-shadow: var(--d2); }
+html body .ft-big .ft-in { font-size: var(--t2); line-height: 1.25; text-shadow: var(--d2); max-width: min(calc(760px * var(--ui-s)), 46vw); }
+html body #guide .g-t { font-size: var(--t2); line-height: 1.125; text-shadow: var(--d2); }
+html body #sq-banner .sq-b-s { font-size: var(--t1); }
+/* the skip prompt: the bar fills, its label sits on it (never hung off the right edge) */
+html body #cutscene .skip, html body #cutscene.on .skip { left: auto; right: var(--ui-gutter); bottom: calc(11vh + calc(16px * var(--ui-s))); top: auto; width: auto; min-width: calc(150px * var(--ui-s)); height: auto; padding: 0 0 calc(var(--px) * 5); background: none; box-shadow: none; }
+html body #cutscene .skip .lbl, html body #cutscene.on .skip .lbl { position: static; display: block; white-space: nowrap; text-align: right; }
+html body #cutscene .skip .fill, html body #cutscene.on .skip .fill { position: absolute; left: 0; bottom: 0; height: calc(var(--px) * 3); box-shadow: var(--rim); }
+html body #cutscene .skip::after, html body #cutscene.on .skip::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--px) * 3); background: #3a2a30; box-shadow: var(--rim), 0 calc(var(--px) * 2) 0 var(--ink); z-index: -1; }
+
+/* ---------------------------------------------------------------- chat: the speaker's last line stays up above the choices, in a
+   fixed place low on the left; choices are floating lines at --t2, each on its enamel key cap */
+html body .tk-choices:not(.quick) { max-width: min(calc(900px * var(--ui-s)), 60vw); }
+html body .tk-choices:not(.quick) .tk-opt, html body .tk-choices:not(.quick) .tk-prompt { font-size: var(--t2); line-height: 1.25; text-shadow: var(--d2); }
+html body .tk-choices .tk-recap { max-width: min(calc(900px * var(--ui-s)), 60vw); margin: 0 0 calc(var(--px) * 6); font: var(--t2)/1.25 var(--font-ui); color: var(--fl); text-shadow: var(--d2); animation: px-tab .3s steps(4) both; transform-origin: 0 50%; }
+html body .tk-choices .tk-recap b { display: block; width: max-content; margin: 0 0 calc(var(--px) * 2); padding: 0 var(--k1) var(--k1) calc(var(--px) * 5); position: relative; font: var(--t1)/1.25 var(--font-ui); font-weight: normal; letter-spacing: 1px; color: var(--who, var(--gold)); text-shadow: var(--o1); box-shadow: 0 var(--px) 0 var(--en-red), 0 calc(var(--px) * 2) 0 var(--ink); }
+html body .tk-choices .tk-recap b::before { content: ''; position: absolute; left: 0; top: calc(50% - var(--px) * 2); width: calc(var(--px) * 2); height: calc(var(--px) * 3); background: var(--en-red); box-shadow: var(--rim); }
+
+/* ---------------------------------------------------------------- the HUD: one "what to do" block top left (goal, then the
+   side quests, their counters on the same line as the quest), toasts as tin tickets top right */
+html body #sidequests .sq-head { justify-content: flex-start; gap: calc(var(--px) * 5); }
+html body #sidequests .sq-q { justify-content: flex-start; }
+html body #sidequests .sq-txt { flex: 0 1 auto; }
+html body #sidequests .sq-n { margin-left: calc(var(--px) * 4); color: var(--gold); }
+html body #news { left: auto; right: var(--ui-gutter); top: max(calc(24px * var(--ui-s)), env(safe-area-inset-top)); align-items: flex-end; max-width: min(calc(520px * var(--ui-s)), 38vw); gap: calc(var(--px) * 3); }
+html body.hud-min.has-goal:not(.pk-guide) #news { top: max(calc(24px * var(--ui-s)), env(safe-area-inset-top)); }
+html body #news .item {
+  padding: 0 calc(var(--px) * 5) var(--px) calc(var(--px) * 3); color: var(--ink); text-shadow: none; image-rendering: pixelated;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 9) calc(var(--px) * 7);
+  border-image: var(--ph-ticket-cream) 5 5 9 7 fill / calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 9) calc(var(--px) * 7) repeat;
+  filter: drop-shadow(calc(var(--px) * 2 + var(--sh-x)) calc(var(--px) * 3 + var(--sh-y)) 0 var(--shadow));
+  transform: translateX(calc(var(--px) * 20)) rotate(4deg); transform-origin: 100% 0;
+}
+html body #news .item.show { transform: rotate(-.6deg); animation: px-ticket .5s steps(6) both; }
+@keyframes px-ticket { 0% { transform: translateX(calc(var(--px) * 20)) rotate(5deg); } 55% { transform: translateX(calc(var(--px) * -2)) rotate(-2deg); } 80% { transform: rotate(.6deg); } 100% { transform: rotate(-.6deg); } }
+html body #news .item::before { display: none; }
+html body #news .item .t { color: var(--ink); }
+html body #news .item .en, html body #news .item .sub { color: #8c1e20; text-shadow: none; }
+
+/* ---------------------------------------------------------------- the inventory: the tool tray lifts out over a dimmed world, the
+   picked item's details on a riveted sign above it */
+html body #hotbar.open::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(14, 10, 12, .55); animation: px-dim .24s steps(3) both; pointer-events: none; }
+html body:has(#hotbar.open) #crosshair, html body:has(#hotbar.open) #hint { opacity: 0 !important; }
+html body #hotbar.open .inv-h {
+  padding: 0 calc(var(--px) * 5) var(--px); font: var(--t2)/1.125 var(--font-display); letter-spacing: 0; color: var(--en-cream-hi); text-shadow: 0 var(--k2) 0 var(--en-red-sd);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12);
+  border-image: var(--ph-sign-red) 9 9 12 fill / calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12) repeat; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--shadow));
+}
+html body #hotbar.open .slot .nm { -webkit-line-clamp: 3; height: calc(var(--t1) * 3.75); }
+html body #hotbar.open .slot { height: calc(var(--ic) + var(--t1) * 3.75 + var(--px) * 2); }
+html body #hotbar.open .slot .ico { inset: 0 0 calc(var(--t1) * 3.75 + var(--px) * 2); }
+html body #hotbar .inv-detail { display: none; }
+html body #hotbar.open .inv-detail:not(:empty) {
+  display: flex; align-items: center; gap: calc(var(--px) * 6); max-width: min(calc(760px * var(--ui-s)), 90vw); padding: 0 calc(var(--px) * 4) var(--px);
+  color: var(--fl); font: var(--t1)/1.25 var(--font-ui); text-shadow: var(--o1); image-rendering: pixelated;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 10); border-image: var(--ph-tin-navy) 10 / calc(var(--px) * 10) repeat;
+  background: var(--ph-enamel-dk) 0 0 / calc(var(--px) * 64) padding-box;
+  filter: drop-shadow(calc(var(--px) * 3 + var(--sh-x)) calc(var(--px) * 4 + var(--sh-y)) 0 var(--shadow)); animation: px-up .3s steps(4) backwards;
+}
+html body #hotbar .inv-detail .spin-ico { flex: none; width: round(calc(110px * var(--ui-s)), var(--px)); height: round(calc(110px * var(--ui-s)), var(--px)); --dur: 6s;
+  border: calc(var(--px) * 4) solid transparent; border-image: var(--ph-cell-sel) 4 fill / calc(var(--px) * 4) repeat; background-origin: content-box; background-clip: content-box; }
+html body #hotbar .inv-detail b { display: block; font: var(--t2)/1.125 var(--font-display); font-weight: normal; color: var(--gold); text-shadow: var(--d2); }
+html body #hotbar .inv-detail em { font-style: normal; color: var(--fl-2); }
+
+/* ---------------------------------------------------------------- pause: the plates hang on a crate board under the shop's sign,
+   a "today" sign on the right; Settings is a painted tin box */
+html body #pause { background: rgba(14, 10, 12, .72); }
+html body #pause .pz-menu {
+  padding: calc(var(--px) * 6) calc(var(--px) * 8) calc(var(--px) * 8) calc(var(--px) * 12);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 10); border-image: var(--ph-crate) 10 / calc(var(--px) * 10) repeat; image-rendering: pixelated;
+  background: var(--ph-planks) 0 0 / calc(var(--px) * 64) calc(var(--px) * 32) padding-box;
+  filter: drop-shadow(calc(var(--px) * 4 + var(--sh-x)) calc(var(--px) * 5 + var(--sh-y)) 0 var(--shadow));
+}
+/* its two strings up to the nail */
+html body #pause .pz-menu::before, html body #pause .pz-menu::after {
+  content: ''; position: absolute; top: calc(var(--px) * -40); height: calc(var(--px) * 32); width: calc(var(--px) * 4); background: var(--ph-twine) 0 0 / calc(var(--px) * 4) calc(var(--px) * 8) repeat-y; image-rendering: pixelated;
+}
+html body #pause .pz-menu::before { left: 22%; rotate: 12deg; transform-origin: 50% 100%; }
+html body #pause .pz-menu::after { right: 22%; rotate: -12deg; transform-origin: 50% 100%; }
+html body #pause .pz-kicker { align-self: flex-start; margin: 0 0 calc(var(--px) * 2); color: var(--en-cream-hi); text-shadow: var(--d1); }
+html body #pause .pz-title {
+  align-self: flex-start; margin: 0 0 calc(var(--px) * 7); padding: 0 calc(var(--px) * 5) var(--px); color: var(--en-red); text-shadow: 0 var(--k3) 0 var(--en-cream-lo);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12);
+  border-image: var(--ph-sign-cream) 9 9 12 fill / calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12) repeat; rotate: -1.5deg;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 rgba(26, 18, 22, .45));
+}
+html body #pause .pz-foot { color: var(--fl-2); }
+html body #pause .pz-today {
+  position: relative; display: flex; flex-direction: column; gap: calc(var(--px) * 3); width: min(calc(420px * var(--ui-s)), 34vw); margin-left: auto; padding: calc(var(--px) * 2) calc(var(--px) * 4) calc(var(--px) * 4);
+  color: var(--fl); font: var(--t1)/1.25 var(--font-ui); text-shadow: var(--o1); image-rendering: pixelated;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 10); border-image: var(--ph-tin-teal) 10 / calc(var(--px) * 10) repeat;
+  background: var(--ph-enamel-dk) 0 0 / calc(var(--px) * 64) padding-box;
+  filter: drop-shadow(calc(var(--px) * 4 + var(--sh-x)) calc(var(--px) * 5 + var(--sh-y)) 0 var(--shadow));
+  translate: var(--pa-x) var(--pa-y); transform-origin: 50% 0; animation: px-swing-in .62s steps(9) both;
+}
+html body #pause[data-view='settings'] .pz-today { display: none; }
+html body #pause .pz-today small { color: var(--fl-3); letter-spacing: 1px; }
+html body #pause .pz-today .td-day { font: var(--t2)/1.125 var(--font-display); color: var(--gold); text-shadow: var(--d2); }
+html body #pause .pz-today .td-yen { display: flex; align-items: center; gap: calc(var(--px) * 3); font: var(--t2)/1.125 var(--font-display); color: var(--fl); text-shadow: var(--d2); }
+html body #pause .pz-today .td-goal { padding-top: calc(var(--px) * 3); box-shadow: inset 0 var(--px) 0 #3e3a52; color: var(--fl-2); }
+html body #pause .pz-today .td-goal b { display: block; font-weight: normal; color: var(--fl); }
+@media (max-width: 900px) { html body #pause .pz-today { display: none; } }
+
+/* settings: a painted tin box, dark enamel inside, cream type */
+html body .panel {
+  color: var(--fl); text-shadow: var(--o1); border-width: calc(var(--px) * 10); border-image: var(--ph-tin-teal) 10 / calc(var(--px) * 10) repeat;
+  background: var(--ph-enamel-dk) 0 0 / calc(var(--px) * 64) padding-box; padding: calc(var(--px) * 4) calc(var(--px) * 6) calc(var(--px) * 6);
+  filter: drop-shadow(0 calc(var(--px) * 3) 0 #0e1c1a) drop-shadow(calc(var(--px) * 5 + var(--sh-x) * 2) calc(var(--px) * 6 + var(--sh-y) * 2) 0 var(--shadow));
+}
+html body .panel-title { text-shadow: 0 var(--k2) 0 var(--en-red-sd); border-width: calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12);
+  border-image: var(--ph-sign-red) 9 9 12 fill / calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12) repeat; rotate: -1deg; }
+html body .panel .rows { padding: calc(var(--px) * 4) calc(var(--px) * 6) calc(var(--px) * 5); background: var(--ph-well) 0 0 / calc(var(--px) * 32);
+  box-shadow: inset calc(var(--px) * 2) calc(var(--px) * 2) 0 #0c080a, inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #4a3e48, 0 0 0 var(--px) var(--ink), 0 calc(var(--px) * 2) 0 var(--px) #3e3a52; }
+html body .panel .rows::before, html body .panel .rows::after { display: none; }
+html body .panel label { color: var(--fl); text-shadow: var(--o1); min-height: calc(var(--px) * 19); box-shadow: 0 var(--px) 0 rgba(255, 246, 228, .06); }
+html body .panel label:hover .lbl { color: var(--gold); }
+html body .panel .foot, html body #pause .st-foot .foot, html body #pause .st-h, html body .hm-tip, html body #pause .hm-tip { color: var(--fl-3); text-shadow: var(--o1); }
+html body .panel select { text-shadow: none; }
+html body #pause .kb-row span { color: var(--fl); }
+/* Reset save: small, a cream plate lettered in red, at the end of the Game tab; hold it to wipe */
+html body .panel button.danger { --plate: var(--ph-cream); --plate-dn: var(--ph-cream-dn); --tc: #a8201c; --tc-hot: #d8302a; --ts: none; font-size: var(--t1); align-self: flex-start; margin-top: calc(var(--px) * 6); }
+html body .panel button.danger .hold { position: absolute; left: calc(var(--px) * 2); bottom: calc(var(--px) * -1); height: var(--px); width: calc(var(--hold, 0) * (100% - var(--px) * 4)); background: #c0302a; }
+html body .panel .mp-menu, html body .panel .mp-codebox, html body .panel .mp-list { color: var(--fl); }
+
+/* ---------------------------------------------------------------- closing time: the shop's red cash tin, its day sign on top */
+html body #daysum { background: rgba(14, 10, 12, .62); }
+html body #daysum .ds-card {
+  color: var(--fl); text-shadow: var(--o1); border-width: calc(var(--px) * 10); border-image: var(--ph-tin-red) 10 / calc(var(--px) * 10) repeat;
+  background: var(--ph-enamel-dk) 0 0 / calc(var(--px) * 64) padding-box; padding: calc(var(--px) * 4) calc(var(--px) * 7) calc(var(--px) * 6);
+  width: min(calc(640px * var(--ui-s)), 94vw); filter: drop-shadow(0 calc(var(--px) * 3) 0 #3e0e0c) drop-shadow(calc(var(--px) * 5 + var(--sh-x) * 2) calc(var(--px) * 6 + var(--sh-y) * 2) 0 var(--shadow));
+}
+html body #daysum .ds-h { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--px) * 2); box-shadow: none; padding-bottom: 0; }
+html body #daysum .ds-h b {
+  padding: 0 calc(var(--px) * 5) var(--px); color: var(--en-red); text-shadow: 0 var(--k2) 0 var(--en-cream-lo); rotate: -1.2deg;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12);
+  border-image: var(--ph-sign-cream) 9 9 12 fill / calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12) repeat; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 rgba(0, 0, 0, .45));
+}
+html body #daysum .ds-h span, html body #daysum .ds-sec small { color: var(--fl-3); }
+/* the day's numbers: a sunken tray of rows, each figure lit gold */
+html body #daysum .ds-grid { padding: calc(var(--px) * 4) calc(var(--px) * 5); background: var(--ph-well) 0 0 / calc(var(--px) * 32); image-rendering: pixelated;
+  box-shadow: inset calc(var(--px) * 2) calc(var(--px) * 2) 0 #0c080a, inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #4a3e48, 0 0 0 var(--px) var(--ink), 0 calc(var(--px) * 2) 0 var(--px) #5a1a18; }
+html body #daysum .ds-grid > div { box-shadow: 0 var(--px) 0 rgba(255, 246, 228, .07); padding-bottom: var(--px); }
+html body #daysum .ds-grid em { color: var(--gold); text-shadow: var(--o1); }
+html body #daysum .ds-grid .neg em, html body #daysum .ds-sec .warn { color: var(--bad); }
+html body #daysum .ds-grid .pos em { color: var(--green); }
+html body #daysum .ds-sec { box-shadow: inset 0 var(--px) 0 #3e3a52; }
+html body #daysum .ds-sec .gold { color: var(--gold); }
+html body #daysum .px-icon { filter: drop-shadow(var(--px) var(--px) 0 var(--ink)); }
+
+/* ---------------------------------------------------------------- MIKAWA-YA's price list: a nailed crate of planks, the noren as
+   four hanging enamel plates, every item on a celluloid tag hung by twine from its nail, its real model turning in a
+   sunken box, the price stamped in red */
+html body .sui .cn {
+  width: min(calc(1180px * var(--ui-s)), calc(100vw - 48px)); height: min(calc(940px * var(--ui-s)), calc(100vh - 32px)); background: none; box-shadow: none;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 10); border-image: var(--ph-crate) 10 fill / calc(var(--px) * 10) repeat; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--px) * 5 + var(--sh-x) * 2) calc(var(--px) * 6 + var(--sh-y) * 2) 0 var(--shadow));
+}
+html body .sui .cn-eave { display: none; }
+html body .sui .cn-noren { gap: calc(var(--px) * 4); height: auto; margin: 0 auto; padding: 0; justify-content: center; }
+html body .sui .cn-noren span {
+  flex: none; min-width: calc(var(--px) * 34); padding: 0 calc(var(--px) * 3) var(--px); background: none; box-shadow: none;
+  font: var(--t3)/1.1 var(--font-display); color: var(--en-cream-hi); text-shadow: 0 var(--k3) 0 var(--en-navy-sd);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12);
+  border-image: var(--ph-sign-navy) 9 9 12 fill / calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12) repeat;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--shadow)); animation: cn-sway 3.2s steps(8) infinite alternate;
+}
+html body .sui .cn-x {
+  top: calc(var(--px) * 2); right: calc(var(--px) * 2); height: auto; padding: 0 calc(var(--px) * 4) var(--px); gap: calc(var(--px) * 3); background: none; box-shadow: none;
+  font: var(--t2)/1.125 var(--font-display) !important; color: var(--en-cream-hi); text-shadow: 0 var(--k2) 0 var(--en-red-sd);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8);
+  border-image: var(--ph-red) 5 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8) repeat; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--shadow));
+}
+html body .sui .cn-x:hover { background: none; translate: 0 calc(var(--px) * -1); animation: px-wobble .36s steps(4); }
+html body .sui .cn-x:active { border-image-source: var(--ph-red-dn); translate: 0 calc(var(--px) * 2); }
+html body .sui .cn-board { margin-top: calc(var(--px) * 4); padding: calc(var(--px) * 4) calc(var(--px) * 6) calc(var(--px) * 6); background: var(--ph-planks) 0 0 / calc(var(--px) * 64) calc(var(--px) * 32); image-rendering: pixelated;
+  box-shadow: inset 0 calc(var(--px) * 3) 0 rgba(14, 8, 10, .45); scrollbar-color: var(--brass) #2a1a10; }
+html body .sui .cn-head { margin-bottom: calc(var(--px) * 10); padding: 0; background: none; border: 0; box-shadow: none; transform: none; align-items: center; }
+html body .sui .cn-head > div:first-child {
+  padding: 0 calc(var(--px) * 5) var(--px); rotate: -.8deg; image-rendering: pixelated;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12);
+  border-image: var(--ph-sign-cream) 9 9 12 fill / calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12) repeat; filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--shadow));
+}
+html body .sui .cn-head h1 { font: var(--t2)/1.125 var(--font-display); color: var(--en-red); }
+html body .sui .cn-head p { font: var(--t1)/1.25 var(--font-ui); color: #5a4a3c; }
+html body .sui .cn .sui-wallet {
+  height: auto; padding: calc(var(--px) * 2) calc(var(--px) * 5); gap: calc(var(--px) * 3); font: var(--t2)/1.125 var(--font-display); color: var(--gold); text-shadow: var(--o2); border: 0; image-rendering: pixelated;
+  background: var(--ph-well) 0 0 / calc(var(--px) * 32); box-shadow: inset calc(var(--px) * 2) calc(var(--px) * 2) 0 #0c080a, var(--rim), 0 calc(var(--px) * 2) 0 var(--px) var(--wood-sd);
+}
+html body .sui .cn-items { grid-template-columns: repeat(auto-fill, minmax(round(calc(276px * var(--ui-s)), 1px), 1fr)); gap: calc(var(--px) * 20) calc(var(--px) * 8); padding: calc(var(--px) * 14) 0 calc(var(--px) * 4); }
+html body .sui .cn-tag {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'ic txt' 'price buy'; align-items: center; gap: calc(var(--px) * 3) calc(var(--px) * 5);
+  padding: calc(var(--px) * 3) calc(var(--px) * 3) calc(var(--px) * 2); text-align: left; color: var(--ink); background: none; box-shadow: none; image-rendering: pixelated;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 8) calc(var(--px) * 5) calc(var(--px) * 7);
+  border-image: var(--ph-tag-cream) 8 5 7 fill / calc(var(--px) * 8) calc(var(--px) * 5) calc(var(--px) * 7) repeat;
+  transform-origin: 50% calc(var(--px) * -18); rotate: var(--tilt); filter: drop-shadow(calc(var(--px) * 2 + var(--sh-x)) calc(var(--px) * 3 + var(--sh-y)) 0 var(--shadow));
+}
+html body .sui .cn-tag::before, html body .sui .cn-tag::after { content: ''; position: absolute; left: 50%; image-rendering: pixelated; pointer-events: none; }
+html body .sui .cn-tag::before { top: calc(var(--px) * -6); width: calc(var(--px) * 9); height: calc(var(--px) * 9); margin-left: calc(var(--px) * -4.5); background: var(--ph-eyelet) 0 0 / 100% 100%; z-index: 1; }
+html body .sui .cn-tag::after { top: calc(var(--px) * -20); width: calc(var(--px) * 4); height: calc(var(--px) * 16); margin-left: calc(var(--px) * -2); background: var(--ph-twine) 0 0 / calc(var(--px) * 4) calc(var(--px) * 8) repeat-y; }
+html body .sui .cn-tag:hover { animation: px-wobble .5s steps(5); }
+html body .sui .cn-items.in .cn-tag { animation: px-hang .55s steps(7) backwards; }
+html body .sui .cn-pin { top: calc(var(--px) * -23); width: calc(var(--px) * 4); height: calc(var(--px) * 4); margin-left: calc(var(--px) * -2); border: 0; border-radius: 0; z-index: 1;
+  background: var(--brass-hi); box-shadow: inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--brass-lo), var(--rim), var(--px) calc(var(--px) * 2) 0 rgba(14, 8, 10, .5); }
+html body .sui .cn-ic { grid-area: ic; width: round(calc(92px * var(--ui-s)), var(--px)); height: round(calc(92px * var(--ui-s)), var(--px)); margin: 0; padding: 0; background: none;
+  border: calc(var(--px) * 4) solid transparent; border-image: var(--ph-cell) 4 fill / calc(var(--px) * 4) repeat; image-rendering: pixelated; }
+html body .sui .cn-ic .spin-ico { display: block; width: 100%; height: 100%; --dur: 9s; }
+/* (the drawn icon stands in until the model's turn is rendered) */
+html body .sui .cn-ic .cn-spin:not(.spin) { display: none; }
+html body .sui .cn-ic:has(.cn-spin.spin) > :not(.cn-spin) { display: none; }
+html body .sui .cn-ic .px-icon { transform: none; }
+html body .sui .cn-txt { grid-area: txt; align-items: flex-start; min-width: 0; }
+html body .sui .cn-tag h2 { font: var(--t2)/1.125 var(--font-display); color: var(--ink); }
+html body .sui .cn-tag p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: var(--px) 0 0; font: var(--t1)/1.25 var(--font-ui); color: #5a4a3c; }
+html body .sui .cn-uses { margin: var(--px) 0 0; padding: 0 calc(var(--px) * 2); font: var(--t1)/1.25 var(--font-ui); color: var(--en-cream-hi); background: var(--en-navy); box-shadow: var(--rim); }
+html body .sui .cn-price { grid-area: price; justify-self: start; margin: 0; padding: 0 calc(var(--px) * 3) var(--px); border-radius: 0; font: var(--t2)/1.125 var(--font-display); color: #c0302a; image-rendering: pixelated;
+  border: calc(var(--px) * 5) solid transparent; border-image: var(--ph-stamp-red) 5 / calc(var(--px) * 5) repeat; rotate: -4deg; transform: none; }
+html body .sui .cn .sui-bw { grid-area: buy; width: auto; justify-self: end; }
+html body .sui .cn .sui-buy {
+  width: auto; min-height: 0; margin: 0; padding: 0 calc(var(--px) * 4) var(--px); gap: calc(var(--px) * 2); background: none; box-shadow: none; color: var(--en-cream-hi); text-shadow: 0 var(--k1) 0 var(--en-red-sd);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8);
+  border-image: var(--ph-red) 5 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8) repeat; image-rendering: pixelated;
+  filter: drop-shadow(var(--px) calc(var(--px) * 2) 0 var(--shadow)); transition: translate .1s steps(2);
+}
+html body .sui .cn .sui-buy:hover { background: none; translate: 0 calc(var(--px) * -1); }
+html body .sui .cn .sui-buy:active { transform: none; box-shadow: none; border-image-source: var(--ph-red-dn); translate: 0 calc(var(--px) * 2); }
+html body .sui .cn .sui-buy .l { font: var(--t2)/1.125 var(--font-display); }
+html body .sui .cn .sui-buy .px-icon { display: none; }
+html body .sui .cn .sui-buy.off { background: none; border-image-source: var(--ph-cream-dn); color: #8a7a64; text-shadow: none; box-shadow: none; }
+html body .sui .cn .sui-why { font: var(--t1)/1.25 var(--font-ui); color: #b0242a; }
+html body .sui .cn-note { margin: calc(var(--px) * 12) auto 0; padding: 0; background: none; font: var(--t1)/1.25 var(--font-ui); color: var(--fl); text-shadow: var(--d1); }
+html body .sui .cn-note span { color: var(--gold); }
+/* (a scroll cue: a brass hand points down while there's more below) */
+html body .sui .cn-more { position: absolute; right: calc(var(--px) * 12); bottom: calc(var(--px) * 18); z-index: 3; width: calc(var(--px) * 24); height: calc(var(--px) * 13); pointer-events: none;
+  background: var(--ph-hand) 0 0 / 100% 100% no-repeat; rotate: 90deg; image-rendering: pixelated; animation: px-bob .8s steps(2) infinite; filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * -2) 0 var(--ink)); }
+html body .sui .cn-more.off { display: none; }
+@container (max-width: 560px) { html body .sui .cn-tag { grid-template-columns: auto 1fr; } }
+html body .sui .cn-ic { display: flex; align-items: center; justify-content: center; }

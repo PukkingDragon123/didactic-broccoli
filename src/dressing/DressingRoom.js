@@ -43,6 +43,7 @@ import { icon } from './pixui.js';
 import { claimItch, DUCK_ID } from '../cosmetics/itch.js';
 import { installDressSounds } from './sounds.js';
 import { loadPixelKit, pkReady, pkURL } from '../ui/pixelkit.js';
+import { spinIcons } from '../ui/spinIcons.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -158,7 +159,7 @@ export class DressingRoom {
       // the way in: you in the chair facing the mirror, then she turns you round to face the room
       st.turnChair(Math.PI, true);
       st.setLook(this.shown);
-      this.lastLook = lookOf(this.shown); this.builtLook = this.shown;
+      this.lastLook = lookOf(this.shown); this.builtLook = this.shown; this.renderLook();
       if (from === 'mirror') st.shot('mirror', { cut: true }); else st.shot('wide', { cut: true });
       st.stylist.goTo('greet', true);
       this.puffs = new Puffs(st.scene); st.fx = this.puffs;
@@ -282,7 +283,7 @@ export class DressingRoom {
         <div class="sl-wallet" aria-live="polite"></div>
         <div class="sl-say" aria-live="polite"><b class="sl-say-who">${esc(STYLIST.short)}</b><span class="sl-say-t"></span></div>
         <div class="sl-caption" aria-hidden="true"><b>${esc(STYLIST.name)}</b><i></i><span>${esc(STYLIST.title)}</span></div>
-        <div class="sl-trying" aria-hidden="true">Trying on · not yours yet</div>
+        <div class="sl-look" aria-hidden="true"><i class="sl-look-pic"></i><b>Your look</b><div class="sl-trying">Trying on · not yours yet</div></div>
         <div class="sl-view">
           <div class="sl-zoom" role="group" aria-label="Camera">
             <button data-zoom="head">Head</button><button data-zoom="upper">Body</button><button data-zoom="full">Full</button><button data-zoom="feet">Feet</button>
@@ -318,6 +319,7 @@ export class DressingRoom {
     root.style.setProperty('--pi-bigR', `url(${icon('bigR')})`);
     this.nameEl = $('.sl-h-name'); this.countEl = $('.sl-h-count'); this.walletEl = $('.sl-wallet'); this.totalEl = $('.sl-total');
     this.sayEl = $('.sl-say'); this.tryEl = $('.sl-trying'); this.hintEl = $('.sl-hint'); this.toastEl = $('.sl-toast'); this.capEl = $('.sl-caption');
+    this.lookPic = $('.sl-look-pic');
     this.stage = new Stage(this.game, $('.sl-stagehost'));
     this.previews = new Previews(this.game, $('.sl-scrollwrap'), this.scroll);
     this.moment = new Moment(this);
@@ -380,6 +382,25 @@ export class DressingRoom {
     this.renderWallet();
     this.renderDetail();
     this.renderViews();
+    this.renderLook();
+  }
+
+  /** The look card (top left): a spinning render of you as you're saved, in an enamel photo frame (src/ui/spinIcons.js;
+   *  rendered from the live you on the stage once it wears the saved look, one sheet a look). */
+  renderLook() {
+    const el = this.lookPic;
+    if (!el || !this.stage?.me) return;
+    const saved = normalizeAvatar(this.saved), k = JSON.stringify(lookOf(saved));
+    let h = 0;
+    for (let i = 0; i < k.length; i++) h = (Math.imul(h, 31) + k.charCodeAt(i)) | 0;
+    const key = `salon-look:${h >>> 0}`, spin = spinIcons(this.game);
+    if (el.dataset.spin === key && spin.get(key)) return;
+    spin.apply(el, key, () => {
+      const st = this.stage;
+      if (this.isOpen && st?.me && this.builtLook && sameLook(this.builtLook, normalizeAvatar(this.saved)) && st.mode === 'stand') return { obj: st.me.root };
+      if (this.isOpen) setTimeout(() => this.renderLook(), 1500); // (seated, mid-walk or trying something on: again in a moment)
+      return null;
+    });
   }
 
   /** The room's name on the sign, the arrows to the rooms either side, the hint. */
@@ -476,8 +497,10 @@ export class DressingRoom {
   chipHTML(it, look, shown) {
     const worn = (look[it.key] ?? null) === it.value, trying = !worn && (shown[it.key] ?? null) === it.value;
     const col = it.col == null ? null : hexCss(it.col);
+    // (a swatch is a thing: hair dye in a bottle, cloth colours on a thread spool, skin and eyes as enamel chips)
+    const thing = it.key === 'hairCol' ? ' bottle' : it.key === 'topCol' || it.key === 'botCol' ? ' spool' : '';
     return `<button class="sl-chip${worn ? ' worn' : ''}${trying ? ' trying' : ''}" data-uid="${esc(it.uid)}" aria-label="${esc(it.name)}${worn ? ', wearing' : ''}" title="${esc(it.name)}">
-      <span class="sl-sw${col ? '' : ' auto'}" style="${col ? `--c:${col}` : ''}"></span><span class="sl-chip-n">${esc(it.name)}</span>
+      <span class="sl-sw${thing}${col ? '' : ' auto'}" style="${col ? `--c:${col}` : ''}"></span><span class="sl-chip-n">${esc(it.name)}</span>
     </button>`;
   }
 
@@ -705,6 +728,7 @@ export class DressingRoom {
       if (id) loadPrint(id).then(() => { if (this.isOpen) { this.lastLook = null; this.refreshModel(); } });
       st.setLook(look, { pop: kind === 'equip' ? (rarity === 'ultra' || rarity === 'secret' ? 'big' : true) : false });
       this.builtLook = look;
+      if (sameLook(look, normalizeAvatar(this.saved))) this.renderLook();
     }
     if (kind === 'equip') { if (!changed) st.squash(0.55); st.hop(1); }
     else if (kind === 'hover' && changed) { if (audio.canPlay?.('dr-hover', 0.12) ?? true) this.sfx('drHover', 0.45); }
@@ -869,7 +893,7 @@ export class DressingRoom {
     if (hit?.gauge) {
       // (an instrument: its name, its reading, how it's worked)
       const L = this.gauges.label(hit.gauge, this.shown);
-      const html = `<b>${esc(L.name)}</b><span class="sl-l3-row"><span class="sl-pt worn">${esc(L.tag)}</span><span class="sl-pt own">${esc(L.hint)}</span></span>`;
+      const html = `<span class="sl-tg"><b>${esc(L.name)}</b><span class="sl-l3-row"><span class="sl-pt worn">${esc(L.tag)}</span><span class="sl-pt own">${esc(L.hint)}</span></span></span>`;
       if (el.innerHTML !== html) el.innerHTML = html;
       el.classList.add('on');
       return;
@@ -884,7 +908,8 @@ export class DressingRoom {
     else if (st === 'locked') { const h = howTo(this.game, c); tag = `<span class="sl-pt lock">${esc(h.kind === 'level' ? `Shop level ${h.prog?.max}` : SHORT_HOW[h.kind] || h.label)}</span>`; }
     else tag = `<span class="sl-pt own">${it.kind === 'cos' ? 'Yours' : it.key === 'top' || it.key === 'bottom' ? 'Everyday' : 'Free'}</span>`;
     const R = c ? RARITIES[c.rarity] : null;
-    el.innerHTML = `<b>${esc(it.name)}</b><span class="sl-l3-row">${R && c.rarity !== 'common' ? `<i class="sl-pt rar" style="--rc:${R.color}">${esc(R.name)}</i>` : ''}${tag}</span>`;
+    // (a celluloid tag on a twine string, swinging as it's hung: the name, then its state stamped on)
+    el.innerHTML = `<span class="sl-tg"><b>${esc(it.name)}</b><span class="sl-l3-row">${R && c.rarity !== 'common' ? `<i class="sl-pt rar" style="--rc:${R.color}">${esc(R.name)}</i>` : ''}${tag}</span></span>`;
     el.classList.add('on');
     if (it.kind === 'cos') this.markSeen(it.value);
     if (audio.canPlay?.('dr-hover', 0.1) ?? true) this.sfx('uiHover', 0.22);

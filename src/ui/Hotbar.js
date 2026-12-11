@@ -12,6 +12,8 @@ import { SLOTS } from '../game/Held.js';
 import { boxLabel } from '../game/Delivery.js';
 import { CatRig } from '../world/CatRig.js';
 import { spinIcons } from './spinIcons.js';
+import { SERIES_BY_ID } from '../data/series/index.js';
+import { RARITIES } from '../data/rarity.js';
 
 /** A stable key for an item's look (its uses count left out: the model doesn't change with it). */
 function lookKey(it) {
@@ -26,7 +28,7 @@ export class Hotbar {
     this.game = game;
     const el = document.createElement('div');
     el.id = 'hotbar';
-    el.innerHTML = `<div class="inv-h">Inventory</div><div class="label"></div><div class="slots">${Array.from({ length: SLOTS }, (_, i) => `<div class="slot" data-i="${i}"><span class="key">${i + 1}</span><i class="ico"></i><span class="count"></span><span class="nm"></span></div>`).join('')}</div>`;
+    el.innerHTML = `<div class="inv-h">Inventory</div><div class="inv-detail"></div><div class="label"></div><div class="slots">${Array.from({ length: SLOTS }, (_, i) => `<div class="slot" data-i="${i}"><span class="key">${i + 1}</span><i class="ico"></i><span class="count"></span><span class="nm"></span></div>`).join('')}</div>`;
     document.getElementById('hud').appendChild(el);
     this.el = el;
     this.slots = [...el.querySelectorAll('.slot')];
@@ -53,6 +55,7 @@ export class Hotbar {
   setOpen(on) {
     this.open = !!on;
     this.el.classList.toggle('open', this.open);
+    this.detail();
     if (this.open) this.game.hudCtl?.peek?.('hotbar', 1e6); else this.game.hudCtl?.peek?.('hotbar', 1.5);
   }
 
@@ -129,6 +132,31 @@ export class Hotbar {
     });
     const it = h.item;
     if (announce || it) this.say(this.nameFor(it));
+    this.detail();
+  }
+
+  /** The inventory's details sign: the picked item turning in a brass-rimmed box, its name, what it is. */
+  detail() {
+    const box = this.el.querySelector('.inv-detail');
+    if (!box) return;
+    const it = this.open ? this.game.held.item : null;
+    const key = lookKey(it);
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    if (!it) { box.innerHTML = ''; return; }
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let sub = '', more = '';
+    if (it.kind === 'toy') {
+      const I = getItem(it.data.key), S = I && SERIES_BY_ID[I.series], R = I && RARITIES[I.rarity];
+      sub = [S?.name, R?.name].filter(Boolean).join(' · ');
+      if (it.data.finish && it.data.finish !== 'normal') more = it.data.finish[0].toUpperCase() + it.data.finish.slice(1) + ' finish';
+    } else if (it.kind === 'tool') sub = TOOLS[it.data.id]?.desc || '';
+    else if (it.kind === 'capsule') { sub = SERIES_BY_ID[it.data.series]?.name || ''; more = 'Hold click to twist it open'; }
+    else if (it.kind === 'box') sub = 'A delivery box';
+    box.innerHTML = `<i class="inv-spin"></i><div><b>${esc(this.nameFor(it))}</b>${sub ? `<div>${esc(sub)}</div>` : ''}${more ? `<em>${esc(more)}</em>` : ''}</div>`;
+    let still = '';
+    try { still = this.iconFor(it) || ''; } catch { /* the model will do */ }
+    this.spin.apply(box.querySelector('.inv-spin'), key, () => this.game.held.slots.find((x) => x && lookKey(x) === key)?.obj, { fallback: still });
   }
 
   say(text) {

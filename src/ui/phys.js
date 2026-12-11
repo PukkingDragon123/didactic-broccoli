@@ -103,6 +103,9 @@ export const ENAMEL = {
   navy: { base: hex(0x26346e), hi: hex(0x3a4c8e), lo: hex(0x18224e), side: hex(0x0e1430), pin: hex(0xf2e2c0), chip: hex(0x2a2428) },
   green: { base: hex(0x4e8a6c), hi: hex(0x6aa686), lo: hex(0x346650), side: hex(0x1c3a2c), pin: hex(0xf2e2c0), chip: hex(0x2a2428) },
   gold: { base: hex(0xf2c84a), hi: hex(0xffe48a), lo: hex(0xc8962e), side: hex(0x7a5418), pin: hex(0x7a2418), chip: hex(0x5e3e12) },
+  // (the salon's lacquers: src/dressing)
+  plum: { base: hex(0x4a2346), hi: hex(0x6a3762), lo: hex(0x2e1630), side: hex(0x1e0e1e), pin: hex(0xe8bd4e), chip: hex(0x1a0f16) },
+  rose: { base: hex(0xee9ab0), hi: hex(0xffd2dc), lo: hex(0xd0607e), side: hex(0x8a3050), pin: hex(0x4a2346), chip: hex(0x5e2a3a) },
 };
 const roundIn = (x, y, w, h, r) => {
   const cx = x < r ? r : x > w - 1 - r ? w - 1 - r : x, cy = y < r ? r : y > h - 1 - r ? h - 1 - r : y;
@@ -366,6 +369,265 @@ function glyphs() {
   return out;
 }
 
+// ------------------------------------------------------------------ the object kit (owner: "never a block UI of plain boxes
+// with text"): painted tin boxes with rolled rims, stamped beads, domed rivets and chipped paint; a dark enamel face;
+// riveted enamel signs; a wooden crate; hanging celluloid tags with a brass eyelet on a twine string; tin tickets with a
+// punched edge; rubber stamps; a brass pointing hand. Every 9-slice edge repeats with a period that divides its middle,
+// so it tiles without a seam at any size.
+export const TIN = {
+  teal: { base: hex(0x2c5650), hi: hex(0x4c7c72), lo: hex(0x1c3a36), dk: hex(0x10221f) },
+  red: { base: hex(0x962a22), hi: hex(0xbe4a38), lo: hex(0x681a16), dk: hex(0x3e0e0c) },
+  navy: { base: hex(0x243060), hi: hex(0x3e5090), lo: hex(0x161e42), dk: hex(0x0c1228) },
+  mustard: { base: hex(0xc08a26), hi: hex(0xe6b44a), lo: hex(0x8a5e18), dk: hex(0x4e320c) },
+};
+const RUST = [hex(0x9a5426), hex(0x6a3214), hex(0x3e1c0c)];
+/** A domed rivet, 4 x 4 (lit top-left), with its hard shadow under the right. */
+function rivet(a, x, y, M = STEEL) {
+  paintRows(a, ['.ab.', 'abbc', 'bbcd', '.cd.'], { a: M.hi, b: M.mid, c: M.lo, d: M.dk || M.lo }, x, y);
+  a.px(x + 1, y + 4, INK, 150); a.px(x + 2, y + 4, INK, 150); a.px(x + 4, y + 2, INK, 110);
+}
+/** Painted tin over steel: the box's rim (9-slice, slice 10; the middle of each edge is 28 texels, one period of the
+ *  bead and the brush). Outside in: ink, the rolled lip (lit top / left, dark bottom / right), the flat with a stamped
+ *  bead every 4 texels (a raised dot: lit, then its shade), a bevel down into the face and an ink keyline. A domed rivet
+ *  in each corner; the paint is chipped to the steel and rust at two corners. Centre clear (the face is the panel's own
+ *  background). */
+function tinFrame(T, { chips = true } = {}) {
+  const S = 48, B = 10, a = art(S, S);
+  const inO = (x, y) => roundIn(x, y, S, S, 3);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inO(x, y)) continue;
+    const ring = Math.min(x, y, S - 1 - x, S - 1 - y);
+    if (ring >= B) continue;
+    const lit = (y === ring || x === ring) && x + y < S - 1; // the top / left bands catch the light
+    const edge = !inO(x - 1, y) || !inO(x + 1, y) || !inO(x, y - 1) || !inO(x, y + 1);
+    const u = (y === ring || y === S - 1 - ring) ? x : y; // along the edge
+    let c = T.base;
+    if (edge || ring === 0) c = INK;
+    else if (ring === 1) c = lit ? shade(T.hi, 1.12) : T.dk;
+    else if (ring === 2) c = lit ? T.hi : T.lo;
+    else if (ring === 5) c = (u % 4 === 1) ? (lit ? shade(T.hi, 1.1) : T.hi) : (u % 4 === 2) ? T.lo : T.base;
+    else if (ring === 7) c = lit ? T.lo : T.hi; // the bevel down to the face: in shadow at the top / left
+    else if (ring === 8) c = lit ? T.dk : T.base;
+    else if (ring === 9) c = INK;
+    else if (u % 14 === 3 && ring === 4) c = shade(T.base, 0.92); // brush marks
+    a.px(x, y, c);
+  }
+  for (const [x, y] of [[3, 3], [S - 7, 3], [3, S - 7], [S - 7, S - 7]]) rivet(a, x, y);
+  if (chips) { // worn to the steel at the top-right corner and down to rust at the bottom-left
+    paintRows(a, ['..ab', '.abb', 'abc.'], { a: STEEL.hi, b: STEEL.mid, c: STEEL.lo }, S - 10, 1);
+    paintRows(a, ['ab..', 'bbc.', '.cc.', '..c.'], { a: RUST[0], b: RUST[1], c: RUST[2] }, 1, S - 11);
+  }
+  return a;
+}
+/** Dark enamel over steel, brushed in long strokes (64 x 64, tiles seamlessly): the field of tin boxes and signs. */
+function enamelFace(base = hex(0x262436)) {
+  const S = 64, a = art(S, S), r = rng(77);
+  const rows = Array.from({ length: S }, () => ({ k: [1, 1, 1, 0.9, 1.1][Math.floor(r() * 5)], ph: r() * S, len: 8 + Math.floor(r() * 26) }));
+  for (let y = 0; y < S; y++) { const R = rows[y]; for (let x = 0; x < S; x++) a.px(x, y, shade(base, ((x - R.ph + S) % S) < R.len ? R.k : 1)); }
+  return a;
+}
+/** An enamel sign with a brass rivet in each corner and a cream pin-line (9-slice 9 9 12 9; its 3-texel side baked
+ *  under it). */
+function sign(c, { rivets = BRASS } = {}) {
+  const S = 32, D = 3, a = art(S, S + D);
+  const inF = (x, y) => roundIn(x, y, S, S, 3);
+  for (let y = S - 4; y < S + D; y++) for (let x = 0; x < S; x++) {
+    if (inF(x, y) && y < S) continue;
+    let d = 0; for (let k = 1; k <= D; k++) if (y - k >= 0 && y - k < S && inF(x, y - k)) { d = k; break; }
+    if (!d) continue;
+    a.px(x, y, d === D || x === 0 || x === S - 1 || !inF(Math.max(1, Math.min(S - 2, x)), y - d) ? INK : (x % 6 === 3 ? shade(c.side, 0.8) : c.side));
+  }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inF(x, y)) continue;
+    const e = !inF(x - 1, y) || !inF(x + 1, y) || !inF(x, y - 1) || !inF(x, y + 1);
+    const ring = Math.min(x, y, S - 1 - x, S - 1 - y);
+    let k = c.base;
+    if (e) k = INK; else if (ring === 1) k = (y === 1 || x === 1) && x + y < S ? c.hi : c.lo;
+    else if (ring === 4) k = c.pin;
+    else if (ring === 5) k = shade(c.base, 0.85);
+    a.px(x, y, k);
+  }
+  for (const [x, y] of [[2, 2], [S - 6, 2], [2, S - 6], [S - 6, S - 6]]) rivet(a, x, y, rivets);
+  a.px(3, S - 2, c.chip); a.px(4, S - 2, c.chip); a.px(S - 2, 7, c.chip);
+  return a;
+}
+/** A wooden crate's face frame (9-slice, slice 10, middles 28): four boards with their grain along them, end grain on the
+ *  corner blocks, a gap line between board and corner, two nail heads a corner and one in the middle of each board. */
+function crate() {
+  const S = 48, B = 10, a = art(S, S);
+  const inO = (x, y) => roundIn(x, y, S, S, 2);
+  const corner = (x, y) => (x < B || x >= S - B) && (y < B || y >= S - B);
+  grainWood(a, 0, 0, S, S, 31, 'x', (x, y) => inO(x, y) && (y < B || y >= S - B) && !corner(x, y), { period: 28, knotOK: () => false });
+  grainWood(a, 0, 0, S, S, 33, 'y', (x, y) => inO(x, y) && (x < B || x >= S - B) && !corner(x, y), { period: 28, knotOK: () => false });
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inO(x, y)) continue;
+    const ring = Math.min(x, y, S - 1 - x, S - 1 - y);
+    if (ring >= B) continue;
+    if (corner(x, y)) { // end grain: rings round the block's middle
+      const cx = x < B ? 4.5 : S - 5.5, cy = y < B ? 4.5 : S - 5.5, d = Math.hypot(x - cx, y - cy);
+      a.px(x, y, Math.floor(d) % 3 === 0 ? W.lo : Math.floor(d) % 3 === 1 ? W.mid : shade(W.mid, 1.08));
+      if (x === B - 1 || x === S - B || y === B - 1 || y === S - B) a.px(x, y, W.dark);
+    }
+    const edge = !inO(x - 1, y) || !inO(x + 1, y) || !inO(x, y - 1) || !inO(x, y + 1);
+    if (edge) a.px(x, y, INK);
+    else if (ring === 1) a.px(x, y, (y === 1 || x === 1) && x + y < S ? W.hi : W.deep);
+    else if (ring === B - 1) a.px(x, y, INK);
+    else if (ring === B - 2) a.px(x, y, (y === B - 2 || x === B - 2) && x + y < S ? W.dark : W.hi);
+  }
+  const nail = (x, y) => { a.px(x, y, STEEL.hi); a.px(x + 1, y, STEEL.mid); a.px(x, y + 1, STEEL.mid); a.px(x + 1, y + 1, STEEL.dk); a.px(x + 2, y + 1, INK, 120); };
+  for (const [x, y] of [[3, 3], [5, 6], [S - 6, 3], [S - 8, 6], [3, S - 6], [6, S - 8], [S - 6, S - 6], [S - 8, S - 9]]) nail(x, y);
+  for (const [x, y] of [[23, 4], [23, S - 6], [4, 23], [S - 6, 23]]) nail(x, y);
+  return a;
+}
+/** Planks for a crate's back board (64 x 32: two boards of 16, grain along x, an ink gap and a lit edge). */
+function planks() {
+  const a = art(64, 32);
+  grainWood(a, 0, 0, 64, 16, 41, 'x', () => true, { period: 32, tone: { ...W, hi: shade(W.mid, 1.06) } });
+  grainWood(a, 0, 16, 64, 16, 43, 'x', () => true, { period: 32, tone: { ...W, hi: shade(W.mid, 1.06) } });
+  for (let x = 0; x < 64; x++) { a.px(x, 0, INK); a.px(x, 1, W.hi); a.px(x, 16, INK); a.px(x, 17, W.hi); a.px(x, 15, W.deep); a.px(x, 31, W.deep); }
+  return a;
+}
+/** A hanging tag (celluloid on tin): its top corners clipped, an ink rim, a lit lip, a 2-texel side baked under it
+ *  (9-slice 8 5 7 5, middles 10). The eyelet and the string are their own pieces. */
+function tag(c) {
+  const S = 20, D = 2, a = art(S, S + D);
+  const inF = (x, y) => { if (x < 0 || y < 0 || x >= S || y >= S) return false; if (y < 5 && (x < 5 - y || x > S - 6 + y)) return false; return roundIn(x, y, S, S, 2) || y < 5; };
+  for (let y = S - 3; y < S + D; y++) for (let x = 0; x < S; x++) {
+    if (inF(x, y)) continue;
+    let d = 0; for (let k = 1; k <= D; k++) if (inF(x, y - k)) { d = k; break; }
+    if (d) a.px(x, y, d === D || !inF(x - 1, y - d) || !inF(x + 1, y - d) ? INK : c.side);
+  }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inF(x, y)) continue;
+    const e = !inF(x - 1, y) || !inF(x + 1, y) || !inF(x, y - 1) || !inF(x, y + 1);
+    let k = c.base;
+    if (e) k = INK; else if (!inF(x - 2, y) || !inF(x, y - 2)) k = c.hi; else if (!inF(x + 2, y) || !inF(x, y + 2)) k = c.lo;
+    a.px(x, y, k);
+  }
+  a.px(2, S - 4, c.chip);
+  return a;
+}
+/** The tag's brass eyelet (9 x 9, the hole see-through) and a twine string (4 x 8, tiles down). */
+function eyelet() {
+  const a = art(9, 9);
+  paintRows(a, ['..#####..', '.#YYyyo#.', '#YY###oo#', '#Y#...#o#', '#y#...#o#', '#y#...#d#', '#oo###dd#', '.#oddddd#', '..#####..'],
+    { '#': INK, Y: BRASS.hi, y: BRASS.mid, o: BRASS.lo, d: BRASS.dk });
+  return a;
+}
+function twine() {
+  const a = art(4, 8);
+  paintRows(a, ['#LD#', '#LD#', '#DL#', '#DL#', '#LD#', '#LD#', '#DL#', '#DL#'].map((r, i) => (i % 4 === 1 ? r.replace('LD', 'Ld') : r)), { '#': INK, L: hex(0xe2cc94), D: hex(0x9a7a44), d: hex(0xb8965a) });
+  return a;
+}
+/** A tin ticket: punched holes down its left edge and a dashed tear line, its side baked under it (9-slice 5 5 7 8,
+ *  middles 12: the holes repeat every 4). */
+function ticket(c) {
+  const S = 24, D = 2, a = art(S, S + D);
+  const hole = (x, y) => x >= 1 && x <= 2 && (y - 5) % 4 >= 1 && (y - 5) % 4 <= 2 && y >= 5 && y < S - 3;
+  const inF = (x, y) => x >= 0 && y >= 0 && x < S && y < S && roundIn(x, y, S, S, 1) && !hole(x, y);
+  for (let y = S - 2; y < S + D; y++) for (let x = 0; x < S; x++) {
+    if (inF(x, y)) continue;
+    let d = 0; for (let k = 1; k <= D; k++) if (inF(x, y - k)) { d = k; break; }
+    if (d) a.px(x, y, d === D || x === 0 || x === S - 1 ? INK : c.side);
+  }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inF(x, y)) continue;
+    const e = !inF(x - 1, y) || !inF(x + 1, y) || !inF(x, y - 1) || !inF(x, y + 1);
+    let k = c.base;
+    if (e) k = INK; else if (y === 1 || x === 1) k = c.hi; else if (y === S - 2 || x === S - 2) k = c.lo;
+    else if (x === 5 && y % 2 === 0 && y > 1 && y < S - 2) k = c.lo; // the tear line
+    a.px(x, y, k);
+  }
+  return a;
+}
+/** A rubber stamp's frame: a double rule, ink-starved in places (9-slice 5, middles 10, transparent inside). */
+function stampFrame(col) {
+  const S = 20, a = art(S, S);
+  const starve = (u, r) => (u * 7 + r * 3) % 10 === 4 || (u * 3 + r) % 10 === 8;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const ring = Math.min(x, y, S - 1 - x, S - 1 - y), u = (y === ring || y === S - 1 - ring) ? x : y;
+    if ((x === 0 || x === S - 1) && (y === 0 || y === S - 1)) continue; // notched corners
+    if ((ring === 0 || ring === 1 || ring === 3) && !starve(u, ring)) a.px(x, y, col);
+  }
+  return a;
+}
+/** A brass pointing hand (a printer's fist), 24 x 13, pointing right (CSS mirrors it for left). */
+function hand() {
+  const a = art(24, 13);
+  paintRows(a, [
+    '.....#########..........',
+    '.....#YYYYYYY##########.',
+    '######YyyyyyyYYYYYYYYYY#',
+    '#Ccc##Yyyyyyyyyyyyyyyyy#',
+    '#Ccc##Yyyyyyyooooooooo#.',
+    '#Ckc##Yyyyyy##########..',
+    '#Ccc##Yyyyyo#...........',
+    '#Ccc##Y#####o#..........',
+    '#Ckc##Yyyyyyo#..........',
+    '#Ccc##Y#####o#..........',
+    '#Ccc##Yyyyyoo#..........',
+    '#####.#ooooo#...........',
+    '......#####.............',
+  ], { '#': INK, Y: BRASS.hi, y: BRASS.mid, o: BRASS.lo, C: hex(0xfcf4de), c: hex(0xcdb88e), k: INK });
+  return a;
+}
+
+/** Colour swatches as things (the salon): a wooden thread spool (14 x 18) and a dye bottle (14 x 20). Each is a sprite
+ *  with a see-through window plus the window's mask: the colour is painted under the sprite through the mask, so one
+ *  sprite serves every colour. The sprite's own shading over the window is ink at part alpha (the turns of thread, the
+ *  glass's dark side) and one hard cream glint. */
+function spool() {
+  const a = art(14, 18), m = art(14, 18);
+  const F = { '#': INK, h: W.hi, m: W.mid, l: W.lo, d: W.deep };
+  paintRows(a, ['##############', '#hhhhhhhhhhhm#', '#mmmmmmmmmmml#', '##############'], F, 0, 0);
+  paintRows(a, ['##############', '#hmmmmmmmmmml#', '#lllllllllldd#', '##############'], F, 0, 14);
+  for (let y = 4; y < 14; y++) {
+    a.px(1, y, INK); a.px(12, y, INK);
+    for (let x = 2; x < 12; x++) {
+      m.px(x, y, INK);
+      if (x === 2) a.px(x, y, hex(0xfcf4de), 70);
+      else if (x >= 10) a.px(x, y, INK, x === 11 ? 120 : 70);
+      else if ((x + y * 3) % 4 === 0) a.px(x, y, INK, 40); // the turns of thread
+    }
+  }
+  for (let x = 2; x < 12; x++) a.px(x, 4, INK, 90); // under the top flange
+  a.px(3, 5, hex(0xfcf4de), 150); a.px(3, 6, hex(0xfcf4de), 150);
+  return { a, m };
+}
+function bottle() {
+  const a = art(14, 20), m = art(14, 20);
+  paintRows(a, [
+    '....######....',
+    '....#yYyo#....',
+    '....#oyoo#....',
+    '....######....',
+    '.....#gg#.....',
+    '.....#gg#.....',
+    '...##gggg##...',
+    '..#gggggggg#..',
+    '.#..........#.',
+    '.#..........#.',
+    '.#..........#.',
+    '.#..........#.',
+    '.#.CCCCCCCC.#.',
+    '.#.CkkkkkCc.#.',
+    '.#.CCCCCCCc.#.',
+    '.#.Ckkk.CCc.#.',
+    '.#.ccccccccc#.',
+    '.#..........#.',
+    '.#..........#.',
+    '..##########..',
+  ], { '#': INK, Y: BRASS.hi, y: BRASS.mid, o: BRASS.lo, g: hex(0xb8c8c0), C: hex(0xf4e8cc), c: hex(0xcdb88e), k: hex(0x4a2346) });
+  for (let y = 8; y < 19; y++) for (let x = 2; x < 12; x++) {
+    if (y >= 12 && y <= 16 && x >= 3 && x <= 11) continue; // the label covers it
+    m.px(x, y, INK);
+    if (x >= 10) a.px(x, y, INK, x === 11 ? 120 : 60);
+    else if (y === 8) a.px(x, y, INK, 80); // the meniscus
+  }
+  for (let y = 9; y < 12; y++) a.px(3, y, hex(0xfcf4de), 160);
+  return { a, m };
+}
+
 let installed = false;
 function textures() {
   const r = document.documentElement.style;
@@ -388,6 +650,23 @@ function textures() {
   set('--ph-cell-sel', cell(true));
   const G = glyphs();
   for (const k of Object.keys(G)) set(`--ph-g-${k}`, G[k]);
+  // the object kit
+  for (const k of Object.keys(TIN)) set(`--ph-tin-${k}`, tinFrame(TIN[k]));
+  set('--ph-enamel-dk', enamelFace());
+  set('--ph-enamel-wine', enamelFace(hex(0x3a1e26)));
+  for (const k of Object.keys(ENAMEL)) set(`--ph-sign-${k}`, sign(ENAMEL[k]));
+  set('--ph-crate', crate());
+  set('--ph-planks', planks());
+  for (const k of Object.keys(ENAMEL)) set(`--ph-tag-${k}`, tag(ENAMEL[k]));
+  for (const k of ['cream', 'red', 'navy', 'green', 'gold']) set(`--ph-ticket-${k}`, ticket(ENAMEL[k]));
+  set('--ph-eyelet', eyelet());
+  set('--ph-twine', twine());
+  set('--ph-stamp-red', stampFrame(hex(0xc0302a)));
+  set('--ph-stamp-green', stampFrame(hex(0x2f7a48)));
+  set('--ph-stamp-navy', stampFrame(hex(0x26346e)));
+  set('--ph-stamp-gold', stampFrame(hex(0xffd23f)));
+  set('--ph-hand', hand());
+  { const S = spool(), B = bottle(); set('--ph-spool', S.a); set('--ph-spool-m', S.m); set('--ph-bottle', B.a); set('--ph-bottle-m', B.m); }
 }
 
 // ------------------------------------------------------------------ press feedback (delegated)
