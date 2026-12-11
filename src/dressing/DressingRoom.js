@@ -549,8 +549,8 @@ export class DressingRoom {
     const desc = c?.desc || (it.kind === 'none' ? NONE[it.key] || 'Nothing at all.' : it.kind === 'swatch' ? 'A colour. Change it any time, no charge.' : 'Part of your everyday look. No charge.');
     // (an everyday top or pair of bottoms: its colours right here, in the 3D rooms)
     let sw = '';
-    if (el === this.plateEl && it.kind === 'base' && (it.key === 'top' || it.key === 'bottom')) {
-      const ck = it.key === 'top' ? 'topCol' : 'botCol', shown = this.shown;
+    if (el === this.plateEl && it.kind === 'base' && (it.key === 'top' || it.key === 'bottom' || it.key === 'hair')) {
+      const ck = it.key === 'top' ? 'topCol' : it.key === 'hair' ? 'hairCol' : 'botCol', shown = this.shown; // (spools; dye bottles for hair)
       const chips = [...this.items.values()].filter((x) => x.kind === 'swatch' && x.key === ck);
       sw = `<div class="sl-chips sl-d-sw">${chips.map((x) => this.chipHTML(x, look, shown)).join('')}</div>`;
     }
@@ -976,7 +976,16 @@ export class DressingRoom {
   }
 
   /** The stylist's name card (a bizarre-manga introduction), in and out. */
-  caption(on) { this.capEl?.classList.toggle('on', !!on); }
+  caption(on) {
+    this.capEl?.classList.toggle('on', !!on);
+    // (drawn as a Stand-style reveal on the salon's overlay, src/dressing/moment.js; the card itself stays as the
+    // layout box her speech keeps clear of)
+    if (on && this.capEl && this.moment) {
+      const r = this.capEl.getBoundingClientRect(), host = this.root.querySelector('.sl-fxhost')?.getBoundingClientRect();
+      const W = host?.width || innerWidth, H = host?.height || innerHeight;
+      this.moment.reveal({ at: [Math.min(0.75, Math.max(0.25, (r.left + r.width / 2 - (host?.left || 0)) / W)), Math.min(0.85, (r.top + r.height / 2 - (host?.top || 0)) / H)] });
+    } else if (!on) this.moment?.unreveal();
+  }
 
   // ------------------------------------------------------------------------------------------ per frame
   frame(dt) {

@@ -148,22 +148,78 @@ code('ring', 7, 25, 25, (k, set) => {
     set(x, y, d < r ? 'b' : 'a');
   }
 });
-// --- light burst behind a reveal: pixel rays round a starburst, turning in stepped frames (every other ray untinted)
+// --- light burst behind a reveal: tapered pixel rays round a hot heart, each inked round, turning in stepped frames
+// (long and short rays by turns, every other one untinted cream)
 code('burst', 6, 63, 63, (k, set) => {
-  const c = 31, n = 16;
-  for (let i = 0; i < n; i++) {
-    // six frames turn the pattern by two ray spacings (long and short rays alternate), so the loop is seamless
-    const a = (i / n) * Math.PI * 2 + (k / 6) * (Math.PI * 4 / n), L = i % 2 ? 21 : 30;
-    for (let s = 4; s <= L; s += 0.5) {
-      const x = c + Math.cos(a) * s, y = c + Math.sin(a) * s;
-      if (s > L - 5 && Math.round(s * 2) % 3 === 0) continue; // ragged tips
-      set(x, y, i % 2 ? (s < 12 ? 'W' : s < 17 ? 'b' : 'c') : s < 11 ? 'a' : s < 21 ? 'b' : 'c');
-      if (s < 10 && i % 2 === 0) set(x + Math.sin(a) * 0.9, y - Math.cos(a) * 0.9, 'a'); // thicker at the root
-    }
+  const c = 31, n = 16, m = new Uint8Array(63 * 63);
+  const rayAt = (x, y) => {
+    const dx = x - c, dy = y - c, r = Math.hypot(dx, dy);
+    if (r < 3.5) return 3;
+    let a = Math.atan2(dy, dx) - (k / 6) * (Math.PI * 4 / n);
+    a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const f = a / (Math.PI * 2) * n, i = Math.round(f) % n, d = Math.abs(f - Math.round(f));
+    const L = i % 2 ? 21 : 30, w = (i % 2 ? 0.22 : 0.3) * (1 - r / L); // (wide at the root, a point at the tip)
+    return r < L && d < w ? (i % 2 ? 2 : 1) : 0;
+  };
+  for (let y = 0; y < 63; y++) for (let x = 0; x < 63; x++) m[y * 63 + x] = rayAt(x, y);
+  const M = (x, y) => x >= 0 && y >= 0 && x < 63 && y < 63 && m[y * 63 + x];
+  for (let y = 0; y < 63; y++) for (let x = 0; x < 63; x++) {
+    const v = m[y * 63 + x], r = Math.hypot(x - c, y - c);
+    if (!v) { if (M(x - 1, y) || M(x + 1, y) || M(x, y - 1) || M(x, y + 1)) set(x, y, 'K'); continue; }
+    set(x, y, v === 3 || r < 6 ? 'W' : v === 2 ? (r < 12 ? 'W' : 'C') : r < 12 ? 'a' : r < 21 ? 'b' : 'c');
   }
-  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (Math.abs(x) + Math.abs(y) <= 2) set(c + x, c + y, 'W');
-  for (const [x, y] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, -2], [2, -2], [-2, 2]]) set(c + x, c + y, 'a');
-});
+}, { K: 0x24121e, C: 0xfff0c8 });
+// --- the reveal's impact: a designed ten-frame starburst (twelve hand-set spikes, long and short), inked round: a white
+// flash, the star slamming out, its heart punching through into a spiky ring that breaks into shards and goes
+const SPIKES = [1, 0.62, 0.9, 0.58, 1, 0.66, 0.86, 0.6, 0.96, 0.64, 0.88, 0.56];
+const IMPACT = [ // [star radius, hollow radius (fraction of the star), white heart radius, turn, shards]
+  [5, 0, 5, 0, 0], [11, 0, 6, 0.04, 0], [17, 0, 7, 0.08, 0], [20, 0, 5, 0.11, 0], [21, 0.3, 0, 0.13, 0],
+  [21, 0.52, 0, 0.15, 0], [20, 0.7, 0, 0.17, 1], [19, 0.8, 0, 0.18, 2], [17, 0.86, 0, 0.19, 3], [15, 0.9, 0, 0.2, 4],
+];
+code('impact', IMPACT.length, 45, 45, (k, set) => {
+  const [R, hol, heart, turn, sh] = IMPACT[k], c = 22, n = SPIKES.length;
+  const star = (a) => { // the star's radius at an angle (fraction of R): spike tips, a dip halfway between
+    const f = ((((a + turn) / (Math.PI * 2)) % 1) + 1) % 1 * n, i = Math.floor(f), u = f - i;
+    const t0 = SPIKES[i % n], t1 = SPIKES[(i + 1) % n], dip = 0.46;
+    return u < 0.5 ? t0 + (dip - t0) * u * 2 : dip + (t1 - dip) * (u - 0.5) * 2;
+  };
+  const inside = (x, y) => {
+    const dx = x - c, dy = y - c, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), sr = star(a) * R;
+    if (r > sr) return 0;
+    if (r < hol * sr) return 0;
+    // the late frames: the ring breaks into shards (whole spikes drop out, a few at a time)
+    if (sh) { const f = ((((a + turn) / (Math.PI * 2)) % 1) + 1) % 1 * n, i = Math.round(f) % n; if ((i * 5 + 3) % 6 < sh + 1) return 0; }
+    return r < heart ? 3 : r > sr * 0.72 ? 1 : 2;
+  };
+  for (let y = 0; y < 45; y++) for (let x = 0; x < 45; x++) {
+    const v = inside(x, y);
+    if (v) set(x, y, v === 3 ? 'W' : v === 2 ? 'a' : 'b');
+    else if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) set(x, y, 'K');
+  }
+}, { K: 0x24121e });
+// --- the impact's shockwave: an inked pixel ring that races out, thins and breaks into dashes
+code('shock', 8, 49, 49, (k, set) => {
+  const c = 24, r = 6 + k * 2.6, th = [4, 4, 3, 3, 2, 2, 1, 1][k];
+  const on = (x, y) => {
+    const dx = x - c, dy = y - c, d = Math.hypot(dx, dy);
+    if (d < r - th || d > r) return false;
+    const seg = Math.floor(((Math.atan2(dy, dx) / (Math.PI * 2)) + 0.5) * 16);
+    return !(k >= 4 && seg % 3 === 0) && !(k >= 6 && seg % 2 === 1);
+  };
+  for (let y = 0; y < 49; y++) for (let x = 0; x < 49; x++) {
+    if (on(x, y)) set(x, y, k < 2 && Math.hypot(x - c, y - c) < r - th + 1.2 ? 'W' : 'a');
+    else if (k < 6 && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) set(x, y, 'K');
+  }
+}, { K: 0x24121e });
+// --- a shard of the impact: a hard four-point glint, inked, that flares and snaps shut
+art('zing', [
+  ['KK', 'KK'],
+  ['.K.', 'KWK', 'KaK', '.K.'],
+  ['..K..', '.KaK.', 'KaWaK', '.KaK.', '.KaK.', '..K..'],
+  ['...K...', '..KaK..', '..KaK..', 'KKaWaKK', '..KaK..', '..KaK..', '...K...'],
+  ['..K..', '.KaK.', 'KaWaK', '.KaK.', '..K..'],
+  ['.K.', 'KaK', '.K.'],
+], { K: 0x24121e });
 // --- camera flash: a hard starburst that shrinks to a point
 code('flash', 4, 15, 15, (k, set) => {
   const c = 7, L = [7, 5, 3, 1][k], D = [4, 3, 1, 0][k], B = [2, 1, 1, 0][k];

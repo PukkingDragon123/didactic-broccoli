@@ -433,18 +433,25 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .sl-look:has(.sl-look-pic:not(.spin)) > :not(.sl-trying) { visibility: hidden; }
 
 /* ================================================================== UI pass 3: no flat boxes left in the salon */
-/* the picked piece's details: a big plum enamel tag hung on twine from a brass eyelet (the colours on it are the swatch
-   things; its state a rubber stamp) */
+/* the picked piece's details: a big plum die-cut card tag (clipped top corners, notched bottom ones, a sewn stitch line)
+   hung on twine from a brass eyelet, swaying a touch in steps (the colours on it are the swatch things, spools and dye
+   bottles; its state a rubber stamp) */
 .sl-detail, .sl-plate {
-  position: relative; border-style: solid; border-width: calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7); padding: calc(var(--uc) * 3) calc(var(--uc) * 5) calc(var(--uc) * 2);
-  border-image: var(--ph-tag-plum) 8 5 7 fill / calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7) repeat; image-rendering: pixelated;
+  position: relative; border-style: solid; border-width: calc(var(--uc) * 10) calc(var(--uc) * 8); padding: calc(var(--uc) * 2) calc(var(--uc) * 3) 0;
+  border-image: var(--ph-tagcut-plum) 10 8 fill / calc(var(--uc) * 10) calc(var(--uc) * 8) repeat; image-rendering: pixelated;
   filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 3) 0 rgba(26, 15, 22, .5));
 }
 .sl-plate { position: absolute; overflow: visible; margin-top: calc(var(--uc) * 18); transform-origin: 50% calc(var(--uc) * -16); }
 .sl-plate::before, .sl-plate::after { content: ''; position: absolute; left: 50%; image-rendering: pixelated; pointer-events: none; }
 .sl-plate::before { top: calc(var(--uc) * -6); width: calc(var(--uc) * 9); height: calc(var(--uc) * 9); margin-left: calc(var(--uc) * -4.5); background: var(--ph-eyelet) 0 0 / 100% 100%; z-index: 1; }
 .sl-plate::after { top: calc(var(--uc) * -22); width: calc(var(--uc) * 4); height: calc(var(--uc) * 18); margin-left: calc(var(--uc) * -2); background: var(--ph-twine) 0 0 / calc(var(--uc) * 4) calc(var(--uc) * 8) repeat-y; }
-.sl-plate.confirm, .sl-plate:not(.idle) { animation: sl-swing 1.2s steps(10) both; }
+.sl-plate.confirm, .sl-plate:not(.idle) { animation: sl-swing 1.2s steps(10) both, sl-sway 3.6s steps(6) 1.2s infinite; }
+@keyframes sl-sway { 0%, 100% { rotate: 0deg; } 25% { rotate: 0.8deg; } 75% { rotate: -0.8deg; } }
+/* (the tag in the side panel: its eyelet punched at the top, no string) */
+.sl-panel .sl-detail::before { content: ''; position: absolute; left: 50%; top: calc(var(--uc) * -7); width: calc(var(--uc) * 9); height: calc(var(--uc) * 9); margin-left: calc(var(--uc) * -4.5); background: var(--ph-eyelet) 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+/* Haiko's name card is drawn as her entrance on the salon's overlay (src/dressing/moment.js): the card stays as the box her
+   speech keeps clear of */
+.sl-caption, .sl-caption.on { visibility: hidden; }
 .sl-d-name { color: var(--gold); }
 .sl-d-rar { border: calc(var(--uc) * 4) solid transparent; border-image: var(--ph-stamp-gold) 5 / calc(var(--uc) * 4) repeat; padding: 0 calc(var(--uc) * 2); rotate: 2deg; image-rendering: pixelated; }
 .sl-d-sw { padding: calc(var(--uc) * 2) 0; }

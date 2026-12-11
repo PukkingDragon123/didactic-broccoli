@@ -90,12 +90,21 @@ const OUT_FS = /* glsl */`
     vec2 v = vUv - 0.5;
     c *= 1.0 - 0.14 * smoothstep(0.08, 0.55, dot(v, v) * 1.6);
     vec3 outc = srgb(neutral(c));
-    // the dramatic moment: a stepped duotone (four flat bands by brightness), ink lines darker
-    if (uBiz > 0.001) {
-      float L = dot(outc, vec3(0.299, 0.587, 0.114));
-      vec3 duo = L < 0.22 ? uBizA : L < 0.45 ? uBizB : L < 0.72 ? uBizC : uBizD;
-      duo = mix(duo, uBizA, e * 0.8);
-      outc = mix(outc, duo, uBiz);
+    // the dramatic moment: the anime's colour-shifted frame (src/jojo/impact.js): three flat bands read from a softened
+    // copy (four taps three pixels out, so texture detail never speckles the bands), the deepest shadows and every
+    // depth edge in solid ink; in and out as a three-step diagonal wipe (uBiz 0..1 is stepped, never a cross-fade)
+    float bz = floor(uBiz * 3.0 + 0.5) / 3.0;
+    if (bz > 0.01) {
+      vec2 q = gl_FragCoord.xy / uRes;
+      float w = q.x * 0.62 + (1.0 - q.y) * 0.38 + fract(gl_FragCoord.y / (uRes.y * 0.05)) * 0.05;
+      if (w < bz * 1.06) {
+        vec2 b = 3.0 * uWidth / uRes;
+        vec3 s4 = texture2D(tScene, vUv + vec2(b.x, b.y)).rgb + texture2D(tScene, vUv - vec2(b.x, b.y)).rgb + texture2D(tScene, vUv + vec2(b.x, -b.y)).rgb + texture2D(tScene, vUv + vec2(-b.x, b.y)).rgb;
+        float L = dot(srgb(neutral(min(s4 * 0.25, vec3(64.0)))), vec3(0.299, 0.587, 0.114));
+        vec3 duo = L < 0.3 ? uBizB : L < 0.6 ? uBizC : uBizD;
+        if (L < 0.08 || e > 0.5) duo = uBizA;
+        outc = duo;
+      }
     }
     gl_FragColor = vec4(mix(uFadeCol, outc, uFade), 1.0);
   }`;
@@ -124,7 +133,7 @@ export class Stage {
         uNear: { value: this.camera.near }, uFar: { value: this.camera.far }, uWidth: { value: 1 }, uExposure: { value: 1.16 },
         uInk: { value: new THREE.Color(0x1c1016) }, uInkK: { value: new THREE.Color(0.24, 0.2, 0.28) }, uLift: { value: new THREE.Color(0.006, 0.004, 0.009) },
         uFade: { value: 1 }, uFadeCol: { value: srgbCol('#2a1828') },
-        uBiz: { value: 0 }, uBizA: { value: srgbCol('#2a0f2e') }, uBizB: { value: srgbCol('#7a2a78') }, uBizC: { value: srgbCol('#e0648e') }, uBizD: { value: srgbCol('#ffe6b0') },
+        uBiz: { value: 0 }, uBizA: { value: srgbCol('#1c0616') }, uBizB: { value: srgbCol('#5a1650') }, uBizC: { value: srgbCol('#ff5a9a') }, uBizD: { value: srgbCol('#ffe6a8') },
       },
       vertexShader: OUT_VS, fragmentShader: OUT_FS, depthTest: false, depthWrite: false,
     });
@@ -667,8 +676,9 @@ export class Stage {
     }
     this.stylist?.update(dt);
     this.set?.update(dt);
-    // the duotone eases toward its goal (a flash in, a slower fade out)
-    this.biz = lerp(this.biz, this.bizGoal, 1 - Math.exp(-dt * (this.bizGoal > this.biz ? 30 : 5)));
+    // the colour-shifted frame steps toward its goal, a third every 0.05 s (a wipe in, a wipe out)
+    this.bizT = (this.bizT || 0) + dt;
+    if (this.bizT >= 0.05) { this.bizT = 0; this.biz = this.bizGoal > this.biz ? Math.min(this.bizGoal, this.biz + 1 / 3) : Math.max(this.bizGoal, this.biz - 1 / 3); }
     this.updateCamera(dt);
     this.stepRooms();
     this.fx?.update(dt);

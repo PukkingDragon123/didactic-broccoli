@@ -385,10 +385,13 @@ export class ArrowSys {
     standOn = true;
     sr?.play('summon', { loop: false, fade: 0 });
     S?.h.gesture?.('pose_shock');
+    // its aura flares up round it as it comes out; its name slams in on an enamel plate as the camera settles
+    const rv = J?.standReveal({ target: sr?.root, name: 'GACHA GARAGE', sub: 'Your Stand has awakened', pal: 'navy', aura: ['#160826', '#7a34d0', '#d478ff', '#fff2c8'], dur: 6.4, plateDelay: 3.6 });
     const ctr = V(me.x, 0, me.z);
     yield c.all(orbit(c, { center: ctr, radius: 3.4, from: Math.PI * 0.9, to: Math.PI * 0.62, height: 1.6, look: V(me.x, 1.5, me.z), dur: 4.2, fov: 42 }), c.wait(3.6));
-    c.title('GACHA GARAGE', 'Your Stand has awakened');
+    if (!rv) c.title('GACHA GARAGE', 'Your Stand has awakened');
     yield c.wait(2.6);
+    rv?.stop();
     // 5. his verdict
     yield c.cam({ pos: V(him.x - 1.0, 1.5, him.z + 1.6), look: V(him.x, 1.65, him.z), fov: 40 });
     pike.gesture?.('pose_tower');

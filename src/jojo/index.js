@@ -1,7 +1,10 @@
 // The bizarre homage, all in one place (an affectionate nod to a certain manga's style: dramatic poses, menacing
 // lettering, colour-flipped impact panels, "to be continued"; every character, line and pose here is original).
 //   game.jojo.kana      pixel-art ゴゴゴ / ドドド / ドン! floating in 3D (src/jojo/kana.js)
-//   game.jojo.impact    impact frames and the photo filters (src/jojo/impact.js)
+//   game.jojo.impact    impact frames and the photo filters (src/jojo/impact.js); its overlay, impact.panel, has the
+//                       focus lines and the Stand auras (src/jojo/panel.js)
+//   game.jojo.cards     the same overlay above the cutscene bars: Stand name plates
+//   game.jojo.standReveal({ target, name, sub, pal, aura, dur })   a Stand's aura and its name slammed in on a plate
 //   game.jojo.menu      the pose tags, V (src/jojo/pose.js)        game.jojo.pose(name)  strike one
 //   game.jojo.rival     Gōda Tetsuzan and the pose-off (src/jojo/rival.js)
 //   the Sanchōme Pose Society on the lane (src/jojo/society.js)
@@ -15,6 +18,7 @@ import * as THREE from 'three';
 import { ensureState } from '../game/stateExt.js';
 import { Kana } from './kana.js';
 import { Impact } from './impact.js';
+import { Panel } from './panel.js';
 import { PoseMenu, START_POSES, strikePose } from './pose.js';
 import { Rival } from './rival.js';
 import { registerSociety } from './society.js';
@@ -29,6 +33,7 @@ export class JoJo {
     for (const p of START_POSES) if (!this.s.learned.includes(p)) this.s.learned.push(p);
     this.kana = new Kana(g);
     this.impact = new Impact(g);
+    this.cards = new Panel({ camera: () => g.camera, z: 52 });
     this.menu = new PoseMenu(g, this);
     this.rival = new Rival(g, this);
     this.societyOn = false;
@@ -38,6 +43,18 @@ export class JoJo {
   }
 
   pose(name) { return strikePose(this.game, name); }
+
+  /**
+   * A Stand's reveal: a pixel-flame aura round the figure (or its user) and the Stand's name slammed in on an enamel
+   * plate above the letterbox. opts: target (Object3D / Human / Npc), name, sub, kicker, pal (plate: 'navy' | 'teal' |
+   * 'plum'), aura ([ink, outer, inner, core]), dur, at ([x, y] screen fractions), plateDelay. Returns { stop() }.
+   */
+  standReveal(o = {}) {
+    const dur = o.dur ?? 3.2;
+    const a = o.target ? this.impact.panel.aura({ target: o.target, pal: o.aura, dur: o.auraDur ?? dur }) : null;
+    const p = o.name ? this.cards.plate({ name: o.name, sub: o.sub, kicker: o.kicker, pal: o.pal, at: o.at ?? [0.5, 0.2], dur: dur - (o.plateDelay ?? 0), delay: o.plateDelay ?? 0 }) : null;
+    return { stop: () => { a?.stop(); p?.stop(); } };
+  }
 
   hook() {
     const g = this.game, ev = g.events;
@@ -129,6 +146,7 @@ export class JoJo {
     this.menu.update(dt);
     this.rival.update(dt);
     this.impact.update(dt);
+    this.cards.update(dt);
     this.kana.update(dt);
   }
 }

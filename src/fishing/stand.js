@@ -1,7 +1,7 @@
 // River Deep: Pepsi's Stand (src/fishing/pepsi.js), a fishing rod in the spirit of a certain manga's Beach Boy, shown
 // once: on his first cast for you, the lesson's demonstration. The pole in his hands doubles into a second rod laid
-// over it, flat teal and gold (a Stand: pixel sparks off it, no glow), ゴゴゴ climbs the air beside him, the cast
-// lands in an impact frame, the line goes taut, and a funa comes up out of the water on it and into his bucket before
+// over it, flat teal and gold (a Stand: pixel sparks off it, no glow), ゴゴゴ climbs the air beside him, a pixel-flame
+// aura licks up round him and the Stand's name slams in on an enamel plate, the cast lands in an impact frame, the line goes taut, and a funa comes up out of the water on it and into his bucket before
 // the float has even settled. Then the Stand card: his name, its name, its chart.
 //   playStandScene(F, n) -> Promise (the cutscene, then the card)
 import * as THREE from 'three';
@@ -189,6 +189,8 @@ export async function playStandScene(F, n) {
     J?.kana.spawn({ kind: 'go', at: n.h, n: 4, dur: 4.2, side: 1, size: 1.1 });
     J?.kana.spawn({ kind: 'go', screen: [0.16, 0.34], n: 3, dur: 3.8, side: -1, size: 1.0, delay: 0.4 });
     sfx('menace', { kind: 'go', vol: 0.9 });
+    // his Stand's aura licks up round him, teal and lime, and its name slams in on a plate
+    const rv = J?.standReveal({ target: n.h, name: STAND_NAME, sub: 'Stand of Pepsi', pal: 'teal', aura: ['#04161a', '#14807e', '#56e8c8', '#f2ffd8'], dur: 3.2, plateDelay: 0.5, at: [0.5, 0.18] });
     yield c.until((dt) => { t += dt; ang = 0.35 + 0.75 * smooth(t / 0.9); standOn = Math.max(0, (t - 0.4) * 1.8); return t > 1.6; });
     // 3. the cast: an impact frame on the whip, the float out to the middle of the river
     t = 0;
@@ -213,6 +215,7 @@ export async function playStandScene(F, n) {
     standOn = 0; sr.visible = false;
     // 5. what was that
     yield c.cam({ pos: V(base.x - 1.25, base.y + 1.6, base.z + 0.8), look: V(base.x, base.y + 1.62, base.z), fov: 34, dur: 0 });
+    rv?.stop();
     n.gesture('scratch');
     yield line(c, g, who, F.game.state.arrow?.awakened ? 'You... you saw that, didn\'t you. The rod. You can see it.' : 'Did you... no. Forget it. It\'s just a trick I do.');
     yield line(c, g, who, F.game.state.arrow?.awakened ? 'Okay. Okay. Don\'t tell anyone. Please.' : 'Anyway! That\'s a funa. That\'s what you\'re after.');

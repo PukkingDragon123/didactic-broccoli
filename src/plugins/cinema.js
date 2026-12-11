@@ -10,8 +10,10 @@ export function install(game) {
   const g = game;
   const cine = g.cinema = new Cinema(g);
   Game.updaters.push((game, dt) => cine.update(dt));
-  setTimeout(() => {
-    if (!g.debug) return;
+  // (dbg, src/debug.js, is made once the whole init is done, a while after the plugins run)
+  let tries = 0;
+  const attach = () => {
+    if (!g.debug) { if (++tries < 400) setTimeout(attach, 500); return; }
     const M = cine.moments;
     g.debug.cinema = {
       machine(i = 0) { const m = g.machines[i]; if (!m) return 'no machine'; g.cutscene.play((c) => M.machineScene(c, m), { skippable: true }); return true; },
@@ -31,5 +33,6 @@ export function install(game) {
       exitPhoto() { cine.photo.exit(); },
       sting(kind) { cine.sting(kind); },
     };
-  }, 0);
+  };
+  attach();
 }

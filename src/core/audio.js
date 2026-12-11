@@ -798,7 +798,7 @@ const SOUNDS = {
       a.burst(o, t, { dur: 0.35, vol: 0.18, type: 'lowpass', f: 900, f2: 120, attack: 0.002 });
       return;
     }
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (p.n || 4); i++) { // (n: 1 is one beat, as a single glyph lands: src/jojo/kana.js)
       const tt = t + i * 0.13;
       if (kind === 'do') {
         a.tone(o, tt, { wave: a.pulse(0.5), f: 82, f2: 55, dur: 0.12, vol: 0.1 });

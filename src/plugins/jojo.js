@@ -14,8 +14,10 @@ export function install(game) {
   const g = game;
   const J = g.jojo = new JoJo(g);
   Game.updaters.push((game, dt) => J.update(dt));
-  setTimeout(() => {
-    if (!g.debug) return;
+  // (dbg, src/debug.js, is made once the whole init is done, a while after the plugins run)
+  let tries = 0;
+  const attach = () => {
+    if (!g.debug) { if (++tries < 400) setTimeout(attach, 500); return; }
     g.debug.jojo = {
       kana(kind = 'go', where = 'front', o = {}) {
         const cam = g.camera, p = new THREE.Vector3(0, 0, -2.2).applyQuaternion(cam.quaternion).add(cam.position);
@@ -36,6 +38,17 @@ export function install(game) {
         n.setPresent?.(true); g.lane.tasks?.delete(n); n.place?.(new THREE.Vector3(x, 0, z), P.yaw); n.faceTo?.(P.pos); n.activity = 'debug'; return true;
       },
       filter(name = null) { J.impact.filter(name); return name; },
+      /** A Stand reveal (aura + name plate) on a society member summoned in front of you: 'awaken' (your Stand) or 'river' (RIVER DEEP). */
+      reveal(which = 'awaken', o = {}) {
+        this.summon('jj_kujaku', 2.6);
+        const P0 = g.player.pos, near = (g.lane?.list || []).filter((x) => x.present && x.h?.root).sort((a, b) => a.pos.distanceTo(P0) - b.pos.distanceTo(P0))[0];
+        const k = g.lane?.npc('jj_kujaku'), target = (k?.present && k.h?.root) || g.grandpa?.gp?.h?.root || near?.h?.root || null;
+        const P = which === 'river'
+          ? { name: 'RIVER DEEP', sub: 'Stand of Pepsi', pal: 'teal', aura: ['#04161a', '#14807e', '#56e8c8', '#f2ffd8'], plateDelay: 0.5, at: [0.5, 0.18] }
+          : { name: 'GACHA GARAGE', sub: 'Your Stand has awakened', pal: 'navy', aura: ['#160826', '#7a34d0', '#d478ff', '#fff2c8'], plateDelay: 0.6 };
+        J.standReveal({ target, dur: 3.2, ...P, ...o });
+        return !!target;
+      },
       /** Where the pose camera would stand for you now, and what's in the way. */
       shot() {
         const P = g.player, feet = new THREE.Vector3(P.pos.x, 0, P.pos.z), r = freeShot(g, feet, P.yaw + Math.PI);
@@ -46,5 +59,6 @@ export function install(game) {
       /** Build a test person from an avatar look (named jojo-test-<i>) for the material audit. */
       build(look, i = 0) { const h = createAvatarHuman(look, { lazy: false }); h.finishPaint?.(); h.root.name = 'jojo-test-' + i; h.root.position.set(i * 0.8 - 2, 0, 10); g.scene.add(h.root); h.update(0.016, {}); return h.root.name; },
     };
-  }, 0);
+  };
+  attach();
 }

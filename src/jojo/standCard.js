@@ -1,11 +1,11 @@
 // The Stand card, shown once the Arrow has awakened your Stand: a dark enamel plate in a riveted tin frame, the Stand's
-// portrait (a render of the real model, snapped to the plate's pixel grid), its name in GG Display, its user, and the
+// portrait (a render of the real model, snapped to the plate's pixel grid), its name in Alagard, its user, and the
 // six-axis chart (Power, Speed, Range, Durability, Precision, Potential) with letter grades: pixel lines and a
-// dithered fill, never a gradient. ゴゴゴ down the side in DotGothic16.
+// dithered fill, never a gradient. ゴゴゴ down the side in DotGothic16. It slides in from the right in six hard steps
+// and lands with a shake.
 //   showStandCard(game, { render, user, name, stats }) -> Promise (closes on a click / key after a moment); name and
 //   stats default to your own Stand's (someone else's Stand: src/fishing/stand.js)
 import * as THREE from 'three';
-import { drawGgd, ggdWidth } from '../gfx/ggd.js';
 import { drawPx, textWPx } from '../gfx/pixfont.js';
 import { audio } from '../core/audio.js';
 import { playerName } from '../net/boot.js';
@@ -51,7 +51,7 @@ export function showStandCard(g, { render = null, user = null, name: standName =
   el.appendChild(cv);
   document.body.appendChild(el);
   const k = Math.max(2, Math.floor(Math.min((innerWidth * 0.86) / W, (innerHeight * 0.8) / H)));
-  const ts = Math.max(1, Math.round(k / 3)), tb = Math.max(1, Math.round(k / 2));
+  const ts = Math.max(1, Math.round(k / 3));
   cv.width = W * k; cv.height = H * k;
   const x = cv.getContext('2d');
   x.imageSmoothingEnabled = false;
@@ -88,10 +88,11 @@ export function showStandCard(g, { render = null, user = null, name: standName =
   // ---- the name and the user
   const NX = 102;
   drawPx(x, 'STAND NAME', NX * k, 12 * k, { s: ts, col: C.tin2 });
-  const name = standName, nw = ggdWidth(name, tb);
-  drawGgd(x, name, NX * k + tb * 2, 19 * k + tb * 2, { s: tb, col: C.ink });
-  drawGgd(x, name, NX * k, 19 * k, { s: tb, col: C.gold });
-  R(NX, 19 + Math.ceil((16 * tb) / k) + 2, Math.ceil(nw / k), 1, C.gold2);
+  // (the name in Alagard on the card's own grid, inked round with a hard shadow, stepped down to fit the plate)
+  const name = standName, ns = textWPx(name, k) <= (W - NX - 14) * k ? k : Math.max(1, Math.round(k * 0.75)), nw = textWPx(name, ns);
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [2, 2], [1, 2], [2, 1]]) drawPx(x, name, NX * k + dx * ns, 20 * k + dy * ns, { s: ns, col: C.ink });
+  drawPx(x, name, NX * k, 20 * k, { s: ns, col: C.gold });
+  R(NX, 20 + Math.ceil((11 * ns) / k) + 2, Math.ceil(nw / k), 1, C.gold2);
   drawPx(x, 'STAND USER', NX * k, 34 * k, { s: ts, col: C.tin2 });
   drawPx(x, user || playerName?.() || 'The shopkeeper', NX * k, 41 * k, { s: ts, col: C.cream });
 
@@ -109,10 +110,15 @@ export function showStandCard(g, { render = null, user = null, name: standName =
     const lw = textWPx(lab, ts) / k;
     const ax = Math.cos(ang(i)) > 0.3 ? lx : Math.cos(ang(i)) < -0.3 ? lx - lw : lx - lw / 2;
     drawPx(x, lab, Math.round(ax) * k, Math.round(ly - 4) * k, { s: ts, col: C.cream });
-    const gw = ggdWidth(gr, ts) / k;
-    drawGgd(x, gr, Math.round(ax + (Math.cos(ang(i)) < -0.3 ? lw - gw : Math.cos(ang(i)) > 0.3 ? 0 : (lw - gw) / 2)) * k, Math.round(ly + 3) * k, { s: ts, col: C.gold });
+    const gw = textWPx(gr, ts) / k;
+    drawPx(x, gr, Math.round(ax + (Math.cos(ang(i)) < -0.3 ? lw - gw : Math.cos(ang(i)) > 0.3 ? 0 : (lw - gw) / 2)) * k, Math.round(ly + 3) * k, { s: ts, col: C.gold });
   });
 
+  // in: six hard steps from off the right edge, a two-step shake as it lands (never eased)
+  try {
+    cv.animate([{ transform: 'translateX(110vw)' }, { transform: 'translateX(0)' }], { duration: 300, easing: 'steps(6, end)', fill: 'backwards' });
+    cv.animate([{ transform: `translate(${-2 * k}px, ${k}px)` }, { transform: `translate(${2 * k}px, 0)` }, { transform: 'translate(0, 0)' }], { duration: 150, delay: 300, easing: 'steps(3, end)' });
+  } catch { /* no Web Animations */ }
   const g0 = performance.now();
   return new Promise((res) => {
     const close = () => {

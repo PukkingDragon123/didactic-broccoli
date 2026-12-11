@@ -103,6 +103,23 @@ export class Effects {
     });
   }
 
+  /** The reveal's impact: the designed starburst (ten stepped frames, inked), its shockwave ring racing out a beat
+   *  behind, and inked shards flung off it. opts: pos, color (the star's tint), ring (the ring's), size (the star's
+   *  span, m), shards (count), speed, follow (Object3D: the star rides along with it, pos is then an offset). */
+  impact(o) {
+    const size = o.size ?? 0.16, col = o.color ?? 0xffd23f;
+    this.fx.emit({ sprite: 'impact', pos: o.follow ? new THREE.Vector3() : o.pos, follow: o.follow || null, color: col, life: o.life ?? 0.55, size, fade: 0.05 });
+    this.fx.emit({ sprite: 'shock', pos: o.follow ? new THREE.Vector3() : o.pos, follow: o.follow || null, color: o.ring ?? col, life: (o.life ?? 0.55) * 1.1, size: size * 1.6, fade: 0.05, fadeIn: 0.12 });
+    const n = o.shards ?? 8, base = o.follow ? o.follow.getWorldPosition(_v).clone() : o.pos.clone();
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + (i % 2 ? 0.2 : -0.1);
+      _d.set(Math.cos(a), Math.sin(a) * 0.8 + 0.15, (Math.random() - 0.5) * 0.4);
+      if (this.camera) _d.applyQuaternion(this.camera.quaternion); // (flung out across the view, not into it)
+      const sp = (o.speed ?? 0.9) * rnd(0.7, 1.2) * size / 0.16;
+      this.fx.emit({ sprite: 'zing', pos: base, vel: _d.multiplyScalar(sp), drag: 5, gravity: 0.3, color: pick(o.colors || [col, 0xffffff]), life: rnd(0.4, 0.6), size: size * rnd(0.16, 0.24), fade: 0.05, flip: true });
+    }
+  }
+
   /** Shockwave: facing you (face given) a pixel ring that grows and breaks up; on the floor a ring of dust kicked out. */
   ring(o) {
     if (o.face) {

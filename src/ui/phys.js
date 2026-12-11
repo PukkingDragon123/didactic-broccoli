@@ -507,6 +507,36 @@ function tag(c) {
   a.px(2, S - 4, c.chip);
   return a;
 }
+/** A die-cut card tag (the salon's piece tag): the top corners clipped off at 45 degrees, quarter-round notches
+ *  punched out of the bottom corners, an ink rim, a lit lip, a sewn stitch line round the inside and a 2-texel side
+ *  baked under it (26 x 28, 9-slice 10 8 10 8, middles 8: the stitches repeat every 2). The eyelet and the string are
+ *  their own pieces. */
+function tagCut(c) {
+  const S = 26, D = 2, a = art(S, S + D);
+  const inF = (x, y) => {
+    if (x < 0 || y < 0 || x >= S || y >= S) return false;
+    if (y < 7 && (x < 7 - y || x > S - 8 + y)) return false;
+    if (Math.hypot(x + 0.5, S - 0.5 - y) < 5 || Math.hypot(S - 0.5 - x, S - 0.5 - y) < 5) return false;
+    return true;
+  };
+  for (let y = S - 6; y < S + D; y++) for (let x = 0; x < S; x++) {
+    if (inF(x, y)) continue;
+    let d = 0; for (let k = 1; k <= D; k++) if (inF(x, y - k)) { d = k; break; }
+    if (d) a.px(x, y, d === D || !inF(x - 1, y - d) || !inF(x + 1, y - d) ? INK : c.side);
+  }
+  const edge = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.abs(i) + Math.abs(j) <= r && !inF(x + i, y + j)) return true; return false; };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inF(x, y)) continue;
+    let k = c.base;
+    if (edge(x, y, 1)) k = INK;
+    else if (!inF(x - 2, y) || !inF(x, y - 2) || !inF(x - 1, y - 1)) k = c.hi;
+    else if (!inF(x + 2, y) || !inF(x, y + 2) || !inF(x + 1, y + 1)) k = c.lo;
+    else if (edge(x, y, 4) && !edge(x, y, 3) && (x + y) % 2 === 0) k = c.hi; // the stitches
+    a.px(x, y, k);
+  }
+  a.px(3, S - 9, c.chip); a.px(S - 5, 9, c.chip);
+  return a;
+}
 /** The tag's brass eyelet (9 x 9, the hole see-through) and a twine string (4 x 8, tiles down). */
 function eyelet() {
   const a = art(9, 9);
@@ -720,6 +750,7 @@ function textures() {
   set('--ph-crate', crate());
   set('--ph-planks', planks());
   for (const k of Object.keys(ENAMEL)) set(`--ph-tag-${k}`, tag(ENAMEL[k]));
+  for (const k of ['plum', 'rose', 'cream']) set(`--ph-tagcut-${k}`, tagCut(ENAMEL[k]));
   for (const k of ['cream', 'red', 'navy', 'green', 'gold']) set(`--ph-ticket-${k}`, ticket(ENAMEL[k]));
   set('--ph-eyelet', eyelet());
   set('--ph-twine', twine());
