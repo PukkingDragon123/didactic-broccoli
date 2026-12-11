@@ -414,7 +414,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
   opacity: 0; transition: opacity .3s steps(4);
 }
 .sl.ui-on .sl-look { opacity: 1; }
-.sl-look-pic { display: block; width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-color: #1c0c1c; background-position: center; box-shadow: inset 0 0 0 var(--uc) var(--ink), inset 0 calc(var(--uc) * 2) 0 #120812; }
+.sl-look-pic { display: block; width: calc(var(--u) * 40); height: calc(var(--u) * 40); background-color: #1c0c1c; background-position: center; box-shadow: inset 0 0 0 var(--uc) var(--ink), inset 0 calc(var(--uc) * 2) 0 #120812; }
 .sl-look > b { font-weight: 400; font-size: var(--t1); line-height: 1; color: var(--gold); text-shadow: var(--o1), 0 calc(var(--uc) + 1px) 0 var(--ink); white-space: nowrap; }
 .sl-look .sl-trying {
   position: absolute; left: 50%; top: calc(100% + var(--uc) * 22); transform: translateX(-50%); rotate: -1.5deg; display: block; min-height: 0;
@@ -426,8 +426,46 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .sl-look .sl-trying::before, .sl-look .sl-trying::after { content: ''; position: absolute; left: 50%; image-rendering: pixelated; }
 .sl-look .sl-trying::before { top: calc(var(--uc) * -6); width: calc(var(--uc) * 9); height: calc(var(--uc) * 9); margin-left: calc(var(--uc) * -4.5); background: var(--ph-eyelet) 0 0 / 100% 100%; z-index: 1; }
 .sl-look .sl-trying::after { top: calc(var(--uc) * -28); width: calc(var(--uc) * 4); height: calc(var(--uc) * 24); margin-left: calc(var(--uc) * -2); background: var(--ph-twine) 0 0 / calc(var(--uc) * 4) calc(var(--uc) * 8) repeat-y; }
-@media (max-height: 860px) { .sl-look-pic { width: calc(var(--u) * 26); height: calc(var(--u) * 26); } }
+@media (max-height: 860px) { .sl-look-pic { width: calc(var(--u) * 32); height: calc(var(--u) * 32); } }
 .sl.narrow .sl-look > b { display: none; }
 /* (until you've been rendered standing, the frame isn't hung: only the "trying on" tag shows) */
 .sl-look:has(.sl-look-pic:not(.spin)) { border-image: none; border-color: transparent; background: none; filter: none; }
 .sl-look:has(.sl-look-pic:not(.spin)) > :not(.sl-trying) { visibility: hidden; }
+
+/* ================================================================== UI pass 3: no flat boxes left in the salon */
+/* the picked piece's details: a big plum enamel tag hung on twine from a brass eyelet (the colours on it are the swatch
+   things; its state a rubber stamp) */
+.sl-detail, .sl-plate {
+  position: relative; border-style: solid; border-width: calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7); padding: calc(var(--uc) * 3) calc(var(--uc) * 5) calc(var(--uc) * 2);
+  border-image: var(--ph-tag-plum) 8 5 7 fill / calc(var(--uc) * 8) calc(var(--uc) * 5) calc(var(--uc) * 7) repeat; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 3) 0 rgba(26, 15, 22, .5));
+}
+.sl-plate { position: absolute; overflow: visible; margin-top: calc(var(--uc) * 18); transform-origin: 50% calc(var(--uc) * -16); }
+.sl-plate::before, .sl-plate::after { content: ''; position: absolute; left: 50%; image-rendering: pixelated; pointer-events: none; }
+.sl-plate::before { top: calc(var(--uc) * -6); width: calc(var(--uc) * 9); height: calc(var(--uc) * 9); margin-left: calc(var(--uc) * -4.5); background: var(--ph-eyelet) 0 0 / 100% 100%; z-index: 1; }
+.sl-plate::after { top: calc(var(--uc) * -22); width: calc(var(--uc) * 4); height: calc(var(--uc) * 18); margin-left: calc(var(--uc) * -2); background: var(--ph-twine) 0 0 / calc(var(--uc) * 4) calc(var(--uc) * 8) repeat-y; }
+.sl-plate.confirm, .sl-plate:not(.idle) { animation: sl-swing 1.2s steps(10) both; }
+.sl-d-name { color: var(--gold); }
+.sl-d-rar { border: calc(var(--uc) * 4) solid transparent; border-image: var(--ph-stamp-gold) 5 / calc(var(--uc) * 4) repeat; padding: 0 calc(var(--uc) * 2); rotate: 2deg; image-rendering: pixelated; }
+.sl-d-sw { padding: calc(var(--uc) * 2) 0; }
+/* the views of a room: card-file tab dividers standing up out of a wooden file box (the one in use pulled up, rose) */
+.sl-views { position: relative; gap: 0; padding: 0 calc(var(--uc) * 4); align-items: flex-end; }
+.sl-views::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--uc) * -6); height: calc(var(--uc) * 10); z-index: 1; pointer-events: none;
+  background: var(--ph-planks) 0 0 / calc(var(--uc) * 64) calc(var(--uc) * 32); image-rendering: pixelated;
+  box-shadow: 0 0 0 var(--uc) var(--ink), 0 calc(var(--uc) * 3) 0 var(--uc) rgba(26, 15, 22, .5);
+}
+.sl-views button {
+  border-width: calc(var(--uc) * 5) calc(var(--uc) * 4) calc(var(--uc) * 3); padding: 0 calc(var(--uc) * 2) calc(var(--uc) * 6); margin-right: calc(var(--uc) * -1);
+  border-image: var(--ph-ftab-cream) 5 4 3 fill / calc(var(--uc) * 5) calc(var(--uc) * 4) calc(var(--uc) * 3) repeat; color: #2e140e; text-shadow: none; translate: 0 0;
+}
+.sl-views button:nth-child(even) { border-image-source: var(--ph-ftab-plum); color: var(--cream); text-shadow: var(--o1); }
+.sl-views button.on { border-image-source: var(--ph-ftab-rose); color: #2e140e; text-shadow: none; translate: 0 calc(var(--uc) * -4); }
+.sl-views button:hover { translate: 0 calc(var(--uc) * -2); }
+.sl-views button.on:hover { translate: 0 calc(var(--uc) * -4); }
+/* a display's page turner: a little mustard tin plate, the page in gold on dark enamel */
+.sl-pager {
+  border-width: calc(var(--uc) * 10); border-image: var(--ph-tin-mustard) 10 / calc(var(--uc) * 10) repeat;
+  background: var(--ph-enamel-dk) 0 0 / calc(var(--uc) * 64) calc(var(--uc) * 64); background-clip: padding-box; padding: 0 calc(var(--uc) * 1);
+  color: var(--gold); filter: drop-shadow(calc(var(--uc) * 2) calc(var(--uc) * 2) 0 rgba(26, 15, 22, .5));
+}

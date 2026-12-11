@@ -690,11 +690,12 @@ html body .panel .mp-p i, html body .mp-r i { border-radius: 0; box-shadow: var(
 html body .panel .mp-p em, html body .panel .mp-p.wait { color: #6a5a4c; }
 html body .panel button.mp-link { --plate: none; --plate-dn: none; border-image: none; filter: none; color: #b3262a; text-decoration: underline; text-decoration-thickness: var(--k1); }
 html body .panel .mp-menu .foot.bad { color: #b3262a; }
-/* the capsule-opening gauge (src/game/ritualGauge.js, inline styles): a small dark enamel tray */
+/* the capsule-opening gauge (src/game/ritualGauge.js, inline styles): a small brass-bezelled dial window */
 html body #ritual-gauge {
-  padding: calc(var(--px) * 3) calc(var(--px) * 4) !important; border: 0 !important; border-image: none !important; border-radius: 0;
-  background: var(--ph-well) 0 0 / calc(var(--px) * 32) !important; image-rendering: pixelated;
-  filter: none !important; box-shadow: inset 0 var(--px) 0 #4a3a40, var(--rim), 0 calc(var(--px) * 2) 0 var(--ink), calc(var(--px) * 3) calc(var(--px) * 4) 0 var(--shadow);
+  padding: calc(var(--px) * 1) calc(var(--px) * 2) !important; border-radius: 0; border-style: solid !important; border-color: transparent !important;
+  border-width: calc(var(--px) * 6) !important; border-image: var(--ph-win) 6 fill / calc(var(--px) * 6) repeat !important;
+  background: none !important; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--shadow)) !important; box-shadow: none;
 }
 
 /* ================================================================ cinematic moments (src/cinema): the title card is floating text */
@@ -816,8 +817,9 @@ html body #hotbar.open .inv-detail:not(:empty) {
   background: var(--ph-enamel-dk) 0 0 / calc(var(--px) * 64) padding-box;
   filter: drop-shadow(calc(var(--px) * 3 + var(--sh-x)) calc(var(--px) * 4 + var(--sh-y)) 0 var(--shadow)); animation: px-up .3s steps(4) backwards;
 }
-html body #hotbar .inv-detail .spin-ico { flex: none; width: round(calc(110px * var(--ui-s)), var(--px)); height: round(calc(110px * var(--ui-s)), var(--px)); --dur: 6s;
-  border: calc(var(--px) * 4) solid transparent; border-image: var(--ph-cell-sel) 4 fill / calc(var(--px) * 4) repeat; background-origin: content-box; background-clip: content-box; }
+html body #hotbar .inv-detail .inv-win { flex: none; display: block; width: round(calc(110px * var(--ui-s)), var(--px)); height: round(calc(110px * var(--ui-s)), var(--px)); box-sizing: content-box;
+  border: calc(var(--px) * 6) solid transparent; border-image: var(--ph-win) 6 fill / calc(var(--px) * 6) repeat; image-rendering: pixelated; }
+html body #hotbar .inv-detail .spin-ico { display: block; width: 100%; height: 100%; --dur: 6s; filter: drop-shadow(var(--px) var(--px) 0 var(--ink)); }
 html body #hotbar .inv-detail b { display: block; font: var(--t2)/1.125 var(--font-display); font-weight: normal; color: var(--gold); text-shadow: var(--d2); }
 html body #hotbar .inv-detail em { font-style: normal; color: var(--fl-2); }
 
@@ -996,3 +998,53 @@ html body .sui .cn-more { position: absolute; right: calc(var(--px) * 12); botto
 html body .sui .cn-more.off { display: none; }
 @container (max-width: 560px) { html body .sui .cn-tag { grid-template-columns: auto 1fr; } }
 html body .sui .cn-ic { display: flex; align-items: center; justify-content: center; }
+
+/* ================================================================== UI pass 3 (owner: no paper, no block UI anywhere) */
+/* Mikawa-ya: each item a painted tin price plate hung on the board by its twine, the colours turning round the board
+   (teal, red, navy, mustard), a dark enamel face, the item turning in a brass-bezelled window, its price stamped in gold */
+html body .sui .cn-tag {
+  --tin: var(--ph-tin-teal); color: var(--fl);
+  border-width: calc(var(--px) * 10); border-image: var(--tin) 10 / calc(var(--px) * 10) repeat;
+  background: var(--ph-enamel-dk) 0 0 / calc(var(--px) * 64) calc(var(--px) * 64); background-clip: padding-box;
+  padding: calc(var(--px) * 3) calc(var(--px) * 3) calc(var(--px) * 3);
+}
+html body .sui .cn-tag:nth-child(4n+2) { --tin: var(--ph-tin-red); }
+html body .sui .cn-tag:nth-child(4n+3) { --tin: var(--ph-tin-navy); }
+html body .sui .cn-tag:nth-child(4n+4) { --tin: var(--ph-tin-mustard); }
+html body .sui .cn-tag::before { top: calc(var(--px) * -12); }
+html body .sui .cn-tag::after { top: calc(var(--px) * -26); }
+html body .sui .cn-tag h2 { color: var(--fl); text-shadow: var(--d1); }
+html body .sui .cn-tag p { color: var(--fl-2); text-shadow: var(--o1); }
+html body .sui .cn-ic { border-width: calc(var(--px) * 6); border-image: var(--ph-win) 6 fill / calc(var(--px) * 6) repeat; }
+html body .sui .cn-ic .px-icon { filter: drop-shadow(var(--px) var(--px) 0 var(--ink)); }
+html body .sui .cn-price { color: var(--gold); border-image-source: var(--ph-stamp-gold); text-shadow: 0 var(--px) 0 var(--ink); }
+/* the hotbar: a wooden tool tray, each slot a baize-lined compartment between dividers (the picked one's divider tops
+   brass); a brass drawer pull under the middle */
+html body #hotbar .slot { border-width: calc(var(--px) * 5); border-image: var(--ph-bay) 5 fill / calc(var(--px) * 5) repeat; }
+html body #hotbar .slot.sel { border-image-source: var(--ph-bay-sel); }
+html body #hotbar .slots { gap: 0; position: relative; }
+html body #hotbar .slots::after {
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--px) * -9); width: calc(var(--px) * 16); height: calc(var(--px) * 4); margin-left: calc(var(--px) * -8);
+  background: var(--brass-hi, #f2d27a); box-shadow: inset 0 calc(var(--px) * -1) 0 var(--brass-lo, #8a5e1c), 0 0 0 var(--px) var(--ink), 0 calc(var(--px) * 2) 0 var(--px) rgba(14, 8, 10, .5); pointer-events: none;
+}
+/* the objective: a small navy enamel strip hung at the top left (riveted, cream pin-line), the goal on it at the reading
+   size; the "Today" label a red tab over its corner. The interaction hint under the crosshair at the reading size too */
+html body #guide { width: auto; max-width: min(calc(520px * var(--ui-s)), 40vw); top: calc(max(calc(24px * var(--ui-s)), env(safe-area-inset-top)) + var(--px) * 12); }
+html body #guide .g-card {
+  position: relative; width: max-content; max-width: 100%; padding: 0 calc(var(--px) * 3) var(--px);
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12);
+  border-image: var(--ph-sign-navy) 9 9 12 fill / calc(var(--px) * 9) calc(var(--px) * 9) calc(var(--px) * 12) repeat; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--px) * 2 + var(--sh-x, 0px)) calc(var(--px) * 3 + var(--sh-y, 0px)) 0 var(--shadow));
+}
+html body #guide .g-head { position: absolute; left: calc(var(--px) * -4); top: calc(var(--px) * -17); margin: 0; gap: calc(var(--px) * 2); }
+/* the step count: a small cream enamel cap beside the red tab (it sat on the bare scene before) */
+html body #guide .g-n:not(:empty) {
+  display: inline-block; padding: 0 calc(var(--px) * 3); font: var(--t1)/1.25 var(--font-key); color: var(--ink); text-shadow: none; background: var(--en-cream);
+  box-shadow: inset 0 var(--px) 0 var(--en-cream-hi), inset 0 calc(var(--px) * -1) 0 var(--en-cream-lo), 0 calc(var(--px) * -1) 0 var(--ink), calc(var(--px) * -1) 0 0 var(--ink), var(--px) 0 0 var(--ink),
+    0 calc(var(--px) * 2) 0 var(--en-cream-sd), calc(var(--px) * -1) calc(var(--px) * 2) 0 var(--ink), var(--px) calc(var(--px) * 2) 0 var(--ink), 0 calc(var(--px) * 3) 0 var(--ink);
+}
+html body #guide .g-t { color: var(--fl); text-shadow: var(--d2); }
+html body.hud-min:not(.pk-guide) #guide .g-card { opacity: .92; }
+html body #guide .g-card.done .g-t { color: #9ce89c; }
+html body #hint { font-size: var(--t2); line-height: 1.25; text-shadow: var(--d2); }
+html body #hint .sub { font-size: var(--t1); }

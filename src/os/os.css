@@ -247,3 +247,22 @@ select.c98-field { padding-right: 2px; }
 .c98 ::-webkit-scrollbar-button:single-button:horizontal:decrement { background-image: var(--g-left); }
 .c98 ::-webkit-scrollbar-button:single-button:horizontal:increment { background-image: var(--g-right); }
 .c98 ::-webkit-scrollbar-button:single-button:active { box-shadow: var(--thin-down); }
+
+/* ------------------------------------------------------------------ (UI pass 3) the tray's notes as real 98 chrome: a
+   bevelled balloon with notched pixel corners, a title strip with a dotted rule and a stepped pixel tail; the
+   achievement toasts in a brass-trimmed bevelled frame with a sunken icon well */
+.c98-balloon {
+  background: var(--tip); padding: 0 28px 8px 0;
+  box-shadow: inset 1px 1px #fffbe8, inset -1px -1px #c8b870, 0 0 0 1px var(--dk), 3px 3px 0 0 rgba(0, 0, 0, .35);
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% + 14px), 0 calc(100% + 14px));
+}
+.c98-bl-h { padding: 4px 6px 3px 8px; margin: 0 -28px 0 0; background: #f0dc8c; box-shadow: inset 1px 1px #fffbe8, inset 0 -1px #c8b870;
+  background-image: repeating-linear-gradient(90deg, #b8a050 0 2px, transparent 2px 4px); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; }
+.c98-bl-b { padding: 4px 0 0 8px; }
+.c98-balloon:last-child::after { right: 24px; bottom: -8px; width: 8px; height: 8px; border: 0; background: var(--dk);
+  clip-path: polygon(0 0, 100% 0, 100% 2px, 75% 2px, 75% 4px, 50% 4px, 50% 6px, 25% 6px, 25% 100%, 0 100%); }
+.c98-toast {
+  background: #1c2333; padding: 9px 12px;
+  box-shadow: inset 1px 1px #3a4660, inset -1px -1px #0a0d14, 0 0 0 1px #0a0d14, 0 0 0 3px #c8962e, 0 0 0 4px #0a0d14, 0 -3px 0 4px #f2d27a, 4px 4px 0 4px rgba(0, 0, 0, .35);
+}
+.c98-toast .ach-ic { box-shadow: inset 1px 1px #0a0d14, inset -1px -1px #4a5a80, inset 2px 2px #141a28; background: #232c44; }

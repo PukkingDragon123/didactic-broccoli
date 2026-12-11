@@ -153,7 +153,7 @@ export class Hotbar {
     } else if (it.kind === 'tool') sub = TOOLS[it.data.id]?.desc || '';
     else if (it.kind === 'capsule') { sub = SERIES_BY_ID[it.data.series]?.name || ''; more = 'Hold click to twist it open'; }
     else if (it.kind === 'box') sub = 'A delivery box';
-    box.innerHTML = `<i class="inv-spin"></i><div><b>${esc(this.nameFor(it))}</b>${sub ? `<div>${esc(sub)}</div>` : ''}${more ? `<em>${esc(more)}</em>` : ''}</div>`;
+    box.innerHTML = `<span class="inv-win"><i class="inv-spin"></i></span><div><b>${esc(this.nameFor(it))}</b>${sub ? `<div>${esc(sub)}</div>` : ''}${more ? `<em>${esc(more)}</em>` : ''}</div>`;
     let still = '';
     try { still = this.iconFor(it) || ''; } catch { /* the model will do */ }
     this.spin.apply(box.querySelector('.inv-spin'), key, () => this.game.held.slots.find((x) => x && lookKey(x) === key)?.obj, { fallback: still });

@@ -21,7 +21,7 @@ import './salon.css';
 import * as THREE from 'three';
 import { audio } from '../core/audio.js';
 import { COSMETIC_BY_ID, SLOTS } from '../people/cosmetics.js';
-import { normalizeAvatar, avatarSpec } from '../people/avatar.js';
+import { normalizeAvatar, avatarSpec, createAvatarHuman } from '../people/avatar.js';
 import { RARITIES } from '../data/rarity.js';
 import { hasPrint, printOf, loadPrint } from '../cosmetics/prints.js';
 import { ensureState } from '../game/stateExt.js';
@@ -389,17 +389,20 @@ export class DressingRoom {
    *  rendered from the live you on the stage once it wears the saved look, one sheet a look). */
   renderLook() {
     const el = this.lookPic;
-    if (!el || !this.stage?.me) return;
+    if (!el) return;
     const saved = normalizeAvatar(this.saved), k = JSON.stringify(lookOf(saved));
     let h = 0;
     for (let i = 0; i < k.length; i++) h = (Math.imul(h, 31) + k.charCodeAt(i)) | 0;
     const key = `salon-look:${h >>> 0}`, spin = spinIcons(this.game);
     if (el.dataset.spin === key && spin.get(key)) return;
+    // a stand-in of you for the photo, standing at ease whatever you're doing on the stage; framed head to knees
     spin.apply(el, key, () => {
-      const st = this.stage;
-      if (this.isOpen && st?.me && this.builtLook && sameLook(this.builtLook, normalizeAvatar(this.saved)) && st.mode === 'stand') return { obj: st.me.root };
-      if (this.isOpen) setTimeout(() => this.renderLook(), 1500); // (seated, mid-walk or trying something on: again in a moment)
-      return null;
+      if (!this.isOpen) return null;
+      const me = createAvatarHuman(saved, { lazy: false });
+      me.shiftT = 1e9; me.fidgetT = 1e9;
+      try { for (let i = 0; i < 8; i++) me.update(0.05); } catch { /* (the bind pose will do) */ }
+      setTimeout(() => me.dispose?.(), 4000);
+      return { obj: me.root, solid: true, fit: (b) => { b.min.y += (b.max.y - b.min.y) * 0.34; } };
     });
   }
 

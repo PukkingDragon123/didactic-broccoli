@@ -628,6 +628,68 @@ function bottle() {
   return { a, m };
 }
 
+/** A viewing window for an item's turning render (9-slice 6, middles 12): a brass bezel with four slotted screws, an
+ *  ink keyline and a dark glass well shaded down from the top, one hard glint in the top-left corner. */
+function win() {
+  const S = 24, B = 6, a = art(S, S);
+  const glass = hex(0x1c1a26), glassHi = hex(0x2a2838), glassLo = hex(0x141219);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!roundIn(x, y, S, S, 2)) continue;
+    const ring = Math.min(x, y, S - 1 - x, S - 1 - y), lit = (y === ring || x === ring) && x + y < S - 1;
+    let c = glass;
+    if (ring === 0) c = INK;
+    else if (ring === 1) c = lit ? BRASS.hi : BRASS.lo;
+    else if (ring === 2 || ring === 3) c = BRASS.mid;
+    else if (ring === 4) c = lit ? BRASS.dk : BRASS.hi;
+    else if (ring === 5) c = INK;
+    else c = y < 9 ? glassHi : y > S - 9 ? glassLo : glass;
+    if (!roundIn(x - 1, y, S, S, 2) || !roundIn(x + 1, y, S, S, 2) || !roundIn(x, y - 1, S, S, 2) || !roundIn(x, y + 1, S, S, 2)) c = INK;
+    a.px(x, y, c);
+  }
+  for (const [x, y] of [[1, 1], [S - 4, 1], [1, S - 4], [S - 4, S - 4]]) screw(a, x, y, STEEL);
+  a.px(6, 6, hex(0x5a5670)); a.px(7, 6, hex(0x46425a)); a.px(6, 7, hex(0x46425a));
+  return a;
+}
+/** A tool-tray compartment (9-slice 5, middles 10): the wooden dividers' tops, the inner walls (in shadow at the top and
+ *  left, lit at the bottom and right) and a green baize floor with a woven nap repeating every 5 texels; picked: the
+ *  divider tops brass. */
+function bay(sel) {
+  const S = 20, a = art(S, S);
+  const baize = hex(0x2c5a40), bzLo = hex(0x234a34), bzHi = hex(0x356a4c);
+  const top = sel ? BRASS : { hi: W.hi, mid: W.mid, lo: W.lo, dk: W.deep };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const ring = Math.min(x, y, S - 1 - x, S - 1 - y), tl = (y === ring || x === ring) && x + y < S - 1;
+    let c;
+    if (ring === 0) c = INK;
+    else if (ring === 1) c = tl ? top.hi : top.mid;
+    else if (ring === 2) c = tl ? top.mid : top.lo;
+    else if (ring === 3) c = tl ? hex(0x1e1008) : W.lo;
+    else if (ring === 4) c = tl ? hex(0x163222) : bzHi;
+    else c = (x + 2 * y) % 5 === 0 ? bzLo : (3 * x + y) % 10 === 7 ? bzHi : baize;
+    a.px(x, y, c);
+  }
+  for (const [x, y] of [[0, 0], [S - 1, 0], [0, S - 1], [S - 1, S - 1]]) a.clear(x, y);
+  return a;
+}
+
+/** A card-file tab divider (9-slice 5 4 3 4, middles 12 x 8): rounded top corners, an ink rim, a lit top lip, the
+ *  card's edge shading down the sides; open at the bottom where it goes down into the file. */
+function fileTab(c) {
+  const Wd = 20, H = 16, a = art(Wd, H);
+  const inF = (x, y) => x >= 0 && x < Wd && y >= 0 && y < H && (y >= 3 || roundIn(x, y, Wd, 8, 3));
+  for (let y = 0; y < H; y++) for (let x = 0; x < Wd; x++) {
+    if (!inF(x, y)) continue;
+    const e = !inF(x - 1, y) || !inF(x + 1, y) || !inF(x, y - 1);
+    let k = c.base;
+    if (e) k = INK; else if (!inF(x, y - 2) || (!inF(x - 2, y) && y < 4)) k = c.hi; else if (!inF(x + 2, y)) k = c.lo;
+    else if (x === 1 || (y > 2 && !inF(x - 2, y))) k = c.hi;
+    if (y === H - 1) k = shade(c.lo, 0.85);
+    a.px(x, y, k);
+  }
+  a.px(3, 4, c.chip);
+  return a;
+}
+
 let installed = false;
 function textures() {
   const r = document.documentElement.style;
@@ -666,6 +728,8 @@ function textures() {
   set('--ph-stamp-navy', stampFrame(hex(0x26346e)));
   set('--ph-stamp-gold', stampFrame(hex(0xffd23f)));
   set('--ph-hand', hand());
+  for (const k of ['cream', 'rose', 'plum', 'navy']) set(`--ph-ftab-${k}`, fileTab(ENAMEL[k]));
+  set('--ph-win', win()); set('--ph-bay', bay(false)); set('--ph-bay-sel', bay(true));
   { const S = spool(), B = bottle(); set('--ph-spool', S.a); set('--ph-spool-m', S.m); set('--ph-bottle', B.a); set('--ph-bottle-m', B.m); }
 }
 

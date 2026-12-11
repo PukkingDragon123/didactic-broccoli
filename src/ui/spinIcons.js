@@ -3,7 +3,9 @@
 // render target on the game's own renderer and its thumbnail studio (src/gfx/thumbs.js: lights, environment), one item a
 // frame, read back asynchronously (no GPU stall). Sheets are cached by key as blob URLs.
 //   const spin = spinIcons(game);
-//   spin.apply(el, key, () => object3D | { obj, keep }, { fallback })  // el gets the sheet (.spin-ico.spin) once it's ready
+//   spin.apply(el, key, () => object3D | { obj, keep, fit }, { fallback })  // el gets the sheet (.spin-ico.spin) once it's ready
+//   (fit(box3): trims the framing box, in the object's own space, before the camera is placed;
+//    solid: every drawn texel opaque, for alpha-tested figures whose texture alpha would read as see-through)
 //   spin.get(key) -> { url, cols, rows } | null
 // The object can be a live one (an item in your hands): it is borrowed for the render inside one call and put back
 // exactly where it was (parent, transform, visibility) before the frame is drawn.
@@ -66,16 +68,16 @@ class SpinIcons {
     this.busy = true;
     this.cache.set(job.key, 'pending');
     let rt;
-    try { rt = this.shoot(obj); } catch (e) { console.warn('spin icon', job.key, e); this.busy = false; this.cache.set(job.key, 'fail'); return; }
+    try { rt = this.shoot(obj, got?.fit); } catch (e) { console.warn('spin icon', job.key, e); this.busy = false; this.cache.set(job.key, 'fail'); return; }
     const r = this.game.thumbs.renderer, W = COLS * SIZE * SS, H = ROWS * SIZE * SS, px = new Uint8Array(W * H * 4);
     const read = r.readRenderTargetPixelsAsync ? r.readRenderTargetPixelsAsync(rt, 0, 0, W, H, px) : Promise.resolve(r.readRenderTargetPixels(rt, 0, 0, W, H, px));
-    read.then(() => this.finish(job.key, px, W, H))
+    read.then(() => this.finish(job.key, px, W, H, !!got?.solid))
       .catch((e) => { console.warn('spin icon read', e); this.cache.delete(job.key); })
       .finally(() => { this.busy = false; });
   }
 
   /** Render the object turning, frame by frame, into the sheet (scissored viewports on one target). */
-  shoot(obj) {
+  shoot(obj, fit = null) {
     const T = this.game.thumbs, r = T.renderer, S = SIZE * SS, W = COLS * S, H = ROWS * S;
     if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(W, H); this.rt.texture.colorSpace = THREE.SRGBColorSpace; }
     const rt = this.rt;
@@ -88,6 +90,7 @@ class SpinIcons {
     obj.position.set(0, 0, 0); obj.quaternion.identity(); obj.scale.setScalar(1); obj.visible = true;
     P.updateMatrixWorld(true);
     const box = this.box.setFromObject(obj, true);
+    if (fit) fit(box); // (a crop: e.g. a person from the knees up)
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
     obj.position.sub(c);
     // framed so the widest turn fits: the radius round the vertical axis, and the height
@@ -122,7 +125,7 @@ class SpinIcons {
     return rt;
   }
 
-  finish(key, px, W, H) {
+  finish(key, px, W, H, solid = false) {
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
@@ -131,7 +134,8 @@ class SpinIcons {
       for (let x = 0; x < W * 4; x += 4) {
         const a = px[src + x + 3];
         const k = a > 0 && a < 255 ? 255 / a : 1; // un-premultiply the antialiased rim
-        d[dst + x] = Math.min(255, px[src + x] * k); d[dst + x + 1] = Math.min(255, px[src + x + 1] * k); d[dst + x + 2] = Math.min(255, px[src + x + 2] * k); d[dst + x + 3] = a;
+        d[dst + x] = Math.min(255, px[src + x] * k); d[dst + x + 1] = Math.min(255, px[src + x + 1] * k); d[dst + x + 2] = Math.min(255, px[src + x + 2] * k);
+        d[dst + x + 3] = solid && a ? 255 : a; // (solid: cut-out textures write their alpha too)
       }
     }
     g.putImageData(img, 0, 0);
