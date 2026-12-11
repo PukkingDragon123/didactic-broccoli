@@ -1,0 +1,21 @@
+{
+ "id": "stn_poster_frame",
+ "src": "art/lowpix/world/made/stn_poster_frame.glb",
+ "credit": {
+  "title": "Aluminium poster snap frame (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_poster_frame.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 476,
+ "tex": 256,
+ "size": [
+  0.51,
+  0.7,
+  0.028
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

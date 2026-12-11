@@ -2707,6 +2707,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 
 - 1960s column scale with a round dial (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_scale.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_scale.glb`
 - AA batteries by Gacha Garage (made for the game, art/lowpix/world/made/batterypack.glb), CC0 1.0. Shipped as `models/lowpix/world/batterypack.glb`
+- Aluminium poster snap frame (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_poster_frame.glb), CC0 1.0. Shipped as `models/lowpix/world/stn_poster_frame.glb`
 - Apartment mailboxes on a post (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mailbox_bank.glb), CC0 1.0. Shipped as `models/lowpix/world/mailbox_bank.glb`
 - Baby stroller (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stroller.glb), CC0 1.0. Shipped as `models/lowpix/world/stroller.glb`
 - Bag of bread crusts (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/crumb_bag.glb), CC0 1.0. Shipped as `models/lowpix/world/crumb_bag.glb`
@@ -2717,6 +2718,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Bento wrapped in a karakusa furoshiki (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/furoshiki_bento.glb), CC0 1.0. Shipped as `models/lowpix/world/furoshiki_bento.glb`
 - Bentwood hat and coat stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_coatstand.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_coatstand.glb`
 - Bin fill (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/binfill.glb), CC0 1.0. Shipped as `models/lowpix/world/binfill_own.glb`
+- Blade sign case for the Gacha Kaikan (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_blade_case.glb), CC0 1.0. Shipped as `models/lowpix/world/stn_blade_case.glb`
 - Brass garment rail on rosewood feet (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_rail.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_rail.glb`
 - Brass wall sconce with a pleated linen shade (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_sconce.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_sconce.glb`
 - Broombin (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/broombin_own.glb), CC0 1.0. Shipped as `models/lowpix/world/broombin_own.glb`
@@ -2744,9 +2746,10 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Crushed can (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/can_crushed.glb), CC0 1.0. Shipped as `models/lowpix/world/litter_can.glb`
 - Curve mirror (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mirror_pole.glb), CC0 1.0. Shipped as `models/lowpix/world/mirror_pole.glb`
 - Cutting shears (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_scissors.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_scissors.glb`
-- Dagashi island table (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_island.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_island.glb`
+- Dagashi island table with a gathered skirt (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_island.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_island.glb`
 - dagashi rack by Gacha Garage (made for the game, art/lowpix/world/made/dagashirack.glb), CC0 1.0. Shipped as `models/lowpix/world/dagashirack.glb`
 - Dented PET bottle (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/pet_bottle.glb), CC0 1.0. Shipped as `models/lowpix/world/pet_bottle.glb`
+- Desk calculator (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_calc.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_calc.glb`
 - Desk lamp flex and power strip (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_cordlamp.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_cordlamp.glb`
 - Diorama landscape (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/diorama.glb), CC0 1.0. Shipped as `models/lowpix/world/diorama_own.glb`
 - Donation box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/donation_box.glb), CC0 1.0. Shipped as `models/lowpix/world/donation_box.glb`
@@ -2756,6 +2759,8 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Dust pile by Gacha Garage (made for the game, art/lowpix/world/made/dustpile.glb), CC0 1.0. Shipped as `models/lowpix/world/dustpile.glb`
 - Dust pile (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/dustpile_own.glb), CC0 1.0. Shipped as `models/lowpix/world/dustpile_own.glb`
 - Ema rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ema_kake.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_ema_rack.glb`
+- Embankment fence bay: concrete post, steel pipe rails (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_fence_bay.glb), CC0 1.0. Shipped as `models/lowpix/world/stn_fence_bay.glb`
+- Embankment fence end post (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_fence_post.glb), CC0 1.0. Shipped as `models/lowpix/world/stn_fence_post.glb`
 - Exhaust hood (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/range_hood.glb), CC0 1.0. Shipped as `models/lowpix/world/range_hood.glb`
 - Eye-colour dropper vial (tinted in the game) (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_vial.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_vial.glb`
 - Fire buckets (消火用) by Gacha Garage (made for the game, art/lowpix/world/made/firebuckets.glb), CC0 1.0. Shipped as `models/lowpix/world/firebuckets.glb`
@@ -2777,6 +2782,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Giant donut seat (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/donut_seat.glb), CC0 1.0. Shipped as `models/lowpix/world/donut_seat_own.glb`
 - Glass marble (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/marble.glb), CC0 1.0. Shipped as `models/lowpix/world/marble_m.glb`
 - Glass showcase (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/glass_showcase.glb), CC0 1.0. Shipped as `models/lowpix/world/glass_showcase.glb`
+- Glass-front sweets case (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_sweets_case.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_sweets_case.glb`
 - Gold-leaf byobu screen (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/byobu.glb), CC0 1.0. Shipped as `models/lowpix/world/byobu_own.glb`
 - Grandpa's notebook (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/notebook_own.glb), CC0 1.0. Shipped as `models/lowpix/world/notebook_own.glb`
 - Granny's shopping cart (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/cart_own.glb), CC0 1.0. Shipped as `models/lowpix/world/cart_own.glb`
@@ -2788,6 +2794,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Hair-dye apothecary bottle (tinted in the game) (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_dye.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_dye.glb`
 - Hamaya (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hamaya_own.glb), CC0 1.0. Shipped as `models/lowpix/world/hamaya_own.glb`
 - Hanging shop plaque (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hang_sign.glb), CC0 1.0. Shipped as `models/lowpix/world/hang_sign.glb`
+- Hanging tobacco rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_cig_rack.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_cig_rack.glb`
 - Hat box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hatbox.glb), CC0 1.0. Shipped as `models/lowpix/world/hatbox_own.glb`
 - Hina-dan with the emperor and empress dolls, gold byobu, bonbori and mosen (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hinadan_own.glb), CC0 1.0. Shipped as `models/lowpix/world/hinadan_own.glb`
 - Hollywood vanity mirror with bulbs (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_mirror.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_mirror.glb`
@@ -2798,6 +2805,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - KISSA coffee gum pack (our own model; label photo Coffee Beans by Pen Waggener, CC BY 2.0) by Gacha Garage (made for the game, art/lowpix/world/made/coffee_gum_own.glb), CC0 1.0. Shipped as `models/lowpix/world/coffee_gum_own.glb`
 - Kitchen extractor hood (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/range_fan.glb), CC0 1.0. Shipped as `models/lowpix/world/range_fan.glb`
 - Kitchen sink unit (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/kitchen_unit.glb), CC0 1.0. Shipped as `models/lowpix/world/kitchen_unit.glb`
+- Kitchen wall cupboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/home_cupboard.glb), CC0 1.0. Shipped as `models/lowpix/world/home_cupboard.glb`
 - Kitchen wall cupboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/wall_cupboard.glb), CC0 1.0. Shipped as `models/lowpix/world/wall_cupboard.glb`
 - Knob-and-tube wiring span (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_knob.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_knob.glb`
 - Komainu pedestal (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/koma_base.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_koma_base.glb`
@@ -2834,9 +2842,11 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Old patched teddy bear (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/teddy_old.glb), CC0 1.0. Shipped as `models/lowpix/world/teddy2.glb`
 - Open display shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_open.glb), CC0 1.0. Shipped as `models/lowpix/world/shelf_open.glb`
 - Open look book in plum book cloth (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_book.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_book.glb`
+- Open milk case (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_dairy_case.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_dairy_case.glb`
 - Open powder compact with a mirror (powder tinted in the game) (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_compact.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_compact.glb`
 - Open shelf unit (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/open_shelf5.glb), CC0 1.0. Shipped as `models/lowpix/world/open_shelf5.glb`
 - Paint roller (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/roller.glb), CC0 1.0. Shipped as `models/lowpix/world/roller_m.glb`
+- Painted steel wall gondola with price rails (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_shelf.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_shelf.glb`
 - Park clock (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/park_clock.glb), CC0 1.0. Shipped as `models/lowpix/world/park_clock_own.glb`
 - Park litter (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/park_litter.glb), CC0 1.0. Shipped as `models/lowpix/world/park_litter_own.glb`
 - Pencil (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/pencil.glb), CC0 1.0. Shipped as `models/lowpix/world/pencil.glb`
@@ -2847,11 +2857,13 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Plant bench (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/plant_bench.glb), CC0 1.0. Shipped as `models/lowpix/world/plant_bench.glb`
 - Pneumatic breaker (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_breaker.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_breaker.glb`
 - Porcelain junction box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_jbox.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_jbox.glb`
+- Precast kerbstone (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_kerb.glb), CC0 1.0. Shipped as `models/lowpix/world/stn_kerb.glb`
 - Prefab site hut (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_hut.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_hut.glb`
 - Price board on a stake (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/price_board.glb), CC0 1.0. Shipped as `models/lowpix/world/price_board.glb`
 - Projecting sign frame (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/blade_sign.glb), CC0 1.0. Shipped as `models/lowpix/world/blade_sign.glb`
 - PVC conduit with saddles (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_conduit.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_conduit.glb`
 - Ramen counter (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/counter_ramen.glb), CC0 1.0. Shipped as `models/lowpix/world/counter_ramen.glb`
+- Receipt spike (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_spike.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_spike.glb`
 - Recycle cage with cans and PET bottles (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/recycle_cage.glb), CC0 1.0. Shipped as `models/lowpix/world/recycle_cage_own.glb`
 - Retro space-capsule exhibit base (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/pod2_own.glb), CC0 1.0. Shipped as `models/lowpix/world/pod2_own.glb`
 - Road barricade (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/barricade.glb), CC0 1.0. Shipped as `models/lowpix/world/barricade.glb`
@@ -2871,6 +2883,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Route machines, pink (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/route_machine_pink.glb), CC0 1.0. Shipped as `models/lowpix/world/route_pink.glb`
 - Route machines, red (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/route_machine_red.glb), CC0 1.0. Shipped as `models/lowpix/world/route_red.glb`
 - Route machines, yellow (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/route_machine_yellow.glb), CC0 1.0. Shipped as `models/lowpix/world/route_yellow.glb`
+- Rubber-band ball (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_bandball.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_bandball.glb`
 - Rubbish pile by Gacha Garage (made for the game, art/lowpix/world/made/rubbishpile.glb), CC0 1.0. Shipped as `models/lowpix/world/rubbishpile.glb`
 - Rusty bicycle wheel out of the river (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/bike_wheel.glb), CC0 1.0. Shipped as `models/lowpix/world/bike_wheel.glb`
 - Salon bottles (tonic, shampoo, oil, scent) (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_bottles.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_bottles.glb`
@@ -2882,20 +2895,23 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Shirt on a hanger (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/laundry_shirt.glb), CC0 1.0. Shipped as `models/lowpix/world/laundry_shirt.glb`
 - Shoe box with its lid (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_shoebox.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_shoebox.glb`
 - shop counter by Gacha Garage (made for the game, art/lowpix/world/made/showcase.glb), CC0 1.0. Shipped as `models/lowpix/world/showcase.glb`
-- Shop shelving bay (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_shelf.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_shelf.glb`
 - Shop signboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/signboard.glb), CC0 1.0. Shipped as `models/lowpix/world/signboard.glb`
 - Shopfront bench (縁台) by Gacha Garage (made for the game, art/lowpix/world/made/engawabench.glb), CC0 1.0. Shipped as `models/lowpix/world/engawabench.glb`
 - Shrine bell rope (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_suzu.glb`
 - Shrine case roof (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shrine_roof.glb), CC0 1.0. Shipped as `models/lowpix/world/shrine_roof_own.glb`
 - Shutter hook pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_hookpole.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_hookpole.glb`
 - Sign board posts (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/sign_posts.glb), CC0 1.0. Shipped as `models/lowpix/world/sign_posts.glb`
+- Sign hanger rod with turnbuckle (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_hanger.glb), CC0 1.0. Shipped as `models/lowpix/world/stn_hanger.glb`
 - Sign hook (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hook.glb), CC0 1.0. Shipped as `models/lowpix/world/hook_m.glb`
 - Site fence section (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/rw_fence.glb), CC0 1.0. Shipped as `models/lowpix/world/rw_fence.glb`
+- Small aluminium kitchen window with patterned glass (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/home_kitchen_window.glb), CC0 1.0. Shipped as `models/lowpix/world/home_kitchen_window.glb`
 - Small stainless table (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/steel_table.glb), CC0 1.0. Shipped as `models/lowpix/world/steel_table.glb`
+- Soroban abacus (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_soroban.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_soroban.glb`
 - Sorting bin, round opening (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/gomi_bin_round.glb), CC0 1.0. Shipped as `models/lowpix/world/gomi_bin_round.glb`
 - Sorting bin, slot opening (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/gomi_bin_slot.glb), CC0 1.0. Shipped as `models/lowpix/world/gomi_bin_slot.glb`
 - Space pod display base (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/pod_base.glb), CC0 1.0. Shipped as `models/lowpix/world/pod_base_own.glb`
 - Spinning rod and reel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/fish_rod_reel.glb), CC0 1.0. Shipped as `models/lowpix/world/fish_rod_reel.glb`
+- Stack of taped cardboard cartons (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/room_boxes.glb), CC0 1.0. Shipped as `models/lowpix/world/room_boxes.glb`
 - Stacked tyres (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tyres.glb), CC0 1.0. Shipped as `models/lowpix/world/tires.glb`
 - Stainless worktable (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/kitchen_bench.glb), CC0 1.0. Shipped as `models/lowpix/world/kitchen_bench.glb`
 - Standing ashtray (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ashtray_own.glb), CC0 1.0. Shipped as `models/lowpix/world/ashtray_own.glb`
@@ -2920,11 +2936,14 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - The height rule's sliding headpiece (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_stadhead.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_stadhead.glb`
 - Tied dog-waste bag (our own model, hand-painted pixel art) by Gacha Garage (made for the game, art/lowpix/world/made/poop_bag_own.glb), CC0 1.0. Shipped as `models/lowpix/world/poop_bag_own.glb`
 - Tiled ofuro with a hinoki rim (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ofuro_own.glb), CC0 1.0. Shipped as `models/lowpix/world/ofuro_own.glb`
+- Till counter with a glazed sweets window (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_counter.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_counter.glb`
+- Tissue box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_tissue.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_tissue.glb`
 - Tortoiseshell cutting comb (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_comb.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_comb.glb`
 - tube box by Gacha Garage (made for the game, art/lowpix/world/made/tubebox.glb), CC0 1.0. Shipped as `models/lowpix/world/tubebox.glb`
 - Twin tub (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/twin_tub.glb), CC0 1.0. Shipped as `models/lowpix/world/twin_tub_own.glb`
 - Wall height rule with an enamel scale (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_stadiometer.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_stadiometer.glb`
 - Wall shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_wall.glb), CC0 1.0. Shipped as `models/lowpix/world/shelf_wall.glb`
+- Wall shelf on cast-iron brackets with sweet jars (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_jar_shelf.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_jar_shelf.glb`
 - Wash-place shower (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shower.glb), CC0 1.0. Shipped as `models/lowpix/world/shower_own.glb`
 - Waterlogged fishing magazine (our own model; cover photo koi_fish.jpg and back-cover sunflowers.jpg, credited with the prints) by Gacha Garage (made for the game, art/lowpix/world/made/magazine_soggy.glb), CC0 1.0. Shipped as `models/lowpix/world/magazine_soggy.glb`
 - Window flower box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/window_box.glb), CC0 1.0. Shipped as `models/lowpix/world/window_box.glb`
@@ -3356,7 +3375,6 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Stack of Books by AJH2 (https://sketchfab.com/3d-models/stack-of-books-83d623341f164753b825d1050be009d9), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/books_stack.glb`
 - Stack of Folded Clothes | Crafted by jerovdl by Jerovdl (https://sketchfab.com/3d-models/stack-of-folded-clothes-crafted-by-jerovdl-ac31c5ae6eb0449091c371556bb63e00), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/clothes_folded.glb`
 - Stack Of Old Books by Arjun Perayil (https://sketchfab.com/3d-models/stack-of-old-books-c6ca6667fd7d4381bd184874dcf44075), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/books_old.glb`
-- Stacked Cardboard Boxes | Crafted by jerovdl by Jerovdl (https://sketchfab.com/3d-models/stacked-cardboard-boxes-crafted-by-jerovdl-f93cacf5a0e4444898e30b40e43ad669), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/room_boxes.glb`
 - Star Lamp by dm3V (https://sketchfab.com/3d-models/star-lamp-acd19b5bd50d4cf3b179c222b0d29449), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/star_lamp.glb`
 - Statue Tanuki by Sonkiam (https://sketchfab.com/3d-models/statue-tanuki-dbe0fb672a024f4b8e23764fe4de7a87), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/tanuki_statue.glb`
 - Statue Tanuki by Sonkiam (https://sketchfab.com/3d-models/statue-tanuki-dbe0fb672a024f4b8e23764fe4de7a87), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/yokai_tanuki.glb`
@@ -3466,6 +3484,20 @@ textures (copies in `art/lowpix/photos/`):
 - Rough Linen by colormass, Rico Cilliers (https://polyhaven.com/a/rough_linen), CC0 1.0
 - Rusty Metal 02 by Rob Tuytel (https://polyhaven.com/a/rusty_metal_02), CC0 1.0
 <!-- lowpix-machines:end -->
+
+## Textures: Mikawa-ya's fixtures and the town fixtures (our own models, art/lowpix/world/made/mk_fixtures.py, sweep_fixtures.py)
+The painted textures of the corner store's gondola, counter, sweets case, island, milk case, jar shelf and tobacco rack,
+and of the station's embankment fence, kerb, poster frames, sign hangers and Kaikan blade-sign case, room #102's kitchen
+cupboard and window and the carton stack (art/lowpix/world/made/mk_paint.py) are photo-bashed from these CC0 Poly Haven
+textures (copies in `art/lowpix/photos/`):
+- Wood Table 001 by Dimitrios Savva, Rico Cilliers (https://polyhaven.com/a/wood_table_001), CC0 1.0
+- Wood Cabinet Worn Long by Dimitrios Savva, Rico Cilliers (https://polyhaven.com/a/wood_cabinet_worn_long), CC0 1.0
+- Lacquered Cherry Wood by Jenelle van Heerden, Rico Cilliers (https://polyhaven.com/a/lacquered_cherry_wood), CC0 1.0
+- Plywood by Rob Tuytel (https://polyhaven.com/a/plywood), CC0 1.0
+- Green Metal Rust by Rob Tuytel (https://polyhaven.com/a/green_metal_rust), CC0 1.0
+- Painted Metal Shutter by Dario Barresi, Rico Cilliers, Charlotte Baglioni (https://polyhaven.com/a/painted_metal_shutter), CC0 1.0
+- Concrete Floor Worn 001 by Dimitrios Savva, Rico Cilliers (https://polyhaven.com/a/concrete_floor_worn_001), CC0 1.0
+- Rusty Painted Metal, Poly Haven (https://polyhaven.com/a/rusty_painted_metal), CC0 1.0
 
 
 ## 3D models: animals (lowpix)

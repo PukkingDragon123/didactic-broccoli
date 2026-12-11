@@ -26,7 +26,8 @@ for (const id of ids) {
   const root = doc.getRoot();
   // the LOD carries no textures: the game gives its meshes the full model's materials, by name (one atlas download)
   if (id.endsWith('_lod')) for (const m of root.listMaterials()) m.setBaseColorTexture(null);
-  await doc.transform(dedup({ propertyTypes: [PropertyType.ACCESSOR, PropertyType.MESH, PropertyType.TEXTURE] }), prune(),  // (materials stay apart: the moving parts are found by them)
+  await doc.transform(dedup({ propertyTypes: [PropertyType.ACCESSOR, PropertyType.MESH, PropertyType.TEXTURE] }), prune({ keepAttributes: true }),  // (materials stay apart: the moving parts are found by them;
+    // keepAttributes: the LOD's UVs stay, though it has no textures of its own, or it samples one texel of the borrowed maps)
     reorder({ encoder: MeshoptEncoder }), quantize());
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   await webpTextures(doc);

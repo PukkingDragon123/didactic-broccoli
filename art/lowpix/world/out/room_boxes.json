@@ -1,58 +1,21 @@
 {
  "id": "room_boxes",
- "src": "sketchfab:f93cacf5a0e4444898e30b40e43ad669",
+ "src": "art/lowpix/world/made/room_boxes.glb",
  "credit": {
-  "title": "Stacked Cardboard Boxes | Crafted by jerovdl",
-  "author": "Jerovdl",
-  "authorUrl": "https://sketchfab.com/Jerovdl",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/stacked-cardboard-boxes-crafted-by-jerovdl-f93cacf5a0e4444898e30b40e43ad669",
-  "site": "Sketchfab"
+  "title": "Stack of taped cardboard cartons (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/room_boxes.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
  },
- "tris": 1000,
+ "tris": 636,
  "tex": 512,
  "size": [
-  0.553,
+  0.554,
   0.57,
-  0.485
+  0.486
  ],
- "colours": 2,
- "palette": {
-  "m0": [
-   "#150403",
-   "#3d150a",
-   "#633214",
-   "#d29042",
-   "#eee1c2"
-  ],
-  "m1": [
-   "#1b0a08",
-   "#4e2a1b",
-   "#7d5432",
-   "#c1a474",
-   "#e9e4d2"
-  ],
-  "m2": [
-   "#150403",
-   "#3d150a",
-   "#633214",
-   "#d29042",
-   "#eee1c2"
-  ],
-  "m3": [
-   "#150403",
-   "#3d150a",
-   "#633214",
-   "#d29042",
-   "#eee1c2"
-  ],
-  "m4": [
-   "#150403",
-   "#3d150a",
-   "#633214",
-   "#d29042",
-   "#eee1c2"
-  ]
- },
+ "colours": 0,
+ "palette": {},
  "warnings": []
 }

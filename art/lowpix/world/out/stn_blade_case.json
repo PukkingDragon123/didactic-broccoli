@@ -1,0 +1,21 @@
+{
+ "id": "stn_blade_case",
+ "src": "art/lowpix/world/made/stn_blade_case.glb",
+ "credit": {
+  "title": "Blade sign case for the Gacha Kaikan (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_blade_case.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1404,
+ "tex": 512,
+ "size": [
+  0.149,
+  8.33,
+  0.98
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

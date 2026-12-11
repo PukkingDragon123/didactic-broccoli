@@ -322,11 +322,10 @@ export function buildRoom(game, group) {
 
   // ---------------------------------------------------------------- kitchen: upper cupboard, frosted window, bath door
   // arch-begin: the kitchen's fitted wall cupboard, frosted window and the bath door with its rail
-  B.box(M.paint, 1.2, 0.55, 0.34, 0.6, 1.62, z1 - 0.17, { tint: 0xf0e6cc });
-  for (const x of [0.3, 0.9]) { B.box(M.paint, 0.56, 0.5, 0.01, x, 1.645, z1 - 0.345, { tint: 0xf6eedc }); B.box(M.metal, 0.08, 0.015, 0.02, x + (x < 0.5 ? 0.2 : -0.2), 1.69, z1 - 0.355, { tint: 0xc8ccd2 }); }
-  const kw = new Pix(16, 12, 3); kw.gradient(0, 0, 16, 12, 0xffd0a0, 0xff9a60); for (let x = 0; x < 16; x += 3) for (let y = 0; y < 12; y++) if ((x + y) % 2) kw.px(x, y, 0xffe0b8);
-  kw.frame(0, 0, 16, 12, 0xb8bcc2);
-  B.quad(new THREE.MeshBasicMaterial({ map: hasHD('kitchenGlass') ? hdMap('kitchenGlass', true) : T.texOf(kw), vertexColors: true }), 0.55, 0.4, 0.42, 1.12, z1 - 0.005, { ry: Math.PI, tint: 0xffffff, k: 0.9 });
+  // (the cupboard and the window are real models, art/lowpix/world/made/sweep_fixtures.py: the cupboard's back and the
+  // window frame's back sit on the wall; the window's patterned glass is lit from outside, so it stays unlit)
+  group.add(lpModel('home_cupboard', 0.6, 1.58, z1 - 0.195, { ry: Math.PI }));
+  group.add(lpModel('home_kitchen_window', 0.42, 1.065, z1 - 0.036, { ry: Math.PI, mat: (m) => (m.name === 'glass_pattern' ? new THREE.MeshBasicMaterial({ name: 'kitchen_glass', map: m.map, color: 0xf4eee2 }) : m) }));
   // folding bath door in the east wall of the kitchen
   const bd = new Pix(24, 64, 5); bd.fill(0xe8e8ec); bd.frame(0, 0, 24, 64, 0x9a9ea4); bd.rect(3, 6, 18, 30, 0xc8d8e0); for (let y = 6; y < 36; y += 2) bd.rect(3, y, 18, 1, 0xd8e4ea); bd.rect(11, 0, 1, 64, 0xb8bcc2); bd.rect(17, 38, 3, 6, 0x8a8e94);
   B.quad(unitMat(bd, { roughness: 0.4, hd: 'bathDoor' }), 0.68, 1.85, x1 - 0.005, 0, 0.95, { ry: -Math.PI / 2 });

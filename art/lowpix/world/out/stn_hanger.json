@@ -1,0 +1,21 @@
+{
+ "id": "stn_hanger",
+ "src": "art/lowpix/world/made/stn_hanger.glb",
+ "credit": {
+  "title": "Sign hanger rod with turnbuckle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_hanger.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 288,
+ "tex": 256,
+ "size": [
+  0.064,
+  0.327,
+  0.064
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

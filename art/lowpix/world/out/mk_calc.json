@@ -1,0 +1,21 @@
+{
+ "id": "mk_calc",
+ "src": "art/lowpix/world/made/mk_calc.glb",
+ "credit": {
+  "title": "Desk calculator (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_calc.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1004,
+ "tex": 256,
+ "size": [
+  0.12,
+  0.037,
+  0.16
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -1855,14 +1855,13 @@
   },
   {
    "id": "room_boxes",
-   "src": "sketchfab:f93cacf5a0e4444898e30b40e43ad669",
+   "src": "art/lowpix/world/made/room_boxes.glb",
    "h": 0.57,
-   "ppm": 180,
-   "tris": 1000,
-   "name": "Stacked Cardboard Boxes | Crafted by jer",
+   "cap": 512,
+   "rough": 0.85,
+   "name": "Stack of taped cardboard cartons (our own model, hand-painted)",
    "prop": "room_boxes",
-   "style": "realistic",
-   "atlas": 1024
+   "direct": true
   },
   {
    "id": "room_mug",
@@ -5589,20 +5588,20 @@
   {
    "id": "mk_shelf",
    "src": "art/lowpix/world/made/mk_shelf.glb",
-   "h": 2.12,
-   "ppm": 220,
-   "tris": 800,
+   "h": 2.124,
    "cap": 1024,
-   "name": "Shop shelving bay (our own model, hand-painted)"
+   "rough": 0.8,
+   "name": "Painted steel wall gondola with price rails (our own model, hand-painted)",
+   "direct": true
   },
   {
    "id": "mk_island",
    "src": "art/lowpix/world/made/mk_island.glb",
-   "h": 0.85,
-   "ppm": 300,
-   "tris": 1500,
+   "h": 0.866,
    "cap": 512,
-   "name": "Dagashi island table (our own model, hand-painted)"
+   "rough": 0.8,
+   "name": "Dagashi island table with a gathered skirt (our own model, hand-painted)",
+   "direct": true
   },
   {
    "id": "hang_bar",
@@ -7004,6 +7003,168 @@
    "h": 0.893,
    "cap": 256,
    "name": "Price board on a stake (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_bandball",
+   "src": "art/lowpix/world/made/mk_bandball.glb",
+   "h": 0.0697,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Rubber-band ball (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_calc",
+   "src": "art/lowpix/world/made/mk_calc.glb",
+   "h": 0.037,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Desk calculator (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_cig_rack",
+   "src": "art/lowpix/world/made/mk_cig_rack.glb",
+   "h": 0.6435,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Hanging tobacco rack (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_counter",
+   "src": "art/lowpix/world/made/mk_counter.glb",
+   "h": 0.96,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Till counter with a glazed sweets window (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_dairy_case",
+   "src": "art/lowpix/world/made/mk_dairy_case.glb",
+   "h": 1.72,
+   "cap": 1024,
+   "rough": 0.8,
+   "name": "Open milk case (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_jar_shelf",
+   "src": "art/lowpix/world/made/mk_jar_shelf.glb",
+   "h": 0.44,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Wall shelf on cast-iron brackets with sweet jars (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_soroban",
+   "src": "art/lowpix/world/made/mk_soroban.glb",
+   "h": 0.075,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Soroban abacus (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_spike",
+   "src": "art/lowpix/world/made/mk_spike.glb",
+   "h": 0.195,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Receipt spike (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_sweets_case",
+   "src": "art/lowpix/world/made/mk_sweets_case.glb",
+   "h": 1.22,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Glass-front sweets case (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_tissue",
+   "src": "art/lowpix/world/made/mk_tissue.glb",
+   "h": 0.166,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Tissue box (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "stn_fence_bay",
+   "src": "art/lowpix/world/made/stn_fence_bay.glb",
+   "h": 1.25,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Embankment fence bay: concrete post, steel pipe rails (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "stn_fence_post",
+   "src": "art/lowpix/world/made/stn_fence_post.glb",
+   "h": 1.25,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Embankment fence end post (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "stn_kerb",
+   "src": "art/lowpix/world/made/stn_kerb.glb",
+   "h": 0.21,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Precast kerbstone (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "stn_poster_frame",
+   "src": "art/lowpix/world/made/stn_poster_frame.glb",
+   "h": 0.7,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Aluminium poster snap frame (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "stn_hanger",
+   "src": "art/lowpix/world/made/stn_hanger.glb",
+   "h": 0.3273,
+   "cap": 256,
+   "rough": 0.8,
+   "name": "Sign hanger rod with turnbuckle (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "stn_blade_case",
+   "src": "art/lowpix/world/made/stn_blade_case.glb",
+   "h": 8.33,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Blade sign case for the Gacha Kaikan (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "home_cupboard",
+   "src": "art/lowpix/world/made/home_cupboard.glb",
+   "h": 0.59,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Kitchen wall cupboard (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "home_kitchen_window",
+   "src": "art/lowpix/world/made/home_kitchen_window.glb",
+   "h": 0.49,
+   "cap": 512,
+   "rough": 0.8,
+   "name": "Small aluminium kitchen window with patterned glass (our own model, hand-painted)",
    "direct": true
   }
  ]

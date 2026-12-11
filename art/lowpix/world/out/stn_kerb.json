@@ -1,0 +1,21 @@
+{
+ "id": "stn_kerb",
+ "src": "art/lowpix/world/made/stn_kerb.glb",
+ "credit": {
+  "title": "Precast kerbstone (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_kerb.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 108,
+ "tex": 256,
+ "size": [
+  1.1,
+  0.21,
+  0.08
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

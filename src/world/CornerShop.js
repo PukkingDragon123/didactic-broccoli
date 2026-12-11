@@ -286,12 +286,27 @@ export function buildCornerShop(t) {
   decal('poster3', 0.36, 0.54, -14.75, 2.22, ZP - 0.0, Math.PI, { rz: 0.04 });
   decal('poster5', 0.36, 0.54, -10.7, 2.22, ZP - 0.0, Math.PI, { rz: -0.03 });
 
-  // ---- the counter: an old glass showcase, the register, the watch in its case, batteries on pegs, flyers
+  // ---- the till counter (mk_fixtures.py mk_counter: a scrubbed top at 0.96, raised panels either side of a glazed sweets
+  // window, panelled ends, cash drawers on his side): the register, coin tray, bell, soroban, calculator, receipt spike,
+  // the watch in its case, batteries on pegs, flyers; the tobacco rack hangs from the kamoi behind him
   const ctr = { x: -12.15, z: 17.33 };
-  vox('shop_counter', ctr.x, 0, ctr.z, Math.PI, { big: true });
+  shop.add(lpModel('mk_counter', ctr.x, 0, ctr.z, { ry: Math.PI, mat: I }));
+  { // the sweets window: its pane, and boxes of sweets on the baize floor and the glass shelf behind it
+    const g = t.glassPane(0.46, 0.6, ctr.x, 0.485, ctr.z - 0.262); g.rotation.y = Math.PI; shop.add(g);
+    Bi.push(ctr.x, 0, ctr.z, Math.PI); Bi.push(0, 0, 0.215);
+    fillShelf(-0.22, 0.22, 0.19, 0.24, 0.13, ['snack', 'card', 'snack']);
+    fillShelf(-0.22, 0.22, 0.485, 0.24, 0.12, ['snack', 'can']);
+    Bi.pop(); Bi.pop();
+  }
   vox('cash_register', -12.45, 0.96, 17.42, 0);
-  vox('abacus', -12.1, 0.96, 17.16, Math.PI + 0.12);
+  vox('coin_tray', -12.5, 0.96, 17.12, Math.PI + 0.1);
+  { const ab = lpModel('mk_soroban', -12.02, 0.96 + 0.014, 17.1, { mat: I }); ab.rotation.set(-Math.PI / 2, Math.PI + 0.12, 0, 'YXZ'); shop.add(ab); } // (laid flat on its back)
   vox('call_bell', -12.27, 0.96, 17.14, 0.4);
+  shop.add(lpModel('mk_calc', -12.21, 0.96, 17.5, { ry: Math.PI + 0.08, mat: I }));
+  shop.add(lpModel('mk_spike', -12.68, 0.96, 17.57, { ry: 0.6, mat: I }));
+  shop.add(lpModel('mk_bandball', -11.7, 0.96, 17.55, { ry: 1.1, mat: I }));
+  shop.add(lpModel('mk_tissue', -11.47, 0.96, 17.2, { ry: Math.PI - 0.1, mat: I }));
+  shop.add(lpModel('mk_cig_rack', -10.72, 2.08 - 0.6, 18.034, { ry: Math.PI, mat: I }));
   vox('manekineko', -12.88, 0.96, 17.48, Math.PI + 0.35);
   vox('mk_cigar_box', -11.95, 0.96, 17.5, Math.PI - 0.2);
   vox('mk_watch_case', -11.72, 0.96, 17.22, Math.PI - 0.1);
@@ -312,10 +327,12 @@ export function buildCornerShop(t) {
   stock.push({ id: 'flyers', prop: 'flyer_stack', restock: 40, units: [0, 1, 2].map((i) => ({ p: new THREE.Vector3(-12.72 + i * 0.012, 0.965 + i * 0.022, 17.24 - i * 0.01), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI + 0.3 - i * 0.12, 0)), s: 0.9 })) });
 
   // ---- west wall: tall shelving to the ceiling, daily goods, tool kits, model kits stacked on top
-  Bi.push(XI0, 0, 16.68, Math.PI / 2); // local x runs along the wall (toward the door), +z into the room
-  for (const [a, b] of [[-1.38, -0.02], [0.02, 1.38]]) {
-    // the shelving bay: a real model (r6 mk_shelf: posts, back board, six shelves with their red price rails)
-    { const p = Bi.world((a + b) / 2, 0, 0.235); shop.add(lpModel('mk_shelf', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); }
+  Bi.push(XI0 + 0.02, 0, 16.68, Math.PI / 2); // local x runs along the wall (toward the door), +z into the room
+  for (const [a0, b0] of [[-1.38, -0.02], [0.02, 1.38]]) {
+    // the shelving bay: a painted steel wall gondola (mk_fixtures.py mk_shelf: end panels, pegboard back, six folded
+    // shelves with their lips, price rails and brackets); the goods stay clear of its 22 mm end panels
+    { const p = Bi.world((a0 + b0) / 2, 0, 0.235); shop.add(lpModel('mk_shelf', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); }
+    const a = a0 + 0.035, b = b0 - 0.03;
     const ys = [0.06, 0.46, 0.84, 1.22, 1.6, 2.0];
     ys.forEach((y, i) => {
       if (i === ys.length - 1) return;
@@ -325,25 +342,25 @@ export function buildCornerShop(t) {
       if (i === 0 && a > -1) fillShelf(a, a + 0.2, y, 0.42, hMax, ['card']);
       else if (i === 0) fillShelf(a, b, y, 0.42, hMax, ['card', 'tall']);
       else fillShelf(a, b, y, 0.42, hMax, i >= 4 ? ['kit', 'snack', 'card'] : i === 1 ? ['tall', 'can', 'snack'] : ['snack', 'can', 'tall', 'snack']);
-      Bi.pop();
-      for (let k = 0; k < 3; k++) decal('tag' + ((k + i) % 4), 0.055, 0.035, a + 0.2 + k * 0.42, y - 0.035, 0.475, 0, { k: 0.95 });
+      Bi.pop(); // (the price cards are printed on the gondola's own price rails)
     });
+    // model kits and cardboard stacked to the ceiling on the top shelf, between the end panels
+    Bi.push(0, 2.0, 0.24);
+    let kx = a;
+    for (;;) {
+      const w = 0.26 + R() * 0.1, n = 3 + Math.floor(R() * 5), key = 'kit' + Math.floor(R() * 5);
+      if (kx + w > b) break;
+      for (let i = 0; i < n && 0.07 * (i + 1) < 0.76; i++) prod(key, w, 0.065, 0.36, kx + w / 2 + (R() - 0.5) * 0.02, i * 0.068, 0, (R() - 0.5) * 0.06);
+      kx += w + 0.02;
+    }
+    Bi.pop();
   }
-  // model kits and cardboard stacked to the ceiling
-  Bi.push(0, 2.0, 0.24);
-  let kx = -1.36;
-  while (kx < 1.2) {
-    const w = 0.28 + R() * 0.1, n = 3 + Math.floor(R() * 5), key = 'kit' + Math.floor(R() * 5);
-    for (let i = 0; i < n && 0.07 * (i + 1) < 0.76; i++) prod(key, w, 0.065, 0.36, kx + w / 2 + (R() - 0.5) * 0.03, i * 0.068, 0, (R() - 0.5) * 0.08);
-    kx += w + 0.02;
-  }
-  Bi.pop();
   // the tool kits for sale on the bottom shelf, near section
   stock.push({ id: 'toolkit', prop: 'toolkit_case', restock: 60, units: [unit(0.48, 0.06, 0.25, 0), unit(0.98, 0.06, 0.25, 0.05)] });
   // the kujibiki board on the end panel, facing the door
   Bi.pop();
-  decal('kuji', 0.46, 0.6, XI0 + 0.24, 1.24, 15.27, Math.PI, { rz: 0.03 });
-  decal('dagashi', 0.4, 0.15, XI0 + 0.24, 1.88, 15.27, Math.PI);
+  decal('kuji', 0.46, 0.6, XI0 + 0.26, 1.24, 15.29, Math.PI, { rz: 0.03 });
+  decal('dagashi', 0.4, 0.15, XI0 + 0.26, 1.88, 15.29, Math.PI);
 
   // ---- the island: a low stepped table of dagashi, candy jars on top, strips of toys hanging over it
   const isl = { x: -13.88, z: 16.6 };
@@ -369,15 +386,29 @@ export function buildCornerShop(t) {
   for (const [i, key] of ['menko', 'bromide', 'strip2'].entries()) decal(key, key === 'strip2' ? 0.2 : 0.34, key === 'strip2' ? 0.9 : 0.42, -10.5, key === 'strip2' ? 1.85 : 2.1, 15.95 + i * 0.45, -Math.PI / 2 + 0.25, { rz: (i - 1) * 0.04 });
   shop.add(lpModel('hang_bar', -10.5, 2.5, 16.4, { ry: Math.PI / 2, size: [1.4, H1 - 2.5, 0.06], fit: 'stretch', mat: I }));
 
-  // ---- east wall: the stepped dagashi rack, jars above, the open milk case
-  vox('dagashi_rack', XI1 - 0.25, 0, 16.55, -Math.PI / 2, { big: true });
-  vox('wall_shelf_jars', XI1 - 0.12, 1.42, 16.55, -Math.PI / 2, { big: true });
+  // ---- east wall: the glass-front sweets case, the jar shelf above, the open milk case
+  // the glass-front sweets case (mk_fixtures.py mk_sweets_case: a panelled base with sliding doors, the glass case on it
+  // with a stepped riser; its back against the plaster at x = XI1 - 0.02), sweets on its baize floor and its step, the
+  // glass in its frames; over it a wooden shelf on cast-iron brackets with the sweet jars
+  {
+    const sx = XI1 - 0.022 - 0.256;
+    shop.add(lpModel('mk_sweets_case', sx, 0, 16.55, { ry: -Math.PI / 2, mat: I }));
+    Bi.push(sx, 0, 16.55, -Math.PI / 2); // local +z = -x world (into the room)
+    Bi.push(0, 0, 0.215); fillShelf(-0.47, 0.47, 0.66, 0.2, 0.16, ['snack', 'can', 'snack']); Bi.pop();
+    Bi.push(0, 0, -0.012); fillShelf(-0.47, 0.47, 0.86, 0.2, 0.24, ['tall', 'can', 'snack', 'card']); Bi.pop();
+    const pane = (w, h, lx, ly, lz, ry) => { const p = Bi.world(lx, ly, lz), g = t.glassPane(w, h, p.x, p.y, p.z); g.rotation.y = Bi.yaw(ry); shop.add(g); };
+    pane(0.5, 0.49, -0.235, 0.915, 0.236, 0); pane(0.5, 0.49, 0.235, 0.915, 0.222, 0); // the two sliding panes
+    pane(0.44, 0.53, -0.499, 0.915, -0.006, -Math.PI / 2); pane(0.44, 0.53, 0.499, 0.915, -0.006, Math.PI / 2); // the ends
+    Bi.pop();
+  }
+  shop.add(lpModel('mk_jar_shelf', XI1 - 0.022 - 0.114, 1.36, 16.55, { ry: -Math.PI / 2, mat: I }));
   decal('poster0', 0.4, 0.6, XI1 - 0.01, 2.04, 16.15, -Math.PI / 2, { rz: 0.03 });
   decal('poster1', 0.4, 0.6, XI1 - 0.01, 2.06, 16.75, -Math.PI / 2, { rz: -0.04 });
   decal('poster2', 0.36, 0.54, XI1 - 0.01, 1.04, 15.55, -Math.PI / 2, { rz: -0.02 });
-  Bi.push(XI1 - 0.3, 0, 17.55, -Math.PI / 2); // the milk case (local +z = -x world: into the room)
-  vox('mk_dairy_case', 0, 0, 0, 0, { big: true });
-  decal('milkSign', 0.36, 0.17, 0, 1.56, 0.315, 0);
+  Bi.push(XI1 - 0.315, 0, 17.55, -Math.PI / 2); // the milk case (local +z = -x world: into the room)
+  { const p = Bi.world(0, 0, 0); shop.add(lpModel('mk_dairy_case', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); } // (mk_fixtures.py: shelves at 0.8 / 1.16, the well at 0.6)
+  decal('milkSign', 0.36, 0.17, 0, 1.52, 0.298, 0);
+  Bi.push(0, 0, 0.2); fillShelf(-0.4, 0.4, 0.6, 0.36, 0.16, ['tall', 'can']); Bi.pop(); // yoghurt and juice cartons in the well
   stock.push({ id: 'milk', prop: 'milk_carton', restock: 35, units: [unit(-0.16, 0.8, -0.02, 0.1), unit(0.06, 0.8, -0.03, -0.12), unit(-0.1, 1.16, -0.03, 0.05), unit(0.12, 1.16, -0.02, 0)] });
   Bi.pop();
   decal('poster4', 0.4, 0.6, XI1 - 0.01, 1.95, 17.62, -Math.PI / 2, { rz: 0.02 });
@@ -474,11 +505,11 @@ export function buildCornerShop(t) {
   o(x0, dx0, z0 - 0.08, z0 + 0.24); o(dx1, x1, z0 - 0.08, z0 + 0.24);
   o(x0, x0 + 0.27, z0, z1); o(x1 - 0.27, x1, z0, z1); o(x0, x1, z1 - 0.28, z1);
   o(XI0, XI0 + 0.5, 15.2, 18.15); // west shelving
-  o(-14.25, -13.5, 15.95, 17.3); // the island
+  o(-14.25, -13.5, 15.88, 17.32); // the island
   o(XI0, -13.62, 17.3, 18.15); // floor clutter, tube box
   o(-14.74, -13.86, 15.2, 15.95); o(-13.8, -13.44, 15.2, 15.62); // ramune tub, brooms
   o(-11.42, -10.18, 15.2, 15.9); o(-10.15, XI1, 15.2, 15.78); // ice-cream chest, phone
-  o(-10.15, XI1, 16.05, 17.05); o(-10.25, XI1, 17.08, 18.05); // dagashi rack, milk case
+  o(-10.2, XI1, 16.03, 17.07); o(-10.27, XI1, 17.08, 18.05); // sweets case, milk case
   o(-12.97, -11.33, 17.03, 17.63); // the counter
   o(-12.97, -11.2, 17.63, 18.15); // behind the counter: the old man's knees
   o(XI0, XI1, 18.12, ZI1); // the raised back room
@@ -486,7 +517,7 @@ export function buildCornerShop(t) {
   for (const [cxx, czz, hx, hz] of [[x0 + 0.125, (z0 + z1) / 2, 0.125, (z1 - z0) / 2], [x1 - 0.125, (z0 + z1) / 2, 0.125, (z1 - z0) / 2], [cx, z1 - 0.125, (x1 - x0) / 2, 0.125]]) {
     ph.addBox({ center: new THREE.Vector3(cxx, 1.5, czz), half: new THREE.Vector3(hx, 1.5, hz), material: 'concrete' });
   }
-  ph.addBox({ center: new THREE.Vector3(ctr.x, 0.48, ctr.z), half: new THREE.Vector3(0.8, 0.48, 0.28), material: 'wood' });
+  ph.addBox({ center: new THREE.Vector3(ctr.x, 0.48, ctr.z), half: new THREE.Vector3(0.82, 0.48, 0.3), material: 'wood' });
   ph.addBox({ center: new THREE.Vector3((XI0 + XI1) / 2, YP / 2, (ZP + ZI1) / 2), half: new THREE.Vector3((XI1 - XI0) / 2, YP / 2, (ZI1 - ZP) / 2), material: 'wood' });
   ph.addBox({ center: new THREE.Vector3(isl.x, 0.42, isl.z), half: new THREE.Vector3(0.32, 0.42, 0.66), material: 'wood' });
   ph.addBox({ center: new THREE.Vector3(XI0 + 0.24, 1.2, 16.68), half: new THREE.Vector3(0.24, 1.2, 1.4), material: 'wood' });

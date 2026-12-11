@@ -1,0 +1,21 @@
+{
+ "id": "mk_spike",
+ "src": "art/lowpix/world/made/mk_spike.glb",
+ "credit": {
+  "title": "Receipt spike (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_spike.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 296,
+ "tex": 256,
+ "size": [
+  0.096,
+  0.195,
+  0.112
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

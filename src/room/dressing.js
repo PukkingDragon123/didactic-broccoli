@@ -64,8 +64,8 @@ export function dressRoom(prop, R, ROOM, block) {
 
   // ---- the closet (oshiire, west wall): the spare futon folded on the shelf, the toy box and old books below
   const cx = x0 - 0.45, cz = -0.86;
-  at('hm_futon_stack', cx, 0.86, cz, Math.PI / 2, 0.95);
+  at('hm_futon_stack', cx, 0.851, cz, Math.PI / 2, 0.95); // (on the nakadana shelf, top 0.85)
   at('hm_toybox_small', cx, 0.0, cz, Math.PI / 2, 1.1);
   at('hm_books_old', cx + 0.05, 0.0, cz - 0.42, 0.3, 0.9);
-  at('room_boxes', cx, 1.2, cz - 0.05, 0.2, 0.75);
+  at('room_boxes', cx, 0.851, cz - 0.62, 0.2, 0.75); // (on the shelf beside the futon: it used to float above it)
 }

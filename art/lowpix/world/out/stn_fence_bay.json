@@ -1,0 +1,21 @@
+{
+ "id": "stn_fence_bay",
+ "src": "art/lowpix/world/made/stn_fence_bay.glb",
+ "credit": {
+  "title": "Embankment fence bay: concrete post, steel pipe rails (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_fence_bay.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 340,
+ "tex": 512,
+ "size": [
+  2.402,
+  1.25,
+  0.104
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

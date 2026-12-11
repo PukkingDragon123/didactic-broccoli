@@ -1,0 +1,21 @@
+{
+ "id": "mk_counter",
+ "src": "art/lowpix/world/made/mk_counter.glb",
+ "credit": {
+  "title": "Till counter with a glazed sweets window (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_counter.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 2872,
+ "tex": 512,
+ "size": [
+  1.64,
+  0.96,
+  0.6
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -1,0 +1,21 @@
+{
+ "id": "mk_tissue",
+ "src": "art/lowpix/world/made/mk_tissue.glb",
+ "credit": {
+  "title": "Tissue box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_tissue.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 184,
+ "tex": 256,
+ "size": [
+  0.24,
+  0.166,
+  0.12
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -107,13 +107,12 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
   const posterKeys = printKeys('lane', 'lane:travel:').concat(printKeys('lane', 'lane:event:'));
   [[37.47, 1.32], [48.0, 1.32], [50.47, 1.32]].forEach(([x, y], i) => {
     const key = posterKeys[(i * 2 + 1) % posterKeys.length], w = 0.46, h = w * 338 / 239;
-    const fr = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, 0.02), frameMat); fr.name = 'stn_poster_frame';
-    place(fr, x, y + h / 2, 18.99, 0, view);
+    lp('stn_poster_frame', x, y + h / 2 - 0.35, 18.986, PI, {}, view); // (an aluminium snap frame: sweep_fixtures.py)
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ name: 'stn_poster', map: printRegionTexture('lane', key), roughness: 0.85 }));
     p.userData.noRim = true; place(p, x, y + h / 2, 18.978, PI, view);
   });
   place(SG.kaisatsuSign({ nightGlow }), 41.3, 2.6, 21.45, PI, view); // (over the wickets' entry: src/world/stationFront.js)
-  for (const dx of [-0.7, 0.7]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.33, 5), frameMat); r.name = 'stn_hanger'; place(r, 41.3 + dx, 2.935, 21.45, 0, view); } // (its hangers from the ceiling)
+  for (const dx of [-0.7, 0.7]) lp('stn_hanger', 41.3 + dx, 2.773, 21.45, 0, {}, view); // (its hangers from the ceiling: plate, rod, turnbuckle, eye)
 
   // ---------------- the kiosk: papers on the stepped rack, magazines on the flanks, the ice-cream chest, a scooter
   {

@@ -1,0 +1,21 @@
+{
+ "id": "mk_jar_shelf",
+ "src": "art/lowpix/world/made/mk_jar_shelf.glb",
+ "credit": {
+  "title": "Wall shelf on cast-iron brackets with sweet jars (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_jar_shelf.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 2020,
+ "tex": 512,
+ "size": [
+  0.97,
+  0.44,
+  0.228
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

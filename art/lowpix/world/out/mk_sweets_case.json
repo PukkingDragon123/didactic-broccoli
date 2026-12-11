@@ -1,0 +1,21 @@
+{
+ "id": "mk_sweets_case",
+ "src": "art/lowpix/world/made/mk_sweets_case.glb",
+ "credit": {
+  "title": "Glass-front sweets case (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_sweets_case.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1492,
+ "tex": 512,
+ "size": [
+  1.02,
+  1.22,
+  0.512
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

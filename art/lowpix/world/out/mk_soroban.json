@@ -1,0 +1,21 @@
+{
+ "id": "mk_soroban",
+ "src": "art/lowpix/world/made/mk_soroban.glb",
+ "credit": {
+  "title": "Soroban abacus (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_soroban.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 3284,
+ "tex": 256,
+ "size": [
+  0.312,
+  0.075,
+  0.028
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

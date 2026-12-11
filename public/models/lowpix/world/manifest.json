@@ -4692,6 +4692,42 @@
   ],
   "bytes": 639980
  },
+ "home_cupboard": {
+  "id": "home_cupboard",
+  "name": "Kitchen wall cupboard (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/home_cupboard.glb",
+  "title": "Kitchen wall cupboard (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/home_cupboard.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 920,
+  "tex": 512,
+  "size": [
+   1.2,
+   0.59,
+   0.388
+  ],
+  "bytes": 44336
+ },
+ "home_kitchen_window": {
+  "id": "home_kitchen_window",
+  "name": "Small aluminium kitchen window with patterned glass (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/home_kitchen_window.glb",
+  "title": "Small aluminium kitchen window with patterned glass (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/home_kitchen_window.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 684,
+  "tex": 512,
+  "size": [
+   0.68,
+   0.49,
+   0.07
+  ],
+  "bytes": 58920
+ },
  "hook_m": {
   "id": "hook_m",
   "name": "Sign hook (our own model, hand-painted)",
@@ -6019,6 +6055,60 @@
   ],
   "bytes": 61976
  },
+ "mk_bandball": {
+  "id": "mk_bandball",
+  "name": "Rubber-band ball (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_bandball.glb",
+  "title": "Rubber-band ball (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_bandball.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 320,
+  "tex": 256,
+  "size": [
+   0.067,
+   0.07,
+   0.068
+  ],
+  "bytes": 26188
+ },
+ "mk_calc": {
+  "id": "mk_calc",
+  "name": "Desk calculator (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_calc.glb",
+  "title": "Desk calculator (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_calc.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1004,
+  "tex": 256,
+  "size": [
+   0.12,
+   0.037,
+   0.16
+  ],
+  "bytes": 27708
+ },
+ "mk_cig_rack": {
+  "id": "mk_cig_rack",
+  "name": "Hanging tobacco rack (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_cig_rack.glb",
+  "title": "Hanging tobacco rack (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_cig_rack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2012,
+  "tex": 512,
+  "size": [
+   0.668,
+   0.644,
+   0.15
+  ],
+  "bytes": 142352
+ },
  "mk_cigar_box": {
   "id": "mk_cigar_box",
   "name": "Cigar Box",
@@ -6037,6 +6127,42 @@
    0.147
   ],
   "bytes": 40052
+ },
+ "mk_counter": {
+  "id": "mk_counter",
+  "name": "Till counter with a glazed sweets window (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_counter.glb",
+  "title": "Till counter with a glazed sweets window (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_counter.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2872,
+  "tex": 512,
+  "size": [
+   1.64,
+   0.96,
+   0.6
+  ],
+  "bytes": 298532
+ },
+ "mk_dairy_case": {
+  "id": "mk_dairy_case",
+  "name": "Open milk case (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_dairy_case.glb",
+  "title": "Open milk case (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_dairy_case.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1500,
+  "tex": 1024,
+  "size": [
+   0.904,
+   1.72,
+   0.586
+  ],
+  "bytes": 101412
  },
  "mk_ema": {
   "id": "mk_ema",
@@ -6097,21 +6223,21 @@
  },
  "mk_island": {
   "id": "mk_island",
-  "name": "Dagashi island table (our own model, hand-painted)",
+  "name": "Dagashi island table with a gathered skirt (our own model, hand-painted)",
   "src": "art/lowpix/world/made/mk_island.glb",
-  "title": "Dagashi island table (our own model, hand-painted)",
+  "title": "Dagashi island table with a gathered skirt (our own model, hand-painted)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_island.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 1384,
+  "tris": 1468,
   "tex": 512,
   "size": [
-   1.34,
-   0.85,
-   0.64
+   1.418,
+   0.866,
+   0.718
   ],
-  "bytes": 123328
+  "bytes": 156132
  },
  "mk_jar_pickle": {
   "id": "mk_jar_pickle",
@@ -6150,6 +6276,24 @@
    0.075
   ],
   "bytes": 23364
+ },
+ "mk_jar_shelf": {
+  "id": "mk_jar_shelf",
+  "name": "Wall shelf on cast-iron brackets with sweet jars (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_jar_shelf.glb",
+  "title": "Wall shelf on cast-iron brackets with sweet jars (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_jar_shelf.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2020,
+  "tex": 512,
+  "size": [
+   0.97,
+   0.44,
+   0.228
+  ],
+  "bytes": 184664
  },
  "mk_kitsune": {
   "id": "mk_kitsune",
@@ -6286,21 +6430,21 @@
  },
  "mk_shelf": {
   "id": "mk_shelf",
-  "name": "Shop shelving bay (our own model, hand-painted)",
+  "name": "Painted steel wall gondola with price rails (our own model, hand-painted)",
   "src": "art/lowpix/world/made/mk_shelf.glb",
-  "title": "Shop shelving bay (our own model, hand-painted)",
+  "title": "Painted steel wall gondola with price rails (our own model, hand-painted)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_shelf.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 704,
+  "tris": 2400,
   "tex": 1024,
   "size": [
-   1.36,
-   2.12,
-   0.473
+   1.368,
+   2.124,
+   0.483
   ],
-  "bytes": 338000
+  "bytes": 127728
  },
  "mk_snack_carton": {
   "id": "mk_snack_carton",
@@ -6320,6 +6464,78 @@
    0.365
   ],
   "bytes": 486968
+ },
+ "mk_soroban": {
+  "id": "mk_soroban",
+  "name": "Soroban abacus (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_soroban.glb",
+  "title": "Soroban abacus (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_soroban.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 3284,
+  "tex": 256,
+  "size": [
+   0.312,
+   0.075,
+   0.028
+  ],
+  "bytes": 234760
+ },
+ "mk_spike": {
+  "id": "mk_spike",
+  "name": "Receipt spike (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_spike.glb",
+  "title": "Receipt spike (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_spike.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 296,
+  "tex": 256,
+  "size": [
+   0.096,
+   0.195,
+   0.112
+  ],
+  "bytes": 50420
+ },
+ "mk_sweets_case": {
+  "id": "mk_sweets_case",
+  "name": "Glass-front sweets case (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_sweets_case.glb",
+  "title": "Glass-front sweets case (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_sweets_case.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1492,
+  "tex": 512,
+  "size": [
+   1.02,
+   1.22,
+   0.512
+  ],
+  "bytes": 190680
+ },
+ "mk_tissue": {
+  "id": "mk_tissue",
+  "name": "Tissue box (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_tissue.glb",
+  "title": "Tissue box (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_tissue.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 184,
+  "tex": 256,
+  "size": [
+   0.24,
+   0.166,
+   0.12
+  ],
+  "bytes": 12868
  },
  "mk_trinket_cassette": {
   "id": "mk_trinket_cassette",
@@ -7747,22 +7963,21 @@
  },
  "room_boxes": {
   "id": "room_boxes",
-  "name": "Stacked Cardboard Boxes | Crafted by jer",
-  "src": "sketchfab:f93cacf5a0e4444898e30b40e43ad669",
-  "title": "Stacked Cardboard Boxes | Crafted by jerovdl",
-  "author": "Jerovdl",
-  "authorUrl": "https://sketchfab.com/Jerovdl",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/stacked-cardboard-boxes-crafted-by-jerovdl-f93cacf5a0e4444898e30b40e43ad669",
-  "site": "Sketchfab",
-  "tris": 1000,
+  "name": "Stack of taped cardboard cartons (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/room_boxes.glb",
+  "title": "Stack of taped cardboard cartons (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/room_boxes.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 636,
   "tex": 512,
   "size": [
-   0.553,
+   0.554,
    0.57,
-   0.485
+   0.486
   ],
-  "bytes": 22208
+  "bytes": 28256
  },
  "room_chair": {
   "id": "room_chair",
@@ -9971,6 +10186,60 @@
   ],
   "bytes": 57168
  },
+ "stn_blade_case": {
+  "id": "stn_blade_case",
+  "name": "Blade sign case for the Gacha Kaikan (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/stn_blade_case.glb",
+  "title": "Blade sign case for the Gacha Kaikan (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_blade_case.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1404,
+  "tex": 512,
+  "size": [
+   0.149,
+   8.33,
+   0.98
+  ],
+  "bytes": 43608
+ },
+ "stn_fence_bay": {
+  "id": "stn_fence_bay",
+  "name": "Embankment fence bay: concrete post, steel pipe rails (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/stn_fence_bay.glb",
+  "title": "Embankment fence bay: concrete post, steel pipe rails (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_fence_bay.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 340,
+  "tex": 512,
+  "size": [
+   2.402,
+   1.25,
+   0.104
+  ],
+  "bytes": 59276
+ },
+ "stn_fence_post": {
+  "id": "stn_fence_post",
+  "name": "Embankment fence end post (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/stn_fence_post.glb",
+  "title": "Embankment fence end post (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_fence_post.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 88,
+  "tex": 256,
+  "size": [
+   0.104,
+   1.25,
+   0.104
+  ],
+  "bytes": 46156
+ },
  "stn_gates": {
   "id": "stn_gates",
   "name": "Station ticket gates",
@@ -9989,6 +10258,60 @@
    2.268
   ],
   "bytes": 179584
+ },
+ "stn_hanger": {
+  "id": "stn_hanger",
+  "name": "Sign hanger rod with turnbuckle (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/stn_hanger.glb",
+  "title": "Sign hanger rod with turnbuckle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_hanger.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 288,
+  "tex": 256,
+  "size": [
+   0.064,
+   0.327,
+   0.064
+  ],
+  "bytes": 46276
+ },
+ "stn_kerb": {
+  "id": "stn_kerb",
+  "name": "Precast kerbstone (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/stn_kerb.glb",
+  "title": "Precast kerbstone (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_kerb.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 108,
+  "tex": 256,
+  "size": [
+   1.1,
+   0.21,
+   0.08
+  ],
+  "bytes": 46572
+ },
+ "stn_poster_frame": {
+  "id": "stn_poster_frame",
+  "name": "Aluminium poster snap frame (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/stn_poster_frame.glb",
+  "title": "Aluminium poster snap frame (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_poster_frame.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 476,
+  "tex": 256,
+  "size": [
+   0.51,
+   0.7,
+   0.028
+  ],
+  "bytes": 30112
  },
  "stock_pot": {
   "id": "stock_pot",

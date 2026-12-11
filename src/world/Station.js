@@ -141,15 +141,21 @@ export function buildStation(game, { owned = false, open = false } = {}) {
     B.box(m.kenchi, 1.0, YE - 0.25, zb - za, 36.1, 0, (za + zb) / 2, { uv: [za * 0.37, 0], ao: 0.15 });
     B.box(m.found, 1.1, 0.25, zb - za, 36.15, YE - 0.25, (za + zb) / 2, { uv: [za, 0] });
   }
+  // the fence along its top: precast concrete posts every 2.4 m with three painted pipe rails, one bay model per post
+  // (art/lowpix/world/made/sweep_fixtures.py; the bay's post sits at its -x end, 1.149 m from the model's centre)
+  const fence = new LpInstances();
   for (const [za, zb] of [[-48, 14.4], [48.2, 68]]) {
-    for (let z = za; z < zb; z += 2.4) B.box(m.pv, 0.1, 1.25, 0.1, 36.35, YE, z, { tint: 0x8a9a8a });
-    for (const y of [0.45, 0.85, 1.2]) B.box(m.metal, 0.04, 0.04, zb - za, 36.35, YE + y, (za + zb) / 2, { tint: 0x5a6a5a });
+    for (let z = za; z < zb; z += 2.4) {
+      if (z + 2.4 <= zb + 0.01) fence.add('stn_fence_bay', 36.35, YE, z + 1.149, { ry: -Math.PI / 2 });
+      else fence.add('stn_fence_post', 36.35, YE, z);
+    }
   }
+  fence.build(view, { cast: false });
   flat(B, road, XE, 37.05, TZ0 - 0.2, TZ1 + 0.2, 0.001);
   for (const z of [TZ0 - 0.3, TZ1 + 0.3]) B.box(I(m.brick), 0.6, TH, 0.6, 36.2, 0, z, { uv: [0.3, 0], ao: 0.25 });
   B.box(I(m.girder), 0.62, YE - TH - 0.3, TZ1 - TZ0 + 1.2, 36.3, TH, (TZ0 + TZ1) / 2, { k: 0.8 });
   B.box(I(m.found), 1.1, 0.2, TZ1 - WALK, 36.55, 0, (WALK + TZ1) / 2, { uv: [0, 0] });
-  B.box(I(m.pv), 1.1, 0.21, 0.08, 36.55, 0, WALK + 0.04, { tint: 0xc8c4b8 });
+  view.add(lpModel('stn_kerb', 36.55, 0, WALK + 0.04, { cast: false })); // (the walk's kerbstone)
   // the site yard's back wall (concrete block, a neighbour's garden behind it)
   B.box(m.block, ST.YARD.x1 - ST.WALL, 1.6, 0.15, (ST.WALL + ST.YARD.x1) / 2, 0, ST.YARD.z0 - 0.08, { uv: [ST.WALL, 0], ao: 0.12 });
   B.box(m.found, ST.YARD.x1 - ST.WALL + 0.04, 0.06, 0.2, (ST.WALL + ST.YARD.x1) / 2, 1.6, ST.YARD.z0 - 0.08, { tint: 0xc0bcb2 });
@@ -212,18 +218,21 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   }
   // the Kaikan's faces (for sale / yours): fascia, the blade sign (two faces), the billboard, papers, the door
   const kaikanSigns = new THREE.Group(); kaikanSigns.name = 'kaikan-signs'; view.add(kaikanSigns);
-  const steel = new THREE.MeshStandardMaterial({ name: 'kaikan_blade_steel', color: 0x7a7e82, roughness: 0.6, metalness: 0.4, map: hdMap('steel') });
   function buildKaikanSigns() {
     for (const c of kaikanSigns.children.slice()) { kaikanSigns.remove(c); c.dispose?.(); }
     nightGlow.splice(0, nightGlow.length, ...nightGlow.filter(([mt]) => !/^kaikan_/.test(mt.name)));
     const s = { owned: st.owned };
     place(SG.kaikanFascia(s, { nightGlow }), 52.0, 3.1, 2.615, 0, kaikanSigns);
     const a = SG.kaikanBlade(s, { nightGlow }), b = SG.kaikanBlade(s, { nightGlow });
-    const bg = new THREE.BoxGeometry(0.12, 8.3, 0.98);
-    metreUVs(bg, (gr) => gr.materialIndex >= 2); // (the steel edges; the two faces keep their sign art)
-    const blade = new THREE.Mesh(bg, [a.material, b.material, steel, steel, steel, steel]);
-    blade.position.set(45.2, 9.17, 3.0); blade.updateMatrix(); blade.matrixAutoUpdate = false; blade.userData.noRim = true;
-    blade.dispose = () => { a.dispose(); b.dispose(); blade.geometry.dispose(); };
+    // the blade sign: its steel case (a folded rim round both faces, a rain cap, bolts; sweep_fixtures.py) in the
+    // building's iron frame, the two sign faces set 7 mm behind the rims
+    const blade = new THREE.Group(); blade.name = 'kaikan_blade'; blade.userData.noRim = true;
+    blade.add(lpModel('stn_blade_case', 45.2, 5.02, 3.0, { cast: false }));
+    const faces = [[a, 0.058, Math.PI / 2], [b, -0.058, -Math.PI / 2]].map(([sg, dx, ry]) => {
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 8.3), sg.material);
+      f.position.set(45.2 + dx, 9.17, 3.0); f.rotation.y = ry; f.userData.noRim = true; blade.add(f); return f;
+    });
+    blade.dispose = () => { a.dispose(); b.dispose(); for (const f of faces) f.geometry.dispose(); };
     kaikanSigns.add(blade);
     place(SG.kaikanBillboard(s, { nightGlow }), 52.0, 15.2, 1.17, 0, kaikanSigns);
     let k = 0;

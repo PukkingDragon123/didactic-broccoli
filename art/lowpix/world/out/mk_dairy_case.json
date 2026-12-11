@@ -1,0 +1,21 @@
+{
+ "id": "mk_dairy_case",
+ "src": "art/lowpix/world/made/mk_dairy_case.glb",
+ "credit": {
+  "title": "Open milk case (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_dairy_case.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1500,
+ "tex": 1024,
+ "size": [
+  0.904,
+  1.72,
+  0.586
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}
