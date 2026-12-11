@@ -30,6 +30,16 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   The HUD stays minimal (floating pixel text, small); every screen fits the window at any resolution and aspect
   (src/ui/scale.js); item icons are spinning 3D renders of the real model inside pixel-art frames.
   **Never the 2D gacha capsule icon anywhere in the UI.**
+  **Never a "block" UI of plain boxes with text** (owner, latest): every panel, button, list, card, tooltip and HUD
+  piece is a super-polished, detailed pixel-art object (enamel plate, tin, ticket, drawer, tag, dial, a 3D model or an
+  object-shaped frame) with real depth, ornament and hand-pixelled detail. The salon keeps its 3D rooms but gets a
+  rich pixel-art UI layer on top (item tags, swatch objects, price tickets, room plaques).
+- **Lighting (owner, latest; overrides the old "bright clean look" note):** super realistic, beautiful lighting
+  everywhere, indoors and out, at every time of day: bounce light / GI, AO, soft contact shadows, real lamp and window
+  sources, a sky and sun that change through the day, a real night. Interiors stay well exposed and inviting (fix with
+  exposure and fill, never by turning GI off); no soft glow blobs.
+- **JoJo effects (owner, latest):** must look like the anime, not a filter: crisp hand-pixelled menacing kana with
+  weight and motion, bold colour-shifted freeze frames with hard ink lines and speed lines; never dithered mush.
 - Props have real physics: things you can pick up can be dragged and dropped (and thrown) with physics; everyday
   actions (chores, wiping, cleaning, stocking) have proper first-person animations.
 - 3D art uses the owner's lowpix technique (docs/ART.md, last Update): properly proportioned models with detailed,
