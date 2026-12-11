@@ -4710,6 +4710,24 @@
   ],
   "bytes": 44336
  },
+ "home_fridge": {
+  "id": "home_fridge",
+  "name": "Showa two-door fridge in worn enamel (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/home_fridge.glb",
+  "title": "Showa two-door fridge in worn enamel (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/home_fridge.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2676,
+  "tex": 512,
+  "size": [
+   0.66,
+   1.42,
+   0.688
+  ],
+  "bytes": 114992
+ },
  "home_kitchen_window": {
   "id": "home_kitchen_window",
   "name": "Small aluminium kitchen window with patterned glass (our own model, hand-painted)",
@@ -6427,6 +6445,24 @@
    1.059
   ],
   "bytes": 343952
+ },
+ "mk_register": {
+  "id": "mk_register",
+  "name": "Mechanical cash register for Mikawa-ya (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_register.glb",
+  "title": "Mechanical cash register for Mikawa-ya (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_register.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 4048,
+  "tex": 512,
+  "size": [
+   0.356,
+   0.354,
+   0.35
+  ],
+  "bytes": 196548
  },
  "mk_shelf": {
   "id": "mk_shelf",
@@ -8609,7 +8645,7 @@
    2.482,
    4.756
   ],
-  "bytes": 1178776
+  "bytes": 1606312
  },
  "rw_fence": {
   "id": "rw_fence",
@@ -10312,6 +10348,24 @@
    0.028
   ],
   "bytes": 30112
+ },
+ "stn_sign_post": {
+  "id": "stn_sign_post",
+  "name": "Taxi stand sign post (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/stn_sign_post.glb",
+  "title": "Taxi stand sign post (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_sign_post.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 732,
+  "tex": 512,
+  "size": [
+   0.648,
+   2.538,
+   0.15
+  ],
+  "bytes": 74644
  },
  "stock_pot": {
   "id": "stock_pot",

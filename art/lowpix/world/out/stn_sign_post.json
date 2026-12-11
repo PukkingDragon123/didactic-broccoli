@@ -1,0 +1,21 @@
+{
+ "id": "stn_sign_post",
+ "src": "art/lowpix/world/made/stn_sign_post.glb",
+ "credit": {
+  "title": "Taxi stand sign post (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/stn_sign_post.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 732,
+ "tex": 512,
+ "size": [
+  0.648,
+  2.538,
+  0.15
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

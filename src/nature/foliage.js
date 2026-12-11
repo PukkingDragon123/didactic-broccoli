@@ -13,7 +13,9 @@
 //   - a leafy inner hull per puff (the dense middle of the same leaf cell, alpha-cut) so a crown is never see-through,
 //   - sun translucency and a warm rim on the edges, and BUSHED's wind (aWind) for sway, bob and flutter.
 // Pixel art: nearest filtering up close (the atlas is 256 px a cell, ~280 px/m on a tree's cards), trilinear mips far
-// away with the alpha held up so distant crowns stay full.
+// away with the alpha held up so distant crowns stay full. The black pine (kind 'pine') draws its cells from its own
+// sheet at twice the density (public/textures/nature/pine2x.webp: 512 px cells, one column, the season rows 4-7), so
+// the pads by the paths stay fine needles at arm's length.
 //
 // API (geometry in model units, origin on the ground, +Y up):
 //   LEAF, leafRect(cell)                  atlas cells and their uv rects
@@ -62,6 +64,17 @@ export function leafTexture() {
   t.anisotropy = 4;
   return (texture = t);
 }
+let pineTex = null;
+/** The black pine's 2x sheet (tools/nature/leaves.mjs): the atlas's kuromatsu column, rows 4-7, at 512 px a cell. */
+function pineTexture() {
+  if (pineTex) return pineTex;
+  const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/nature/pine2x.webp`);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = 4;
+  return (pineTex = t);
+}
 
 // ------------------------------------------------------------------ material
 const MATS = new Map();
@@ -99,12 +112,12 @@ function seasonVertex(sh) {
  */
 export function leafMaterial(kind = 'evergreen') {
   if (MATS.has(kind)) return MATS.get(kind);
-  const map = leafTexture();
+  const map = leafTexture(), pine = kind === 'pine';
   const uniforms = {
     uWindAmt: { value: 1 }, uRim: { value: 0.38 }, uNearFade: { value: 0.3 },
     uRowA: { value: 0 }, uRowB: { value: 0 }, uRowT: { value: 0 },
   };
-  const mat = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true, roughness: 0.82, metalness: 0, envMapIntensity: 0.5 });
+  const mat = new THREE.MeshStandardMaterial({ map: pine ? pineTexture() : map, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true, roughness: 0.82, metalness: 0, envMapIntensity: 0.5 });
   mat.name = 'nature-leaves';
   patchBushed(mat, 'foliage', uniforms, { translucency: 0.6, backTint: new THREE.Color(1.05, 1.1, 0.9) });
   const base = mat.onBeforeCompile;
@@ -112,6 +125,8 @@ export function leafMaterial(kind = 'evergreen') {
     base.call(mat, sh, r);
     for (const k of ['uRim', 'uNearFade', 'uRowA', 'uRowB', 'uRowT']) sh.uniforms[k] = uniforms[k];
     seasonVertex(sh);
+    // the pine: its atlas uv (column 3 of 5, rows 4-7 after the season move) onto its own 2x sheet
+    if (pine) sh.vertexShader = sh.vertexShader.replace('vLfCam = -mvPosition.z;', 'vLfCam = -mvPosition.z;\n#ifdef USE_MAP\nvMapUv = vec2((vMapUv.x - 0.6) * 5.0, vMapUv.y * 2.0);\n#endif');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>' + FRAG_PARS)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
@@ -121,14 +136,16 @@ export function leafMaterial(kind = 'evergreen') {
           float lfB = fract(dot(lfP, vec2(0.5, 0.25)) + 0.125 * mod(lfP.x, 2.0));
           if (vLfCam < uNearFade + lfB * 0.4) discard;
           // cards seen edge-on (from below, from the side) thin out in the same dither instead of showing as streaks
+          // (the pine's flat pads are seen from below all the time: only its nearly edge-on cards thin, so its needles
+          // stay crisp instead of dissolving into a dither)
           vec3 lfF = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-          if (abs(dot(lfF, normalize(vViewPosition))) < 0.16 + lfB * 0.16) discard;
+          if (abs(dot(lfF, normalize(vViewPosition))) < ${pine ? '0.05 + lfB * 0.07' : '0.16 + lfB * 0.16'}) discard;
         }`)
       // keep the far mips as full as the near ones: boost alpha by the mip level the texel lands on
       .replace('#include <alphatest_fragment>', `
         #ifdef USE_MAP
         {
-          vec2 lfD = vMapUv * vec2(${TW.toFixed(1)}, ${TH.toFixed(1)});
+          vec2 lfD = vMapUv * vec2(${(pine ? 512 : TW).toFixed(1)}, ${TH.toFixed(1)});
           vec2 lfX = dFdx(lfD), lfY = dFdy(lfD);
           float lfLod = max(0.0, 0.5 * log2(max(dot(lfX, lfX), dot(lfY, lfY))));
           diffuseColor.a *= 1.0 + lfLod * 0.3;
@@ -145,7 +162,7 @@ export function leafMaterial(kind = 'evergreen') {
         }
         #endif`);
   };
-  mat.customProgramCacheKey = () => 'nature-leaves';
+  mat.customProgramCacheKey = () => (pine ? 'nature-leaves-pine2x' : 'nature-leaves');
   const depth = bushedDepth(uniforms, map);
   const dBase = depth.onBeforeCompile;
   depth.onBeforeCompile = (sh, r) => {

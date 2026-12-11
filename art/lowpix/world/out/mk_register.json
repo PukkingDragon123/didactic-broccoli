@@ -1,0 +1,21 @@
+{
+ "id": "mk_register",
+ "src": "art/lowpix/world/made/mk_register.glb",
+ "credit": {
+  "title": "Mechanical cash register for Mikawa-ya (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_register.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 4048,
+ "tex": 512,
+ "size": [
+  0.356,
+  0.354,
+  0.35
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

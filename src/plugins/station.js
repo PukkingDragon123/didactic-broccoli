@@ -149,7 +149,7 @@ export function install(game) {
   // [x, z, the way you face (0: +z, π/2: +x)]
   const PLACES = {
     tunnel: [36.6, 9.6, Math.PI / 2], barrier: [42.6, 9.3, Math.PI / 2 + 0.08], pit: [43.15, 8.4, Math.PI / 2 + 0.25], yard: [41.6, 8.2, Math.PI - 0.25],
-    wide: [41.4, 14.2, 2.45], plaza: [42.5, 16.4, Math.PI / 2 + 0.3], gate: [40.2, 15.2, -0.15], kaikan: [52.0, 9.8, Math.PI], door: [52.0, 4.6, Math.PI],
+    wide: [41.4, 14.2, 2.45], plaza: [42.5, 16.4, Math.PI / 2 + 0.3], gate: [40.2, 15.2, -0.15], kaikan: [54.5, 10.9, Math.PI + 0.3], door: [52.0, 4.6, Math.PI],
     end: [62.0, 11.0, -Math.PI / 2], shed: [55.0, 15.0, 0.3], truck: [14.5, 9.4, Math.PI / 2], tube: [-14.55, 13.25, -0.56], lane: [24.0, 9.6, Math.PI / 2],
   };
   const slotsLoading = () => {

@@ -12,6 +12,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 from printkit import Panel, mixc, ROOT, CACHE
+from pixprint import Sheet as PxSheet, text_size
 
 OUT = os.path.join(ROOT, 'public', 'img', 'print')
 PH = {
@@ -236,63 +237,87 @@ SNACKS = [  # name, ground, accent, photo, focus
     ('のりしお', 0x2a8a4a, WHITE, 'chips'), ('うめ', 0xa8283a, 0xf8a8c0, 'ume'), ('ソース', 0x4a2a14, 0xf4c040, 'crackers'), ('ミント', 0xb8ecd8, 0x2a8a6a, 'jasmine'),
     ('ココア', 0x2a5ab0, WHITE, 'cocoa'), ('みかん', 0xf8a030, 0x2a8a3a, 'mikan'), ('ぶどう', 0x6a2a9a, 0xf4d030, 'grape'), ('メロン', 0x3ac850, WHITE, 'melon'),
 ]
+# The packs, boxes, tins and kit boxes are set in pixel type (tools/pixprint.py: DotGothic16 for kana at its 16 px em
+# or 2x, PixelSans for the makers' names and small print, nothing anti-aliased) over the Open Images photos, at twice
+# their old size so the labels stay fine up close (~1000 px/m on a 12 cm box). The makers are the game's own.
+BRANDS = ['HOSHIYA', 'KUMADO', 'HINODE', 'TSURUYA', 'MARUKO', 'YAMAKI', 'OKAME', 'SAKURADO']
+def pixpanel(fn): fn.pix = True; return fn
+def pyen(Q, v, cx, cy, fill, k=2):
+    """'10円' centred on (cx, cy): the figures in PixelSans (k x), the 円 in DotGothic16."""
+    s = str(v); w1 = text_size(s, 'pxs', k)[0]; w2 = text_size('円', 'dot', max(1, k // 2))[0]
+    x0 = int(cx - (w1 + 2 + w2) / 2)
+    Q.text(s, x0, cy, 'pxs', k, fill, anchor='lm'); Q.text('円', x0 + w1 + 2, cy, 'dot', max(1, k // 2), fill, anchor='lm')
+def vtext(Q, s, cx, y, face, k, fill, step):
+    for j, ch in enumerate(s): Q.text(ch, cx, y + j * step, face, k, fill, anchor='mt')
+def dark(c, t=0.35): return mixc(c, 0, t)
 def snack(i):
     name, bg, ac, k = SNACKS[i]
-    def fn(P):
-        P.rect(0, 0, 64, 64, bg)
-        P.photo(ph(k), 0, 17, 64, 47, f=(0.5, 0.5, 1.2 + (i % 3) * 0.2), sat=0.95)
-        P.rect(0, 0, 64, 17, ac)
-        P.text(name, 'kaku', 9 if len(name) <= 3 else 7.5, 32, 9, on(ac), maxw=60)
-        yen = [10, 20, 30, 50, 100][(i * 3) % 5]
-        P.ellipse(42, 42, 20, 20, 0xffd23f); P.ellipse(42, 42, 20, 20, INK, line=0.8); P.text('%d円' % yen, 'kaku', 6 if yen < 100 else 5, 52, 52, RED)
-        P.rect(0, 0, 64, 64, mixc(bg, 0, 0.35), line=0.8)
+    @pixpanel
+    def fn(Q):
+        Q.rect(0, 0, 128, 128, bg)
+        Q.photo(ph(k), 0, 38, 128, 90, f=(0.5, 0.5, 1.2 + (i % 3) * 0.2), sat=0.95)
+        Q.rect(0, 0, 128, 38, ac); Q.rect(0, 38, 128, 2, dark(ac))
+        Q.text(name, 64, 20, 'dot', 2, on(ac), anchor='mm', maxw=120)
+        br = BRANDS[i % len(BRANDS)]; bw = text_size(br, 'pxs')[0]
+        Q.rect(0, 40, bw + 8, 13, WHITE); Q.text(br, 4, 43, 'pxs', 1, INK)
+        yv = [10, 20, 30, 50, 100][(i * 3) % 5]
+        d = 44 if yv < 100 else 56
+        Q.ellipse(124 - d, 124 - d, d, d, Y, line=INK, t=2); pyen(Q, yv, 124 - d / 2, 124 - d / 2, RED)
+        Q.frame(0, 0, 128, 128, dark(bg), 2)
     return fn
-for i in range(24): S['snack%d' % i] = (64, 64, snack(i))
+for i in range(24): S['snack%d' % i] = (128, 128, snack(i))
 
 TALLS = [('ピカピカ', '洗剤', 0xf4f0e4, 0x2f6fd6, 'bubbles'), ('せっけん', 'ミルク', 0x2f8ab0, WHITE, 'milk'), ('コーン', 'フレーク', 0xf8d030, 0xc8302a, 'cereal'), ('マッチ', 'ふじ', 0xc8302a, WHITE, 'matchbox'),
          ('かとり', '線香', 0x2a7a4a, 0xf4e6c8, None), ('歯みがき', 'さわやか', 0xf4e6c8, 0xc83a2a, 'jasmine'), ('ティッシュ', 'やわらか', 0x2a4a9a, 0xe8b830, 'sakura'), ('ねこごはん', 'かつお味', 0xf08aa8, WHITE, 'cat')]
 def tall(i):
     name, sub, bg, ac, k = TALLS[i]
-    def fn(P):
-        P.rect(0, 0, 64, 96, bg)
-        if k: P.photo(ph(k), 4, 34, 56, 46, f=(0.5, 0.5, 1.3), sat=0.95)
+    @pixpanel
+    def fn(Q):
+        Q.rect(0, 0, 128, 192, bg)
+        Q.text(BRANDS[(i + 3) % len(BRANDS)], 64, 8, 'pxs', 1, on(bg), anchor='mt')
+        if k: Q.photo(ph(k), 8, 68, 112, 92, f=(0.5, 0.5, 1.3), sat=0.95)
         else:
-            P.rect(4, 34, 56, 46, 0x1e4a2a)
-            for r in (20, 15, 10, 5): P.ellipse(32 - r, 57 - r, 2 * r, 2 * r, 0x6a8a4a, line=1.6)
-        P.rect(0, 8, 64, 22, ac); P.rect(0, 7, 64, 1, mixc(ac, 0, 0.4)); P.rect(0, 30, 64, 1, mixc(ac, 0, 0.4))
-        P.text(name, 'kaku', 9 if len(name) <= 3 else 7.5, 32, 19, on(ac), maxw=60)
-        P.rect(12, 83, 40, 10, WHITE, r=2); P.text(sub, 'kakub', 6, 32, 88, INK)
-        P.rect(0, 0, 64, 96, mixc(bg, 0, 0.35), line=0.8)
+            Q.rect(8, 68, 112, 92, 0x1e4a2a)
+            for r in (40, 30, 20, 10): Q.ellipse(64 - r, 114 - r, 2 * r, 2 * r, 0x6a8a4a); Q.ellipse(64 - r + 3, 114 - r + 3, 2 * r - 6, 2 * r - 6, 0x1e4a2a)
+        Q.rect(0, 20, 128, 42, ac); Q.rect(0, 18, 128, 2, dark(ac)); Q.rect(0, 62, 128, 2, dark(ac))
+        Q.text(name, 64, 41, 'dot', 2, on(ac), anchor='mm', maxw=120)
+        Q.rrect(20, 166, 88, 22, WHITE, r=3, line=dark(bg), t=1); Q.text(sub, 64, 177, 'dot', 1, INK, anchor='mm', maxw=84)
+        Q.frame(0, 0, 128, 192, dark(bg), 2)
     return fn
-for i in range(8): S['tall%d' % i] = (64, 96, tall(i))
+for i in range(8): S['tall%d' % i] = (128, 192, tall(i))
 
 TINS = [('ねこ缶', 'まぐろ', 0xd8463a, 'cat'), ('さば', '水煮', 0xf4f0e4, 'sardines'), ('みかん', 'シロップ', 0x2f8ab0, 'mikan'), ('コーン', 'つぶ', 0xe8b830, 'corn'), ('カレー', '中辛', 0x3aa65a, 'curry'), ('のり', 'つくだ煮', 0x1e2a3a, 'sea')]
 def tin(i):
     name, sub, bg, k = TINS[i]
     light = bg in (0xf4f0e4, 0xe8b830)
-    def fn(P):
-        P.rect(0, 0, 128, 64, bg)
-        P.metal(0, 0, 128, 6, 0xc8ccd0); P.metal(0, 58, 128, 6, 0xc8ccd0)
-        for x0 in (0, 64):
-            P.photo(ph(k), x0 + 4, 26, 40, 30, f=(0.5, 0.5, 1.3), shape='round', r=2)
-            P.rect(x0 + 2, 9, 60, 15, RED if light else WHITE)
-            P.text(name, 'kaku', 9, x0 + 32, 16.5, WHITE if light else RED, maxw=56)
-            P.text(sub, 'kakub', 6, x0 + 54, 41, INK if light else WHITE, vert=True, maxh=28)
+    @pixpanel
+    def fn(Q):
+        Q.rect(0, 0, 256, 128, bg)
+        for y0 in (0, 116):  # the rolled rims: tinplate, a hard highlight and shade line
+            Q.rect(0, y0, 256, 12, 0xb8bcc2); Q.rect(0, y0 + 2, 256, 2, 0xe4e8ec); Q.rect(0, y0 + 9, 256, 2, 0x8a8e94)
+        for x0 in (0, 128):
+            Q.rect(x0 + 4, 18, 120, 30, RED if light else WHITE)
+            Q.text(name, x0 + 64, 33, 'dot', 2, WHITE if light else RED, anchor='mm', maxw=112)
+            Q.photo(ph(k), x0 + 8, 54, 80, 58, f=(0.5, 0.5, 1.3)); Q.frame(x0 + 8, 54, 80, 58, dark(bg), 1)
+            vtext(Q, sub, x0 + 106, 56, 'dot', 1, INK if light else WHITE, 17)
+            Q.text(BRANDS[(i + 5) % len(BRANDS)], x0 + 64, 104, 'pxs', 1, INK if light else WHITE, anchor='mt')
     return fn
-for i in range(6): S['can%d' % i] = (128, 64, tin(i))
+for i in range(6): S['can%d' % i] = (256, 128, tin(i))
 
 KITS = [('ロボ', 0x1a2a5a, 'robot'), ('せんしゃ', 0x6a4a2a, 'tank'), ('ふね', 0x1a4a7a, 'ship'), ('ひこうき', 0xd86a2a, 'plane'), ('えんばん', 0x2a1a3a, 'milkyway')]
 def kit(i):
     name, c0, k = KITS[i]
-    def fn(P):
-        P.photo(ph(k), 44, 0, 84, 64, f=(0.5, 0.5, 1.1), sat=0.9)
-        P.rect(0, 0, 44, 64, c0); P.rect(44, 0, 2, 64, 0xffd23f)
-        P.text(name, 'kaku', 10, 12, 6, 0xffd23f, anchor='mt', vert=True, maxh=54)
-        P.text('1/100', 'barlowx', 8, 32, 8, WHITE); P.text('HOBBY', 'barlow', 6, 32, 18, WHITE); P.text('MATSU', 'barlow', 6, 32, 25, WHITE)
-        P.rect(22, 44, 20, 12, RED); P.text('NEW', 'barlowx', 7, 32, 50, WHITE)
-        P.rect(0, 0, 128, 64, 0xf4ecd8, line=0.8)
+    @pixpanel
+    def fn(Q):
+        Q.photo(ph(k), 88, 0, 168, 128, f=(0.5, 0.5, 1.1), sat=0.9)
+        Q.rect(0, 0, 88, 128, c0); Q.rect(88, 0, 4, 128, 0xffd23f)
+        vtext(Q, name, 22, 8, 'dot', 2, 0xffd23f, 30)
+        Q.text('1/100', 64, 14, 'pxs', 2, WHITE, anchor='mt')
+        Q.text('HOBBY', 64, 34, 'pxs', 1, WHITE, anchor='mt'); Q.text('KUMADO', 64, 46, 'pxs', 1, WHITE, anchor='mt')
+        Q.rect(44, 88, 40, 22, RED); Q.text('NEW', 64, 99, 'pxs', 2, WHITE, anchor='mm')
+        Q.frame(0, 0, 256, 128, 0xf4ecd8, 2)
     return fn
-for i in range(5): S['kit%d' % i] = (128, 64, kit(i))
+for i in range(5): S['kit%d' % i] = (256, 128, kit(i))
 
 def poster(title, sub, k, f, ground, ink, accent, face='dela', size=26, vert=False):
     def fn(P):
@@ -445,11 +470,12 @@ S['rm:menu'] = (704, 400, aged(menucard, paper='Paper001', grain_k=0.5, fade=0.0
 # kuji board, menko and bromide sheets, strips of bagged sweets, a framed photo, the hand-written signs and price tags
 def kraft(P, w, h): P.texture('acg:Cardboard002', 0, 0, w, h, k=1.0, mode='normal')
 for i, (t, col) in enumerate([('みかん', 0x8a2a1a), ('ラムネ', 0x2a5aa8), ('こわれもの', 0x8a2a1a), ('三河屋', 0x3a2a1a)]):
-    def card_(P, t=t, col=col):
-        kraft(P, 128, 80)
-        P.text(t, 'kaku', 26 if len(t) <= 3 else 20, 64, 40, col, maxw=116)
-        P.rect(8, 64, 112, 2, col)
-    S['card%d' % i] = (128, 80, card_)
+    @pixpanel
+    def card_(Q, t=t, col=col, i=i):
+        Q.photo('acg:Cardboard002', 0, 0, 256, 160, f=(0.5, 0.5, 1.0), sat=1.0, con=1.0)
+        Q.text(t, 128, 70, 'dot', 4 if len(t) <= 3 else 3, col, anchor='mm', maxw=236)
+        Q.rect(16, 124, 224, 4, col); Q.text(BRANDS[i + 2] + '  SHIOMI', 128, 136, 'pxs', 1, col, anchor='mt')
+    S['card%d' % i] = (256, 160, card_)
 
 def news(P):
     P.texture('acg:Paper002', 0, 0, 64, 64, k=1.0, mode='normal')
@@ -497,14 +523,17 @@ def bromide(P):
 S['bromide'] = (128, 168, aged(bromide, paper='Paper001', fade=0.4, seed=23))
 
 for i, k in enumerate(['gumdrop', 'konpeito', 'lollipop', 'caramelcorn']):
-    def strip_(P, k=k, i=i):
-        w, h = 48, 216
-        P.rect(0, 0, w, h, 0xdcd8d0); P.rect(w / 2 - 3, 0, 6, h, [RED, 0x2a5aa8, 0x3aa65a, 0xe8b830][i])
+    @pixpanel
+    def strip_(Q, k=k, i=i):  # a hanging card of bagged sweets (0.2 x 0.9 m in the shop: 480 px/m)
+        w, h = 96, 432; band = [RED, 0x2a5aa8, 0x3aa65a, 0xe8b830][i]
+        Q.rect(0, 0, w, h, 0xdcd8d0); Q.rect(w // 2 - 6, 0, 12, h, band)
+        Q.rect(0, 0, w, 18, band); Q.ellipse(w // 2 - 5, 4, 10, 10, 0xdcd8d0, line=dark(band), t=1)  # the hanging hole
         for j in range(5):
-            y = 10 + j * 42
-            P.photo(ph(k), 4, y, 40, 36, f=(0.5, 0.5, 1.2 + j * 0.15), sat=1.0); P.rect(4, y, 40, 36, 0xffffff, line=1)
-            P.rect(4, y + 28, 40, 8, WHITE); P.text('10円', 'kakub', 6, 24, y + 32, RED)
-    S['strip%d' % i] = (48, 216, strip_)
+            y = 24 + j * 81
+            Q.rect(6, y, 84, 76, WHITE); Q.photo(ph(k), 8, y + 2, 80, 56, f=(0.5, 0.5, 1.2 + j * 0.15), sat=1.0)
+            Q.rect(8, y + 58, 80, 16, WHITE); pyen(Q, 10, 34, y + 66, RED, 2); Q.text(['HOSHI', 'KUMA', 'HINODE', 'TSURU', 'MARUKO'][(i + j) % 5], 86, y + 62, 'pxs', 1, INK, anchor='rt')
+            Q.frame(6, y, 84, 76, dark(0xdcd8d0), 1)
+    S['strip%d' % i] = (96, 432, strip_)
 
 def photo_(P):
     P.rect(0, 0, 64, 80, 0x5a3a22); P.photo('local:lane/fuji_izu.jpg', 6, 6, 52, 68, sat=0.5, warm=0.1)
@@ -519,9 +548,10 @@ for key, (w, h, t, bg, fg, face) in {
         P.rect(0, 0, w, h, bg); P.text(t, face, h * 0.55, w / 2, h / 2, fg, maxw=w - 10)
     S[key] = (w, h, aged(sign_, paper='Paper001', fade=0.2, seed=len(key)))
 for i, v in enumerate(['10', '20', '30', '50']):
-    def tag_(P, v=v):
-        P.rect(0, 0, 48, 32, 0xfbf8f0); P.rect(0, 0, 48, 4, RED); P.text(v + '円', 'kaku', 15, 24, 19, RED)
-    S['tag%d' % i] = (48, 32, tag_)
+    @pixpanel
+    def tag_(Q, v=v):
+        Q.rect(0, 0, 96, 64, 0xfbf8f0); Q.rect(0, 0, 96, 8, RED); Q.frame(0, 0, 96, 64, 0xd8d0c0, 1); pyen(Q, v, 48, 37, RED, 2)
+    S['tag%d' % i] = (96, 64, tag_)
 
 
 # ================================================================== street (src/world/LanePosters.js, keys 'lane:<design>:<n>')
@@ -682,8 +712,10 @@ def bake_sheet(name, width=1024):
     reg, prefix = SHEETS[name]
     ims = {}
     for k, (w, h, fn) in reg.items():
-        P = Panel(w, h, 0xffffff); r = fn(P); im = P.image()
-        if callable(getattr(P, 'post', None)): im = P.post(im)
+        if getattr(fn, 'pix', False): Q = PxSheet(w, h, 0xffffff); fn(Q); im = Q.image()
+        else:
+            P = Panel(w, h, 0xffffff); r = fn(P); im = P.image()
+            if callable(getattr(P, 'post', None)): im = P.post(im)
         ims[k if k.startswith('rm:') else prefix + k] = im
     if name == 'shop':  # Ramen Yamada's print is its own sheet (only ever read into its canvases, never uploaded whole)
         rm = {k: v for k, v in ims.items() if k.startswith('rm:')}
@@ -691,7 +723,7 @@ def bake_sheet(name, width=1024):
         ims = {k: v for k, v in ims.items() if not k.startswith('rm:')}
     alpha = any(im.mode == 'RGBA' for im in ims.values())
     out, idx = pack(ims, width, alpha=alpha)
-    save_sheet(name, out, idx)
+    save_sheet(name, out, idx, near=name == 'shop')
     return out
 
 

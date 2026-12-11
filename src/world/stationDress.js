@@ -18,7 +18,6 @@ import { lpModel, LpInstances } from '../kit/place.js';
 import { archSlot } from './archModels.js';
 import { parkedCar } from './carModels.js';
 import { printRegionTexture, printImage, printRegions, whenPrint, printKeys } from '../gfx/printAtlas.js';
-import { hdMap } from '../gfx/hdtex.js';
 import * as SG from './stationSigns.js';
 import { fareMachine } from './stationFront.js';
 
@@ -95,7 +94,6 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
   const lp = (id, x, y, z, ry = 0, o = {}, parent = deep) => add(lpModel(id, x, y, z, { ry, cast: false, ...o }), parent);
   const place = (mesh, x, y, z, ry, parent = deep) => { mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.updateMatrix(); mesh.matrixAutoUpdate = false; parent.add(mesh); return mesh; };
   const glass = new THREE.MeshStandardMaterial({ name: 'stn_glass', color: 0xa8bcc4, transparent: true, opacity: 0.2, roughness: 0.06, metalness: 0.3, depthWrite: false, side: THREE.DoubleSide });
-  const frameMat = new THREE.MeshStandardMaterial({ name: 'stn_poster_frame', color: 0xb8bcc0, roughness: 0.45, metalness: 0.5, map: hdMap('steel') });
   const shopGoods = []; // (the kiosk's papers, magazines and drinks: put away while its shutter is down)
   const pane = (w, h, x, y, z, ry = 0, parent = deep) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glass); p.renderOrder = 2; p.userData.noRim = true; p.name = 'stn_pane'; return place(p, x, y + h / 2, z, ry, parent); };
 
@@ -156,8 +154,7 @@ export function dressStation(game, { view, deep, S, st, nightGlow, obstacle }) {
   // ---------------- the taxi rank: its sign on a pole at the kerb, the second car in the queue
   let taxi2 = null;
   {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.1, 8), frameMat); pole.name = 'stn_taxi_pole';
-    place(pole, 53.95, 1.05, 13.62, 0);
+    lp('stn_sign_post', 53.95, 0, 13.62, 0, { name: 'stn_taxi_pole' }); // (a steel pole, saddle and folded frame round both faces)
     place(SG.taxiSign({ nightGlow }), 53.95, 2.3, 13.62 - 0.012, PI); place(SG.taxiSign({ nightGlow }), 53.95, 2.3, 13.62 + 0.012, 0);
     obstacle(53.85, 54.05, 13.52, 13.72);
     taxi2 = parkedCar('taxi_sedan', deep, { x: 60.6, z: 12.42, ry: -PI / 2, plate: { town: '杜王', cls: '500', kana: 'あ', num: '31-07', bg: '#1d5a35', ink: '#f2f0e6', rim: '#0f3a20', hi: '#3a7a52' }, cast: false });

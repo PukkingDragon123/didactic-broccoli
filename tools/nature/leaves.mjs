@@ -7,13 +7,17 @@
 // Every leaf: two halves a tone apart, a midrib, a one-pixel ink outline, colours from short hue-shifted ramps (no
 // smooth gradients); baked AO only (inner leaves darker); no directional light is painted in.
 //
-//   node tools/nature/leaves.mjs /tmp/leaves.png
+//   node tools/nature/leaves.mjs /tmp/leaves.png [/tmp/pine2x.png]
 //   python3 -c "from PIL import Image; Image.open('/tmp/leaves.png').save('public/textures/nature/leaves.webp', lossless=True, quality=100, method=6)"
+// The optional second file is the black pine's own sheet at twice the density (public/textures/nature/pine2x.webp, 512 px
+// cells, one column, the four season rows): the same tufts from the same seed with twice the needles, each needle still
+// one texel wide, so the cloud-pruned pads stay fine and crisp right up at the eye (the pine's cards use it, foliage.js).
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const CELL = 256, COLS = 4, ROWS = 8, W = CELL * (COLS + 1), H = CELL * ROWS; // (a fifth column: cells 32 + row)
-const img = new Uint8ClampedArray(W * H * 4);
+const COLS = 4, ROWS = 8;
+let CELL = 256, W = CELL * (COLS + 1), H = CELL * ROWS; // (a fifth column: cells 32 + row)
+let img = new Uint8ClampedArray(W * H * 4);
 
 let seed = 1;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -476,23 +480,23 @@ function persimmon(cx, cy, r) {
  * out (the cloud-pruned pads are made of these), a second tuft half way along the longer twigs; o.tip draws on the
  * tips (spring candles). */
 function kuromatsu(i, rp, o = {}) {
-  const b = cellBox(i);
+  const b = o.box ?? cellBox(i), s = o.sc ?? 1; // (o.box, o.sc: the pine's own 2x sheet)
   clip = b;
   const twig = hex('#3a2818');
-  const base = { x: b.cx + range(-8, 8), y: b.y1 - 40 };
+  const base = { x: b.cx + range(-8 * s, 8 * s), y: b.y1 - 40 * s };
   const tufts = [];
   const nt = 8;
   for (let k = 0; k < nt; k++) {
     const f = k / (nt - 1) - 0.5;
     const a = -Math.PI / 2 + f * 2.3 + range(-0.15, 0.15);
-    const L = range(52, 92) * (1 - Math.abs(f) * 0.3);
+    const L = range(52 * s, 92 * s) * (1 - Math.abs(f) * 0.3);
     const ex = base.x + Math.cos(a) * L, ey = base.y + Math.sin(a) * L;
-    line(base.x, base.y, ex, ey, twig, 2);
-    tufts.push({ x: ex, y: ey, a, r: range(42, 56), z: 0.5 + rnd() * 0.5, tip: true });
+    line(base.x, base.y, ex, ey, twig, s > 1 ? 3 : 2);
+    tufts.push({ x: ex, y: ey, a, r: range(42 * s, 56 * s), z: 0.5 + rnd() * 0.5, tip: true });
     // tufts along the twig too, so the pad reads as one dense mass of needles
     for (const t of [range(0.35, 0.5), range(0.62, 0.78)]) {
       const sa = a + (rnd() < 0.5 ? 1 : -1) * range(0.25, 0.6);
-      tufts.push({ x: base.x + (ex - base.x) * t, y: base.y + (ey - base.y) * t, a: sa, r: range(32, 44), z: rnd() * 0.5, tip: false });
+      tufts.push({ x: base.x + (ex - base.x) * t, y: base.y + (ey - base.y) * t, a: sa, r: range(32 * s, 44 * s), z: rnd() * 0.5, tip: false });
     }
   }
   tufts.sort((p, q) => p.z - q.z);
@@ -601,11 +605,12 @@ bareTwigs(30, J.twigDark, { twigs: 5, depth: 2, spread: 2.4, up: 0.1, extra: (b)
 // kuromatsu: dark stiff needle brushes; older needles browner in autumn; pale candles in spring; deeper in winter
 seed = 2401; kuromatsu(19, J.kuro);
 seed = 2401; kuromatsu(23, J.kuroOld);
-seed = 2401; kuromatsu(27, J.kuro, { tip: (x, y, a) => {
-  const ca = a * 0.3 - Math.PI / 2 * 0.7, L = 22;
-  for (let w = -1; w <= 1; w++) line(x + w * 2, y, x + w * 2 + Math.cos(ca) * L, y + Math.sin(ca) * L, pick(J.candle, 0.45 + w * 0.15), 2);
-  line(x, y, x + Math.cos(ca) * (L + 3), y + Math.sin(ca) * (L + 3), pick(J.candle, 0.95), 1);
-} });
+const candles = (s) => (x, y, a) => {
+  const ca = a * 0.3 - Math.PI / 2 * 0.7, L = 22 * s;
+  for (let w = -1; w <= 1; w++) line(x + w * 2 * s, y, x + w * 2 * s + Math.cos(ca) * L, y + Math.sin(ca) * L, pick(J.candle, 0.45 + w * 0.15), 2);
+  line(x, y, x + Math.cos(ca) * (L + 3 * s), y + Math.sin(ca) * (L + 3 * s), pick(J.candle, 0.95), 1);
+};
+seed = 2401; kuromatsu(27, J.kuro, { tip: candles(1) });
 seed = 2401; kuromatsu(31, J.kuroDeep);
 
 // yanagi (weeping willow): long whip-thin strands hanging from the top of the cell, swaying a little, narrow lance
@@ -646,6 +651,7 @@ seed = 2501; willow(38, J.yanagiFresh, { catkin: true });
 seed = 2501; willow(39, J.yanagi, { bare: true });
 
 // ------------------------------------------------------------------ bleed colour into the transparent texels (clean mips)
+function bleed() {
 for (let pass = 0; pass < 6; pass++) {
   const src = img.slice();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -662,6 +668,8 @@ for (let pass = 0; pass < 6; pass++) {
     if (n) { img[k] = r / n; img[k + 1] = g / n; img[k + 2] = bl / n; }
   }
 }
+}
+bleed();
 
 // ------------------------------------------------------------------ PNG out
 function png(w, h, rgba) {
@@ -675,3 +683,16 @@ function png(w, h, rgba) {
 }
 writeFileSync(process.argv[2] ?? 'leaves.png', png(W, H, img));
 console.log('wrote', process.argv[2] ?? 'leaves.png');
+
+// the black pine's 2x sheet: one 512 px column, rows summer / autumn / spring / winter (as the atlas's rows 4-7)
+if (process.argv[3]) {
+  CELL = 512; W = 512; H = 2048; img = new Uint8ClampedArray(W * H * 4); clip = { x0: 0, y0: 0, x1: W, y1: H };
+  const box = (r) => ({ x0: 2, y0: r * CELL + 2, x1: CELL - 2, y1: (r + 1) * CELL - 2, cx: CELL / 2, cy: r * CELL + CELL / 2 });
+  seed = 2401; kuromatsu(null, J.kuro, { box: box(0), sc: 2 });
+  seed = 2401; kuromatsu(null, J.kuroOld, { box: box(1), sc: 2 });
+  seed = 2401; kuromatsu(null, J.kuro, { box: box(2), sc: 2, tip: candles(2) });
+  seed = 2401; kuromatsu(null, J.kuroDeep, { box: box(3), sc: 2 });
+  bleed();
+  writeFileSync(process.argv[3], png(W, H, img));
+  console.log('wrote', process.argv[3]);
+}

@@ -306,3 +306,28 @@ L = scratches(L, 24, 40)
 save(ramp_map(L, [(112, 78, 44), (138, 100, 60), (160, 120, 76), (180, 140, 92), (198, 160, 110), (214, 180, 132)]), 'cardboard')
 flat_paint('tape', [(150, 112, 62), (176, 136, 82), (196, 158, 102), (214, 180, 126), (228, 200, 150)], n=220, amt=10)
 print('boxes ok')
+
+# ------------------------------------------------------------------ sweep round 2: room #102's fridge, Mikawa-ya's
+# mechanical register (number flags, round keys), the taxi stand's sign post
+random.seed(2028)
+# the fridge's enamel: a pale Showa aqua, gone a touch creamy, chips down to the grey primer and a little rust round them,
+# rub marks by the handles, fine scratches (the door faces are 0.66 m: the 1 m repeat never shows twice on one face)
+AQUA = [(92, 136, 128), (118, 160, 150), (142, 182, 170), (164, 200, 188), (182, 214, 200), (198, 226, 212), (214, 236, 224)]
+material('fridge_enamel', 'green_metal_rust', AQUA, 22, scr=26, chip=(34, [(96, 100, 98), (128, 82, 50)], (2, 5)), k=0.3, mid=164)
+flat_paint('gasket', [(26, 26, 28), (36, 36, 38), (48, 48, 50), (62, 62, 64)], amt=12)
+# celluloid key caps: ivory with a faint yellowing, the black rims are their own ring
+flat_paint('keycap', [(196, 186, 160), (214, 206, 182), (228, 222, 202), (238, 234, 218)], amt=10)
+# the register's number flags: four enamel tabs (32 x 32 px each = one tab face), a red '¥' and black figures in PixelSans
+# at 2x, crisp (the tab is 3 cm, so 1067 px/m), a thin black border
+im = Image.new('RGB', (128, 32), (240, 236, 224)); d = ImageDraw.Draw(im); d.fontmode = '1'
+f2 = ImageFont.truetype(PXS, 22)
+for i, ch in enumerate(['¥', '1', '2', '0']):
+    x0 = i * 32
+    d.rectangle([x0, 0, x0 + 31, 31], outline=(30, 28, 26))
+    d.rectangle([x0 + 1, 1, x0 + 30, 2], fill=(252, 250, 244))
+    w = d.textlength(ch, font=f2)
+    d.text((x0 + 16 - int(w) // 2, 3), ch, font=f2, fill=(178, 34, 30) if ch == '¥' else (26, 24, 22))
+save(im, 'reg_flags')
+# the register's cast brass: a worn plate photo on a brass ramp, tarnish in soft patches, fine polish scratches
+material('reg_brass', 'green_metal_rust', [(92, 64, 26), (124, 90, 38), (156, 118, 52), (186, 148, 70), (210, 176, 96), (230, 202, 130), (244, 224, 168)], 26, scr=40, k=0.4, mid=160)
+print('round2 ok')

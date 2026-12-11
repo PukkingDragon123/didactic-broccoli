@@ -61,7 +61,7 @@ export const PROP_MODELS = {
   floor_lamp: { id: 'lowpix/world/floor_lamp' },
   flower_bed: { id: 'lowpix/world/flower_bed' },
   flyer_stack: { id: 'lowpix/world/flyer_stack' },
-  fridge: { id: 'lowpix/world/fridge_old', own: true, h: 1.42 }, // a two-door Showa fridge (the blocky self-made box is gone)
+  fridge: { id: 'lowpix/world/home_fridge', own: true, h: 1.42 }, // our two-door Showa fridge in worn aqua enamel (sweep_fixtures.py)
   fuji_diorama: { id: 'lowpix/world/fuji_diorama' },
   furin: { id: 'lowpix/world/furin' },
   goods_shelf: { id: 'lowpix/world/goods_shelf' },

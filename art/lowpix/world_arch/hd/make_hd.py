@@ -895,11 +895,21 @@ def wallpaper():
 
 @recipe('juraku', (2, 2))
 def juraku():
-    """聚楽壁 sand plaster: warm sandy finish with fine grit, a few darker grains."""
+    """聚楽壁 sand plaster as a plasterer trowels it: one even warm sand tone (no clouds, no blotches: the broad tone is
+    held to +-1.2 %), its grit read as small clusters of grains in a few close tones, and short straw fibres (すさ) laid
+    every way, a shade darker and warmer."""
     rng = np.random.default_rng(17)
     W = H = px(2)
-    a = surface('clay_plaster', W, H, rng, std=0.06, sat=0.6, blend=('sand_01', 0.15))
-    return finish(a, None, '#d6c6a2', k=18, paint=1)
+    a = concrete_surface('clay_plaster', W, H, rng, low=0.012, grit=0.055, sat=0.6, blend=('sand_01', 0.5))
+    a = L.grade(a, mean='#d6c6a2')
+    img, pal = L.pixel_art(a, k=10, seed=17, paint=0, clean_passes=2)
+    b = f32(img)
+    fib = np.array(L.hexrgb('#b89a68'), np.float32)
+    for _ in range(int(W * H / 900)):  # the straw fibres: 3-6 texel strokes, any angle
+        x, y, ang, n = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(0, np.pi), int(rng.integers(3, 7))
+        for i in range(n):
+            L.wpx(b, x + np.cos(ang) * i, y + np.sin(ang) * i, c=fib, alpha=0.55)
+    return L.snap(to8(np.clip(b, 0, 1)), pal)
 
 
 @recipe('ceilingBoards', (1.8, 1.8))
@@ -1416,23 +1426,6 @@ def curtain():
     for x in range(0, W, 16):
         a[:, x] *= 0.94
     img, pal = L.pixel_art(np.clip(a, 0, 1), k=14, seed=52, paint=0)
-    return img
-
-
-@recipe('kitchenGlass', (0.55, 0.4))
-def kitchen_glass():
-    """The kitchen window's figured glass (型板ガラス) with the evening glowing through: a diamond pattern, the light in
-    stepped, dithered bands (no smooth gradient)."""
-    W, H = px(0.55), px(0.4)
-    y, x = np.mgrid[0:H, 0:W]
-    t = y / H
-    warm = np.array(L.hexrgb('#ffd0a0'), np.float32) * (1 - t)[..., None] + np.array(L.hexrgb('#ff9a60'), np.float32) * t[..., None]
-    band = np.floor(t * 6) / 6
-    warm = np.array(L.hexrgb('#ffd0a0'), np.float32) * (1 - band)[..., None] + np.array(L.hexrgb('#ff9a60'), np.float32) * band[..., None]
-    dia = ((x + y) % 10 < 1) | ((x - y) % 10 < 1)
-    a = warm * np.where(dia, 1.08, 1.0)[..., None]
-    a[((x + y) % 10 == 1)] *= 0.94
-    img, pal = L.pixel_art(np.clip(a, 0, 1), k=12, seed=53, paint=0, clean_passes=0)
     return img
 
 

@@ -16,12 +16,23 @@ home_cupboard     1.2 x 0.55 x 0.38 room #102's kitchen wall cupboard (吊戸棚
 home_kitchen_window 0.68 x 0.49 x 0.07 the kitchen's small aluminium window: frame, two sliding sashes of patterned
                   (kasumi) glass, a crescent lock, a sill board
 room_boxes        0.55 x 0.57 x 0.49 four taped shipping cartons stacked (corrugated kraft, hand holes, a label); replaces
-                  an untextured flat-colour download under the same id"""
+                  an untextured flat-colour download under the same id
+stn_sign_post     0.64 x 2.54 x 0.15 the taxi stand's sign post: a concrete footing, a cast flange, a 60 mm steel pole, a
+                  saddle bracket with gussets and a folded steel frame round both sign faces (the faces, 0.6 x 0.42 at
+                  2.09..2.51, 12 mm either side of the centre, go in from the game), a rain cap, bolts
+home_fridge       0.66 x 1.42 x 0.69 room #102's (and the garage's) two-door Showa fridge: a pressed-steel cabinet with
+                  rounded edges in worn aqua enamel, freezer and fridge doors on rubber gaskets (a dark bead round each
+                  door), chrome lever handles with black inserts, chrome hinges and a badge, a kick grille, feet, the
+                  condenser grid on the back
+mk_register       0.32 x 0.34 x 0.34 Mikawa-ya's mechanical cash register: a walnut till-drawer cabinet (brass drawer front,
+                  knob, keyhole), a brass casing with a sloped bank of 24 round celluloid keys on stems in four slotted
+                  columns (keeper's side = front), the flag window on top with four number tabs (¥ 1 2 0) shown both
+                  ways, side medallions, a crank"""
 import bpy, bmesh, math, os, sys
 from mathutils import Matrix
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, H)
-from mk_fixtures import box, bx, cyl, bar, obj, xform, uv_planar, uv_fn, parts, finish, out, what
+from mk_fixtures import box, bx, cyl, bar, prism, obj, xform, uv_planar, uv_fn, parts, finish, out, what
 
 
 def torus(R, r, loc, m, n=10, k=6, rot=(0, 0, 0)):
@@ -158,6 +169,113 @@ def room_boxes():
     carton(0.0, 0.2765, -0.215, 0.2425, 0, 0.25, 0.0, holes=True)
     carton(-0.2, 0.2, -0.17, 0.17, 0.25, 0.44, 0.05, label=True)
     carton(-0.11, 0.1, -0.1, 0.1, 0.44, 0.57, -0.1)
+
+
+# ================================================================== round 2: the taxi stand, room #102's fridge, the till
+def stn_sign_post():
+    cyl(0.075, 0.04, (0, 0, 0.02), 'concrete', 14)                                 # the footing collar
+    cyl(0.042, 0.022, (0, 0, 0.051), 'iron', 12)                                   # the cast flange round the pole
+    for a in range(4):                                                             # its four bolt heads
+        cyl(0.007, 0.008, (0.033 * math.cos(a * math.pi / 2 + 0.785), 0.033 * math.sin(a * math.pi / 2 + 0.785), 0.065), 'iron', 6)
+    cyl(0.03, 2.0, (0, 0, 1.06), 'alu', 14)                                        # the pole, 60 mm (0.06 .. 2.06)
+    cyl(0.034, 0.02, (0, 0, 2.052), 'case_grey', 14)                               # the saddle's collar over its top
+    bx(-0.13, 0.13, -0.02, 0.02, 2.06, 2.072, 'case_grey', 0.003)                  # the saddle under the frame
+    for sx in (-1, 1):                                                             # gussets, pole to saddle ends
+        prism([(sx * 0.028, 1.96), (sx * 0.028, 2.061), (sx * 0.12, 2.061)], 0.006, (0, 0, 0), 'case_grey', 'y')
+    bx(-0.3, 0.3, -0.008, 0.008, 2.09, 2.51, 'case_grey', 0.0)                     # the backing plate between the faces
+    R, T = 0.022, 0.018                                                            # the folded frame: rims over the faces' edges
+    bx(-0.318, 0.318, -T, T, 2.072, 2.072 + R, 'case_grey', 0.004)
+    bx(-0.318, 0.318, -T, T, 2.528 - R, 2.528, 'case_grey', 0.004)
+    for x0 in (-0.318, 0.318 - R):
+        bx(x0, x0 + R, -T, T, 2.072 + R, 2.528 - R, 'case_grey', 0.004)
+    bx(-0.324, 0.324, -0.023, 0.023, 2.528, 2.538, 'case_grey', 0.004)             # the rain cap
+    for sy in (-1, 1):                                                             # rivets on the rims, both faces
+        for x in (-0.307, 0.307):
+            for z in (2.083, 2.517):
+                cyl(0.005, 0.004, (x, sy * (T + 0.0015), z), 'iron', 6, rot=(math.pi / 2, 0, 0))
+
+
+def home_fridge():
+    W, Hh = 0.66, 1.42
+    x0, x1 = -W / 2, W / 2
+    yf = -0.27                                                                     # the cabinet's front face
+    bx(x0, x1, yf, 0.3, 0.03, Hh, 'fridge_enamel', 0.024, seg=3)                   # the pressed-steel cabinet
+    for x in (x0 + 0.05, x1 - 0.05):                                               # feet
+        for y in (yf + 0.05, 0.25):
+            cyl(0.018, 0.03, (x, y, 0.015), 'black', 10)
+    bx(x0 + 0.03, x1 - 0.03, yf - 0.012, yf + 0.004, 0.035, 0.1, 'grille', 0.003)  # the kick grille under the doors
+    for k, (z0, z1, hz, hl) in enumerate(((0.11, 1.0, 0.64, 0.24), (1.015, 1.405, 1.2, 0.13))):
+        bx(x0 + 0.004, x1 - 0.004, yf - 0.048, yf - 0.008, z0, z1, 'fridge_enamel', 0.014, seg=3, off=(0.37 + k * 0.29, 0.11 + k * 0.43))
+        g = 0.014                                                                  # the gasket: a rubber bead round the door's back
+        for a0, a1, b0, b1 in ((x0 + 0.008, x1 - 0.008, z0 + 0.004, z0 + 0.004 + g), (x0 + 0.008, x1 - 0.008, z1 - 0.004 - g, z1 - 0.004),
+                               (x0 + 0.008, x0 + 0.008 + g, z0 + 0.004 + g, z1 - 0.004 - g), (x1 - 0.008 - g, x1 - 0.008, z0 + 0.004 + g, z1 - 0.004 - g)):
+            bx(a0, a1, yf - 0.0085, yf + 0.0005, b0, b1, 'gasket', 0.003, seg=2)
+        hx, yd = x1 - 0.06, yf - 0.048                                             # the lever handle on two standoffs
+        for zz in (hz - hl / 2 + 0.022, hz + hl / 2 - 0.022):
+            cyl(0.008, 0.03, (hx, yd - 0.015, zz), 'chrome', 8, rot=(math.pi / 2, 0, 0))
+        bx(hx - 0.013, hx + 0.013, yd - 0.042, yd - 0.028, hz - hl / 2, hz + hl / 2, 'chrome', 0.006, seg=2)
+        bx(hx - 0.0055, hx + 0.0055, yd - 0.0435, yd - 0.041, hz - hl / 2 + 0.02, hz + hl / 2 - 0.02, 'black', 0.001)
+    for zz in (1.411, 1.0075, 0.104):                                              # chrome hinges down the left
+        bx(x0 + 0.01, x0 + 0.07, yf - 0.05, yf - 0.006, zz - 0.006, zz + 0.006, 'chrome', 0.003)
+    bx(x0 + 0.06, x0 + 0.2, yf - 0.051, yf - 0.047, 1.33, 1.352, 'chrome', 0.002)   # the badge on the freezer door
+    for z in (0.14, 1.32):                                                         # the condenser grid on the back
+        bx(-0.27, 0.27, 0.3, 0.326, z - 0.01, z + 0.01, 'iron', 0.002)
+    for i in range(7):
+        bar((-0.24 + i * 0.08, 0.315, 0.15), (-0.24 + i * 0.08, 0.315, 1.31), 0.004, 'iron', 6)
+    for i in range(12):
+        bar((-0.265, 0.322, 0.2 + i * 0.1), (0.265, 0.322, 0.2 + i * 0.1), 0.003, 'iron', 6)
+
+
+def mk_register():
+    W, D = 0.30, 0.32
+    bx(-W / 2 - 0.01, W / 2 + 0.01, -D / 2 - 0.01, D / 2 + 0.01, 0, 0.014, 'wood_dark', 0.004, seg=2)  # plinth
+    bx(-W / 2, W / 2, -D / 2, D / 2, 0.014, 0.1, 'wood_case', 0.004)                                  # the till-drawer cabinet
+    bx(-W / 2 + 0.012, W / 2 - 0.012, -D / 2 - 0.006, -D / 2 + 0.001, 0.022, 0.092, 'reg_brass', 0.003, seg=2)  # the drawer front
+    bx(-W / 2 + 0.026, W / 2 - 0.026, -D / 2 - 0.009, -D / 2 - 0.005, 0.034, 0.08, 'reg_brass', 0.002)     # its raised field
+    cyl(0.011, 0.012, (0, -D / 2 - 0.014, 0.057), 'reg_brass', 12, rot=(math.pi / 2, 0, 0), r2=0.007)      # the knob
+    bx(0.07, 0.077, -D / 2 - 0.0098, -D / 2 - 0.0088, 0.05, 0.064, 'black', 0)                        # the keyhole
+    # the brass casing: a sloped key bank on the keeper's side, a flat top behind it
+    y0, z0, y1, z1 = -D / 2 + 0.005, 0.13, 0.02, 0.25
+    prism([(-D / 2 + 0.005, 0.1), (D / 2 - 0.005, 0.1), (D / 2 - 0.005, z1), (y1, z1), (y0, z0)], W - 0.004, (0, 0, 0), 'reg_brass', 'x')
+    for sx in (-1, 1):                                                             # cast side plates with a medallion
+        prism([(-D / 2 + 0.002, 0.098), (D / 2 - 0.002, 0.098), (D / 2 - 0.002, z1 + 0.004), (y1 - 0.002, z1 + 0.004), (y0 - 0.003, z0 + 0.002)], 0.006, (sx * (W / 2 - 0.001), 0, 0), 'reg_brass', 'x')
+        cyl(0.036, 0.004, (sx * (W / 2 + 0.003), 0.04, 0.17), 'reg_brass', 16, rot=(0, math.pi / 2, 0))
+        cyl(0.024, 0.006, (sx * (W / 2 + 0.004), 0.04, 0.17), 'wood_dark', 14, rot=(0, math.pi / 2, 0))
+    L = math.hypot(y1 - y0, z1 - z0); uy, uz = (y1 - y0) / L, (z1 - z0) / L; ang = math.atan2(z1 - z0, y1 - y0)
+    for c, x in enumerate((-0.09, -0.03, 0.03, 0.09)):                             # four slotted columns of six keys
+        box(0.007, L - 0.02, 0.002, (x, (y0 + y1) / 2 - uz * 0.0004, (z0 + z1) / 2 + uy * 0.0004), 'black', 0, rot=(ang, 0, 0))
+        for r in range(6):
+            t = 0.024 + r * 0.033
+            ky, kz = y0 + uy * t, z0 + uz * t
+            top = kz + (0.016 if (c, r) != (2, 1) else 0.008)                      # (one key left pressed down)
+            cyl(0.0028, top - kz + 0.006, (x, ky, (kz - 0.006 + top) / 2), 'chrome', 6)
+            cyl(0.0125, 0.004, (x, ky, top + 0.002), 'black', 12)                  # the black rim
+            cyl(0.0102, 0.004, (x, ky, top + 0.005), 'keycap', 12)                 # the celluloid cap
+    # the flag window on top: walls, a roof with a crown, a dark well with the number tabs standing in it, both ways
+    bx(-0.13, 0.13, 0.03, 0.15, z1, z1 + 0.006, 'reg_brass', 0.002)
+    for xa, xb in ((-0.13, -0.11), (0.11, 0.13)):
+        bx(xa, xb, 0.03, 0.15, z1, 0.33, 'reg_brass', 0.003)
+    bx(-0.13, 0.13, 0.03, 0.15, 0.31, 0.33, 'reg_brass', 0.003)
+    bx(-0.138, 0.138, 0.024, 0.156, 0.33, 0.342, 'reg_brass', 0.004, seg=2)
+    cyl(0.012, 0.012, (0, 0.09, 0.348), 'reg_brass', 12, r2=0.004)                       # the finial
+    for ya, yb in ((0.03, 0.04), (0.14, 0.15)):
+        bx(-0.11, 0.11, ya, yb, z1, 0.264, 'reg_brass', 0.002)                          # the window sills
+    bx(-0.11, 0.11, 0.086, 0.094, z1, 0.31, 'black', 0)                             # the well's middle wall
+    for side, (ya, yb) in ((-1, (0.05, 0.054)), (1, (0.126, 0.13))):
+        for k, xk in enumerate((-0.066, -0.022, 0.022, 0.066)):
+            zk = 0.271 + (0.004 if k == 0 else 0.0)
+            cyl(0.0018, zk - z1 + 0.002, (xk, (ya + yb) / 2, (z1 + zk) / 2), 'chrome', 6)
+            o = bx(xk - 0.015, xk + 0.015, ya, yb, zk, zk + 0.03, 'reg_flags', 0)
+            def fn(co, n, k=k, xk=xk, zk=zk, side=side):
+                if abs(n.y) > 0.5 and n.y * side > 0:                          # the face looking out of the window
+                    u = (co.x - (xk - 0.015)) / 0.03 if side < 0 else ((xk + 0.015) - co.x) / 0.03
+                    return ((k if side < 0 else 3 - k) + min(0.999, max(0.0, u))) / 4, (co.z - zk) / 0.03
+                return (k + 0.5) / 4, 0.95
+            uv_fn(o, fn)
+    # the crank on the right
+    cyl(0.018, 0.012, (W / 2 + 0.008, -0.055, 0.15), 'reg_brass', 12, rot=(0, math.pi / 2, 0))
+    bar((W / 2 + 0.016, -0.055, 0.15), (W / 2 + 0.016, -0.115, 0.118), 0.005, 'iron', 6)
+    cyl(0.009, 0.03, (W / 2 + 0.031, -0.115, 0.118), 'wood_dark', 8, rot=(0, math.pi / 2, 0))
 
 
 globals()[what]()

@@ -2077,6 +2077,7 @@ by `tools/pixelart.py`.
 - Light switch toggle (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_toggle.glb), CC0 1.0 (models/lowpix/world/gk_toggle.glb)
 - Long wall shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_long.glb), CC0 1.0 (models/lowpix/world/shelf_long.glb)
 - Meal-ticket machine (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ticket_machine.glb), CC0 1.0 (models/lowpix/world/ticket_machine.glb)
+- Mechanical cash register for Mikawa-ya (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_register.glb), CC0 1.0 (models/lowpix/world/mk_register.glb)
 - Menu easel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/menu_easel.glb), CC0 1.0 (models/lowpix/world/menu_easel.glb)
 - milk carton by Gacha Garage (made for the game, art/lowpix/world/made/goodsmilk.glb), CC0 1.0 (models/lowpix/world/goodsmilk.glb)
 - milk carton by Gacha Garage (made for the game, art/lowpix/world/made/milkcarton.glb), CC0 1.0 (models/lowpix/world/milkcarton.glb)
@@ -2157,6 +2158,7 @@ by `tools/pixelart.py`.
 - shop counter by Gacha Garage (made for the game, art/lowpix/world/made/showcase.glb), CC0 1.0 (models/lowpix/world/showcase.glb)
 - Shop signboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/signboard.glb), CC0 1.0 (models/lowpix/world/signboard.glb)
 - Shopfront bench (縁台) by Gacha Garage (made for the game, art/lowpix/world/made/engawabench.glb), CC0 1.0 (models/lowpix/world/engawabench.glb)
+- Showa two-door fridge in worn enamel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/home_fridge.glb), CC0 1.0 (models/lowpix/world/home_fridge.glb)
 - Shrine bell rope (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb), CC0 1.0 (models/lowpix/world/rv_suzu.glb)
 - Shrine case roof (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shrine_roof.glb), CC0 1.0 (models/lowpix/world/shrine_roof_own.glb)
 - Shutter hook pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_hookpole.glb), CC0 1.0 (models/lowpix/world/gk_hookpole.glb)
@@ -2190,6 +2192,7 @@ by `tools/pixelart.py`.
 - Street light by Gacha Garage (made for the game, art/lowpix/world/made/streetlight.glb), CC0 1.0 (models/lowpix/world/streetlight.glb)
 - Styrofoam vegetable box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/styro_box.glb), CC0 1.0 (models/lowpix/world/styro_box.glb)
 - T-shirt on a hanger (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/laundry_tee.glb), CC0 1.0 (models/lowpix/world/laundry_tee.glb)
+- Taxi stand sign post (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_sign_post.glb), CC0 1.0 (models/lowpix/world/stn_sign_post.glb)
 - Teddy bear with a red bow (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/teddy.glb), CC0 1.0 (models/lowpix/world/teddy.glb)
 - Terracotta flower pot (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/clay_pot.glb), CC0 1.0 (models/lowpix/world/clay_pot.glb)
 - The column scale's needle (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_needle.glb), CC0 1.0 (models/lowpix/world/salon_needle.glb)
@@ -3031,6 +3034,50 @@ into the detail and mottling fields lib/photos/<name>.npz; the shipped figures c
 - shinigami card: "Moon.  Dog.  Face.  ??" by Carl Milner, https://www.flickr.com/photos/62766743@N07/11620413786, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), Open Images ID 19ceb7c03c626f0f (cropped, colour-graded)
 - yuubin card: "BC's Botanical Beach" by Kyle Simourd, https://www.flickr.com/photos/89241789@N00/3955859061, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), Open Images ID 10b0c3ab42c591b3 (cropped, colour-graded)
 
+Mikawa-ya packs, tins, jars and kit boxes (tools/bake-print.py, public/img/print/shop.webp), photographs from Google Open Images (CC BY 2.0, https://creativecommons.org/licenses/by/2.0/), cropped and colour-graded under original brand names:
+
+- "IMG_6099" by Nicetoenv, CC BY 2.0, https://www.flickr.com/photos/88493584@N05/8253560427 (Open Images ID 16f8a879d09ef4cb) (barley)
+- "Costa Rica 2010" by Nathaniel F, CC BY 2.0, https://www.flickr.com/photos/redcti/4296875406 (Open Images ID 59bc07aff213dead) (beans)
+- "Tooheys New" by Raelene Gutierrez, CC BY 2.0, https://www.flickr.com/photos/raes_antics/2467940670 (Open Images ID 0f79f3c11a3acce9) (beer2)
+- "Peanut Butter Cookies" by Jenn Durfey, CC BY 2.0, https://www.flickr.com/photos/dottiemae/5244797098 (Open Images ID 0b8024808dcd7382) (biscuit)
+- "0000_IM_2189" by WarOnTomato, CC BY 2.0, https://www.flickr.com/photos/27606531@N02/2878571337 (Open Images ID 086e20b26cefa816) (bubbles)
+- "4 - January 28, 2014 - Movie Night" by Dustin O&#x27;Donnell, CC BY 2.0, https://www.flickr.com/photos/101018579@N06/12200420434 (Open Images ID 0ec1189ce664eb0c) (caramelcorn)
+- "The Morning" by whoohoo120, CC BY 2.0, https://www.flickr.com/photos/11375837@N05/2706444339 (Open Images ID 04dcd9b74778a51b) (cereal)
+- "Chifles" by Jorge Gobbi, CC BY 2.0, https://www.flickr.com/photos/morrissey/5421745396 (Open Images ID 2bac4cbaa3859a6b) (chips)
+- "choklad" by Camy West, CC BY 2.0, https://www.flickr.com/photos/camy/444666796 (Open Images ID 0cd76710f90bf31e) (chocolate)
+- "Heaven in a Cup" by Wenjie, Zhang  | A Certain Slant of Light, CC BY 2.0, https://www.flickr.com/photos/z_wenjie/5542423258 (Open Images ID 0af12cae5301c91d) (cocoa)
+- "Organic Corn" by Rob Bertholf, CC BY 2.0, https://www.flickr.com/photos/robbertholf/20344272223 (Open Images ID 0039d1a14d295dee) (corn)
+- "ant with 3 biscuits" by Manish Chauhan, CC BY 2.0, https://www.flickr.com/photos/manish_chauhan/1436370037 (Open Images ID 01f92a05010cabe0) (crackers)
+- "Dinosaur  Adventure" by Dave Catchpole, CC BY 2.0, https://www.flickr.com/photos/yaketyyakyak/7001659896 (Open Images ID 098164e17499945c) (dino)
+- "2008-08-20 434 (ORANGE,FR84)" by jean-louis Zimmermann, CC BY 2.0, https://www.flickr.com/photos/jeanlouis_zimmermann/2788603275 (Open Images ID 03e2cc8f5547bcbe) (grape)
+- "Its in the 80s out! Costco berry sunday #problem #solved" by dan lundmark, CC BY 2.0, https://www.flickr.com/photos/danboarder/8556436604 (Open Images ID 00290e34951731ac) (icecream)
+- "Jasmine_flowers_190605_kpjas" by Kpjas, CC BY 2.0, https://www.flickr.com/photos/kpjas/21703713 (Open Images ID 129df409588b04f4) (jasmine)
+- "IMG_6009" by David, CC BY 2.0, https://www.flickr.com/photos/bootbearwdc/229658280 (Open Images ID 0fc5e500a2beaf26) (jelly)
+- "トンコツラーメン" by Yuichi Kosio, CC BY 2.0, https://www.flickr.com/photos/kossy/6827083265 (Open Images ID 027eed09ac62674b) (kaedama)
+- "Ice cream" by Ludovic Tristan, CC BY 2.0, https://www.flickr.com/photos/kama17/8320087666 (Open Images ID 6aa2cf5b69830d9c) (konpeito)
+- "Lollipops / Walmart Expedition" by Rusty Clark - On the Air M-F 8am-noon, CC BY 2.0, https://www.flickr.com/photos/rusty_clark/8882920070 (Open Images ID 0c97ce20e62e4106) (lollipop)
+- "The Danes have a tradition for decorating their machboxes :-)" by storebukkebruse, CC BY 2.0, https://www.flickr.com/photos/tusnelda/3475688384 (Open Images ID 2e402ae4b2addb7e) (matchbox)
+- "Galia melon in half" by Richard North, CC BY 2.0, https://www.flickr.com/photos/richardnorth/7704639422 (Open Images ID 0aebb420d22f3e6e) (melon)
+- "Nice" by Michael Gwyther-Jones, CC BY 2.0, https://www.flickr.com/photos/12587661@N06/2317445954 (Open Images ID 0079ae4be5f70d5b) (mikan)
+- "The Milk" by James Thompson, CC BY 2.0, https://www.flickr.com/photos/jwthompson2/160835043 (Open Images ID 1636d912cb396b1b) (milk)
+- "Milky way over house, Norway" by Sindre Skrede, CC BY 2.0, https://www.flickr.com/photos/sinwin/15224419249 (Open Images ID 0b4f76675243c81d) (milkyway)
+- "Octopuses" by 16:9clue, CC BY 2.0, https://www.flickr.com/photos/53255320@N07/6817012973 (Open Images ID 0bf5980ee7b42dd0) (octopus)
+- "HerlongAirport_7-6-13-2472" by Rob Bixby, CC BY 2.0, https://www.flickr.com/photos/scubabix/9227265924 (Open Images ID 015c3c4a93dbf669) (plane)
+- "Popcorn" by Wildcat Dunny, CC BY 2.0, https://www.flickr.com/photos/wildcat_dunny/3646133776 (Open Images ID 0209d8ca4058580d) (popcorn)
+- "Shio Ramen" by John Ong, CC BY 2.0, https://www.flickr.com/photos/puck777/16023117428 (Open Images ID 0423752f180ef665) (ramen4)
+- "Tsujita Ramen" by T.Tseng, CC BY 2.0, https://www.flickr.com/photos/68147320@N02/9118698648 (Open Images ID 036577fa0421c5c6) (ramen_miso)
+- "Tokyo Ramen at Ichi-Ban Boshi, Sydney CBD" by Katherine Lim, CC BY 2.0, https://www.flickr.com/photos/ultrakml/8924104462 (Open Images ID 02866b5332267a21) (ramen_shoyu)
+- "IMG_6057" by dave.see, CC BY 2.0, https://www.flickr.com/photos/dave_see/6162719164 (Open Images ID 01dde2016d147b23) (ramen_tonkotsu)
+- "아직은 청춘이던 시절... 2009년 네팔 여행의 기록... 룸비니로 가는 길 #Travel #Memories #2009 #Waling #Nepal 번다로 멈춰선 마을에서의 그 몇 시간... 그 시간 동안의 점심 식사 #Lunch. #Local #Food #Rice #Dal #Bhat #दालभात" by Jude Lee, CC BY 2.0, https://www.flickr.com/photos/ichstyle/18240064153 (Open Images ID 00ae02779702fe2a) (rice)
+- "DSC_0237" by steve lodefink, CC BY 2.0, https://www.flickr.com/photos/lodefink/7324225246 (Open Images ID 098d3d6d0e2a1f19) (robot)
+- "sakura" by saotin, CC BY 2.0, https://www.flickr.com/photos/saotin/3394361737 (Open Images ID 09598149cb9a5f78) (sakura)
+- "阿嘉島" by Nao Iizuka, CC BY 2.0, https://www.flickr.com/photos/iizukanao/11603200203 (Open Images ID 011d1dcbfb65a15f) (sea)
+- "JMSDF" by sheilapic76, CC BY 2.0, https://www.flickr.com/photos/53344659@N05/4978444751 (Open Images ID 068d0ed1c82328ab) (ship)
+- "Westcoast" by Per Åström, CC BY 2.0, https://www.flickr.com/photos/perkovich/2810600937/ (Open Images ID 0381e5e25585560d) (shrimp)
+- "Premium Gin Tonic" by Steffen Voß, CC BY 2.0, https://www.flickr.com/photos/kaffeeringe/17340081358 (Open Images ID 17b3ba937734b010) (soda)
+- "British Centurion Mk 5 AVRE 165 Tank" by Chad Kainz, CC BY 2.0, https://www.flickr.com/photos/smaedli/4958640963 (Open Images ID 021d9739adae9f9c) (tank)
+- "IMG_1695" by Pat Loika, CC BY 2.0, https://www.flickr.com/photos/patloika/3982305299 (Open Images ID 10895bc3d7562b66) (wrestling)
+
 ## Capsule 98 desktop wallpapers (photographs)
 
 Real photographs from Wikimedia Commons, cropped to 4:3 and resized to 1024 x 768 by `tools/wallpapers.py`. Shipped in `img/wallpapers/`.
@@ -3089,6 +3136,8 @@ Ported from the owner's game Hoot Hollow (its BUSHED-derived nature kit), with i
 
 - textures/nature/leaves.webp (leaf-card atlas): painted leaf by leaf in code (Hoot Hollow's leaf painter, extended in
   tools/nature/leaves.mjs); the project's own.
+- textures/nature/pine2x.webp (the black pine's cards at twice the density): painted in code by tools/nature/leaves.mjs;
+  the project's own.
 - textures/nature/moss.webp (lawn and moss): "Leafy Grass" by Charlotte Baglioni (Poly Haven),
   https://polyhaven.com/a/leafy_grass, CC0 1.0
 - textures/nature/forest_floor.webp (fallen leaves): "Forest Ground 04" by Rob Tuytel, Rico Cilliers (Poly Haven),

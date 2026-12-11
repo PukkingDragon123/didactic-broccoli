@@ -2817,6 +2817,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Light switch toggle (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_toggle.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_toggle.glb`
 - Long wall shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_long.glb), CC0 1.0. Shipped as `models/lowpix/world/shelf_long.glb`
 - Meal-ticket machine (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ticket_machine.glb), CC0 1.0. Shipped as `models/lowpix/world/ticket_machine.glb`
+- Mechanical cash register for Mikawa-ya (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_register.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_register.glb`
 - Menu easel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/menu_easel.glb), CC0 1.0. Shipped as `models/lowpix/world/menu_easel.glb`
 - milk carton by Gacha Garage (made for the game, art/lowpix/world/made/goodsmilk.glb), CC0 1.0. Shipped as `models/lowpix/world/goodsmilk.glb`
 - milk carton by Gacha Garage (made for the game, art/lowpix/world/made/milkcarton.glb), CC0 1.0. Shipped as `models/lowpix/world/milkcarton.glb`
@@ -2897,6 +2898,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - shop counter by Gacha Garage (made for the game, art/lowpix/world/made/showcase.glb), CC0 1.0. Shipped as `models/lowpix/world/showcase.glb`
 - Shop signboard (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/signboard.glb), CC0 1.0. Shipped as `models/lowpix/world/signboard.glb`
 - Shopfront bench (縁台) by Gacha Garage (made for the game, art/lowpix/world/made/engawabench.glb), CC0 1.0. Shipped as `models/lowpix/world/engawabench.glb`
+- Showa two-door fridge in worn enamel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/home_fridge.glb), CC0 1.0. Shipped as `models/lowpix/world/home_fridge.glb`
 - Shrine bell rope (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_suzu.glb`
 - Shrine case roof (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shrine_roof.glb), CC0 1.0. Shipped as `models/lowpix/world/shrine_roof_own.glb`
 - Shutter hook pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_hookpole.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_hookpole.glb`
@@ -2930,6 +2932,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Street light by Gacha Garage (made for the game, art/lowpix/world/made/streetlight.glb), CC0 1.0. Shipped as `models/lowpix/world/streetlight.glb`
 - Styrofoam vegetable box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/styro_box.glb), CC0 1.0. Shipped as `models/lowpix/world/styro_box.glb`
 - T-shirt on a hanger (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/laundry_tee.glb), CC0 1.0. Shipped as `models/lowpix/world/laundry_tee.glb`
+- Taxi stand sign post (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_sign_post.glb), CC0 1.0. Shipped as `models/lowpix/world/stn_sign_post.glb`
 - Teddy bear with a red bow (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/teddy.glb), CC0 1.0. Shipped as `models/lowpix/world/teddy.glb`
 - Terracotta flower pot (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/clay_pot.glb), CC0 1.0. Shipped as `models/lowpix/world/clay_pot.glb`
 - The column scale's needle (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/salon_needle.glb), CC0 1.0. Shipped as `models/lowpix/world/salon_needle.glb`
@@ -3839,6 +3842,7 @@ Ported from the owner's game Hoot Hollow (its BUSHED-derived nature kit), with i
 | File | Source | Author | Licence |
 |---|---|---|---|
 | `textures/nature/leaves.webp` (the leaf-card atlas: Hoot Hollow's 16 cells plus keyaki, sakura, kaki and black pine in four seasons) | painted leaf by leaf in code: Hoot Hollow's leaf painter, extended in `tools/nature/leaves.mjs` | Hoot Hollow / Gacha Garage (original) | project's own |
+| `textures/nature/pine2x.webp` (the black pine's cards at twice the density, four seasons) | painted in code by `tools/nature/leaves.mjs` (the same tufts, finer needles) | Gacha Garage (original) | project's own |
 | `textures/nature/moss.webp` (the lawn and moss) | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | CC0 1.0 |
 | `textures/nature/forest_floor.webp` (fallen leaves) | [Forest Ground 04](https://polyhaven.com/a/forest_ground_04) | Rob Tuytel, Rico Cilliers | CC0 1.0 |
 | `textures/nature/earth.webp` (bare earth by the paths) | [Dirt Floor](https://polyhaven.com/a/dirt_floor) | eye-candy.xyz | CC0 1.0 |

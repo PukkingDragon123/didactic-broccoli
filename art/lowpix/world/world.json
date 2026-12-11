@@ -7150,6 +7150,33 @@
    "direct": true
   },
   {
+   "id": "stn_sign_post",
+   "src": "art/lowpix/world/made/stn_sign_post.glb",
+   "h": 2.538,
+   "cap": 512,
+   "rough": 0.7,
+   "name": "Taxi stand sign post (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "home_fridge",
+   "src": "art/lowpix/world/made/home_fridge.glb",
+   "h": 1.42,
+   "cap": 512,
+   "rough": 0.45,
+   "name": "Showa two-door fridge in worn enamel (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_register",
+   "src": "art/lowpix/world/made/mk_register.glb",
+   "h": 0.354,
+   "cap": 512,
+   "rough": 0.5,
+   "name": "Mechanical cash register for Mikawa-ya (our own model, hand-painted)",
+   "direct": true
+  },
+  {
    "id": "home_cupboard",
    "src": "art/lowpix/world/made/home_cupboard.glb",
    "h": 0.59,

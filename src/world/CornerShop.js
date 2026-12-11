@@ -298,7 +298,7 @@ export function buildCornerShop(t) {
     fillShelf(-0.22, 0.22, 0.485, 0.24, 0.12, ['snack', 'can']);
     Bi.pop(); Bi.pop();
   }
-  vox('cash_register', -12.45, 0.96, 17.42, 0);
+  shop.add(lpModel('mk_register', -12.45, 0.96, 17.42, { mat: I })); // the brass mechanical register: keys to the keeper, flags both ways
   vox('coin_tray', -12.5, 0.96, 17.12, Math.PI + 0.1);
   { const ab = lpModel('mk_soroban', -12.02, 0.96 + 0.014, 17.1, { mat: I }); ab.rotation.set(-Math.PI / 2, Math.PI + 0.12, 0, 'YXZ'); shop.add(ab); } // (laid flat on its back)
   vox('call_bell', -12.27, 0.96, 17.14, 0.4);
