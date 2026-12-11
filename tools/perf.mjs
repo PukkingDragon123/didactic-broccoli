@@ -41,6 +41,7 @@ const VIEWS = {
     for (let i = 0; i < 3; i++) { P.spawn(); const p = P.list[P.list.length - 1]; p.h.root.position.set(-0.6 + i * 0.7, 0, 6.2); p.path = []; P.routeIn(p, game.machines[i]); }
     dbg.step(4);`,
   park: 'dbg.time(11); dbg.view(13.2, -6.4, -0.55, -0.04);',
+  riverside: 'dbg.time(11); dbg.fishing?.pepsi(); dbg.river.go("wide"); dbg.step(2);', // the shrine bank, Pepsi fishing
   mikawaya: 'dbg.time(11); dbg.view(-12.4, 15.55, Math.PI, -0.06);',
   ramen: 'dbg.time(19.5); dbg.needs.enter("ramen");',
   pc: 'dbg.time(14); dbg.view(0.4, 2.6, 0.55, -0.12); dbg.pc();',
