@@ -1084,7 +1084,7 @@ export class Town {
       const k = Math.floor(hash2(Math.round(wp.x * 3.1), Math.round(wp.z * 2.7 + y * 5)) * 997);
       interiorQuad(B, this.interiorM, x + nx * 0.004, y, z + nz * 0.004, ry, {
         w, h, sill, depth: Math.max(1.6, Math.min(3.4, (opt.depth ?? (face === 'f' ? this._depth : W)) - 0.5)),
-        kind: opt.room ?? room[0], lit: opt.lit ?? room[1], curtain: opt.curtain ?? room[2], cc: opt.cc ?? (k % 8), seed: k,
+        kind: opt.room ?? room[0], lit: opt.lit ?? (kind === 'dark' && k % 10 < 5 ? 0.8 : room[1]), // (half the 'dark' rooms have somebody home after dark) curtain: opt.curtain ?? room[2], cc: opt.cc ?? (k % 8), seed: k,
       });
     } else B.box(this.win[kind] || this.win.dark, w, h, 0.1, x, y, z, { unit: true, ry });
     if (this._lp) { // the lowpix house model has the casing, sill, grille, shutter box and hood
@@ -1392,7 +1392,7 @@ export class Town {
     const m = this.m, roofs = [m.roofGrey, m.roofBlue, m.roofBrown, m.roofGreen], walls = [m.wallCream, m.mortar, m.wallGrey, m.wallBeige];
     const k = Math.floor(hash2(x, z) * 4);
     this.house({ x, z, w, d, side, lite: true, floors: h > 6.5 ? 2 : 1, h1: h > 6.5 ? 2.7 : 3.2, h2: h - 3.4, wallA: walls[k], roofM: roofs[(k + 1) % 4], step: 0.45, rise: 0.2,
-      win: [[0, -w / 4, 1.3, 1.0, hash2(x, 1) < 0.5 ? 'lit' : 'dark'], [h > 6.5 ? 1 : 0, w / 4, 1.2, 1.0, hash2(x, 2) < 0.6 ? 'lit3' : 'dark']] });
+      win: [[0, -w / 4, 1.3, 1.0, hash2(x, 1) < 0.7 ? 'lit' : 'dark'], [h > 6.5 ? 1 : 0, w / 4, 1.2, 1.0, hash2(x, 2) < 0.75 ? 'lit3' : 'dark']] });
   }
   // arch-end
 
@@ -1408,7 +1408,7 @@ export class Town {
       B.box(m.pv, w + 0.2, 0.9, 0.06, x, 1.02 + f * 3, z - 0.98, { tint: 0xc8c4bc });
       for (let i = 0; i < Math.floor(w / 3); i++) {
         const k = hash2(x + i, f);
-        const kind = k < 0.35 ? 'lit' : k < 0.5 ? 'lit3' : k < 0.6 ? 'tv' : 'dark';
+        const kind = k < 0.42 ? 'lit' : k < 0.6 ? 'lit3' : k < 0.7 ? 'tv' : 'dark';
         B.box(this.win[kind], 1.8, 1.6, 0.1, x - w / 2 + 1.5 + i * 3, 1.1 + f * 3, z - 0.05, { unit: true, ry: Math.PI });
       }
     }
@@ -1630,7 +1630,8 @@ export class Town {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
       uniforms: { uK: this.poolK },
       vertexShader: 'varying vec3 vC; varying vec2 vUv; void main(){ vUv = uv; vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uK; varying vec3 vC; varying vec2 vUv; void main(){ vec2 q = floor((vUv - 0.5) * 24.0) / 24.0; float d = length(q) * 2.0; float a = pow(1.0 + 8.0 * d * d, -1.5) * pow(max(0.0, 1.0 - d * d * d * d), 2.0); gl_FragColor = vec4(vC * a * 0.35 * uK, 1.0); }',
+      // (a smooth falloff, dithered per screen pixel against banding: the old 24 x 24 cells read as a grid of flat squares)
+      fragmentShader: 'uniform float uK; varying vec3 vC; varying vec2 vUv; void main(){ vec2 q = vUv - 0.5; float d = length(q) * 2.0; float a = pow(1.0 + 8.0 * d * d, -1.5) * pow(max(0.0, 1.0 - d * d * d * d), 2.0); a += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) * 0.012 * step(0.001, a); gl_FragColor = vec4(vC * max(a, 0.0) * 0.3 * uK, 1.0); }',
     });
     const mesh = new THREE.Mesh(mergeGeometries(this._pools), mat);
     mesh.renderOrder = 2;
@@ -1671,15 +1672,20 @@ export class Town {
     }
     wire(V(2.6, 5.3, zP - 0.1), V(3.9, 4.45, 5.15), 0.5, 0.01);
     wire(V(-6.3, 5.3, zP - 0.1), V(-4.2, 4.45, 5.15), 0.5, 0.01);
-    // street lights (heads glow; one real light by the vending machines)
-    for (const [x, z, ry] of [[-2.4, 14.42, Math.PI / 2], [13.6, 14.42, Math.PI / 2], [-19.0, 5.48, -Math.PI / 2], [21.8, 5.5, -Math.PI / 2]]) {
+    // street lights: every head is a real lamp (the light pool, src/gfx/lightPool.js, lights the nearest ones in view:
+    // walls, people and cars, not just the ground), alternating the old warm 3000 K sodium-ish bulbs with the cool-white
+    // fluorescent security lamps (防犯灯, ~5000 K) Shōwa lanes hung on their poles: the classic cool-and-warm night
+    this.streetLamps = [];
+    for (const [x, z, ry, cool] of [[-2.4, 14.42, Math.PI / 2, 0], [13.6, 14.42, Math.PI / 2, 1], [-19.0, 5.48, -Math.PI / 2, 1], [21.8, 5.5, -Math.PI / 2, 0]]) {
       this.prop('street_light', x, 0, z, ry, { block: true });
-      this.pool(x, z + (z > 10 ? -0.9 : 0.9), 3.2, 0xffb46b, 0.6);
+      const col = cool ? 0xe4f0ff : 0xffb46b;
+      this.pool(x, z + (z > 10 ? -0.9 : 0.9), 3.2, col, 0.6);
+      const lamp = new THREE.PointLight(col, 0, 9, 2); // (inverse-square falloff)
+      lamp.position.set(x, 3.9, z + (z > 10 ? -0.72 : 0.72));
+      this.add(lamp);
+      this.streetLamps.push(lamp); // switched by the time of day (applySky), never removed: no shader rebuilds
     }
-    const lamp = new THREE.PointLight(0xffb46b, 4, 9, 2); // (a 3000 K lamp, inverse-square falloff)
-    lamp.position.set(-2.4, 3.9, 13.7);
-    this.add(lamp);
-    this.streetLamp = lamp; // switched by the time of day (applySky), never removed: no shader rebuilds
+    this.streetLamp = this.streetLamps[0];
   }
 
   /** A concrete utility pole (the lowpix model, art/lowpix/world_arch/_src/street.py; else the voxel prop): queued, then
@@ -1957,9 +1963,6 @@ export class Town {
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
       fragmentShader: `uniform vec3 uSun, uZen, uUp, uMid, uHor, uGlow, uSunCol, uCloud, uMoon; uniform float uSunK, uMoonK, uNight, uTwinkle;
         uniform sampler2D uClouds; varying vec3 vD;
-        float bayer(vec2 p){ vec2 q = mod(floor(p), 4.0); int i = int(q.x) + int(q.y) * 4;
-          float b[16]; b[0]=0.;b[1]=8.;b[2]=2.;b[3]=10.;b[4]=12.;b[5]=4.;b[6]=14.;b[7]=6.;b[8]=3.;b[9]=11.;b[10]=1.;b[11]=9.;b[12]=15.;b[13]=7.;b[14]=13.;b[15]=5.;
-          for (int k = 0; k < 16; k++) if (k == i) return b[k] / 16.0; return 0.0; }
         float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main(){
           vec3 d = normalize(vD);
@@ -1967,23 +1970,29 @@ export class Town {
           float az = atan(d.z, d.x + 1e-5);
           vec2 cell = vec2(floor(az * 200.0), floor(h * 300.0));
           float sunK = max(0.0, dot(d.xz / hl, normalize(uSun.xz)));
-          float hq = h + (bayer(cell) - 0.5) / 70.0;
+          // (the bands' edges scattered per sky cell: stepped like pixel art, without the ordered grid that showed at night)
+          float hq = h + (hash(cell * 0.731 + 4.1) - 0.5) / 70.0;
           vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.14, hq));
           col = mix(col, uUp, smoothstep(0.12, 0.4, hq));
           col = mix(col, uZen, smoothstep(0.35, 0.95, hq));
           // warm glow band hugging the horizon toward the sun, and a soft halo around it
           col = mix(col, uGlow, pow(sunK, 4.0) * (1.0 - smoothstep(0.0, 0.3, h)) * 0.9);
           float sd = max(0.0, dot(d, uSun));
-          col += uSunCol * (pow(sd, 24.0) * 0.35 + pow(sd, 400.0) * 1.6) * uSunK;
-          // night: one-cell pixel stars that twinkle in steps, fading out toward the hazy horizon
-          if (uNight > 0.01 && h > 0.05) {
+          // the sun: a hard pixel disc, two stepped rings, and the wide aureole in a few dithered steps (never a soft CG halo)
+          float aur = floor(pow(sd, 24.0) * 0.3 * 12.0 + hash(cell * 1.37 + 2.0)) / 12.0;
+          float disc = sd > 0.99992 ? 2.4 : sd > 0.99955 ? 0.55 : sd > 0.9982 ? 0.18 : 0.0;
+          col += uSunCol * (aur + disc) * uSunK;
+          // night over a lit Tokyo lane: a dull warm light-pollution band low down (the town's own light on the haze),
+          // and only the few dozen brightest stars, one sky cell each, twinkling in steps, gone in the haze near the horizon
+          col += vec3(0.05, 0.035, 0.028) * uNight * (1.0 - smoothstep(0.0, 0.32, h));
+          if (uNight > 0.01 && h > 0.12) {
             float r = hash(cell);
-            if (r > 0.9955) {
+            if (r > 0.99975) {
               float tw = step(0.45, fract(r * 91.7 + uTwinkle * 0.37));
-              col += vec3(0.78, 0.82, 0.96) * uNight * (0.35 + 0.45 * tw) * smoothstep(0.05, 0.25, h) * (r > 0.9993 ? 1.6 : 1.0);
+              col += vec3(0.62, 0.66, 0.78) * uNight * (0.3 + 0.3 * tw) * smoothstep(0.12, 0.4, h) * (r > 0.99993 ? 1.5 : 1.0);
             }
           }
-          col = floor(col * 64.0 + bayer(cell + 5.0)) / 64.0;
+          // (no quantising here: the dark night sky stepped into a visible dot grid; the finish pass dithers the frame)
           // a few soft clouds: off-white tops, warm lit edges, blue-grey undersides (tinted by the time of day)
           vec2 uv = vec2(cell.x / 200.0 / 6.2832 + 0.5, (h - 0.02) * 2.2);
           if (uv.y > 0.0 && uv.y < 1.0) {
@@ -2126,7 +2135,7 @@ export class Town {
     const lamps = L.lamps ?? night;
     for (const [m, d, n] of this.nightGlow || []) m.emissiveIntensity = d + (n - d) * lamps;
     if (this.poolK) this.poolK.value = 0.15 + 2.0 * lamps;
-    if (this.streetLamp) this.streetLamp.intensity = lamps > 0.3 ? 9 * Math.min(1, (lamps - 0.3) / 0.25) : 0;
+    for (const sl of this.streetLamps || []) sl.intensity = lamps > 0.3 ? 9 * Math.min(1, (lamps - 0.3) / 0.25) : 0;
     if (this.vendingLight) this.vendingLight.intensity = 1.6 + 1.2 * lamps;
     setInteriorSky({ night, sky: _c.copy(L.hor).lerp(L.up, 0.45).multiplyScalar(1 - 0.5 * night) });
     this._lastSky = L;

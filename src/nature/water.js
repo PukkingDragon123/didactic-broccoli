@@ -20,6 +20,7 @@ float wNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), f.x), f.y); }
 float wB2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float wBayer(vec2 p) { return wB2(0.5 * p) * 0.25 + wB2(p); }
+float wIgn(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 `;
 
 export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a46', foam = '#d6e0d8', px = 24, waves = 1, current = 0, reach = 45 } = {}) {
@@ -54,7 +55,7 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
         float wPx = uPx / wLod;
         vec2 wTx = floor(vWw.xz * wPx);
         vec2 wq = (wTx + 0.5) / wPx;
-        float wD = (wBayer(wTx) - 0.5) * 0.45 + (wHash(wTx * 0.37 + wLod) - 0.5) * 0.55;
+        float wD = (wIgn(wTx) - 0.5) * 0.5 + (wHash(wTx * 0.37 + wLod) - 0.5) * 0.4;
         vec2 wf = wq - uFlow * uTime;
         float wFl = length(uFlow);
         vec2 wDir = wFl > 0.001 ? uFlow / wFl : vec2(0.0, 1.0);
@@ -112,11 +113,15 @@ export function natureWater({ flow = [0, 0], shallow = '#6a7a5c', deep = '#244a4
           vec3 wR = reflect(wV, vec3(0.0, 1.0, 0.0));
           float wSa = pow(max(dot(wR, uSunDir), 0.0), 10.0);
           float wSp = step(0.985 - wSa * 0.08, wHash(wTx * 0.731 + floor(uTime * 3.0) * 7.13)) * step(0.04, wSa) * max(max(wCr, wSt), step(0.6, wSa));
-          outgoingLight += wSp * uSunCol * (0.5 + 1.4 * wSa) * (1.0 - uNight);
+          outgoingLight += wSp * uSunCol * (0.5 + 1.4 * wSa) * (1.0 + 1.5 * uNight);
+          // after dark the sun light is the moon (src/game/Lighting.js): its path on the water, stepped and dithered (no
+          // smooth gradient), broken up by the ripples, with the glints above on its crests
+          float wMs = floor(pow(wSa, 3.0) * 4.0 * (0.7 + 0.6 * max(wCr, wSt)) + wD * 1.2) / 4.0;
+          outgoingLight += clamp(wMs, 0.0, 1.0) * uSunCol * 1.6 * uNight;
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'nature-water3';
+  m.customProgramCacheKey = () => 'nature-water4';
   return m;
 }
 

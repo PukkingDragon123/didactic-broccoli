@@ -144,8 +144,8 @@ const WATER_GLSL = /* glsl */ `
 float fwHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float fwNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(fwHash(i), fwHash(i + vec2(1.0, 0.0)), f.x), mix(fwHash(i + vec2(0.0, 1.0)), fwHash(i + vec2(1.0, 1.0)), f.x), f.y); }
-float fwB2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
-float fwBayer(vec2 p) { return fwB2(0.5 * p) * 0.25 + fwB2(p); }
+// interleaved gradient noise on the texel grid: an even, scattered dither with no repeating cell
+float fwIgn(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 `;
 /**
  * Pixel-art water you can see into: texels snapped to a world grid (px per metre), ripple bands from crossing wave
@@ -170,7 +170,7 @@ function pixelWater({ shallow, deep, a0 = 0.32, a1 = 0.62, px = 64, refl = '#c8d
       .replace('#include <map_fragment>', `
         vec2 fTx = floor(vFw.xz * uWPx);
         vec2 fq = (fTx + 0.5) / uWPx;
-        fwD = (fwBayer(fTx) - 0.5) * 0.36 + (fwHash(fTx * 0.37) - 0.5) * 0.2;
+        fwD = (fwIgn(fTx) - 0.5) * 0.42 + (fwHash(fTx * 0.37) - 0.5) * 0.14; // (no ordered 4 x 4 pattern: it read as a dot grid)
         float fn = sin(fq.x * 9.0 + uWT * 0.8) * sin(fq.y * 11.0 - uWT * 0.6) * 0.5 + 0.35 * sin((fq.x + fq.y) * 17.0 + uWT * 1.2)
           + (fwNoise(fq * 6.0 + uWT * 0.12) - 0.5) * 0.8;
         fwBand = floor((fn * 0.3 + 0.5) * 4.0 + fwD * 0.6) / 4.0;

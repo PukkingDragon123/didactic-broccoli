@@ -273,7 +273,7 @@ export function buildRoom(game, group) {
   };
   const sky = lay(T.viewSky(640, 320), 16, 8, wx, 3.4, bz1 - 6.5, false);
   const lane = lay(T.viewLane(640, 300), 11, 5.2, wx, 2.0, bz1 - 3.0, true);
-  out.view = { sky, lane, mats: [sky.material, lane.material] };
+  out.view = { sky, lane, mats: [sky.material, lane.material], out: M.out }; // (out: the unlit balcony, dimmed with the view after dark)
 
   // ---------------------------------------------------------------- the oshiire closet in the west wall
   // arch-begin: the built-in oshiire closet (its floor, shelf, walls, frame and sliding fusuma)

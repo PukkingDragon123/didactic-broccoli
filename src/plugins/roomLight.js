@@ -13,9 +13,12 @@ const box = (x0, y0, z0, x1, y1, z1) => new THREE.Box3(V(x0, y0, z0), V(x1, y1, 
 // a ceiling lamp as a downward spot: full light in a cone under it, fading out toward the walls' tops
 const LAMP_K = 3.6; // the old painted lamp term's intensity -> candela-ish (about the same light on the floor under it)
 // (its colour half way to white: the eye white-balances a lamp-lit room, the bounce off warm walls adds the rest)
+// After dark the eye stops balancing against the daylight outside: the lamps keep more of their own warmth (nightK, the
+// sky's night share, set in install)
 const _c = new THREE.Color(), _w = new THREE.Color(1, 1, 1);
+let nightK = () => 0;
 const lamp = (L, o = {}) => L && {
-  p: [L.x + (o.dx ?? 0), L.y + (o.dy ?? 0), L.z + (o.dz ?? 0)], color: _c.set(o.color ?? L.color ?? 0xffe8c8).lerp(_w, 0.45).getHex(),
+  p: [L.x + (o.dx ?? 0), L.y + (o.dy ?? 0), L.z + (o.dz ?? 0)], color: _c.set(o.color ?? L.color ?? 0xffe8c8).lerp(_w, 0.45 * (1 - 0.7 * nightK())).getHex(),
   i: (L.intensity ?? 1) * Math.max(0, L.k ?? 1) * LAMP_K * (o.s ?? 1), angle: o.angle ?? 1.32, pen: o.pen ?? 0.55, range: o.range ?? 7, soft: o.soft,
 };
 
@@ -23,6 +26,8 @@ export function install(game) {
   const gi = game.renderer?.gi;
   if (!gi) return;
   const G = game.garage, Lg = game.lighting;
+  nightK = () => Math.min(1, Math.max(0, Lg?.state?.night ?? 0));
+  const tubeCol = new THREE.Color(), TUBE_DAY = new THREE.Color(0xf2f4ff), TUBE_NIGHT = new THREE.Color(0xffdcb0);
   const P = () => game.places;
   const def = (id) => P()?.list?.[id];
   const hour = (step = 0.5) => Math.round((game.clock?.hours ?? 12) / step);
@@ -30,11 +35,11 @@ export function install(game) {
 
   // ---- the garage (its own lights: tubes, desk lamp, the sun through the shutter and window)
   gi.add({
-    id: 'garage', box: box(GARAGE.minX, 0, GARAGE.minZ, GARAGE.maxX, GARAGE.height, GARAGE.maxZ), sky: true, global: true, k: 1.15,
+    id: 'garage', box: box(GARAGE.minX, 0, GARAGE.minZ, GARAGE.maxX, GARAGE.height, GARAGE.maxZ), sky: true, global: true, k: 1.15, exp: 1.0, // (exp: the room's exposure, src/game/Lighting.js)
     at: V(0.2, 1.4, 0.5),
     // the two tube fixtures' shadowed share, as one wide spot under the ceiling between them (src/game/Lighting.js
     // turns the tubes' point lights down while it's on)
-    lights: () => [{ p: [0, GARAGE.height - 0.25, -0.6], t: [0, 0, -0.4], color: 0xf2f4ff, i: 30 * (Lg?.tubeLight ?? 0), angle: 1.36, pen: 0.6, range: 9, soft: 3 }],
+    lights: () => [{ p: [0, GARAGE.height - 0.25, -0.6], t: [0, 0, -0.4], color: tubeCol.copy(TUBE_DAY).lerp(TUBE_NIGHT, 0.6 * nightK()).getHex(), i: 30 * (Lg?.tubeLight ?? 0) * (1 + 0.2 * nightK()), angle: 1.36, pen: 0.6, range: 9, soft: 3 }],
     key: () => [G.lightsOn, game.bills?.powerOn !== false, Math.round(Math.max(0, G.shutterOpen) * 4), Math.round(Lg?.dimLevel ?? 0), (G.lights?.tubes || []).map((t) => (t.dead ? 0 : 1)).join(''), night()].join(),
     minor: () => hour(1),
   });
@@ -43,7 +48,7 @@ export function install(game) {
   const cs = G.town?.cornerShop;
   if (cs) {
     gi.add({
-      id: 'mikawaya', box: box(MK.XI0, 0, MK.ZI0, MK.XI1, MK.H1, MK.ZI1), sky: true, k: 0.9,
+      id: 'mikawaya', box: box(MK.XI0, 0, MK.ZI0, MK.XI1, MK.H1, MK.ZI1), sky: true, k: 0.9, exp: 1.0,
       at: V(-12.4, 1.35, 16.9),
       lights: () => {
         if (game.places?.where) return [];
@@ -57,7 +62,7 @@ export function install(game) {
 
   // ---- the interiors off the map: their lamps (def.lamp / lamp2) become the rig's key and fill
   const offMap = (id, b, o = {}) => gi.add({
-    id, box: b, sky: false, k: o.k ?? 1, at: o.at,
+    id, box: b, sky: false, k: o.k ?? 1, at: o.at, exp: o.exp,
     get group() { return def(id)?.group; },
     active: () => P()?.where === id,
     lights: () => {

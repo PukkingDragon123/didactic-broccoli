@@ -254,6 +254,27 @@ export async function buildSalon(game, { cheap = false } = {}) {
     sun.target.updateMatrixWorld(); fill.target.updateMatrixWorld();
   };
   lightAt(0);
+  // the time of day through the front window (owner, latest: real light at every hour): by day the window is the key (the
+  // sky's colour, warm when the sun is low) and the cool fill; after dark they fade and the room's own lamps carry it,
+  // the mirror bulbs and the pendants brighter, the fill a warm low bounce
+  const _wc = new THREE.Color(), _wk = new THREE.Color(0xfff0de), _nk = new THREE.Color(0xffd6a6), _fc = new THREE.Color(0xe2dcff), _vc = new THREE.Color(), _vn = new THREE.Color(0x24345c);
+  const daylight = () => {
+    const Lg = game?.lighting, look = Lg?.look, S = Lg?.state;
+    if (!look || !S) return;
+    const day = Math.min(1, Math.max(0, S.day)), low = Math.min(1, Math.max(0, 1 - (S.sunI || 0) / 2.6)) * day;
+    _wc.copy(look.sun).lerp(_wk, 0.55);
+    sun.color.copy(_nk).lerp(_wc, day);
+    sun.intensity = 0.95 + 0.85 * day;
+    fill.color.copy(_fc).lerp(look.hs, 0.4).lerp(_nk, 1 - day);
+    fill.intensity = 0.12 + 0.43 * day;
+    hemi.intensity = 0.62 + 0.48 * day - 0.1 * low; // (lower at night: the lamps' falloff shapes the room)
+    bulbs.intensity = 2.2 + 1.6 * (1 - day);
+    pend.intensity = 1.3 + 1.8 * (1 - day);
+    // the lane through the front windows: the sky's own light by day (golden when the sun is low), a deep blue night
+    _vc.copy(look.hor).lerp(_wk, 0.5).lerp(_vn, 1 - day);
+    view.emissive.copy(_vc); view.emissiveIntensity = 0.35 + 0.6 * day; view.color.setScalar(0.06 + 0.19 * day);
+  };
+  daylight();
 
   // the glass in the mirror (mirror-local, glTF axes): the frame's opening, for the live reflection
   const glass = { w: 1.02, h: 0.78, r: 0.06, y: 0.52, z: 0.0375 };
@@ -269,6 +290,7 @@ export async function buildSalon(game, { cheap = false } = {}) {
       // the bulbs breathe very slightly (a filament's flicker, stepped)
       const k = 1.4 + (Math.floor(t * 6) % 7 === 0 ? -0.05 : 0);
       for (const g of glowMats) g.emissiveIntensity = k;
+      daylight();
     },
     dispose() {
       for (const g of own.geo) g.dispose();

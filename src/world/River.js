@@ -448,6 +448,24 @@ export function buildRiver(game) {
     deepAdd(lpModel('rv_lantern', R.SX + sx * 2.0, 0, -4.6, { ry: 0, cast: false }));
     deepAdd(lpModel('rv_lantern', R.SX + sx * 2.3, 0, 1.4, { ry: 0, cast: false }));
   }
+  // the lanterns are lit after dark: a candle-warm (~2200 K) light in each fire box, picked up by the light pool near you
+  // (src/gfx/lightPool.js), and a dim bulb under the hall's eave; off by day (update)
+  const lanternLights = [];
+  for (const [lx, lz] of [[R.SX - 2.0, -4.6], [R.SX + 2.0, -4.6], [R.SX - 2.3, 1.4], [R.SX + 2.3, 1.4], [R.SX, R.HALLF - 0.6]]) {
+    const L = new THREE.PointLight(0xffa04c, 0, lz === R.HALLF - 0.6 ? 6 : 4.5, 2);
+    L.position.set(lx, lz === R.HALLF - 0.6 ? 2.7 : 1.3, lz);
+    deepAdd(L); lanternLights.push(L);
+  }
+  // the levee path's street lights (a pole between the cherries on the river side, its head over the path; on with the
+  // lane's lamps): the path reads after dark, each one a real light with its pool under it
+  const pathLamps = [];
+  for (const z of [-5.8, 10.5, 26.8]) {
+    const x = -48.85, y = groundAt(x, z);
+    t.single('street_light', x, y, z, 0, { block: true }, deep);
+    const L = new THREE.PointLight(0xffc27a, 0, 10, 2);
+    L.position.set(x + 0.72, y + 3.9, z);
+    deepAdd(L); pathLamps.push(L);
+  }
   S.ema = V(-44.35, -5.0); deepAdd(lpModel('rv_ema_rack', S.ema.x, 0, S.ema.z, { ry: Math.PI / 2, cast: false }));
   S.omikuji = V(-37.55, -4.2); deepAdd(lpModel('rv_omikuji', S.omikuji.x, 0, S.omikuji.z, { ry: -Math.PI / 2, cast: false }));
   S.musubi = V(-37.6, -1.2); deepAdd(lpModel('rv_musubi', S.musubi.x, 0, S.musubi.z, { ry: -Math.PI / 2, cast: false }));
@@ -635,6 +653,9 @@ export function buildRiver(game) {
     // (the water's flow and sky come from the nature kit's shared uniforms: src/nature/env.js)
     const x = cam?.position.x ?? 0;
     deep.visible = x < -24;
+    const lamps = t?._lastSky ? t._lastSky.lamps ?? t._lastSky.night : 0, on = lamps > 0.35 ? Math.min(1, (lamps - 0.35) / 0.3) : 0;
+    for (let i = 0; i < lanternLights.length; i++) lanternLights[i].intensity = on * (i === 4 ? 3.2 : 2.2);
+    for (const L of pathLamps) L.intensity = 8 * on;
   };
   update(0, game.camera);
   return { group: root, view, deep, update, anchors: S, obstacles: obs, colliders: cols, trees };

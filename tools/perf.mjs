@@ -57,6 +57,15 @@ const ABL = {
   bloom: ['if (__game.renderer.bloom) __game.renderer.bloom.enabled = false;', 'if (__game.renderer.bloom) __game.renderer.bloom.enabled = true;'],
   halfRes: ['window.__pr = __game.renderer.renderer.getPixelRatio(); __game.renderer.renderer.setPixelRatio(__pr / 2); __game.renderer.resize();', '__game.renderer.renderer.setPixelRatio(__pr); __game.renderer.resize();'],
   fog: ['window.__fog = __game.scene.fog; __game.scene.fog = null;', '__game.scene.fog = __fog;'],
+  // the room light (src/gfx/roomGI.js): all of it, only its key light's shadow, and the ambient occlusion pass
+  gi: ['__game.renderer.gi.enabled = false;', '__game.renderer.gi.enabled = true;'],
+  giShadow: ['__game.renderer.gi.key.castShadow = false; __game.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });', '__game.renderer.gi.applyQuality(); __game.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });'],
+  giFill: ['__game.renderer.gi.fill.visible = false;', '__game.renderer.gi.fill.visible = true;'],
+  giEnv: ['window.__re = __game.renderer.gi.cur?.env; if (__game.renderer.gi.cur) __game.renderer.gi.cur.env = null;', 'if (__game.renderer.gi.cur) __game.renderer.gi.cur.env = __re;'],
+  // (the old state: no room light, and the AO pass left as it is, so switching the room light off doesn't bring Medium's AO back in a room)
+  giOld: ['window.__gt = __game.renderer.gtao; __game.renderer.gtao = null; __game.renderer.gi.enabled = false;', '__game.renderer.gtao = __gt; __game.renderer.gi.enabled = true;'],
+  giVol: ["import('/src/gfx/giShader.js').then((m) => { const g = __game.renderer.gi; window.__fr = g.frame; g.frame = function (dt) { __fr.call(this, dt); m.GI.ggPVOn.value = 0; }; })", 'delete __game.renderer.gi.frame;'],
+  gtao: ['if (__game.renderer.gtao) __game.renderer.gtao.enabled = false;', 'if (__game.renderer.gtao) __game.renderer.gtao.enabled = true;'],
 };
 const ABLATE = args.includes('--ablate') ? flag('ablate-set', Object.keys(ABL).join(',')).split(',') : null;
 const LANE = +flag('lane', 0), LANE_DT = +flag('dt', 0.05), RUNS = +flag('runs', 1);
@@ -342,6 +351,9 @@ try {
     for (const q of QS) try {
       await pg.evaluate((q) => { __game.renderer.setQuality(q); }, q);
       await pg.evaluate(instrument, labels);
+      await waitFrames(2);
+      // (steady state: the room light of where you stand baked now, in small fenced batches, not during the measured frames)
+      await pg.evaluate(() => { const R = __game.renderer, gl = R.renderer.getContext(), px = new Uint8Array(4); if (R.gi?.enabled) for (let i = 0; i < 600 && R.gi.finish(6); i++) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); });
       await waitFrames(SETTLE);
       // CPU frames
       await pg.evaluate(() => { window.__perf.on = true; window.__perf.sync = false; window.__perf.frames = []; window.__perf.frame = null; });

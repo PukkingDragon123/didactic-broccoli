@@ -24,6 +24,9 @@ import { buildSalon, CHAIR, STAND, ROOM } from './salon.js';
 import { HALL, BAY_X, BAY_W, BAYS } from './hall.js';
 import { BONES } from '../people/body.js';
 import { Stylist } from './stylist.js';
+import { GI } from '../gfx/giShader.js';
+
+const SALON_TINT = [0.1, 0.09, 0.1]; // (what of the key light still reaches its shadows: the warm room's bounce)
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -683,8 +686,15 @@ export class Stage {
     if (!this.set) { r.setRenderTarget(null); r.setClearColor(0x2a1828, 1); r.clear(); return; }
     this.out.uniforms.uFade.value = this.fade;
     this.out.uniforms.uBiz.value = this.biz;
-    r.setRenderTarget(this.rt);
-    r.render(this.scene, this.camera);
+    // (the game's room light uniforms are shared by every lit material: none of the game's rooms, its probe volume or its
+    // sky-tinted shade reach the salon, which has its own renderer and lights)
+    const sv = [GI.ggPVOn.value, GI.ggPVTex.value, GI.ggEnvBox.value], tint = GI.ggShadowTint.value, st = SALON_TINT;
+    const tv = [tint.x, tint.y, tint.z];
+    GI.ggPVOn.value = 0; GI.ggPVTex.value = null; GI.ggEnvBox.value = 0; tint.set(st[0], st[1], st[2]);
+    try {
+      r.setRenderTarget(this.rt);
+      r.render(this.scene, this.camera);
+    } finally { [GI.ggPVOn.value, GI.ggPVTex.value, GI.ggEnvBox.value] = sv; tint.set(tv[0], tv[1], tv[2]); }
     r.setRenderTarget(null);
     r.render(this.quadScene, this.quadCam);
   }

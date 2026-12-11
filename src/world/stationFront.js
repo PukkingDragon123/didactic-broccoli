@@ -13,6 +13,8 @@ import { hdMap } from '../gfx/hdtex.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { lpModel } from '../kit/place.js';
 import * as SG from './stationSigns.js';
+import { propGeometry, hasProp } from './props.js';
+import { propMap } from './garageMess.js';
 
 const PI = Math.PI;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -66,6 +68,20 @@ class Skin {
 const mat = (name, key, color, o = {}) => new THREE.MeshStandardMaterial({ name: 'stn_' + name, map: hdMap(key), color, roughness: 0.88, ...o });
 /** a skin over the model's own face: drawn in front of it (polygon offset) */
 const over = (m) => { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; return m; };
+
+/** The station's fluorescent tubes (lit day and night; Station.js brightens them after dark): emissive only, the hall's
+ *  own lights carry their light. litTubes(fitting, y, gap, len) hangs a fitting's two tubes in its own frame (along x). */
+export const tubeMat = new THREE.MeshBasicMaterial({ name: 'stn_tube', color: new THREE.Color(0xeef4ff).multiplyScalar(1.8) });
+export function litTubes(s, y, gap, len) {
+  if (!hasProp('gk_tube')) return s;
+  tubeMat.map ||= propMap('gk_tube');
+  for (const dz of [-gap, gap]) {
+    const m = new THREE.Mesh(propGeometry('gk_tube'), tubeMat);
+    m.scale.x = len / 1.236; m.position.set(0, y, dz); m.name = 'stn_tube';
+    s.add(m);
+  }
+  return s;
+}
 
 export function buildStationFront(game, { view, deep, nightGlow }) {
   const M = {
@@ -182,12 +198,12 @@ export function buildStationFront(game, { view, deep, nightGlow }) {
 
   // fittings: inverted-Fuji battens under the canopy, panel lights up the stairs and over the landing
   const lp = (id, x, y, z, ry = 0, parent = view) => { const s = lpModel(id, x, y, z, { ry, cast: false }); parent.add(s); return s; };
-  for (const x of [39.8, 43.6, 47.4, 50.9]) lp('gk_fluoro', x, 2.95 - 0.2, 17.95, 0);
+  for (const x of [39.8, 43.6, 47.4, 50.9]) litTubes(lp('gk_fluoro', x, 2.95 - 0.2, 17.95, 0), 0.076, 0.034, 1.236);
   {
     const k = (CL - 2.6) / (ZL - 26.0), tilt = Math.atan(k);
-    for (const z of [27.0, 29.0]) { const s = lp('lamp_fluoro', 39.9, 2.6 + (z - 26.0) * k - 0.04, z, 0, deep); s.rotation.x = -tilt; s.updateMatrix(); }
-    lp('lamp_fluoro', 39.9, CL - 0.036, 30.8, 0, deep);
-    lp('lamp_fluoro', 37.6, CY - 0.036, 30.85, PI / 2, deep);
+    for (const z of [27.0, 29.0]) { const s = litTubes(lp('lamp_fluoro', 39.9, 2.6 + (z - 26.0) * k - 0.04, z, 0, deep), -0.015, 0.13, 0.84); s.rotation.x = -tilt; s.updateMatrix(); }
+    litTubes(lp('lamp_fluoro', 39.9, CL - 0.036, 30.8, 0, deep), -0.015, 0.13, 0.84);
+    litTubes(lp('lamp_fluoro', 37.6, CY - 0.036, 30.85, PI / 2, deep), -0.015, 0.13, 0.84);
   }
   // the sign at the head of the stairs, and the platform's way along the corridor
   const place = (m, x, y, z, ry, parent = deep) => { m.position.set(x, y, z); m.rotation.y = ry; m.updateMatrix(); m.matrixAutoUpdate = false; parent.add(m); return m; };

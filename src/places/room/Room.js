@@ -411,13 +411,15 @@ export class Room {
   onExit() { this.syncDecor(); }
   lightView() {
     const day = this.game.clock?.daylight?.() ?? 1;
-    const k = 0.3 + 0.7 * day;
-    for (const m of this.R.view?.mats || []) m.color.setRGB(k, k * (0.92 + 0.08 * day), k * (0.85 + 0.15 * day));
+    // the painted view by day; after dark the lane out there is a deep blue night (the room's lamp light stays inside)
+    const n = 1 - day, k = 0.025 + 0.975 * day, kb = 0.16 + 0.84 * day;
+    for (const m of this.R.view?.mats || []) m.color.setRGB(k * (1 - 0.3 * n), k * (1 - 0.1 * n), k * (1 + 1.2 * n));
+    if (this.R.view?.out) this.R.view.out.color.setRGB(kb * (1 - 0.2 * n), kb * (1 - 0.1 * n), kb * (1 + 0.5 * n)); // (the balcony just outside: a little of the room's light reaches it)
     if (this.R.curtMat) this.R.curtMat.emissiveIntensity = 0.12 * day;
   }
   tick(dt) {
     this.viewT = (this.viewT || 0) - dt;
-    if (this.viewT <= 0) { this.viewT = 3; this.lightView(); }
+    if (this.viewT <= 0) { this.viewT = 0.5; this.lightView(); } // (two colours: cheap, and a time skip shows at once)
   }
   update() {
     if (this.places.where !== 'room' && (this.s.decor?.length) && !this._hid) { this._hid = true; this.syncDecor(); }

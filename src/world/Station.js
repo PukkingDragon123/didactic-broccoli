@@ -28,7 +28,7 @@ import { Npc } from '../npc/Npc.js';
 import * as SG from './stationSigns.js';
 import { hdMap } from '../gfx/hdtex.js';
 import { dressStation } from './stationDress.js';
-import { buildStationFront, fareMachine, stationBench } from './stationFront.js';
+import { buildStationFront, fareMachine, stationBench, litTubes, tubeMat } from './stationFront.js';
 
 const XE = 36, TZ0 = 6.6, TZ1 = 12.6, TH = 3.4, YE = 4.25, WALK = 11.65;
 const V = (x, z, y = 0) => new THREE.Vector3(x, y, z);
@@ -254,7 +254,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   add(lpModel('post_box', 52.55, 0, 18.6, { ry: Math.PI, cast: false }));
   // the ticket hall: two ticket machines on the west wall, the fluorescent fittings
   for (const z of [20.35, 21.15]) add(fareMachine(lpModel('ticket_machine', 37.56, 0, z, { ry: Math.PI / 2, cast: false })));
-  for (const [x, z] of [[39.2, 20.4], [41.6, 20.4], [40.15, 23.6], [44.4, 21.6]]) add(lpModel('lamp_fluoro', x, 3.07, z, { ry: 0, cast: false }));
+  for (const [x, z] of [[39.2, 20.4], [41.6, 20.4], [40.15, 23.6], [44.4, 21.6]]) add(litTubes(lpModel('lamp_fluoro', x, 3.07, z, { ry: 0, cast: false }), -0.015, 0.13, 0.84));
   // the kiosk's goods on and behind the counter
   for (const [id, x, y, z, ry] of [['newspaper_stack', 45.55, 0.98, 15.42, Math.PI / 2], ['mk_snack_carton', 46.35, 0.98, 15.36, Math.PI],
     ['books_stack', 45.7, 1.38, 16.52, Math.PI], ['puffbox', 46.3, 1.38, 16.52, Math.PI], ['goodsnoodle', 46.8, 1.38, 16.52, Math.PI], ['milkcarton', 45.6, 1.78, 16.52, Math.PI], ['cup_noodle2', 46.2, 1.78, 16.52, Math.PI], ['goodspuff', 46.78, 1.78, 16.52, Math.PI]]) add(lpModel(id, x, y, z, { ry, cast: false }));
@@ -408,10 +408,12 @@ export function buildStation(game, { owned = false, open = false } = {}) {
     if ((lt -= dt) <= 0) {
       lt = 0.5;
       if (deep.visible && bareT < 20) { bareN += dressBare(taxi) + dressBare(dress.taxi2); if (bareN) bareT++; } // (the lazy taxis: dress them as they fill in)
-      const night = t._lastSky?.night ?? 0;
-      const on = night > 0.3 ? Math.min(1, (night - 0.3) / 0.25) : 0;
+      const night = t._lastSky?.night ?? 0, lampsK = t._lastSky?.lamps ?? night;
+      // (the street lamps come on with the lane's, through dusk: src/game/Lighting.js lamps)
+      const on = lampsK > 0.3 ? Math.min(1, (lampsK - 0.3) / 0.25) : 0;
       for (const L of lamps) L.intensity = 3.6 * on;
       hall.intensity = 2.2 + 2.4 * night;
+      tubeMat.color.setHex(0xeef4ff).multiplyScalar(1.5 + 0.8 * night); // (the tubes: lit all day, brighter against the dark)
       kioskL.intensity = st.open ? 0.9 + 1.6 * night : 0;
       kaikanL.intensity = st.owned ? 1.2 + 3.0 * night : 0;
     }

@@ -38,7 +38,14 @@ export function installSunMask() {
   const SHADOW = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap\[ i \][^;]*\)) : 1\.0;/;
   if (!C.lights_pars_begin || !C.lights_fragment_begin?.includes(LINE)) return;
   installed = true;
+  // (the tint follows the sky: a uniform on every lit material that has the room light patch, GG_GI; src/gfx/giShader.js)
   C.lights_pars_begin += `
+#ifdef GG_GI
+uniform vec3 ggShadowTint;
+#define GG_SHADOW_TINT ggShadowTint
+#else
+#define GG_SHADOW_TINT vec3( ${SHADOW_TINT.map(f).join(', ')} )
+#endif
 float indoorSun( vec3 p ) {
   // Mikawa-ya's shop floor (src/world/CornerShop.js MK: inside the walls, up to the ceiling)
   vec3 a = smoothstep( vec3( -15.2, -1.0, 15.18 ), vec3( -15.0, -0.8, 15.38 ), p ) * ( 1.0 - smoothstep( vec3( -9.85, 2.9, 19.5 ), vec3( -9.65, 3.1, 19.7 ), p ) );
@@ -51,7 +58,7 @@ float toonNL( float x ) {
 }
 `;
   let begin = C.lights_fragment_begin.replace(LINE, `${LINE}\n\t\tdirectLight.color *= indoorSunK;`);
-  if (SHADOW.test(begin)) begin = begin.replace(SHADOW, `directLight.color *= mix( vec3( ${SHADOW_TINT.map(f).join(', ')} ), vec3( 1.0 ), ( directLight.visible && receiveShadow ) ? ggEdgeFade( $1, vDirectionalShadowCoord[ i ] ) : 1.0 );`);
+  if (SHADOW.test(begin)) begin = begin.replace(SHADOW, `directLight.color *= mix( GG_SHADOW_TINT, vec3( 1.0 ), ( directLight.visible && receiveShadow ) ? ggEdgeFade( $1, vDirectionalShadowCoord[ i ] ) : 1.0 );`);
   C.lights_fragment_begin = `float indoorSunK = 1.0;
 #if NUM_DIR_LIGHTS > 0
 indoorSunK = indoorSun( cameraPosition - vViewPosition * mat3( viewMatrix ) );

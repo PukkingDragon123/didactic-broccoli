@@ -16,13 +16,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { LightPool } from '../gfx/lightPool.js';
 import { LensPass } from './lens.js';
+import { PixelBloomPass } from '../gfx/pixelBloom.js';
 import '../gfx/sunMask.js'; // shared light patch at import: no sun inside Mikawa-ya, soft tinted shadows
 import { GI } from '../gfx/giShader.js'; // room light patch at import: bounce light from the probe volume, box-projected reflections
 import { RoomGI } from '../gfx/roomGI.js';
@@ -50,12 +50,15 @@ const GradeShader = {
     // bottom), double (drunk double vision: a second, offset copy), wobble (drunk: the picture sways)
     uTired: { value: 0 }, uLid: { value: 0 }, uDouble: { value: 0 }, uWobble: { value: 0 },
     uToneExposure: { value: 1 },
+    // the pixel bloom (src/gfx/pixelBloom.js): a quarter-resolution texture of stepped halos, added nearest-neighbour
+    tBloom: { value: null }, uBloom: { value: 0 },
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse, tAdapt;
+    uniform sampler2D tDiffuse, tAdapt, tBloom;
+    uniform float uBloom;
     uniform float uTime, uVignette, uGrain, uSaturation, uContrast, uWarm, uAberration, uExposure, uAdaptOn;
     uniform float uTired, uLid, uDouble, uWobble;
     uniform vec3 uFlash, uLift;
@@ -78,6 +81,7 @@ const GradeShader = {
       }
       if (any(isnan(col)) || any(isinf(col))) col = vec3(0.0); // (never a NaN into the frame: see the black-frame guard)
       col *= uExposure * (uAdaptOn > 0.5 ? texture2D(tAdapt, vec2(0.5)).r : 1.0);
+      if (uBloom > 0.0) col += texture2D(tBloom, uv).rgb * uBloom;
       // saturation (tired: duller)
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(vec3(l), col, uSaturation * (1.0 - 0.35 * uTired));
@@ -129,10 +133,14 @@ const AGX_GLSL = /* glsl */`
     }`;
 const GradeOutputShader = {
   ...GradeShader,
-  uniforms: { ...GradeShader.uniforms, uAgxPower: { value: 1.35 }, uAgxSat: { value: 1.3 } },
+  // (the look, owner latest "super realistic": a gentler punch than Blender's Punchy 1.35 / 1.3, so lit walls keep their
+  // form and the torii isn't a flat clipped red)
+  uniforms: { ...GradeShader.uniforms, uAgxPower: { value: 1.15 }, uAgxSat: { value: 1.1 } },
   defines: { GG_OUTPUT: '' },
   fragmentShader: GradeShader.fragmentShader.replace('varying vec2 vUv;', 'varying vec2 vUv;' + AGX_GLSL),
 };
+
+const BLOOM_K = 0.32; // the pixel bloom's strength in the grade
 
 // Anime-style ink outlines: edges where depth jumps (silhouettes and creases), drawn on the lit image.
 const OutlineShader = {
@@ -463,15 +471,21 @@ function casterState(o) {
 // filtering level (installAniso). sharp: the finishing sharpen.
 // sunR: half the width (m) of the sun's shadow box, which follows you (src/game/Lighting.js fitSunShadow; 0: the old
 // fixed box round the garage, no sun shadow pass over the lane, on the cheapest presets).
+// aoK: how strongly ambient occlusion darkens (1: full contact shadows); aoRooms false: none inside a room with baked light. blobs: no AO, so a stepped contact shadow under
+// people and loose props instead (src/plugins/contactBlobs.js).
+// The lighting pass (owner, latest: realistic light everywhere) spends where it shows: Low gets sun shadows over the lane
+// (sunR 10) and the room lamp's shadow, Medium real ambient occlusion (outdoors) and the room light's bounce and shadowed
+// key (no fill spot, no room reflection probe: that keeps its rooms within +15% of their old frame time), High the full
+// room light, AO and more lamps.
 // shadowTaps: PCF taps of the soft shadow kernel (src/gfx/sunMask.js; three's own is 5, noisy when wide; only the
 // penumbra pays for them). Medium's SMAA (MSAA cost it 20-30% more), anisotropy x2 and 16 m sun box keep it within
 // its old frame time (+10% at most).
 export const QUALITY = {
-  verylow: { pixelRatio: 0.6, maxPx: 0.6e6, shadows: 1024, ao: false, bloom: false, aa: true, msaa: 0, aniso: 2, shadowType: THREE.PCFShadowMap, shadowEvery: 4, shadowMinR: 0.5, rays: 0, sharp: 0.7, lights: 2, view: 0.5, crowd: 0.45, lens: null, gi: { single: true, env: false, shadow: false, ms: 1.5 }, giSoft: 2, shadowSoft: 1, sunR: 0, shadowTaps: 5 },
-  low: { pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, msaa: 0, aniso: 2, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0.6, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: false, ms: 2 }, giSoft: 3, shadowSoft: 1.5, sunR: 0, shadowTaps: 5 },
-  medium: { pixelRatio: 1.0, maxPx: 2.1e6, shadows: 2048, ao: false, aoScale: 0.5, aoSamples: 8, bloom: true, aa: 'smaa', msaa: 0, aniso: 2, shadowType: THREE.PCFShadowMap, shadowEvery: 2, shadowMinR: 0.15, rays: 1, sharp: 0.3, lights: 5, view: 0.8, crowd: 0.8, lens: { dof: 12, near: 10, mb: 7, mbScale: 0.65, farPx: 7, nearPx: 6 }, gi: { spacing: 0.7, max: 180, ms: 2 }, giSoft: 4, shadowSoft: 1.6, sunR: 16, shadowTaps: 8 },
-  high: { pixelRatio: 1.0, shadows: 2048, ao: true, aoScale: 0.5, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, rays: 1, sharp: 0.2, lights: 6, view: 1, crowd: 1, lens: { dof: 16, near: 12, mb: 9, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.6, max: 220, ms: 2 }, giSoft: 5, shadowSoft: 1.8, sunR: 22, shadowTaps: 12 },
-  ultra: { pixelRatio: 1.5, shadows: 4096, ao: true, aoScale: 1, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 1, rays: 1, sharp: 0.15, lights: 8, view: 1.2, crowd: 1, lens: { dof: 20, near: 16, mb: 12, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.5, max: 320, ms: 2 }, giSoft: 6, shadowSoft: 2.2, sunR: 26, shadowTaps: 16 },
+  verylow: { blobs: true, pixelRatio: 0.6, maxPx: 0.6e6, shadows: 1024, ao: false, bloom: false, aa: true, msaa: 0, aniso: 2, shadowType: THREE.PCFShadowMap, shadowEvery: 4, shadowMinR: 0.5, rays: 0, sharp: 0.7, lights: 2, view: 0.5, crowd: 0.45, lens: null, gi: { single: true, env: false, shadow: false, ms: 1.5 }, giSoft: 2, shadowSoft: 1, sunR: 0, shadowTaps: 5 },
+  low: { blobs: true, pixelRatio: 0.75, maxPx: 1.0e6, shadows: 1024, ao: false, bloom: true, aa: true, msaa: 0, aniso: 2, shadowType: THREE.PCFShadowMap, shadowEvery: 3, shadowMinR: 0.3, rays: 0, sharp: 0.6, lights: 4, view: 0.65, crowd: 0.6, lens: { dof: 8, near: 0, mb: 5, mbScale: 0.55, farPx: 6 }, gi: { single: true, env: false, shadow: true, ms: 2 }, giSoft: 3, shadowSoft: 1.5, sunR: 10, shadowTaps: 5 },
+  medium: { pixelRatio: 1.0, maxPx: 2.1e6, shadows: 2048, ao: true, aoScale: 0.5, aoSamples: 8, aoDenoise: 8, aoK: 0.85, aoRooms: false, bloom: true, aa: 'smaa', msaa: 0, aniso: 2, shadowType: THREE.PCFShadowMap, shadowEvery: 2, shadowMinR: 0.15, rays: 1, sharp: 0.3, lights: 5, view: 0.8, crowd: 0.8, lens: { dof: 12, near: 10, mb: 7, mbScale: 0.65, farPx: 7, nearPx: 6 }, gi: { spacing: 0.7, max: 180, ms: 2, fill: false, env: false }, giSoft: 4, shadowSoft: 1.6, sunR: 16, shadowTaps: 8 },
+  high: { pixelRatio: 1.0, shadows: 2048, ao: true, aoScale: 0.5, aoK: 1, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 2, rays: 1, sharp: 0.2, lights: 7, view: 1, crowd: 1, lens: { dof: 16, near: 12, mb: 9, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.6, max: 220, ms: 2 }, giSoft: 5, shadowSoft: 1.8, sunR: 22, shadowTaps: 12 },
+  ultra: { pixelRatio: 1.5, shadows: 4096, ao: true, aoScale: 1, aoK: 1, bloom: true, aa: false, msaa: 4, aniso: 16, shadowType: THREE.PCFShadowMap, shadowEvery: 1, rays: 1, sharp: 0.15, lights: 8, view: 1.2, crowd: 1, lens: { dof: 20, near: 16, mb: 12, mbScale: 0.7, farPx: 8, nearPx: 7 }, gi: { spacing: 0.5, max: 320, ms: 2 }, giSoft: 6, shadowSoft: 2.2, sunR: 26, shadowTaps: 16 },
 };
 
 export class Renderer {
@@ -514,8 +528,9 @@ export class Renderer {
     this.scene = scene;
     this.camera = camera;
     this.gi.setup(scene);
-    // the room bounce volume darkened the interiors: the owner prefers the bright, clean look (src/gfx/roomGI.js kept, off)
-    this.gi.enabled = false;
+    // the rooms' bounce light, reflections and shadowed lamps (owner, latest: realistic light everywhere; interiors are
+    // kept bright and inviting by their own exposure and fill, src/game/Lighting.js, never by turning this off)
+    this.gi.enabled = true;
     this.buildComposer();
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -597,10 +612,10 @@ export class Renderer {
         gtao.output = GTAOPass.OUTPUT.Off;
         this.outline.uniforms.uDepthAlpha.value = 1;
       }
-      gtao.blendIntensity = 0.7; // (soft: the owner's look keeps contact shadows light, and high stays close to low, which has none)
+      gtao.blendIntensity = q.aoK ?? 1; // (real contact shadows: owner, latest)
       gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.5, scale: 1.0, samples: q.aoSamples || 12, distanceFallOff: 1.0 });
       // (the denoise radius is in AO pixels: the same footprint on screen at any scale)
-      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6 * k, rings: 2, samples: 12 });
+      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6 * k, rings: 2, samples: q.aoDenoise ?? 12 });
       composer.addPass(gtao);
       this.gtao = gtao;
     }
@@ -615,15 +630,12 @@ export class Renderer {
     }
     this.bloom = null;
     if (q.bloom) {
-      // only real highlights bloom, and lightly: the threshold follows the light (this.bloomThreshold, set by
-      // src/game/Lighting.js: above a sunlit white wall by day, so daylight never glows into a haze; lamps, signs and the
-      // tubes against the dark at night)
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.14, 0.25, this.bloomThreshold);
-      // a sun glint on glass or chrome is many times brighter than a lit sign: capped before the blur (a little over
-      // the threshold), it can't bloom into a white glowy halo (owner rule)
-      const hp = this.bloom.materialHighPassFilter, MIX = 'gl_FragColor = mix( outputColor, texel, alpha );';
-      // (and the black-frame guard: a NaN / Inf texel here would be blurred over the whole screen)
-      if (hp.fragmentShader.includes(MIX)) { hp.fragmentShader = hp.fragmentShader.replace(MIX, `if ( any( isnan( texel.rgb ) ) || any( isinf( texel.rgb ) ) ) { texel = vec4( 0.0 ); v = 0.0; alpha = 0.0; }\ntexel.rgb *= min( 1.0, ( luminosityThreshold + 1.2 ) / max( v, 1e-4 ) );\n${MIX}`); hp.needsUpdate = true; }
+      // only real highlights bloom, as tight stepped pixel halos (src/gfx/pixelBloom.js; owner rule: no soft glow blobs):
+      // the threshold follows the light (this.bloomThreshold, set by src/game/Lighting.js: above a sunlit white wall by
+      // day; lamps, signs and the tubes against the dark at night)
+      this.bloom = new PixelBloomPass(W, H);
+      this.bloom.threshold = this.bloomThreshold;
+      this.bloom.strength = BLOOM_K; // (the menu's poster shot tames it: src/menu/stage.js)
       composer.addPass(this.bloom);
     }
     // (the grade folds in the output transform when it is the standard one: AgX tone mapping to sRGB)
@@ -631,6 +643,8 @@ export class Renderer {
     this.grade = new ShaderPass(fold ? GradeOutputShader : GradeShader);
     this.grade.material.toneMapped = false;
     this.grade.uniforms.uAdaptOn.value = 0;
+    this.grade.uniforms.tBloom.value = this.bloom ? this.bloom.texture : null;
+    this.grade.uniforms.uBloom.value = this.bloom ? BLOOM_K : 0;
     this.gradeOutput = fold;
     composer.addPass(this.grade);
     if (!fold) composer.addPass(new OutputPass());
@@ -775,7 +789,8 @@ export class Renderer {
           if (st.pending === 2) break;
         }
       }
-      if (st.pending && st.age >= (st.pending === 2 ? every : every * 3)) { sh.needsUpdate = true; any = true; st.pending = 0; st.age = 0; this.shadowStats.updates++; }
+      const ev = Math.max(every, l.userData.shadowEvery || 0); // (a light may ask for a slower rate: the room lamp's key)
+      if (st.pending && st.age >= (st.pending === 2 ? ev : ev * 3)) { sh.needsUpdate = true; any = true; st.pending = 0; st.age = 0; this.shadowStats.updates++; }
     }
     if (any) r.shadowMap.needsUpdate = true;
     this.shadowStats.casters = this.casters.length; this.shadowStats.moved = moved.length >> 1;
@@ -813,7 +828,16 @@ export class Renderer {
     const gu = this.grade.uniforms, fx = this.fx;
     // (the lens costs nothing while depth of field and motion blur are both off: its passes are skipped)
     if (this.lens) { const o = this.lensOpts; this.lens.enabled = (o.dof ?? 0) > 0.001 || (o.motionBlur ?? 0) > 0.001; if (!this.lens.enabled) this.lens.havePrev = false; }
-    if (this.bloom) this.bloom.threshold = this.bloomThreshold;
+    // ambient occlusion: on Medium (aoRooms false) it fades out inside a room with its baked light (the bounce volume and
+    // the lamp's soft shadow already darken its corners and the floor under things), so a room costs what it did
+    if (this.gtao) {
+      const q = this.quality, want = q.aoRooms === false && this.gi.inside && GI.ggPVOn.value > 0.5 ? 0 : 1;
+      this.aoFade = (this.aoFade ?? want) + (want - (this.aoFade ?? want)) * Math.min(1, (dt || 0.016) * 4);
+      if (Math.abs(this.aoFade - want) < 0.02) this.aoFade = want;
+      this.gtao.enabled = this.aoFade > 0;
+      this.gtao.blendIntensity = (q.aoK ?? 1) * this.aoFade;
+    }
+    if (this.bloom) { this.bloom.threshold = this.bloomThreshold; this.bloom.exposure = this.grade.uniforms.uExposure.value; this.grade.uniforms.uBloom.value = this.bloom.strength; }
     // (the multisampled scene target follows the composer's size, whoever resized it: dev pages, tools/perf.mjs)
     const rt1 = this.composer.renderTarget1, srt = this.sceneRT;
     if (srt && (srt.width !== rt1.width || srt.height !== rt1.height)) srt.setSize(rt1.width, rt1.height);

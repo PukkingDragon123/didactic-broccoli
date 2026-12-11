@@ -81,23 +81,29 @@ export class RoomGI {
     const key = this.key = new THREE.SpotLight(0xffffff, 0, 6, 1.2, 0.8, 2);
     key.name = 'gi:key';
     key.castShadow = true;
+    key.userData.shadowEvery = 4; // (people walking under it: their shadows follow at 15 Hz at 60 fps, half the cost)
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.025;
     key.shadow.camera.near = 0.05;
     const fill = this.fill = new THREE.SpotLight(0xffffff, 0, 6, 1.2, 0.8, 2);
     fill.name = 'gi:fill';
     for (const L of [key, fill]) { L.position.copy(PARK); L.target.position.copy(PARK).y -= 1; scene.add(L, L.target); }
-    this.R.registerShadowLight(key, 0.75);
+    this.R.registerShadowLight(key, 0.5); // (a room is small: 1024 px on Medium and High is plenty, and cheap to redraw as people move)
     this.applyQuality();
   }
 
   /** The preset's settings: probe spacing (m) and count, or `single` (one probe per room), `ms` (bake budget per
-   *  frame), `env` (false: no reflection probe), `shadow` (false: the rig's key casts no shadow). */
+   *  frame), `env` (false: no reflection probe), `shadow` (false: the rig's key casts no shadow), `fill` (false: no
+   *  fill spot; the key takes half of the second lamp's light). */
   get q() { return this.R.quality.gi || { spacing: 0.7, ms: 2 }; }
 
   /** A quality change: the key light's shadow on or off (the cheap presets skip it: one shadow sampler less in every
-   *  lit material, no shadow map to redraw). */
-  applyQuality() { if (this.key) this.key.castShadow = this.q.shadow !== false; }
+   *  lit material, no shadow map to redraw), and the fill spot (Medium drops it: one light less in every lit material,
+   *  everywhere, which pays for the room light's own cost). */
+  applyQuality() {
+    if (this.key) this.key.castShadow = this.q.shadow !== false;
+    if (this.fill) this.fill.visible = this.q.fill !== false;
+  }
 
   add(def) {
     const old = this.rooms.get(def.id);
@@ -158,10 +164,11 @@ export class RoomGI {
       U.ggPVOn.value = this.on; U.ggPVK.value = this.K * (r.k ?? 1);
     } else { U.ggPVOn.value = 0; U.ggPVTex.value = null; }
     // the room's reflection probe, box-projected, while you're inside it
-    const inside = r && (r.active ? true : r.box.distanceToPoint(_v) < 0.3);
-    if (r?.global && r.env) this.baseEnv = r.env;
+    const inside = r && (r.active ? true : r.box.distanceToPoint(_v) < 0.3), envOn = this.q.env !== false; // (a probe baked on another preset stays unused)
+    this.inside = !!inside; // (src/core/renderer.js: Medium's ambient occlusion steps aside in here)
+    if (r?.global && r.env && envOn) this.baseEnv = r.env;
     if (this.baseEnv === null && scene.environment && !this.isRoomEnv(scene.environment)) this.baseEnv = scene.environment;
-    if (inside && r.env) {
+    if (inside && r.env && envOn) {
       if (scene.environment !== r.env) scene.environment = r.env;
       scene.environmentIntensity = r.envK ?? 1;
       U.ggEnvBox.value = 1; U.ggEnvPos.value.copy(r.at); U.ggEnvMin.value.copy(r.box.min); U.ggEnvMax.value.copy(r.box.max);
@@ -170,7 +177,7 @@ export class RoomGI {
       if (this.baseEnv && scene.environment !== this.baseEnv) scene.environment = this.baseEnv;
       U.ggEnvBox.value = 0;
     }
-    if (inside && r.env) U.ggBoxMin.value.copy(r.box.min), U.ggBoxMax.value.copy(r.box.max);
+    if (inside && r.env && envOn) U.ggBoxMin.value.copy(r.box.min), U.ggBoxMax.value.copy(r.box.max);
     this.rig(r);
   }
 
@@ -186,7 +193,7 @@ export class RoomGI {
       L.position.set(d.p[0], d.p[1], d.p[2]);
       if (d.t) L.target.position.set(d.t[0], d.t[1], d.t[2]); else L.target.position.set(d.p[0], d.p[1] - 1, d.p[2]);
       L.color.set(d.color ?? 0xfff0dc);
-      L.intensity = d.i * this.rigK;
+      L.intensity = (d.i + (i === 0 && !this.fill.visible && ls[1]?.i > 0 ? 0.5 * ls[1].i : 0)) * this.rigK;
       L.angle = d.angle ?? 1.25; L.penumbra = d.pen ?? 0.75; L.distance = d.range ?? 7; L.decay = 2;
       if (i === 0) { L.shadow.radius = d.soft ?? (this.R.quality.giSoft ?? 4); L.shadow.camera.far = L.distance; }
       L.updateMatrixWorld(); L.target.updateMatrixWorld();

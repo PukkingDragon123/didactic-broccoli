@@ -45,6 +45,8 @@ const LOD_FAR = 11; // metres: beyond this people use their far mesh (about a th
 
 // time-sliced texture painting shared by all humans: ~3 ms of painting per frame in total
 const JOBS = new Set();
+/** Every person built, weakly held (the cheap presets' contact shadows, src/plugins/contactBlobs.js). */
+export const HUMANS = new Set();
 let pumpAt = -1;
 function pump(budget = 3) {
   const now = performance.now();
@@ -167,6 +169,7 @@ export class Human {
     this.boxPos = [0, 0.07 * spec.H, this.P.chestZ + 0.2];
     this.hasCam = spec.acc.some((a) => a.kind === 'camera');
     this.initAnim();
+    HUMANS.add(this.ref = new WeakRef(this));
   }
 
   // ------------------------------------------------------------------ public API
@@ -256,7 +259,7 @@ export class Human {
   finishPaint() { while (this.job) this.stepPaint(); return this; }
 
   dispose() {
-    JOBS.delete(this); this.job = null;
+    JOBS.delete(this); this.job = null; HUMANS.delete(this.ref);
     this.root.removeFromParent();
     this.geoNear.dispose(); this.geoFar?.dispose(); this.tex.dispose(); this.mat.dispose();
     this.mesh.skeleton.dispose();

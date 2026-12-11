@@ -27,6 +27,8 @@ export const GI = {
   ggBoxMin: { value: v3(1e9, 1e9, 1e9) }, ggBoxMax: { value: v3(-1e9, -1e9, -1e9) },
   ggEnvBox: { value: 0 }, ggEnvPos: { value: v3() }, ggEnvMin: { value: v3() }, ggEnvMax: { value: v3() },
   ggShadowTaps: { value: 5 }, // the soft-shadow kernel's taps (src/gfx/sunMask.js; the renderer sets the preset's)
+  // the share of the sun / moon that still reaches into its shadow (src/gfx/sunMask.js; src/game/Lighting.js follows the sky)
+  ggShadowTint: { value: v3(0.07, 0.075, 0.095) },
 };
 
 const PARS = /* glsl */`
