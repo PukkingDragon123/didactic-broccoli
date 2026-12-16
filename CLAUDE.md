@@ -34,7 +34,10 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   piece is a super-polished, detailed pixel-art object (enamel plate, tin, ticket, drawer, tag, dial, a 3D model or an
   object-shaped frame) with real depth, ornament and hand-pixelled detail. **Super creative, goofy and fun** (owner,
   latest): playful, surprising, physical UI with bounce, wobble, squash, springy pops and silly object ideas (fun
-  comes from the objects and their motion, not from jokey text, which stays natural).
+  comes from the objects and their motion, not from jokey text, which stays natural). **Icons are cool, detailed
+  Blender 3D models** (rendered or live, spinning), not flat 2D pixel sprites. **Few text boxes** (owner, latest):
+  text is floating pixel-font text with a hard ink outline over the scene wherever possible; a framed text box only
+  where there is no other way.
 - **Lighting (owner, latest; overrides the old "bright clean look" note):** super realistic, beautiful lighting
   everywhere, indoors and out, at every time of day: bounce light / GI, AO, soft contact shadows, real lamp and window
   sources, a sky and sun that change through the day, a real night. Interiors stay well exposed and inviting (fix with
