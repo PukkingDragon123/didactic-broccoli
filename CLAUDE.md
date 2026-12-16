@@ -40,6 +40,8 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   exposure and fill, never by turning GI off); no soft glow blobs.
 - **JoJo effects (owner, latest):** must look like the anime, not a filter: crisp hand-pixelled menacing kana with
   weight and motion, bold colour-shifted freeze frames with hard ink lines and speed lines; never dithered mush.
+  **Keep them light** (owner, latest): short, small and occasional; a few kana, a quick accent, the scene stays
+  visible. No long full-screen takeovers, no screen-filling kana swarms.
 - Props have real physics: things you can pick up can be dragged and dropped (and thrown) with physics; everyday
   actions (chores, wiping, cleaning, stocking) have proper first-person animations.
 - 3D art uses the owner's lowpix technique (docs/ART.md, last Update): properly proportioned models with detailed,
@@ -152,13 +154,11 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   faces), faces that are NOT uncanny (calm proportions, well-placed features, hand-painted), many face types,
   detailed clothes and textures, the anime characters most of all. Never change the rig (skeleton, bone names, bind
   pose, clips, attach points).
-- **Wardrobe = a JoJo-inspired beauty salon (owner, latest):** a detailed, cute-cool salon where a stylist
-  (homage to JoJo's Cinderella salon) makes you over; dramatic JoJo-style poses and menacing kana; a full 3D cosmetics
-  collection; absolutely detailed, beautiful pixel-art UI. **It is a full 3D interactive scene, not a menu** (owner,
-  latest): arrows move between themed rooms (hat room, clothes room, hair, build...) where the items sit as real 3D
-  objects (hat stands, clothes racks, shoe shelves); you click the part of your character you want to change and see
-  it happen live (clothes swap in a burst of pixel-sprite puffs); hair is picked from a hairstyle book / poster you flip
-  through; build is set live on a weighing scale and a height measure.
+- **Wardrobe = a JoJo-inspired beauty salon (owner, latest; replaces the 3D-rooms salon):** no full shop or rooms.
+  One scene: you sit on a dentist-style operating chair in the salon, and the stylist's Stand (an original homage to
+  JoJo's Cinderella) dresses and restyles you live, with pixel-sprite puffs. The menu is the OLD customization menu
+  (the panel before the 3D-rooms rebuild, commit a3718496: its style and colours, category ribbons, framed cards with
+  spinning 3D renders of the real models), not the enamel / tag / plum UI kit. Show the 3D items and the character.
 - People talk in 8-bit voices (src/people/voice.js).
 - **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
   the spirit of Beach Boy; people style, rig unchanged) teaches you to fish at the river by the shrine and sells the
