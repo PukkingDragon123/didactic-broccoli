@@ -25,7 +25,11 @@ const TEMPL = new Map();
 await Promise.all(Object.entries(GD.templates).map(([t, T]) => loadAsset(T.model).then((a) => {
   const g = {};
   for (const m of a.children) g[m.name.split(':')[1]] = m.geometry;
-  if (g.lod0) TEMPL.set(t, { lod0: g.lod0, lod1: g.lod1 || g.lod0, size: T.size, rough: T.rough });
+  if (!g.lod0) return;
+  g.lod0.computeBoundingBox();
+  const B = g.lod0.boundingBox; // (the model's real front and back, as fractions of its nominal depth: a cup's lid tab, a
+  // detergent box's handle stand proud of it, and the rows are spaced by these so nothing is stocked interpenetrating)
+  TEMPL.set(t, { lod0: g.lod0, lod1: g.lod1 || g.lod0, size: T.size, rough: T.rough, zf: Math.max(0.5, B.max.z / T.size[2]), zb: Math.max(0.5, -B.min.z / T.size[2]) });
 }).catch(() => {})));
 
 // physics per template: density of the bounds (kg/m^3), friction, bounce, impact sound
@@ -129,23 +133,24 @@ export class MikawayaGoods {
         const sold = R() < (o.sold ?? 0.1);
         const tip = !sold && R() < (o.tip ?? 0.035) && (P.t === 'bag' || P.t === 'box' || P.t === 'pet' || P.t === 'can' || P.t === 'cup');
         let zr = z0;
+        const T = TEMPL.get(P.t), df = d * T.zf, db = d * T.zb, dr = df + db + 0.004; // (front and back of the real model)
         for (let r = 0; r < rows; r++) {
-          if (r === 0 && sold) { zr -= d + 0.004; continue; }
+          if (r === 0 && sold) { zr -= dr; continue; }
           const jz = (R() - 0.5) * 0.008 * J, jx = (R() - 0.5) * 0.006 * J, jr = (R() - 0.5) * (P.t === 'bag' ? 0.14 : 0.07) * J;
           if (r === 0 && tip) { // fallen over at the front: on its back, the top toward the shelf's back
-            if (zr - h < -depth || h > depth * 0.7) { zr -= d + 0.004; continue; }
+            if (zr - h < -depth || h > depth * 0.7) { zr -= dr; continue; }
             this.put(id, F, cx + jx, y, zr - h / 2, jr * 1.5, { rx: -Math.PI / 2, fixed: o.fixed });
             zr -= h + 0.006;
             n++;
             continue;
           }
-          if (zr - d < -depth) break;
+          if (zr - df - db < -depth) break;
           for (let s = 0; s < pile; s++) {
             if (s > 0 && R() < 0.25) break;
-            this.put(id, F, cx + jx + (s ? (R() - 0.5) * 0.006 : 0), y + s * h * (1 + (LIFT[P.t] || 0)), zr - d / 2 + jz, jr + (s ? (R() - 0.5) * 0.06 : 0), { back: r > 0, fixed: o.fixed });
+            this.put(id, F, cx + jx + (s ? (R() - 0.5) * 0.006 : 0), y + s * h * (1 + (LIFT[P.t] || 0)), zr - df + jz, jr + (s ? (R() - 0.5) * 0.06 : 0), { back: r > 0, fixed: o.fixed });
             n++;
           }
-          zr -= d + 0.004;
+          zr -= dr;
         }
         x += w + gap;
       }

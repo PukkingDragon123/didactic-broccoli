@@ -294,6 +294,7 @@ P.dagashi = (p) => {
   p.fill(0xe8b830); p.frame(0, 0, p.w, p.h, 0x8a5a1a);
   p.text('駄菓子', p.w / 2, 1, { size: 12, color: 0x8a1a1a, align: 'center', font: FONT_JP });
 };
+P.tabakoBack = (p) => { p.fill(0x4a5048); p.frame(0, 0, p.w, p.h, 0x3a3e38); };
 for (const [i, v] of ['10', '20', '30', '50'].entries()) {
   P['tag' + i] = (p) => { p.fill(0xfbf8f0); p.rect(0, 0, p.w, 1, 0xd8302a); digits(p, v, 1, 2, 0xd8302a); p.rect(9, 3, 2, 3, 0xd8302a); };
 }
@@ -349,7 +350,7 @@ const CELLS = [
   ...Array.from({ length: 4 }, (_, i) => ['strip' + i, 12, 54]),
   ['flypaper', 6, 48], ['menu', 44, 60], ['photo', 16, 20], ['noren', 72, 26],
   ['tabako', 40, 15], ['kinen', 24, 12], ['manbiki', 56, 12], ['tsuke', 64, 12], ['dagashi', 40, 15],
-  ['milkSign', 28, 14], ['flyerSign', 32, 17],
+  ['milkSign', 28, 14], ['flyerSign', 32, 17], ['tabakoBack', 40, 15],
   ...['10', '20', '30', '50'].map((_, i) => ['tag' + i, 12, 8]),
   ...Array.from({ length: 12 }, (_, i) => ['pc' + i, 16, 12]),
 ];

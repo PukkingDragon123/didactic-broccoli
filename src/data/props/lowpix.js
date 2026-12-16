@@ -28,6 +28,8 @@ export default {
   // ---------------------------------------------------------------- the shop
   lp_mk_basket: M('mk_shop_basket', { h: 0.22 }), // Mikawa-ya's shopping baskets by the door (loose: PropPhysics)
   lp_mk_basket_b: M('mk_shop_basket_b', { h: 0.22 }),
+  lp_mk_umbrella_a: M('mk_umbrella_a', { h: 0.778 }), // the furled umbrellas in the stand by the door (loose: PropPhysics)
+  lp_mk_umbrella_b: M('mk_umbrella_b', { h: 0.778 }),
   lp_tool_chest: M('tool_chest'),
   lp_dustpan: M('dustpan'),
   lp_bin_metal: M('bin_metal', { h: 0.62 }),

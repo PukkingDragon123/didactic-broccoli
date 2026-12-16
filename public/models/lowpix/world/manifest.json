@@ -6754,6 +6754,60 @@
   ],
   "bytes": 137892
  },
+ "mk_umbrella_a": {
+  "id": "mk_umbrella_a",
+  "name": "Furled umbrella, navy (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_umbrella_a.glb",
+  "title": "Furled umbrella, navy (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_a.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 888,
+  "tex": 512,
+  "size": [
+   0.105,
+   0.778,
+   0.072
+  ],
+  "bytes": 28000
+ },
+ "mk_umbrella_b": {
+  "id": "mk_umbrella_b",
+  "name": "Furled umbrella, wine (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_umbrella_b.glb",
+  "title": "Furled umbrella, wine (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_b.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 888,
+  "tex": 512,
+  "size": [
+   0.105,
+   0.778,
+   0.072
+  ],
+  "bytes": 29536
+ },
+ "mk_umbrella_stand": {
+  "id": "mk_umbrella_stand",
+  "name": "Galvanised umbrella stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_umbrella_stand.glb",
+  "title": "Galvanised umbrella stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_stand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 4252,
+  "tex": 512,
+  "size": [
+   0.318,
+   0.54,
+   0.306
+  ],
+  "bytes": 137204
+ },
  "mk_zabuton": {
   "id": "mk_zabuton",
   "name": "Zafu and zabuton",

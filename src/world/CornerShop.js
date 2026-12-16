@@ -435,9 +435,11 @@ export function buildCornerShop(t) {
   // and the eggs, all behind the glass; the milk and the pudding (src/places/mikawaya/Mikawaya.js) are sold from it
   Bi.push(XI1 - 0.325, 0, 17.55, -Math.PI / 2);
   { const p = Bi.world(-0.004, 0, 0.0435); shop.add(lpModel('mk_drink_fridge', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); }
-  { // (its own glass: a touch more of the room's baked reflection probe, src/plugins/roomLight.js mirrors, than a window)
+  { // (its own glass: clear, the stock behind it at full colour, a faint sheen of the room's baked reflection probe,
+    // src/plugins/roomLight.js mirrors; no clearcoat, so it never fogs over white)
     const p = Bi.world(0, 0.945, 0.321), g = t.glassPane(0.79, 1.39, p.x, p.y, p.z); g.rotation.y = Bi.yaw(0);
-    g.material = t.glass.clone(); g.material.opacity = 0.14; g.material.envMapIntensity = 2.2; g.material.roughness = 0.03; shop.add(g);
+    const m = (g.material = t.glass.clone());
+    m.color.set(0xffffff); m.opacity = 0.035; m.envMapIntensity = 0.35; m.roughness = 0.02; m.clearcoat = 0; shop.add(g);
   }
   Bi.push(0, 0, 0.235);
   G.fill(Bi, -0.39, 0.39, 0.2, 0.45, 0.33, ['pet_greentea', 'pet_oolong', 'pet_water', 'pet_mugi'], { fixed: true, tip: 0, sold: 0.15 });
@@ -445,7 +447,7 @@ export function buildCornerShop(t) {
   G.fill(Bi, -0.39, 0.1, 0.9, 0.45, 0.33, ['pet_cola', 'pet_sports', 'pet_lemon', 'pet_greentea'], { fixed: true, tip: 0 });
   G.fill(Bi, -0.39, 0.39, 1.25, 0.45, 0.39, ['can_cider', 'can_melon', 'egg_ten', 'can_mikan', 'can_grape', 'can_coffee', 'can_aulait'], { fixed: true, tip: 0 });
   Bi.pop();
-  decal('pc8', 0.075, 0.056, 0.26, 0.62, 0.325, 0, { rz: 0.05 }); // (taped on the door glass by the milk)
+  decal('pc8', 0.18, 0.135, 0.225, 0.775, 0.325, 0, { rz: 0.04 }); // (a big one taped on the door glass over the milk, to read from the aisle)
   stock.push({ id: 'milk', prop: 'milk_carton', restock: 35, units: [unit(0.2, 0.55, 0.15, 0.1), unit(0.32, 0.55, 0.14, -0.12), unit(0.21, 0.55, 0.0, 0.05), unit(0.33, 0.55, -0.01, 0)] });
   col(Bi, -0.45, 0.45, 0, 1.95, -0.3, 0.34, 'metal');
   Bi.pop();
@@ -482,7 +484,7 @@ export function buildCornerShop(t) {
   Bi.push(-10.8, 0, 15.56, 0);
   { const p = Bi.world(0.015, 0, -0.0289); shop.add(lpModel('mk_ice_chest', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); }
   { // the lids' glass (its own: the room's baked reflection probe off the tops, like the cooler's door)
-    const lg = t.glass.clone(); lg.opacity = 0.16; lg.envMapIntensity = 2.0; lg.roughness = 0.04;
+    const lg = t.glass.clone(); lg.color.set(0xffffff); lg.opacity = 0.07; lg.envMapIntensity = 0.7; lg.roughness = 0.04; lg.clearcoat = 0.3;
     for (const [a, b, y] of [[0.022, 0.508, 0.874], [-0.228, 0.278, 0.892]]) {
       const p = Bi.world((a + b) / 2, y, 0), g = t.glassPane(b - a, 0.486, p.x, p.y, p.z);
       g.rotation.set(-Math.PI / 2, Bi.yaw(0), 0, 'YXZ'); g.material = lg; shop.add(g);
@@ -497,7 +499,21 @@ export function buildCornerShop(t) {
   stock.push({ id: 'ramune', prop: 'ramune_bottle', restock: 30, units: [[-14.53, 15.5], [-14.35, 15.66], [-14.2, 15.52], [-14.05, 15.7], [-14.4, 15.8]].map(([x, z], i) => ({ p: new THREE.Vector3(-14.6 + (x + 14.3) * 0.8, 0.376, 14.38 + (z - 15.6) * 0.8), q: new THREE.Quaternion().setFromEuler(new THREE.Euler((i - 2) * 0.06, i, (i % 2 ? 0.1 : -0.08))), s: 1 })) });
   vox('mk_broom_bin', -15.25, 0, 14.62, 0.3, { big: true });
   stock.push({ id: 'broom', prop: 'broom', restock: 50, units: [[-13.66, 15.4, 0.12, 0.1, 0.3], [-13.58, 15.46, -0.1, 0.06, 1.8], [-13.6, 15.36, 0.04, -0.12, 3.4]].map(([x, z, rz, rx, ry]) => ({ p: new THREE.Vector3(x - 1.63, 0.03, z - 0.8), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), s: 1 })) });
-  shop.add(lpModel('umbrella_stand', -13.42, 0, 14.72, { ry: 0.4, mat: I }));
+  // the umbrella stand by the door (mk_fixtures2.py mk_umbrella_stand: a galvanised drum, its rim painted green, dented,
+  // rusting at the foot) with three furled umbrellas in it, loose (PropPhysics: pull one out, knock them over); its
+  // colliders: the floor and an octagon of wall, so a knocked umbrella leans on the rim and a dropped can lands inside
+  const UMB = { x: -13.42, z: 14.72 }, Y = new THREE.Vector3(0, 1, 0);
+  shop.add(lpModel('mk_umbrella_stand', UMB.x, 0, UMB.z, { ry: 0.4, mat: I }));
+  for (const a of [0.4, 0.4 + Math.PI / 4]) t.game.physics.addBox({ center: new THREE.Vector3(UMB.x, 0.019, UMB.z), half: new THREE.Vector3(0.1, 0.019, 0.1), quat: new THREE.Quaternion().setFromAxisAngle(Y, a), material: 'metal' });
+  for (let k = 0; k < 8; k++) {
+    const a = 0.4 + (k * Math.PI) / 4;
+    t.game.physics.addBox({ center: new THREE.Vector3(UMB.x + Math.sin(a) * 0.1325, 0.27, UMB.z + Math.cos(a) * 0.1325), half: new THREE.Vector3(0.057, 0.27, 0.0075), quat: new THREE.Quaternion().setFromAxisAngle(Y, a), material: 'metal' });
+  }
+  // each: its foot (x, z from the drum's centre), the way it leans (x, z) and how far, the way its hook turns
+  for (const [id, fx, fz, lx, lz, tilt, hook] of [['lp_mk_umbrella_a', 0.035, 0.03, 0.55, -0.83, 0.18, 0.9], ['lp_mk_umbrella_b', -0.035, 0.025, -0.7, -0.7, 0.16, -2.2], ['lp_mk_umbrella_a', 0.0, -0.04, -0.98, 0.2, 0.17, 2.6]]) {
+    const q = new THREE.Quaternion().setFromAxisAngle(_v.set(lz, 0, -lx).normalize(), tilt).multiply(new THREE.Quaternion().setFromAxisAngle(Y, hook));
+    t.prop(id, UMB.x + fx, 0.05, UMB.z + fz, 0, { q });
+  }
   Bi.push(-10.5, 0, 14.6, Math.PI);
   shop.add(lpModel('mk_news_rack', -10.5, 0, 14.6, { ry: Math.PI, mat: I }));
   for (const [y, id, n] of [[0.45, 'news_daily', 7], [0.75, 'news_sports', 6], [0.96, 'news_daily', 4]]) {
@@ -527,6 +543,7 @@ export function buildCornerShop(t) {
 
   // ---- outside: the red tobacco sign behind the east window, a standing ashtray by the door
   decal('tabako', 0.42, 0.16, -10.45, 1.95, z0 + 0.13, Math.PI);
+  decal('tabakoBack', 0.42, 0.16, -10.45, 1.95, z0 + 0.133, 0); // (its painted steel back, seen from the shop; never the lettering mirrored)
   t.prop('mk_stand_ashtray', -13.7, 0, 14.5, 0.3, { block: true });
 
   // ---- fluorescent fixtures + the shop's one warm light

@@ -55,7 +55,7 @@ const NAMES = [[/piggy/, 'Piggy bank'], [/plush|teddy|bear/, 'Plush'], [/bottle|
   [/crate/, 'Crate'], [/basket/, 'Basket'], [/carton|box|noodle/, 'Box'], [/book|ledger|manga|magazine/, 'Book'], [/news|paper/, 'Papers'], [/bucket|pail/, 'Bucket'],
   [/tool|wrench|hammer/, 'Tools'], [/cushion|pillow|zabuton|puff/, 'Cushion'], [/kettle|thermos|teapot/, 'Kettle'], [/radio|cassette|boombox/, 'Radio'],
   [/fan/, 'Fan'], [/stool/, 'Stool'], [/plant|cactus|planter|pot/, 'Pot plant'], [/daruma/, 'Daruma'], [/maneki/, 'Lucky cat'], [/toy|robot|train/, 'Toy'],
-  [/bowl/, 'Bowl'], [/clock/, 'Clock'], [/helmet/, 'Helmet'], [/camera/, 'Camera'], [/jerry/, 'Jerrycan'], [/spray/, 'Spray bottle'], [/paint/, 'Paint tin']];
+  [/bowl/, 'Bowl'], [/umbrella/, 'Umbrella'], [/clock/, 'Clock'], [/helmet/, 'Helmet'], [/camera/, 'Camera'], [/jerry/, 'Jerrycan'], [/spray/, 'Spray bottle'], [/paint/, 'Paint tin']];
 
 /** Is a prop id a loose physical thing? (size checked separately) */
 export function loosePropId(id) {
@@ -306,8 +306,9 @@ export class PropPhysics {
     if (c.sup === undefined) {
       if (c.hung && !c.moved) c.sup = 'collider'; // on a peg: it stays put until knocked or taken
       else {
-        if (this.embedded(c)) { c.state = 'static'; return false; }
-        c.sup = this.support(c);
+        const came = c.moved && c.touch; // (a pack that came to rest there under physics is a body again, never a ghost others pass through)
+        if (!came && this.embedded(c)) { c.state = 'static'; return false; }
+        c.sup = this.support(c) || (came ? 'collider' : null);
         if (!c.sup) { c.state = 'static'; return false; }
       }
     }
@@ -340,10 +341,12 @@ export class PropPhysics {
     c.body = body; c.mesh = mesh; c.state = 'live';
     this.hideInstance(c);
     this.live.add(c);
-    // placed overlapping a neighbour (models touching): they leave each other alone until they come apart
+    // placed overlapping a neighbour (models touching, both where they were put): they leave each other alone until they
+    // come apart, or until one is pushed deeper in (then the solver parts them: nothing passes through anything)
     for (const o of this.live) {
-      if (o === c || !o.body || o.body.pos.distanceTo(body.pos) > o.body.radius + body.radius) continue;
-      if (this.overlap(body, o.body)) { (body.ignore ||= new Set()).add(o.body); (o.body.ignore ||= new Set()).add(body); }
+      if (o === c || !o.body || c.moved || o.moved || o.body.pos.distanceToSquared(o.pos) > 4e-6 || o.body.pos.distanceTo(body.pos) > o.body.radius + body.radius) continue;
+      const d = obbPen(body, o.body);
+      if (d > 0.003) { (body.ignore ||= new Map()).set(o.body, d); (o.body.ignore ||= new Map()).set(body, d); }
     }
     g.interaction.add(mesh, this.handler(c));
     return true;
@@ -354,22 +357,63 @@ export class PropPhysics {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const sy of [-1, 1]) _box2.expandByPoint(_v.set(sx * h.x, sy * h.y, sz * h.z).applyQuaternion(c.quat).add(c.pos));
     return _box2.clone();
   }
-  overlap(a, b) {
-    for (const [P, Q] of [[a, b], [b, a]]) {
-      P.updateAxes();
-      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
-        _v.copy(P.pos).addScaledVector(P.axes[0], sx * P.half.x).addScaledVector(P.axes[1], sy * P.half.y).addScaledVector(P.axes[2], sz * P.half.z);
-        if (Q.inside(_v, -0.003)) return true;
+  /** A touch pack gone to sleep inside a neighbour (wedged: the solver never quite parted them, two thin packs crossed
+   *  edge through face where no sample point sees it, or a nap): step it out along the shallowest axis, or, when the
+   *  shelf or the floor is that way, step the other one back instead; one knocked into a gap narrower than itself goes
+   *  to the nearest free spot (along the shelf, out, back, on top, within 20 cm). Nothing comes to rest (or goes back into its
+   *  instancer) interpenetrating. */
+  depen(c) {
+    const b = c.body;
+    const put = (B, p) => { B.pos.copy(p); B.prev.copy(p); B.sync(1); };
+    const ax = _pa, to = _pt;
+    for (let it = 0; it < 4; it++) {
+      const worst = this.crowd(c, b.pos, b.quat, b.half), wo = _wo;
+      if (worst < 0.003) return;
+      ax.copy(_pw);
+      to.copy(b.pos).addScaledVector(ax, worst + 0.001);
+      if (!this.ph.embedded(to, b.quat, b.half, 0.01, 'patch')) { put(b, to); continue; }
+      // c can't go that way (the shelf, the floor): the other one steps back, if it has room
+      const ob = wo.body;
+      if (ob && !ob.sleeping) break; // (that one is still moving: it sorts itself out when it settles)
+      to.copy(ob ? ob.pos : wo.pos).addScaledVector(ax, -(worst + 0.001));
+      const q = ob ? ob.quat : wo.quat;
+      if (this.ph.embedded(to, q, wo.half, 0.01, 'patch') || this.crowd(wo, to, q, wo.half, c) >= 0.003) break;
+      wo.moved = true;
+      if (ob) { put(ob, to); continue; }
+      wo.pos.copy(to); wo.sup = undefined; this.cellMove(wo); this.writeBase(wo);
+    }
+    if (this.crowd(c, b.pos, b.quat, b.half) < 0.003) return;
+    const p0 = _p.copy(b.pos);
+    for (let t = 0.01; t <= 0.201; t += 0.01) {
+      for (const [x, y, z] of FREE) {
+        to.set(x, y, z).multiplyScalar(t).add(p0);
+        if (this.crowd(c, to, b.quat, b.half) >= 0.003 || this.ph.embedded(to, b.quat, b.half, 0.01, 'patch')) continue;
+        _probe.pos = to; _probe.quat = b.quat; _probe.half = b.half;
+        if (this.support(_probe)) { put(b, to); return; } // (somewhere it can lie: not hanging in the air on top of nothing)
       }
     }
-    return false;
+  }
+  /** How deep a touch pack's box (pos p, quat q, half h) would sit in its neighbours: the deepest, that one in _wo, the
+   *  axis to part them in _pw (from it toward the pack). not: one to leave out. */
+  crowd(c, p, q, h, not = null) {
+    const Q = _probe; Q.pos = p; Q.quat = q; Q.half = h;
+    const R = h.length();
+    let worst = 0; _wo = null;
+    for (const o of this.around(p.x, p.z, 0.5, this._dp || (this._dp = []))) {
+      if (o === c || o === not || !o.touch || o.state === 'static') continue;
+      const ob = o.body || o;
+      if (ob.pos.distanceToSquared(p) > (R + o.half.length()) ** 2) continue;
+      const d = obbPen(ob, Q, _pn);
+      if (d > worst) { worst = d; _wo = o; _pw.copy(_pn); }
+    }
+    return worst;
   }
 
   /** Back into the instancer where it lies now. */
   stow(c) {
     if (c.state !== 'live') return;
     const g = this.game, b = c.body;
-    c.pos.copy(b.pos); c.quat.copy(b.quat);
+    c.pos.copy(b.pos); c.quat.copy(b.quat); c.upT = 0; c.naps = 0;
     this.cellMove(c);
     this.writeBase(c);
     g.interaction.remove(c.mesh);
@@ -383,6 +427,7 @@ export class PropPhysics {
   slept(c) {
     if (!c.body) return;
     const b = c.body;
+    if (c.touch) { this.depen(c); c.naps = (c.naps || 0) + 1; }
     if (b.pos.distanceToSquared(c.pos) < 1e-6 && Math.abs(b.quat.dot(c.quat)) > 0.99999) return;
     c.moved = true;
     c.pos.copy(b.pos); c.quat.copy(b.quat);
@@ -530,11 +575,14 @@ export class PropPhysics {
         this.ensureGround(c);
       }
     }
-    // a pair placed touching: forget it once they're apart
+    // a pair placed touching: forget it once they're apart, pushed deeper in, or one is flung (swept, knocked, thrown: then
+    // the solver keeps them apart wherever they land; one in your hand keeps it until it has been drawn clear, so taking a
+    // pack from a row doesn't shove its neighbours; whatever is left touching when it settles steps clear then, depen)
     for (const c of this.live) {
       const b = c.body;
       if (!b?.ignore?.size || b.sleeping) continue;
-      for (const o of b.ignore) if (!this.overlap(b, o)) { b.ignore.delete(o); o.ignore?.delete(b); }
+      const flung = !b.userData.grabbed && b.vel.lengthSq() > 0.64;
+      for (const [o, d0] of b.ignore) { const d = flung ? 0 : obbPen(b, o); if (d < 0.001 || d > d0 + 0.004) { b.ignore.delete(o); o.ignore?.delete(b); } }
     }
   }
 
@@ -575,25 +623,29 @@ export class PropPhysics {
         if (!busy) this.stow(c);
       }
     }
-    // a pack that has all but stopped (rocking on a corner, creeping on a slope) is put to sleep after a moment, one that
-    // is stalled (wedged or jittering against a neighbour: under a centimetre in two quarter-seconds while touching
-    // something) at once, one still slithering about on something 2.5 s after it woke too, and past AWAKE_MAX awake the
-    // slowest ones lying on something go first: a swept shelf settles in a second or two instead of jittering awake (the
-    // solver never quite zeroes a thin box)
-    const nap = (c, b) => { c.restT = 0; c.stalled = 0; c.upT = 0; b.sleeping = true; b.sleepTimer = 0; b.vel.set(0, 0, 0); b.angVel.set(0, 0, 0); b.userData.onSleep?.(b); };
+    // a pack that has all but stopped (rocking on a corner, creeping on a slope) is put to sleep after a moment (half
+    // that if it was only woken again where it lay, in a heap still being jostled), one that is stalled (wedged or
+    // jittering against a neighbour: under a centimetre in two quarter-seconds while touching something) at once, one
+    // still slithering about on something 2.5 s after it woke too (or still tossing in a heap at 3.5 s), and past
+    // AWAKE_MAX awake the slowest ones lying on something go first: a swept shelf settles in a second or two instead of
+    // jittering awake (the solver never quite zeroes a thin box); each one put down steps clear of its neighbours (depen)
+    const nap = (c, b) => { c.restT = 0; c.stalled = 0; b.sleeping = true; b.sleepTimer = 0; b.vel.set(0, 0, 0); b.angVel.set(0, 0, 0); b.userData.onSleep?.(b); };
     const awake = this._awake || (this._awake = []);
     awake.length = 0;
     for (const c of this.live) {
       const b = c.body;
-      if (!c.touch || !b || b.sleeping || b.userData.grabbed) { c.upT = 0; continue; }
-      c.upT = (c.upT || 0) + dt;
+      if (!c.touch || !b) continue;
+      if (b.userData.grabbed) { c.upT = 0; continue; }
+      if (b.sleeping) continue;
+      c.upT = (c.upT || 0) + dt; // (awake time since it last went back into its instancer or left your hand: a pack in a heap
+      // that keeps being woken again counts all of it)
       if (b.contact && b.vel.lengthSq() < 0.02 && b.angVel.lengthSq() < 2) c.restT = (c.restT || 0) + dt; else c.restT = 0;
       if ((c.stallT = (c.stallT || 0) + dt) >= 0.25) {
         c.stalled = b.contact && c.stallP && b.pos.distanceToSquared(c.stallP) < 1.4e-4 ? (c.stalled || 0) + 1 : 0;
         (c.stallP ||= new THREE.Vector3()).copy(b.pos); c.stallT = 0;
       }
       if (c.restT > 0.2) { const k = Math.pow(0.6, dt * 60); b.angVel.multiplyScalar(k); b.vel.x *= k; b.vel.z *= k; } // (stops it waking what's on it)
-      if (c.restT > 0.6 || c.stalled >= 2 || (c.upT > 2.5 && b.contact && b.vel.lengthSq() < 0.25)) nap(c, b);
+      if (c.restT > (c.naps ? 0.3 : 0.6) || c.stalled >= 2 || (c.upT > 2.5 && b.contact && b.vel.lengthSq() < 0.25) || (c.upT > 3.5 && b.contact)) nap(c, b);
       else awake.push(c);
     }
     if (awake.length > AWAKE_MAX) {
@@ -605,7 +657,7 @@ export class PropPhysics {
       const b = c.body;
       if (!b || b.sleeping) continue;
       const sp = b.vel.length();
-      if (sp < 0.04 && !b.userData.grabbed) continue;
+      if (sp < 0.015 && !b.userData.grabbed) continue; // (even one creeping: it must not slide into a pack that is only an instance)
       const r = b.radius + 0.03 + sp * 0.04;
       for (const o of this.around(b.pos.x, b.pos.z, r + 0.35, this._bump || (this._bump = []))) {
         if (!o.touch || o.state !== 'idle') continue;
@@ -669,6 +721,33 @@ export class PropPhysics {
 function g_removeCollider(ph, p) { ph.removeCollider(p.collider); p.collider = null; }
 
 const _ro = new THREE.Vector3(), _rd = new THREE.Vector3(), _rq = new THREE.Quaternion();
+const _OA = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], _OB = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const _od = new THREE.Vector3(), _ox = new THREE.Vector3(), _pn = new THREE.Vector3(), _pw = new THREE.Vector3();
+const _probe = { pos: null, quat: null, half: null }, FREE = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0.71, 0, 0.71], [-0.71, 0, 0.71], [0.71, 0, -0.71], [-0.71, 0, -0.71]]; // (depen: a box at a trial spot; where to look for room)
+let _wo = null;
+const _pa = new THREE.Vector3(), _pt = new THREE.Vector3();
+/** How deep two oriented boxes ({ pos, quat, half }: bodies or candidates) interpenetrate (separating axes; 0 when
+ *  apart). n (optional out): the unit axis to part them along, pointing from a to b. */
+function obbPen(a, b, n = null) {
+  for (let i = 0; i < 3; i++) { _OA[i].set(+(i === 0), +(i === 1), +(i === 2)).applyQuaternion(a.quat); _OB[i].set(+(i === 0), +(i === 1), +(i === 2)).applyQuaternion(b.quat); }
+  _od.subVectors(b.pos, a.pos);
+  const ha = a.half, hb = b.half;
+  let best = Infinity;
+  const test = (ax) => {
+    const l = ax.lengthSq();
+    if (l < 1e-8) return true;
+    const k = 1 / Math.sqrt(l);
+    const ra = (ha.x * Math.abs(_OA[0].dot(ax)) + ha.y * Math.abs(_OA[1].dot(ax)) + ha.z * Math.abs(_OA[2].dot(ax))) * k;
+    const rb = (hb.x * Math.abs(_OB[0].dot(ax)) + hb.y * Math.abs(_OB[1].dot(ax)) + hb.z * Math.abs(_OB[2].dot(ax))) * k;
+    const dist = _od.dot(ax) * k, o = ra + rb - Math.abs(dist);
+    if (o <= 0) return false;
+    if (o < best) { best = o; if (n) n.copy(ax).multiplyScalar(dist < 0 ? -k : k); }
+    return true;
+  };
+  for (let i = 0; i < 3; i++) if (!test(_OA[i]) || !test(_OB[i])) return 0;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (!test(_ox.crossVectors(_OA[i], _OB[j]))) return 0;
+  return best;
+}
 /** Distance along a ray (origin o, unit direction d) to an oriented box (centre p, rotation q, half extents h), or null. */
 function rayOBB(o, d, p, q, h) {
   _rq.copy(q).invert();

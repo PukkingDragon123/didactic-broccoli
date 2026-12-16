@@ -131,7 +131,7 @@ export class BoxBody {
     this.lastImpact = 0;
     this.radius = this.half.length();
     this.userData = o.userData || {};
-    this.ignore = null; // Set of bodies it never collides with (placed overlapping)
+    this.ignore = null; // Map: bodies it does not collide with (placed overlapping) -> how deep they were then (src/game/PropPhysics.js)
     this.axes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     this.updateAxes();
   }

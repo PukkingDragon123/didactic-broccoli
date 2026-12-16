@@ -24,7 +24,12 @@ mk_ice_chest    1.2 x 0.88 x 0.66  an ice-cream chest freezer (Showa white ename
 mk_door_mat     1.2 x 0.02 x 0.55  a coir door mat on a rubber back with rounded corners, one corner curling up
 mk_kuji_stand   0.66 x 1.75 x 0.45 the kuji stand out front: a panelled cabinet with a drawer, an oak counter, the prize
                 board leaning on its easel, two posts carrying the enamel header and a rail of prizes hanging under it, a
-                coin tin and the pulled tabs on the counter"""
+                coin tin and the pulled tabs on the counter
+mk_umbrella_stand 0.32 x 0.55 x 0.32 the galvanised umbrella stand by the door: a tapered tin drum with a rolled foot, two
+                pressed hoops and a rolled rim painted green, dented, rusting at the foot and the hoops, two drop handles
+                on riveted lugs (the umbrellas in it are loose props: mk_umbrella_a / _b)
+mk_umbrella_a   0.07 x 0.79 x 0.07 a furled long umbrella: eight pleated gores wrapped a little spirally round the shaft and
+                buttoned with a strap, a steel ferrule, the top notch, a bent cane J-handle (_a navy, _b wine)"""
 import bpy, sys, os, math, random
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, H)
@@ -398,12 +403,132 @@ def mk_kuji_stand():
         box(0.034, 0.024, 0.002, (rn.uniform(0.02, 0.26), rn.uniform(yf + 0.02, yf + 0.13), 0.812 + k * 0.0005), 'paper', 0.0, rot=(rn.uniform(-0.2, 0.2), rn.uniform(-0.3, 0.3), rn.uniform(-3, 3)))
 
 
+def smooth(o, deg=40):
+    """Round parts shade smooth, their creases (rims, hoops, ends) stay sharp."""
+    o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=math.radians(deg))
+
+
+def tube(path, r, m, n=8):
+    """A round tube swept along a polyline (rings kept square to the path, the joints mitred), its ends capped."""
+    import bmesh
+    from mathutils import Vector
+    P = [Vector(p) for p in path]
+    T = []
+    for i in range(len(P)):
+        a = (P[i] - P[i - 1]).normalized() if i else None; b = (P[i + 1] - P[i]).normalized() if i < len(P) - 1 else None
+        T.append(((a or b) + (b or a)).normalized())
+    up = Vector((0, 0, 1)) if abs(T[0].z) < 0.9 else Vector((1, 0, 0))
+    bm = bmesh.new(); rings = []; uv = []
+    u = up
+    for i, p in enumerate(P):
+        t = T[i]; x = (u - t * u.dot(t)).normalized(); y = t.cross(x); u = x
+        k = 1.0
+        if 0 < i < len(P) - 1: k = 1.0 / max(0.5, math.cos(0.5 * (P[i] - P[i - 1]).normalized().angle(P[i + 1] - P[i], 0.0)))
+        rings.append([bm.verts.new(p + (x * math.cos(2 * math.pi * j / n) + y * math.sin(2 * math.pi * j / n)) * r * k) for j in range(n)])
+    L = [0.0]
+    for i in range(1, len(P)): L.append(L[-1] + (P[i] - P[i - 1]).length)
+    uvl = bm.loops.layers.uv.verify()
+    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+        for j in range(n):
+            f = bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]))
+            for l, (uu, vv) in zip(f.loops, ((j, L[i]), (j + 1, L[i]), (j + 1, L[i + 1]), (j, L[i + 1]))): l[uvl].uv = (uu * 2 * math.pi * r / n, vv)
+    for ring in (rings[0], rings[-1][::-1]):
+        f = bm.faces.new(ring[::-1] if ring is rings[0] else ring)
+        for l in f.loops: l[uvl].uv = (l.vert.co.x, l.vert.co.y)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return F.obj(bm, m)
+
+
+def mk_umbrella_stand():
+    """The galvanised umbrella stand: one lathed shell (outside, the rolled rim, inside, the floor), dented, the rim's
+    faces in the green paint and the inside in the shadowed tin; two drop handles on riveted lugs."""
+    R0, R1, Hh, T = 0.126, 0.142, 0.52, 0.006       # the radius at the foot and under the rim, the rim's height, the wall
+    ro = lambda z: R0 + (R1 - R0) * z / Hh
+    HOOPS = (0.13, 0.40)
+    out = [(0.112, 0.0), (0.124, 0.002), (0.13, 0.008), (0.131, 0.016), (0.127, 0.024), (ro(0.034), 0.034)]   # the rolled foot
+    zs = [0.06, 0.09]
+    for zh in HOOPS: zs += [zh - 0.016, zh - 0.007, zh, zh + 0.007, zh + 0.016]
+    zs += [0.2, 0.27, 0.33, 0.46, 0.5]
+    zs = sorted(set(zs))
+    bump = lambda z: max([0.0] + [0.006 * math.cos(math.pi / 2 * min(1.0, abs(z - zh) / 0.016)) ** 2 for zh in HOOPS if abs(z - zh) < 0.016])
+    wall = [(ro(z) + bump(z), z) for z in zs]
+    rim = [(R1 + 0.004, Hh - 0.004), (R1 + 0.01, Hh + 0.003), (R1 + 0.011, Hh + 0.012), (R1 + 0.006, Hh + 0.019),
+           (R1 - 0.001, Hh + 0.02), (R1 - 0.006, Hh + 0.014), (R1 - T, Hh + 0.004)]
+    inner = [(r - T, z) for r, z in reversed(wall)] + [(ro(0.05) - T, 0.05), (ro(0.034) - T - 0.002, 0.038)]
+    prof = out + wall + rim + inner
+    n = 40
+    o = F.lathe(prof, n, (0, 0, 0), 'galv_tin', uvs=1.0 / (2 * math.pi * (R1 + 0.011)))
+    o.data.materials.append(F.M('galv_paint')); o.data.materials.append(F.M('galv_in'))
+    me = o.data
+    for p in me.polygons:
+        c = p.center; r = math.hypot(c.x, c.y)
+        radial = (c.x / max(r, 1e-6), c.y / max(r, 1e-6))
+        if c.z > Hh - 0.006 and r > R1 - T - 0.002: p.material_index = 1                    # the painted rim
+        elif c.z > 0.03 and (p.normal.x * radial[0] + p.normal.y * radial[1] < -0.2 or (p.normal.z > 0.7 and r < R0)): p.material_index = 2  # inside
+    # the dents: a kick low on the front, a knock on the side, a soft one under the rim at the back (wall and lining together)
+    DENTS = [(-math.pi / 2 + 0.35, 0.16, 0.05, 0.007), (0.4, 0.3, 0.04, 0.005), (math.pi * 0.8, 0.44, 0.06, 0.004), (-math.pi / 2 - 0.6, 0.06, 0.03, 0.004)]
+    for v in me.vertices:
+        c = v.co; r = math.hypot(c.x, c.y)
+        if r < 0.05: continue
+        a = math.atan2(c.y, c.x); k = 0.0
+        for a0, z0, rr, dd in DENTS:
+            da = (a - a0 + math.pi) % (2 * math.pi) - math.pi
+            dist = math.hypot(da * r, (c.z - z0) * 0.8)
+            if dist < rr: k += dd * (0.5 + 0.5 * math.cos(math.pi * dist / rr))
+        if k: s = (r - k) / r; c.x *= s; c.y *= s
+    smooth(o, 38)
+    # the drop handles (left and right): a riveted lug, a wire bail hanging flat against the drum
+    for sx in (-1, 1):
+        zl = 0.455; rl = ro(zl) + 0.0
+        lug = F.box(0.008, 0.05, 0.034, (sx * (rl + 0.003), 0.0, zl), 'galv_paint', 0.002)
+        for y in (-0.016, 0.016): F.cyl(0.0035, 0.004, (sx * (rl + 0.008), y, zl - 0.006), 'galv_tin', 8, rot=(0, math.pi / 2, 0))   # rivets
+        w = rl + 0.011
+        bail = tube([(sx * w, -0.022, zl + 0.004), (sx * (w + 0.002), -0.03, zl - 0.03), (sx * (w + 0.004), -0.03, zl - 0.06),
+                     (sx * (w + 0.004), 0.03, zl - 0.06), (sx * (w + 0.002), 0.03, zl - 0.03), (sx * w, 0.022, zl + 0.004)], 0.0028, 'galv_paint', 6)
+
+
+def mk_umbrella(cloth='umb_navy'):
+    """A furled umbrella, the tip at the origin, up z: the gores pleated (the ribs out, the cloth tucked between) and
+    wrapped a little spirally, the strap buttoned round it, a steel ferrule and top notch, a bent cane J-handle."""
+    n = 16
+    prof = [(0.0042, 0.05), (0.009, 0.066), (0.017, 0.11), (0.024, 0.18), (0.029, 0.26), (0.032, 0.34), (0.033, 0.42),
+            (0.031, 0.48), (0.026, 0.54), (0.018, 0.6), (0.0105, 0.64), (0.0075, 0.655)]
+    o = F.lathe(prof, n, (0, 0, 0), cloth, uvs=1.0)
+    for i, v in enumerate(o.data.vertices):
+        c = v.co; r = math.hypot(c.x, c.y)
+        if r < 1e-5: continue
+        a = math.atan2(c.y, c.x) + 1.1 * (c.z - 0.05)                                         # the wrap
+        rr = r * (0.8 if (i % n) % 2 else 1.0) if 0.06 < c.z < 0.645 else r                 # the pleats
+        c.x, c.y = rr * math.cos(a), rr * math.sin(a)
+    smooth(o, 50)
+    # the strap round the waist, its press stud
+    F.lathe([(0.03, 0.395), (0.0342, 0.398), (0.0346, 0.418), (0.0305, 0.421)], n, (0, 0, 0), cloth, uvs=1.0)
+    F.cyl(0.0042, 0.003, (0.0, -0.0358, 0.408), 'chrome', 8, rot=(math.pi / 2, 0, 0))
+    # the ferrule (steel, a black rubber cap), the top notch and shaft, the cane J-handle
+    F.cyl(0.0032, 0.052, (0, 0, 0.034), 'chrome', 8)
+    F.cyl(0.0048, 0.012, (0, 0, 0.006), 'black', 8)
+    F.cyl(0.0085, 0.014, (0, 0, 0.66), 'black', 10)
+    F.cyl(0.0048, 0.05, (0, 0, 0.69), 'chrome', 8)
+    path = [(0, 0, 0.712), (0, 0, 0.74)]
+    R = 0.03
+    for k in range(1, 10):
+        a = math.pi * k / 9
+        path.append((R - R * math.cos(a), 0, 0.74 + R * math.sin(a)))
+    path.append((2 * R + 0.002, 0, 0.728))
+    tube(path, 0.0085, 'wood_dark', 10)
+
+
+def mk_umbrella_a(): mk_umbrella('umb_navy')
+def mk_umbrella_b(): mk_umbrella('umb_wine')
+
+
 # ================================================================== one texture per model (draw calls)
 ATLAS = {  # model: (materials kept as they are: printed type and the metal ones), texels per metre for the rest
     'mk_drink_fridge': (('fridge_sign', 'rail'), 320), 'mk_oden': (('stainless',), 400), 'mk_mag_rack': ((), 250),
     'mk_news_rack': ((), 320), 'mk_pegboard': ((), 400), 'mk_shop_basket': ((), 400), 'mk_shop_basket_b': ((), 400),
     'mk_basket_stack': ((), 320), 'mk_ice_chest': (('ice_panel', 'ice_stock'), 280), 'mk_kuji_stand': (('kuji_board', 'kuji_sign', 'kuji_prize'), 360),
     'mk_door_mat': (('coir',), 320), 'mk_cig_rack': (('packs',), 400),  # (mk_cig_rack: mk_fixtures.py's, built through here)
+    'mk_umbrella_stand': (('galv_tin',), 420), 'mk_umbrella_a': ((), 640), 'mk_umbrella_b': ((), 640),
 }
 
 

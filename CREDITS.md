@@ -2774,7 +2774,10 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Fortune slip tied on a rope (our own model, the real washi scan with its print) by Gacha Garage (made for the game, art/lowpix/world/made/mikuji_knot.glb), CC0 1.0. Shipped as `models/lowpix/world/mikuji_knot.glb`
 - Fortune stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/omikuji_stand.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_omikuji.glb`
 - Fortune-tying rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/musubi_rack.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_musubi.glb`
+- Furled umbrella, navy (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_a.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_umbrella_a.glb`
+- Furled umbrella, wine (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_b.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_umbrella_b.glb`
 - Galvanised tin bucket with a wire bail (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tin_bucket.glb), CC0 1.0. Shipped as `models/lowpix/world/bucket.glb`
+- Galvanised umbrella stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_stand.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_umbrella_stand.glb`
 - Garbage station (ごみ集積所) by Gacha Garage (made for the game, art/lowpix/world/made/garbagestation.glb), CC0 1.0. Shipped as `models/lowpix/world/garbagestation.glb`
 - Garden hose reel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hose_reel.glb), CC0 1.0. Shipped as `models/lowpix/world/hose_reel.glb`
 - Garden standpipe tap (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/standpipe_tap.glb), CC0 1.0. Shipped as `models/lowpix/world/standpipe_tap.glb`

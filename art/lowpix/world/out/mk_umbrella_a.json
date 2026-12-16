@@ -1,0 +1,21 @@
+{
+ "id": "mk_umbrella_a",
+ "src": "art/lowpix/world/made/mk_umbrella_a.glb",
+ "credit": {
+  "title": "Furled umbrella, navy (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_a.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 888,
+ "tex": 512,
+ "size": [
+  0.105,
+  0.778,
+  0.072
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

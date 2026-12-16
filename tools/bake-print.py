@@ -332,11 +332,33 @@ def poster(title, sub, k, f, ground, ink, accent, face='dela', size=26, vert=Fal
 # Mikawa-ya's walls: half the posters are real 1930s railway travel posters (public domain, Wikimedia Commons), sun-faded
 # for decades in the shop window; the rest are our own, on the same real paper (tools/paperkit.py).
 import paperkit as PK
+import random
 COMMONS = os.path.join(CACHE, 'commons')
 def aged(fn, **age):
     def f(P):
         fn(P); P.post = lambda im: PK.age(im, **age).convert('RGB')
     return f
+def pxaged(**age):
+    """A pixel panel printed on (or enamelled over) a real scanned stock: the finished pixels multiplied by the scan,
+    faded, creased (tools/paperkit.py age: per pixel, nothing resampled, so the type stays on its grid)."""
+    def deco(fn):
+        fn.pix = True; fn.post = lambda im: PK.age(im, **age).convert('RGB')
+        return fn
+    return deco
+def chips(Q, w, h, n, seed, steel=0x2c2a28, rust=0x7a3c1c):
+    """Enamel knocked off a pressed-steel sign: small chips along the rim and round the screw holes, dark steel with a
+    ring of rust."""
+    rn = random.Random(seed)
+    for k in range(n):
+        side = rn.random()
+        if side < 0.25: x, y = rn.randint(0, w - 1), rn.randint(0, 3)
+        elif side < 0.5: x, y = rn.randint(0, w - 1), h - 1 - rn.randint(0, 3)
+        elif side < 0.75: x, y = rn.randint(0, 3), rn.randint(0, h - 1)
+        else: x, y = w - 1 - rn.randint(0, 3), rn.randint(0, h - 1)
+        r = rn.choice((1, 1, 2, 2, 3))
+        Q.ellipse(x - r - 1, y - r - 1, 2 * r + 3, 2 * r + 2, rust); Q.ellipse(x - r, y - r, 2 * r + 1, 2 * r, steel)
+def screw(Q, x, y):
+    Q.ellipse(x - 3, y - 3, 7, 7, 0x6a6058); Q.ellipse(x - 2, y - 2, 5, 5, 0xb8b0a4); Q.rect(x - 2, y, 5, 1, 0x4a4440)
 def vposter(name, f=(0.5, 0.5, 1.0)):
     def fn(P): P.photo('file:' + os.path.join(COMMONS, name), 0, 0, P.w, P.h, f=f, sat=1.0, con=1.0)
     return fn
@@ -347,18 +369,22 @@ S['poster3'] = (160, 240, vposter('1930s_Japan_Travel_Poster_-_03.jpg'))
 S['poster4'] = (160, 240, vposter('1930s_Japan_Travel_Poster_-_14.jpg'))
 S['poster5'] = (160, 240, poster('大怪獣', '汐見東映 4月29日より公開', 'dino', (0.5, 0.45, 1.1), 0x1a0a0a, 0xffd23f, 0x8a1a10, size=30))
 
-def calendar(P):
+@pxaged(paper='Paper001', fade=0.1, crease=0.3, seed=7)
+def calendar(Q):  # the shop's wall calendar (0.34 x 0.5 m): a real photo, the month big in Alagard, the days in PixelSans
     w, h = 128, 192
-    P.rect(0, 0, w, h, 0xfbf8f0)
-    P.photo(ph('sakura'), 6, 8, w - 12, 76, f=(0.5, 0.5, 1.1), sat=0.95)
-    P.text('4', 'serif', 20, 12, 98, RED, anchor='lm'); P.text('平成11年', 'kakub', 7, w - 8, 94, INK, anchor='rm'); P.text('1999 APRIL', 'barlow', 6.5, w - 8, 104, INK, anchor='rm')
-    for i, d in enumerate('日月火水木金土'): P.text(d, 'kakub', 6, 13 + i * 17, 118, RED if i == 0 else 0x2a5aa8 if i == 6 else INK)
+    Q.photo('acg:Paper001', 0, 0, w, h, f=(0.3, 0.6, 2.0), sat=0.6, con=1.0)
+    Q.photo(ph('sakura'), 6, 8, w - 12, 74, f=(0.5, 0.5, 1.1), sat=0.95); Q.frame(6, 8, w - 12, 74, 0xc8c0b0, 1)
+    r = Q.text('4', 8, 88, 'ala3', 1, RED)
+    Q.text('APRIL', r[2] + 6, 88, 'ala', 1, INK); Q.text('1999', w - 8, 89, 'pxs', 1, INK, anchor='rt')
+    Q.text('平成11年', r[2] + 6, 102, 'dot', 1, INK)
+    for i, d in enumerate('SMTWTFS'): Q.text(d, 13 + i * 17, 122, 'pxs', 1, RED if i == 0 else 0x2a5aa8 if i == 6 else INK, anchor='mt')
+    Q.rect(6, 132, w - 12, 1, 0xb8ac98)
     for d in range(1, 31):
         k = d + 3; i, j = k % 7, k // 7
-        P.text(str(d), 'barlow', 7, 13 + i * 17, 130 + j * 11, RED if i == 0 or d == 29 else 0x2a5aa8 if i == 6 else INK)
-    P.text('三河屋 横丁かど TEL 0123-45-6789', 'biz', 5, w / 2, 186, INK)
-    P.rect(w / 2 - 3, 0, 6, 5, 0x6a6a6a); P.rect(0, 0, w, h, 0xc8c0b0, line=0.8)
-S['calendar'] = (128, 192, aged(calendar, paper='Paper001', fade=0.1, crease=0.3, seed=7))
+        Q.text(str(d), 13 + i * 17, 136 + (j - 0) * 9, 'pxs', 1, RED if i == 0 or d == 29 else 0x2a5aa8 if i == 6 else INK, anchor='mt')
+    Q.text('MIKAWA-YA', w // 2, h - 4, 'pxs', 1, INK, anchor='mb')
+    Q.rect(w // 2 - 3, 0, 6, 5, 0x6a6a6a)
+S['calendar'] = (128, 192, calendar)
 for i, (fd, sd) in enumerate([(0.35, 1), (0.25, 2), (0.55, 3), (0.5, 4), (0.45, 5), (0.3, 6)]):
     w_, h_, fn_ = S['poster%d' % i]
     S['poster%d' % i] = (w_, h_, aged(fn_, paper='Paper001', fade=fd, crease=0.8, folds=(1, 1) if i % 2 else (0, 0), specks=0.4, yellow=0.6, seed=sd))
@@ -479,50 +505,56 @@ for i, (t, col) in enumerate([('みかん', 0x8a2a1a), ('ラムネ', 0x2a5aa8), 
         Q.rect(16, 124, 224, 4, col); Q.text(BRANDS[i + 2] + '  SHIOMI', 128, 136, 'pxs', 1, col, anchor='mt')
     S['card%d' % i] = (256, 160, card_)
 
-def news(P):
-    P.texture('acg:Paper002', 0, 0, 64, 64, k=1.0, mode='normal')
-    P.text('汐見新聞', 'oldmincho', 12, 32, 8, INK)
-    P.photo('local:lane/baseball.jpg', 4, 16, 34, 26, sat=0.0, con=1.2)
-    P.lines('夏の大会 開幕 地元校が初戦突破', 'kakub', 6, 40, 16, 22, INK, maxy=60)
-    for y in range(46, 62, 4): P.hline(4, y, 34, 0x6a6a6a, 1)
+@pxaged(paper='Paper002', fade=0.15, seed=19)
+def news(Q):  # the top sheet of a bundle of the local paper
+    Q.photo('acg:Paper002', 0, 0, 64, 64, f=(0.5, 0.5, 2.0), sat=0.3, con=1.0)
+    Q.text('SHIOMI', 32, 2, 'ala', 1, INK, anchor='mt'); Q.rect(3, 15, 58, 1, INK)
+    Q.photo('local:lane/baseball.jpg', 3, 18, 30, 24, sat=0.0, con=1.2)
+    Q.text('夏', 48, 18, 'dot', 1, INK, anchor='mt'); Q.text('WIN', 48, 36, 'pxs', 1, RED, anchor='mt')
+    for y, t in ((46, 'NINE WIN'), (55, 'GAME 3-1')): Q.text(t, 32, y, 'pxs', 1, 0x3a3630, anchor='mt')
 S['news'] = (64, 64, news)
 
-def kuji(P):
+@pxaged(paper='Paper001', fade=0.3, crease=0.4, seed=21)
+def kuji(Q):  # a lucky-dip board in the window: pull a tab, win a prize (real photos of the prizes)
     w, h = 160, 208
-    P.rect(0, 0, w, h, 0xf6efe0); P.rect(0, 0, w, 30, RED)
-    P.text('くじびき', 'mochiy', 18, w / 2, 15, WHITE)
+    Q.photo('acg:Paper001', 0, 0, w, h, f=(0.6, 0.3, 2.0), sat=0.6, con=1.0)
+    Q.rect(0, 0, w, 30, RED); Q.text('くじびき', w // 2, 15, 'dot', 2, WHITE, anchor='mm', outline=[(1, 0x7a1410)])
     for k, (ref, lab) in enumerate([(ph('robot'), '1等'), (ph('plane'), '2等'), (ph('gumdrop'), '3等')]):
         x = 6 + k * 50
-        P.photo(ref, x, 36, 46, 38, f=(0.5, 0.5, 1.2)); P.rect(x, 74, 46, 18, INK); P.text(lab, 'kakub', 13, x + 23, 83, 0xffd23f)
+        Q.photo(ref, x, 36, 46, 38, f=(0.5, 0.5, 1.2)); Q.rect(x, 74, 46, 18, INK); Q.text(lab, x + 23, 83, 'dot', 1, Y, anchor='mm')
     cols = [0xf6a0b8, 0xf8e080, 0xa8d8f0, 0xb8e8a0]
-    import random; rn = random.Random(17)
+    rn = random.Random(17)
     for j in range(7):
         for i in range(9):
-            x, y = 8 + i * 16 + (j % 2) * 2, 100 + j * 14
-            if rn.random() < 0.3: P.rect(x, y, 13, 10, 0xd8c8a8); continue
-            P.rect(x, y, 13, 10, cols[(i + j) % 4]); P.rect(x, y + 4, 13, 1, mixc(cols[(i + j) % 4], 0, 0.25))
-    P.text('1回 20円', 'kaku', 11, w / 2, h - 8, RED)
-S['kuji'] = (160, 208, aged(kuji, paper='Paper001', fade=0.3, crease=0.4, seed=21))
+            x, y = 8 + i * 16 + (j % 2) * 2, 98 + j * 13
+            if rn.random() < 0.3: Q.rect(x, y, 13, 10, 0xd8c8a8); continue
+            Q.rect(x, y, 13, 10, cols[(i + j) % 4]); Q.rect(x, y + 4, 13, 1, mixc(cols[(i + j) % 4], 0, 0.25))
+    r = Q.text('1回', 56, h - 10, 'dot', 1, RED, anchor='mm'); pyen(Q, 20, r[2] + 26, h - 10, RED, 2)
+S['kuji'] = (160, 208, kuji)
 
-def menko(P):
+@pxaged(paper='Paper001', fade=0.35, seed=22)
+def menko(Q):  # a sheet of menko cards, not yet punched out
     w, h = 128, 160
-    P.rect(0, 0, w, h, 0xe9dcc0)
+    Q.photo('acg:Paper001', 0, 0, w, h, f=(0.4, 0.5, 2.0), sat=0.7, con=1.0)
     refs = [ph('wrestling'), 'local:lane/sumo.jpg', 'local:lane/baseball.jpg', ph('robot'), ph('tank'), ph('dino')]
     for k, ref in enumerate(refs):
         i, j = k % 2, k // 2; x, y = 6 + i * 60, 6 + j * 51
-        P.rect(x, y, 56, 48, [RED, 0x2a5aa8, 0xe8b830, 0x3aa65a, 0x8a5ad8, 0xf08a3a][k])
-        P.photo(ref, x + 4, y + 4, 48, 32, f=(0.5, 0.45, 1.2), sat=1.1)
-        P.text(['横綱', '大関', '四番', '超合金', '戦車', '怪獣'][k], 'kakub', 8, x + 28, y + 42, WHITE)
-S['menko'] = (128, 160, aged(menko, paper='Paper001', fade=0.35, seed=22))
+        Q.rect(x, y, 56, 48, [RED, 0x2a5aa8, 0xe8b830, 0x3aa65a, 0x8a5ad8, 0xf08a3a][k])
+        Q.photo(ref, x + 4, y + 4, 48, 28, f=(0.5, 0.45, 1.2), sat=1.1)
+        Q.text(['横綱', '大関', '四番', '超合金', '戦車', '怪獣'][k], x + 28, y + 40, 'dot', 1, WHITE, anchor='mm', outline=[(1, INK)])
+S['menko'] = (128, 160, menko)
 
-def bromide(P):
+@pxaged(paper='Paper001', fade=0.4, seed=23)
+def bromide(Q):  # a sheet of bromide photo cards
     w, h = 128, 168
-    P.rect(0, 0, w, h, 0xf2ecdc); P.text('ブロマイド', 'kakub', 9, w / 2, 8, INK)
+    Q.photo('acg:Paper001', 0, 0, w, h, f=(0.7, 0.4, 2.0), sat=0.7, con=1.0)
+    Q.text('ブロマイド', w // 2, 3, 'dot', 1, INK, anchor='mt')
     refs = ['local:lane/cat_black.jpg', 'local:lane/cat_grey.jpg', 'local:lane/shiba.jpg', 'local:lane/shinkansen.jpg', 'local:lane/fuji_morning.jpg', 'local:lane/snow_monkeys.jpg']
     for k, ref in enumerate(refs):
-        i, j = k % 3, k // 3; x, y = 4 + i * 41, 18 + j * 74
-        P.rect(x, y, 38, 70, WHITE); P.photo(ref, x + 2, y + 2, 34, 54, sat=0.0 if k % 2 else 0.8, con=1.1); P.text('No.%d' % (k + 1), 'bebas', 7, x + 19, y + 63, INK)
-S['bromide'] = (128, 168, aged(bromide, paper='Paper001', fade=0.4, seed=23))
+        i, j = k % 3, k // 3; x, y = 4 + i * 41, 22 + j * 72
+        Q.rect(x, y, 38, 68, WHITE); Q.photo(ref, x + 2, y + 2, 34, 52, sat=0.0 if k % 2 else 0.8, con=1.1)
+        Q.text('No.%d' % (k + 1), x + 19, y + 57, 'pxs', 1, INK, anchor='mt')
+S['bromide'] = (128, 168, bromide)
 
 for i, k in enumerate(['gumdrop', 'konpeito', 'lollipop', 'caramelcorn']):
     @pixpanel
@@ -541,14 +573,66 @@ def photo_(P):
     P.rect(0, 0, 64, 80, 0x5a3a22); P.photo('local:lane/fuji_izu.jpg', 6, 6, 52, 68, sat=0.5, warm=0.1)
 S['photo'] = (64, 80, aged(photo_, paper='Paper001', fade=0.5, seed=24))
 
-for key, (w, h, t, bg, fg, face) in {
-    'tabako': (160, 60, 'たばこ', 0xb8241c, WHITE, 'oldmincho'), 'kinen': (96, 48, '禁煙', WHITE, RED, 'kaku'),
-    'manbiki': (224, 48, '万引きは犯罪です', 0xfdf6e0, RED, 'kakub'), 'tsuke': (256, 48, 'ツケはききません 店主', 0xfdf6e0, INK, 'yusei'),
-    'dagashi': (160, 60, 'だがし', 0x2a5aa8, WHITE, 'mochiy'),
-    'milkSign': (112, 56, '牛乳', 0x1f4ea8, WHITE, 'kaku'), 'flyerSign': (128, 68, 'チラシ ご自由に', 0xfdf6e0, INK, 'yusei')}.items():
-    def sign_(P, w=w, h=h, t=t, bg=bg, fg=fg, face=face):
-        P.rect(0, 0, w, h, bg); P.text(t, face, h * 0.55, w / 2, h / 2, fg, maxw=w - 10)
-    S[key] = (w, h, aged(sign_, paper='Paper001', fade=0.2, seed=len(key)))
+# the shop's signs, re-set in pixel type (Alagard for the big words, PixelSans for small print, DotGothic16 for kana /
+# kanji): pressed-steel enamel ones (chipped to the steel at the rim, screwed up) and hand-lettered card ones on real paper
+@pxaged(paper='Metal009', grain_k=0.35, fade=0.12, specks=0.35, seed=31)
+def tabako(Q):  # the red tobacco plate behind the east window
+    w, h = 160, 60
+    Q.rect(0, 0, w, h, 0xb8241c); Q.frame(3, 3, w - 6, h - 6, 0xf4ead2, 2)
+    Q.text('たばこ', w // 2, h // 2, 'dot', 3, 0xf8f0dc, anchor='mm', shadow=(2, 2, 0x6a1410))
+    screw(Q, 10, h // 2); screw(Q, w - 11, h // 2); chips(Q, w, h, 16, 31)
+S['tabako'] = (160, 60, tabako)
+@pxaged(paper='Metal009', grain_k=0.45, fade=0.2, specks=0.6, seed=37)
+def tabakoBack(Q):  # its back, seen from inside the shop: the plate's painted steel, rust at the holes
+    w, h = 160, 60
+    Q.rect(0, 0, w, h, 0x4a5048); Q.frame(0, 0, w, h, 0x3a3e38, 2)
+    for x in (10, w - 11): Q.ellipse(x - 4, h // 2 - 4, 9, 9, 0x7a3c1c); Q.ellipse(x - 2, h // 2 - 2, 5, 5, 0x2a2826)
+    chips(Q, w, h, 10, 38, steel=0x3a3632)
+S['tabakoBack'] = (160, 60, tabakoBack)
+@pxaged(paper='Metal009', grain_k=0.3, fade=0.1, specks=0.3, seed=32)
+def kinen(Q):  # the no-smoking plate over the back-room opening
+    w, h = 96, 48
+    Q.rect(0, 0, w, h, 0xf4f0e4); Q.frame(2, 2, w - 4, h - 4, RED, 2)
+    Q.text('禁煙', w // 2, 4, 'dot', 2, RED, anchor='mt'); Q.text('NO SMOKING', w // 2, h - 6, 'pxs', 1, INK, anchor='mb')
+    chips(Q, w, h, 8, 32)
+S['kinen'] = (96, 48, kinen)
+@pxaged(paper='Paper004', fade=0.15, crease=0.3, seed=33)
+def manbiki(Q):  # a printed notice over the door
+    w, h = 272, 58
+    Q.photo('acg:Paper004', 0, 0, w, h, f=(0.5, 0.5, 2.0), sat=0.6, con=1.0)
+    Q.frame(3, 3, w - 6, h - 6, INK, 1)
+    Q.text('万引きは犯罪です', w // 2, 8, 'dot', 2, RED, anchor='mt')
+    Q.text('SHOPLIFTING IS A CRIME', w // 2, h - 8, 'pxs', 1, INK, anchor='mb')
+S['manbiki'] = (272, 58, manbiki)
+@pxaged(paper='Paper005', fade=0.2, crease=0.5, seed=34)
+def tsuke(Q):  # the old man's own: no credit, felt pen on a strip of card
+    w, h = 300, 59
+    Q.photo('acg:Paper005', 0, 0, w, h, f=(0.4, 0.6, 2.0), sat=0.6, con=1.0)
+    r = Q.text('ツケはききません', 12, 8, 'dot', 2, INK, bounce=[0, 1, 0, -1, 1, 0, -1, 0])
+    Q.text('店主', w - 10, h - 3, 'dot', 1, INK, anchor='rb'); Q.text('NO CREDIT', 12, h - 4, 'pxs', 1, RED, anchor='lb')
+    Q.line([(12, r[3] + 3), (r[2] - 80, r[3] + 4), (r[2] - 44, r[3] + 2)], RED, 2)
+S['tsuke'] = (300, 59, tsuke)
+@pxaged(paper='Metal009', grain_k=0.35, fade=0.15, specks=0.4, seed=35)
+def dagashi(Q):  # the penny-sweets plate in the west window
+    w, h = 160, 60
+    Q.rect(0, 0, w, h, 0x24509a); Q.frame(3, 3, w - 6, h - 6, 0xe8b830, 2)
+    Q.text('だがし', w // 2, h // 2, 'dot', 3, 0xf8f0dc, anchor='mm', shadow=(2, 2, 0x10244a))
+    screw(Q, 10, h // 2); screw(Q, w - 11, h // 2); chips(Q, w, h, 14, 35)
+S['dagashi'] = (160, 60, dagashi)
+@pxaged(paper='Metal009', grain_k=0.35, fade=0.15, specks=0.4, seed=36)
+def milkSign(Q):  # a dairy's milk plate
+    w, h = 112, 56
+    Q.rect(0, 0, w, h, 0x1f4ea8); Q.frame(3, 3, w - 6, h - 6, 0xf8f0dc, 1)
+    Q.text('牛乳', w // 2, 7, 'dot', 2, 0xf8f0dc, anchor='mt'); Q.text('MILK', w // 2, h - 7, 'ala', 1, Y, anchor='mb')
+    chips(Q, w, h, 8, 36)
+S['milkSign'] = (112, 56, milkSign)
+@pxaged(paper='Paper006', fade=0.1, crease=0.3, seed=39)
+def flyerSign(Q):  # the little card on the flyer box: take one
+    w, h = 128, 68
+    Q.photo('acg:Paper006', 0, 0, w, h, f=(0.5, 0.5, 2.0), sat=0.6, con=1.0)
+    Q.text('チラシ', w // 2, 5, 'dot', 2, RED, anchor='mt', bounce=[0, 1, -1])
+    Q.text('ご自由に', w // 2, 41, 'dot', 1, INK, anchor='mt'); Q.text('FREE - TAKE ONE', w // 2, h - 4, 'pxs', 1, 0x2a5aa8, anchor='mb')
+S['flyerSign'] = (128, 68, flyerSign)
 for i, v in enumerate(['10', '20', '30', '50']):
     @pixpanel
     def tag_(Q, v=v):
@@ -560,11 +644,11 @@ for i, v in enumerate(['10', '20', '30', '50']):
 import random
 PCARDS = [('キャラメル', 10, 'おひとつ', INK, 'Paper004'), ('ラムネ', 10, 'すっぱいよ', 0x1f3f8a, 'Paper005'), ('ガム', 10, 'あたりつき', INK, 'Paper001'),
           ('カップめん', 150, 'おゆ あります', INK, 'Paper004'), ('おかし', 100, 'ふくろ', 0x1f3f8a, 'Paper006'), ('かんづめ', 120, 'さば ツナ', INK, 'Paper005'),
-          ('せんざい', 280, 'とくばい', INK, 'Paper001'), ('おこめ 2kg', 980, 'しんまい', INK, 'Paper004'), ('ぎゅうにゅう', 180, 'つめたい', 0x1f3f8a, 'Paper005'),
+          ('せんざい', 280, 'とくばい', INK, 'Paper001'), ('おこめ 2kg', 980, 'しんまい', INK, 'Paper004'), ('牛乳', 180, 'つめたい', 0x1f3f8a, 'Paper005', 2),
           ('アイス', 50, 'えらんでね', 0x1f3f8a, 'Paper006'), ('おでん', 80, 'たまご 100円', INK, 'Paper004'), ('まんが', 300, 'たちよみ ダメ', INK, 'Paper001')]
-for i, (name, v, note, ink, paper) in enumerate(PCARDS):
+for i, (name, v, note, ink, paper, *kn) in enumerate(PCARDS):  # (kn: the note's scale, for the big card on the fridge door)
     @pixpanel
-    def pcard_(Q, name=name, v=v, note=note, ink=ink, paper=paper, i=i):
+    def pcard_(Q, name=name, v=v, note=note, ink=ink, paper=paper, i=i, kn=(kn or [1])[0]):
         Q.photo('acg:' + paper, 0, 0, 128, 96, f=(0.2 + (i % 4) * 0.2, 0.3 + (i % 3) * 0.2, 2.2), sat=0.7, con=1.0)
         k = 2 if len(name) <= 3 else 1
         y = Q.text(name, 64, 6, 'dot', k, ink, anchor='mt', bounce=[0, 1, 0, -1, 1, 0, -1], maxw=120)[3] + 3
@@ -572,7 +656,7 @@ for i, (name, v, note, ink, paper) in enumerate(PCARDS):
         Q.line([(14 + rn.randint(-2, 2), y + rn.randint(-1, 1)), (64, y + rn.randint(-1, 1)), (114 + rn.randint(-2, 2), y + rn.randint(-1, 1))], RED, 2)
         s_ = str(v); w1 = text_size(s_, 'pxs', 3)[0]; w2 = text_size('円', 'dot', 1)[0]; x0 = int(64 - (w1 + 3 + w2) / 2)
         r = Q.text(s_, x0, (y + 3 + 76) // 2, 'pxs', 3, RED, anchor='lm', bounce=[0, -1, 1]); Q.text('円', r[2] + 3, r[3], 'dot', 1, RED, anchor='lb')
-        Q.text(note, 64, 91, 'dot', 1, ink, anchor='mb', bounce=[0, 1, 0, -1], maxw=122)
+        Q.text(note, 64, 91, 'dot', kn, ink, anchor='mb', bounce=[0, 1, 0, -1], maxw=122)
     S['pc%d' % i] = (128, 96, pcard_)
 
 
@@ -763,7 +847,9 @@ def bake_sheet(name, width=1024):
     reg, prefix = SHEETS[name]
     ims = {}
     for k, (w, h, fn) in reg.items():
-        if getattr(fn, 'pix', False): Q = PxSheet(w, h, 0xffffff); fn(Q); im = Q.image()
+        if getattr(fn, 'pix', False):
+            Q = PxSheet(w, h, 0xffffff); fn(Q); im = Q.image()
+            if callable(getattr(fn, 'post', None)): im = fn.post(im)  # (@pxaged: per-pixel paper / enamel ageing, text stays on its grid)
         else:
             P = Panel(w, h, 0xffffff); r = fn(P); im = P.image()
             if callable(getattr(P, 'post', None)): im = P.post(im)

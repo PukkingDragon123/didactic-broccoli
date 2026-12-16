@@ -399,13 +399,14 @@ export class Town {
   }
 
   // ---------------------------------------------------------------- voxel props
-  /** Queue an instanced prop (static). o: block (player collision), dim (softer glow), scale. */
+  /** Queue an instanced prop (static). o: block (player collision), dim (softer glow), scale, q (a full orientation
+   *  instead of ry: something leaning, e.g. an umbrella in its stand). */
   prop(id, x, y, z, ry = 0, o = {}) {
     if (!hasProp(id)) return null;
     const zone = o.zone ?? (this._zone && !ZONE_ALWAYS.has(id) ? this._zone : null);
     const key = id + (o.dim ? ':dim' : '') + (o.indoor ? ':in' : '') + (zone ? '@' + zone : '');
     if (!this.inst.has(key)) this.inst.set(key, { id, dim: o.dim, indoor: o.indoor, zone, list: [] });
-    this.inst.get(key).list.push({ x, y, z, ry, s: o.scale || 1 });
+    this.inst.get(key).list.push({ x, y, z, ry, s: o.scale || 1, q: o.q || null });
     if (o.block) this.blockProp(id, x, z, ry, o.scale || 1, o.pad ?? 0.02);
     return true;
   }
@@ -433,7 +434,7 @@ export class Town {
       if (!geo) continue;
       const im = new THREE.InstancedMesh(geo, own ? own.material : indoor ? this.indoorVoxel() : dim ? this.dimVoxel() : voxelMaterials('normal'), list.length);
       list.forEach((it, i) => {
-        _q.setFromAxisAngle(_up, it.ry);
+        if (it.q) _q.copy(it.q); else _q.setFromAxisAngle(_up, it.ry);
         im.setMatrixAt(i, _m4.compose(_p.set(it.x, it.y, it.z), _q, _s.setScalar(it.s)));
       });
       im.castShadow = false; im.receiveShadow = true;

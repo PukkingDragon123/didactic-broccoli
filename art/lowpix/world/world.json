@@ -7218,6 +7218,39 @@
    "rough": 0.95,
    "name": "Coir door mat on a rubber back (our own model, hand-painted)",
    "direct": true
+  },
+  {
+   "id": "mk_umbrella_stand",
+   "src": "art/lowpix/world/made/mk_umbrella_stand.glb",
+   "h": 0.54,
+   "cap": 512,
+   "rough": 0.75,
+   "name": "Galvanised umbrella stand (our own model, hand-painted)",
+   "direct": true,
+   "mats": {
+    "galv_tin": {
+     "metal": 0.5,
+     "rough": 0.5
+    }
+   }
+  },
+  {
+   "id": "mk_umbrella_a",
+   "src": "art/lowpix/world/made/mk_umbrella_a.glb",
+   "h": 0.778,
+   "cap": 512,
+   "rough": 0.6,
+   "name": "Furled umbrella, navy (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_umbrella_b",
+   "src": "art/lowpix/world/made/mk_umbrella_b.glb",
+   "h": 0.778,
+   "cap": 512,
+   "rough": 0.6,
+   "name": "Furled umbrella, wine (our own model, hand-painted)",
+   "direct": true
   }
  ]
 }
