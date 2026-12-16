@@ -162,8 +162,18 @@ export class MenuUI {
         t.s = tagS; t.w = Mx.w; t.note = note;
         const o = { label: t.it.label, note, icon: t.it.icon, w: Mx.w, h: Mx.h, seed: 31 + t.i * 17, primary: !!t.it.primary, wood: WOOD[t.i % 3] };
         t.face.innerHTML = '';
-        t.face.appendChild(paintTag(o).canvas(tagS)).className = 'a';
-        t.face.appendChild(paintTag({ ...o, hot: true }).canvas(tagS)).className = 'b';
+        // the icon: the real 3D thing turning on the plank (opts.icon3d), or the hand-pixelled one painted on it
+        const ico3 = !!(o.icon && this.opts.icon3d);
+        const po = ico3 ? { ...o, iconSpace: true } : o;
+        t.face.appendChild(paintTag(po).canvas(tagS)).className = 'a';
+        t.face.appendChild(paintTag({ ...po, hot: true }).canvas(tagS)).className = 'b';
+        if (ico3) {
+          const ic = document.createElement('i');
+          ic.className = 'tm-ico';
+          ic.style.cssText = `left:${15 * tagS}px;top:${3 * tagS}px;width:${24 * tagS}px;height:${24 * tagS}px`;
+          t.face.appendChild(ic);
+          try { this.opts.icon3d(ic, o.icon); } catch { /* (an empty plank corner: the label still reads) */ }
+        }
         t.side.innerHTML = ''; t.side.appendChild(paintSide(o).canvas(tagS));
         t.shadow.innerHTML = ''; t.shadow.appendChild(paintShadow(o).canvas(tagS));
         t.key = '';

@@ -19,7 +19,14 @@ import { MenuCast } from './cast.js';
 import { MenuLife } from './life.js';
 import { MenuShot } from './shot.js';
 import { MenuUI, confirmSlip } from './ui.js';
+import { spinIcons } from '../ui/spinIcons.js';
+import { assetNow, loadAsset } from '../kit/assets.js';
+import { lpAsset } from '../kit/lowpixWorld.js';
 import { openCredits } from './credits.js';
+
+// the fuda's icons, as things from the lane: the shop's ledger, Mikawa-ya's till, Grandpa's key ring, a shop till, the
+// pink phone (call a friend over), a stack of old books
+const MENU_ICON_MODEL = { ledger: 'notebook_own', shutter: 'mk_register', key: 'keychain_m', noren: 'cash_register', bike: 'pinkphone', scroll: 'books_stack' };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sfx = (n, o = {}) => { try { audio.init(); audio.play(n, o); } catch { /* audio not ready */ } };
@@ -54,6 +61,7 @@ export class TitleMenu {
     this.ui = new MenuUI(document.getElementById('title'), {
       onPick: (id) => this.pick(id),
       onHover: () => {},
+      icon3d: (el, icon) => this.icon3d(el, icon),
     });
     this.ui.setItems(this.items());
     // the pointer over the scene: you (hover = you look up and wave; click = the dressing room)
@@ -87,6 +95,21 @@ export class TitleMenu {
   }
 
   /** The menu, from the save: Continue only once there's a shop to go back to. */
+
+  /** A fuda's icon: a real model from the lane turning on the plank (src/ui/spinIcons.js), never a flat sprite. */
+  icon3d(el, icon) {
+    const id = MENU_ICON_MODEL[icon];
+    if (!id) return;
+    let tries = 0;
+    if (!assetNow(lpAsset(id))) loadAsset(lpAsset(id)).catch(() => {}); // (all the fuda's models stream in at once)
+    spinIcons(this.game).apply(el, `menu:${id}`, () => {
+      const o = assetNow(lpAsset(id));
+      if (o) return o;
+      if (++tries > 90) return null; // (never loaded: the label reads on its own)
+      const w = new THREE.Group(); w.userData.pending = true; return w;
+    });
+  }
+
   items() {
     const g = this.game, st = g.state.story || {};
     const progress = !!(g.story?.done || st.intro);

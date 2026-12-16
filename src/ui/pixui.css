@@ -44,7 +44,7 @@ html body .panel button.danger { --tc: #f6b4a2; --tc-hot: #ff8a72; }
 html body .en-green { --plate: var(--ph-green); --plate-dn: var(--ph-green-dn); --tc: var(--en-cream-hi); --tc-hot: var(--warm); --ts: 0 var(--k1) 0 var(--en-green-sd); }
 
 /* enamel key caps (a pixel box: an ink rim with notched corners, a lit top, a shaded foot and a 2-texel side) */
-html body #hint .k, html body .tk-opt .n, html body #sq-choice button .n, html body #photo-hud kbd, html body #caption .new, html body #pause .kb-row button, html body #guide .g-lbl, html body #sidequests .sq-key {
+html body #hint .k, html body .tk-opt .n, html body #sq-choice button .n, html body #photo-hud kbd, html body #caption .new, html body #pause .kb-row button, html body #guide .g-lbl, html body #sidequests .sq-key, html body #note-ui .k {
   --face: var(--en-cream); --hi: var(--en-cream-hi); --lo: var(--en-cream-lo); --side: var(--en-cream-sd);
   display: inline-block; min-width: 0; margin: 0; padding: 0 calc(var(--px) * 3); border: 0; border-radius: 0;
   font: var(--t1)/1.25 var(--font-key); color: var(--ink); text-shadow: none; text-align: center; background: var(--face); filter: none; rotate: none; white-space: nowrap;
@@ -1048,3 +1048,219 @@ html body.hud-min:not(.pk-guide) #guide .g-card { opacity: .92; }
 html body #guide .g-card.done .g-t { color: #9ce89c; }
 html body #hint { font-size: var(--t2); line-height: 1.25; text-shadow: var(--d2); }
 html body #hint .sub { font-size: var(--t1); }
+
+/* ================================================================== UI pass 4: few text boxes (owner: "less text box, just
+   floating text is good"). Text floats over the scene in Alagard with the hard ink outline (--d1 / --d2: readable over a
+   bright sky and a dark night alike, no glow); a framed piece stays only where the text needs a backing to be read (the
+   settings tin, the closing-time cash tin, Mikawa-ya's price plates, the computer's own screen), and then it is an
+   object. Everything pops in on a spring (squash, overshoot, settle) and out with a quick shrink; lines land one after
+   another with a small bounce. Motion only scales and nudges by whole texels and always settles on 1:1, so the type is
+   crisp whenever it holds still. */
+@keyframes fl-pop { 0% { opacity: 0; scale: .3; } 30% { opacity: 1; scale: 1.16 .86; } 50% { scale: .92 1.08; } 68% { scale: 1.04 .97; } 84% { scale: .99 1.01; } 100% { opacity: 1; scale: 1; } }
+@keyframes fl-out { 0% { opacity: 1; scale: 1; } 40% { opacity: 1; scale: 1.08 .9; } 100% { opacity: 0; scale: .2; } }
+@keyframes fl-line { 0% { opacity: 0; translate: 0 calc(var(--px) * 5); } 40% { opacity: 1; translate: 0 calc(var(--px) * -2); } 70% { translate: 0 var(--px); } 100% { opacity: 1; translate: 0 0; } }
+@keyframes fl-boing { 0%, 100% { translate: 0 0; } 30% { translate: 0 calc(var(--px) * -3); } 60% { translate: 0 var(--px); } }
+
+/* ---------------------------------------------------------------- the objective: floating again, top left. The "Today" kicker
+   stays a small red key cap with the step count beside it; the goal at the reading size; it springs in when it changes, and
+   hops when it's ticked off */
+html body #guide { top: max(calc(24px * var(--ui-s)), env(safe-area-inset-top)); }
+html body #guide .g-card { width: auto; max-width: 100%; padding: 0; border: 0; border-image: none; background: none; filter: none; rotate: none; transform-origin: 0 50%; }
+html body #guide .g-head { position: static; margin: 0 0 calc(var(--px) * 3); gap: calc(var(--px) * 4); }
+html body #guide .g-n:not(:empty) { padding: 0; background: none; box-shadow: none; font: var(--t1)/1.25 var(--font-key); color: var(--fl-2); text-shadow: var(--d1); }
+html body #guide .g-s { color: var(--fl-2); text-shadow: var(--d1); }
+html body.hud-min:not(.pk-guide) #guide .g-card { opacity: .9; }
+html body #guide .g-card.in { animation: fl-pop .56s steps(8) both; }
+html body #guide .g-card.in .g-head, html body #guide .g-card.in .g-t, html body #guide .g-card.in .g-s, html body #guide .g-card.in .g-say { animation: fl-line .5s steps(6) both; }
+html body #guide .g-card.in .g-t { animation-delay: .08s; }
+html body #guide .g-card.in .g-s { animation-delay: .16s; }
+html body #guide .g-card.in .g-say { animation-delay: .24s; }
+html body #guide .g-card.done .g-t { animation: fl-boing .4s steps(5); }
+
+/* ---------------------------------------------------------------- toasts: floating lines top right, the news in cream, its
+   detail in gold under it; each springs in from its right edge and shrinks away */
+html body #news .item {
+  padding: 0; border: 0; border-image: none; background: none; filter: none; text-align: right; color: var(--fl); text-shadow: var(--d1);
+  transform: none; transform-origin: 100% 50%; opacity: 0; scale: .3; transition: opacity .22s steps(3), scale .22s steps(3);
+}
+html body #news .item.show { transform: none; opacity: 1; scale: 1; animation: fl-pop .52s steps(8) both; }
+html body #news .item .t { color: var(--fl); text-shadow: var(--d1); }
+html body #news .item .en, html body #news .item .sub { color: var(--gold); text-shadow: var(--d1); }
+html body #news .item.show .en, html body #news .item.show .sub { animation: fl-line .46s steps(6) .1s both; }
+
+/* ---------------------------------------------------------------- the hotbar: the picked item's name floats over the tray; the
+   inventory's title and the item's details float too (the model keeps its brass window: an icon's frame, not a text box) */
+html body #hotbar .label {
+  padding: 0; border: 0; border-image: none; background: none; filter: none; color: var(--fl); text-shadow: var(--d1);
+  transform: none; transform-origin: 50% 100%; opacity: 0; scale: .3; transition: opacity .18s steps(3), scale .18s steps(3);
+}
+html body #hotbar .label.show { transform: none; opacity: 1; scale: 1; animation: fl-pop .46s steps(7) both; }
+html body #hotbar.open .label { opacity: 0; animation: none; }
+html body #hotbar.open .inv-h {
+  padding: 0; border: 0; border-image: none; background: none; filter: none; font: var(--t2)/1.125 var(--font-display); color: var(--gold); text-shadow: var(--d2);
+  animation: fl-pop .5s steps(8) both;
+}
+html body #hotbar.open .inv-detail:not(:empty) { padding: 0; border: 0; border-image: none; background: none; filter: none; text-shadow: var(--d1); animation: fl-pop .48s steps(7) both; transform-origin: 30% 50%; }
+html body #hotbar .inv-detail .inv-win { filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--shadow)); }
+html body #hotbar .inv-detail > div > * { display: block; animation: fl-line .46s steps(6) both; }
+html body #hotbar .inv-detail > div > :nth-child(2) { animation-delay: .07s; color: var(--fl); }
+html body #hotbar .inv-detail > div > :nth-child(3) { animation-delay: .14s; }
+
+/* ---------------------------------------------------------------- a new piece for your closet: floating at the top, the piece
+   itself turning in a small brass window (src/cosmetics/grant.js), its rarity on an enamel cap in the gacha's colour */
+html body #cx-unlock .cxu-card {
+  width: auto; max-width: min(calc(640px * var(--ui-s)), calc(100vw - var(--ui-gutter) * 2)); gap: calc(var(--px) * 6); padding: 0;
+  border: 0; border-image: none; background: none; filter: none; color: var(--fl); font: var(--t1)/1.25 var(--font-ui); text-shadow: var(--d1);
+}
+html body #cx-unlock.show .cxu-card { animation: fl-pop .56s steps(8) both; }
+html body #cx-unlock .cxu-card::before, html body #cx-unlock .cxu-card::after, html body #cx-unlock .cxu-pic::after { display: none; }
+html body #cx-unlock .cxu-pic {
+  width: round(calc(96px * var(--ui-s)), var(--px)); height: round(calc(96px * var(--ui-s)), var(--px)); box-sizing: content-box; background: none; box-shadow: none;
+  border: calc(var(--px) * 6) solid transparent; border-image: var(--ph-win) 6 fill / calc(var(--px) * 6) repeat; image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--shadow));
+}
+html body #cx-unlock .cxu-pic .cxu-spin { display: block; width: 100%; height: 100%; --dur: 7s; filter: drop-shadow(var(--px) var(--px) 0 var(--ink)); }
+html body #cx-unlock .cxu-txt { gap: var(--px); }
+html body #cx-unlock .cxu-txt > * { animation: fl-line .46s steps(6) both; }
+html body #cx-unlock .cxu-txt > :nth-child(2) { animation-delay: .06s; } html body #cx-unlock .cxu-txt > :nth-child(3) { animation-delay: .12s; }
+html body #cx-unlock .cxu-txt > :nth-child(4) { animation-delay: .18s; } html body #cx-unlock .cxu-txt > :nth-child(5) { animation-delay: .24s; }
+html body #cx-unlock small { font: var(--t1)/1.25 var(--font-key); letter-spacing: 1px; text-transform: none; color: var(--gold); text-shadow: var(--d1); }
+html body #cx-unlock b { font: var(--t2)/1.125 var(--font-display); color: var(--fl); text-shadow: var(--d2); }
+html body #cx-unlock .cxu-rar {
+  padding: 0 calc(var(--px) * 3); font: var(--t1)/1.25 var(--font-key); color: var(--ink); text-shadow: none; background: var(--rc);
+  box-shadow: inset 0 calc(var(--px) * -1) 0 rgba(26, 18, 22, .3), 0 calc(var(--px) * -1) 0 var(--ink), calc(var(--px) * -1) 0 0 var(--ink), var(--px) 0 0 var(--ink), 0 calc(var(--px) * 2) 0 var(--ink);
+}
+html body #cx-unlock em { font-size: var(--t1); line-height: 1.25; color: var(--fl); text-shadow: var(--d1); }
+html body #cx-unlock i { font-size: var(--t1); line-height: 1.25; padding: 0; background: none; color: var(--fl-2); text-shadow: var(--d1); }
+
+/* ---------------------------------------------------------------- the piggy bank and the coin tray: the kit's coins and the
+   label float on their own (no tray), each sprite with its ink drop */
+html body .pk-piggy, html body .pk-tray { padding: 0; border: 0; border-image: none; background: none; box-shadow: none; filter: none; }
+html body .pk-piggy .pk-sprite, html body .pk-tray .pk-sprite { filter: drop-shadow(var(--px) calc(var(--px) * 2) 0 var(--ink)); }
+html body .pk-piggy.show, html body .pk-tray.show { animation: fl-pop .46s steps(7) both; }
+html body .pk-tray-lbl { margin-top: calc(var(--px) * 2); font: var(--t1)/1.25 var(--font-ui); color: var(--fl); text-shadow: var(--d1); }
+
+/* ---------------------------------------------------------------- reading a note: "put it down" floats above the tray with its
+   key on a cap, like every other hint */
+html body #note-ui {
+  bottom: calc(max(calc(16px * var(--ui-s)), env(safe-area-inset-bottom)) + calc(118px * var(--ui-s))); gap: calc(var(--px) * 4); padding: 0;
+  font: var(--t1)/1.25 var(--font-ui); color: var(--fl); text-shadow: var(--d1); background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+html body #note-ui.on { animation: fl-pop .44s steps(7) both; }
+
+/* ---------------------------------------------------------------- a box's label: the prompt floats, the label itself is written
+   on a cream enamel plate (an input needs something to write on) */
+html body .box-label {
+  gap: calc(var(--px) * 4); padding: 0; background: none; border: 0; box-shadow: none; filter: none;
+  font: var(--t1)/1.25 var(--font-ui); color: var(--fl); text-shadow: var(--d1); animation: fl-pop .44s steps(7) both;
+}
+html body .box-label::before { display: none; }
+html body .box-label input {
+  width: calc(var(--t1) * 11); padding: 0 calc(var(--px) * 3) var(--px); font: var(--t1)/1.25 var(--font-ui); color: var(--ink); caret-color: var(--en-red); background: none; outline: none;
+  border-style: solid; border-color: transparent; border-width: calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8);
+  border-image: var(--ph-cream) 5 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 8) repeat; image-rendering: pixelated; box-shadow: none;
+  filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--shadow));
+}
+html body .box-label small { font-size: var(--t1); color: var(--fl-3); opacity: 1; text-shadow: var(--d1); }
+
+/* ---------------------------------------------------------------- the ATM slip: the printed receipt itself, no frame round it */
+html body .atm-receipt { padding: 0; background: none; box-shadow: none; border: 0; filter: drop-shadow(calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--shadow)); transform: translateY(calc(var(--px) * 8)); }
+html body .atm-receipt.show { transform: none; animation: fl-pop .5s steps(8) both; }
+html body .atm-receipt::after { display: none; }
+
+/* ---------------------------------------------------------------- questions: the question floats over the dimmed screen, the
+   answers on their enamel plates under it */
+html body .ui-dialog { padding: 0; border: 0; border-image: none; background: none; filter: none; color: var(--fl); transform-origin: 50% 50%; animation: fl-pop .5s steps(8) both; }
+html body .ui-dialog::before { display: none; }
+html body .ui-modal.out .ui-dialog { animation: fl-out .2s steps(3) both; }
+html body .ui-dialog h2 { color: var(--gold); text-shadow: var(--d2); animation: fl-line .46s steps(6) both; }
+html body .ui-dialog p { color: var(--fl); text-shadow: var(--d1); animation: fl-line .46s steps(6) .08s both; }
+html body .ui-dialog .btns { animation: fl-line .46s steps(6) .16s both; }
+/* (the hint, the crosshair and the capsule gauge step aside while a question is up: nothing reads through it) */
+body:has(.ui-modal) #hint, body:has(.ui-modal) #crosshair, body:has(.ui-modal) #ritual-gauge, body:has(.ui-modal) #hotbar .label { opacity: 0 !important; }
+
+/* ---------------------------------------------------------------- pause: "Paused" in big floating letters on the crate board;
+   today's numbers float on the right */
+html body #pause .pz-title { padding: 0; border: 0; border-image: none; filter: none; rotate: none; color: var(--gold); text-shadow: var(--d2); transform-origin: 0 50%; animation: fl-pop .5s steps(8) both; }
+html body #pause .pz-today {
+  padding: 0; border: 0; border-image: none; background: none; filter: none; align-items: flex-end; text-align: right; text-shadow: var(--d1);
+  transform-origin: 100% 0; animation: fl-pop .56s steps(8) both;
+}
+html body #pause .pz-today > * { animation: fl-line .46s steps(6) both; }
+html body #pause .pz-today > :nth-child(2) { animation-delay: .06s; } html body #pause .pz-today > :nth-child(3) { animation-delay: .12s; }
+html body #pause .pz-today > :nth-child(4) { animation-delay: .18s; } html body #pause .pz-today > :nth-child(5) { animation-delay: .24s; } html body #pause .pz-today > :nth-child(6) { animation-delay: .3s; }
+html body #pause .pz-today small { color: var(--gold); text-shadow: var(--d1); }
+html body #pause .pz-today .td-goal { padding-top: calc(var(--px) * 2); box-shadow: none; color: var(--fl-2); }
+html body #pause .pz-today .td-yen { justify-content: flex-end; }
+html body #pause .pz-today .pz-purse { filter: drop-shadow(var(--px) calc(var(--px) * 2) 0 var(--ink)); }
+
+/* ---------------------------------------------------------------- level up and closing time: no flat 2D glyphs beside the words
+   (the star, the row pictures); the numbers read on their own */
+html body #levelup .lu-h .px-icon, html body #daysum .ds-grid .px-icon { display: none; }
+html body #levelup.show .lu-card { animation: fl-pop .56s steps(8) both; }
+html body #levelup.show .lu-card > * { animation: fl-line .46s steps(6) .12s both; }
+
+/* ---------------------------------------------------------------- the pose tags (V), the pose-off and its score: floating lines
+   like the chat choices, each number on a navy key cap, the element hanko after the name */
+html body #pose-menu { width: min(calc(980px * var(--ui-s)), calc(100vw - var(--ui-gutter) * 2)); bottom: calc(max(calc(16px * var(--ui-s)), env(safe-area-inset-bottom)) + calc(96px * var(--ui-s))); }
+html body #pose-menu .pm-card, html body #pose-off .po-card, html body #pose-score .ps-card {
+  padding: 0; border: 0; border-image: none; background: none; filter: none; transform: none; color: var(--fl); text-shadow: var(--d1); animation: fl-pop .5s steps(8) both;
+}
+html body #pose-menu .pm-card::before { display: none; }
+/* (the world dims evenly while the tags are up, card and all: a hard flat scrim, no vignette) */
+html body #pose-menu .pm-card { background: rgba(14, 10, 12, .5); box-shadow: 0 0 0 200vmax rgba(14, 10, 12, .5); }
+body:has(#pose-menu:not(.hidden)) #hint, body:has(#pose-menu:not(.hidden)) #crosshair, body:has(#pose-menu:not(.hidden)) #ritual-gauge, body:has(#pose-menu:not(.hidden)) #hotbar .label { opacity: 0 !important; }
+html body #pose-menu .pm-head, html body #pose-off .po-head { margin: 0 0 calc(var(--px) * 4); font: var(--t2)/1.125 var(--font-display); color: var(--gold); text-shadow: var(--d2); }
+html body #pose-menu .pm-head small, html body #pose-off .po-head, html body #pose-off .po-rule, html body #pose-off .po-rule small, html body #pose-score .ps-card small { font: var(--t1)/1.25 var(--font-ui); color: var(--fl-2); text-shadow: var(--d1); }
+html body #pose-off .po-head b, html body #pose-score .ps-who b { font: var(--t2)/1.125 var(--font-display); color: var(--fl); text-shadow: var(--d2); }
+html body #pose-off .po-head span { padding: 0 calc(var(--px) * 3); color: var(--en-cream-hi); text-shadow: none; background: var(--en-red); box-shadow: inset 0 var(--px) 0 var(--en-red-hi), var(--rim), 0 calc(var(--px) * 2) 0 var(--ink); }
+html body #pose-menu .pm-tags { gap: calc(var(--px) * 3) calc(var(--px) * 8); }
+html body #pose-menu .pm-tag, html body #pose-off .po-opt {
+  min-height: 0; padding: var(--px) 0 calc(var(--px) * 2) calc(var(--px) * 2); border: 0; border-image: none; background: none; filter: none; image-rendering: auto;
+  font: var(--t1)/1.25 var(--font-ui); color: var(--fl-2); text-shadow: var(--d1); transition: translate .12s steps(3), color .08s steps(1); transform: none;
+  animation: fl-line .46s steps(6) both;
+}
+html body #pose-menu .pm-tag:nth-child(4n + 2), html body #pose-off .po-opt:nth-child(2) { animation-delay: .05s; }
+html body #pose-menu .pm-tag:nth-child(4n + 3), html body #pose-off .po-opt:nth-child(3) { animation-delay: .1s; }
+html body #pose-menu .pm-tag:nth-child(4n + 4) { animation-delay: .15s; }
+html body #pose-menu .pm-tag b { color: var(--fl); }
+html body #pose-menu .pm-tag small { color: var(--fl-3); }
+html body #pose-menu .pm-tag.sel, html body #pose-menu .pm-tag:hover, html body #pose-off .po-opt.sel, html body #pose-off .po-opt:hover { transform: none; translate: calc(var(--px) * 3) 0; }
+html body #pose-menu .pm-tag.sel b, html body #pose-menu .pm-tag:hover b, html body #pose-off .po-opt.sel b, html body #pose-off .po-opt:hover b { padding-bottom: 0; background: none; color: var(--gold); }
+html body #pose-menu .pm-tag.lock { filter: none; opacity: .62; }
+html body #pose-menu .pm-tag.lock::after { width: calc(var(--px) * 12); height: calc(var(--px) * 12); right: 0; top: 0; }
+html body #pose-menu .pm-tag kbd, html body #pose-off .po-opt kbd {
+  --face: var(--en-navy); --hi: var(--en-navy-hi); --lo: var(--en-navy-lo); --side: var(--en-navy-sd);
+  min-width: 0; padding: 0 calc(var(--px) * 3); font: var(--t1)/1.25 var(--font-key); color: var(--en-cream-hi); text-align: center; background: var(--face); border: 0;
+  box-shadow: inset 0 var(--px) 0 var(--hi), inset 0 calc(var(--px) * -1) 0 var(--lo), 0 calc(var(--px) * -1) 0 var(--ink), calc(var(--px) * -1) 0 0 var(--ink), var(--px) 0 0 var(--ink),
+    0 calc(var(--px) * 2) 0 var(--side), calc(var(--px) * -1) calc(var(--px) * 2) 0 var(--ink), var(--px) calc(var(--px) * 2) 0 var(--ink), 0 calc(var(--px) * 3) 0 var(--ink);
+}
+html body #pose-menu .pm-tag.sel kbd, html body #pose-off .po-opt.sel kbd { --face: var(--en-red); --hi: var(--en-red-hi); --lo: var(--en-red-lo); --side: var(--en-red-sd); }
+html body #pose-off .po-time { height: calc(var(--px) * 3); background: #3a2a30; box-shadow: var(--rim), 0 calc(var(--px) * 2) 0 var(--ink); }
+html body #pose-off .po-time span { background: var(--gold); }
+html body #pose-score .mk { border-color: var(--fl-3); color: var(--fl); text-shadow: var(--d1); }
+html body #pose-score .mk.win { border-color: var(--en-red); color: var(--en-red-hi); }
+html body #pose-score .mk.draw { border-color: #6fa0e8; color: #9cc4ff; }
+/* the multiplayer panel's buttons and headings read on their own (no flat glyphs beside the words) */
+html body .panel-title .px-icon, html body .panel button .px-icon, html body .mp-name .px-icon, html body .mp-h .px-icon { display: none; }
+
+/* ---------------------------------------------------------------- nothing overlaps at small / narrow windows: the fonts stay at
+   whole-pixel sizes, so the top row gets a fixed centre column (level up) and side columns that wrap (toasts) */
+html body #news { max-width: min(calc(520px * var(--ui-s)), 30vw); }
+html body #levelup .lu-card { max-width: min(calc(440px * var(--ui-s)), calc(36vw - var(--ui-gutter) * 2)); text-wrap: balance; }
+/* the coin tray rides just above the hotbar, clear of the hint under the crosshair */
+html body .pk-tray { bottom: calc(max(calc(16px * var(--ui-s)), env(safe-area-inset-bottom)) + calc(112px * var(--ui-s))); }
+/* writing a box label, the open bag, the pause sign: the hint, the gauge and the (repeated) goal step aside */
+body:has(.box-label) #hint, body:has(.box-label) #crosshair, body:has(.box-label) #ritual-gauge,
+html body:has(#hotbar.open) #ritual-gauge,
+body:has(#pause:not(.hidden)) #guide, body:has(#pause:not(.hidden)) #sidequests { opacity: 0 !important; }
+/* a narrow or 4:3 window has no room for a centred closet card between the goal and the toasts: it lands top-left where
+   the goal is, and the goal steps aside while it shows */
+@media (max-width: 1400px), (max-aspect-ratio: 3/2) {
+  html body #cx-unlock { left: var(--ui-gutter); transform: translate(0, -160%); }
+  html body #cx-unlock.show { transform: none; }
+  html body #cx-unlock .cxu-card { max-width: calc(70vw - var(--ui-gutter) * 2 - var(--px) * 8); }
+  body:has(#cx-unlock.show) #guide, body:has(#cx-unlock.show) #sidequests { opacity: 0 !important; transition: opacity .2s steps(3); }
+}
+/* the coin count and the picked item's name share the strip above the hotbar: the coins win while they show */
+body:has(.pk-tray.show) #hotbar .label { opacity: 0 !important; }

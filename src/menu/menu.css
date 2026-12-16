@@ -124,3 +124,7 @@
 .tm-credits .tm-x { position: absolute; right: max(calc(24px * var(--ui-s)), env(safe-area-inset-right)); top: max(calc(24px * var(--ui-s)), env(safe-area-inset-top)); width: calc(var(--px) * 19); height: calc(var(--px) * 21); padding: 0; }
 .tm-credits .tm-x::after { content: ''; display: block; width: calc(var(--px) * 9); height: calc(var(--px) * 9); background: var(--ph-g-x) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .tm-credits .tm-x:hover { rotate: 8deg; }
+/* the fuda's icons: the real thing turning on the plank (src/menu/Menu.js icon3d), a hard ink drop under it; it turns
+   faster while the plank is hot */
+.tm-tag .tm-face .tm-ico { position: absolute; display: block; pointer-events: none; --dur: 10s; filter: drop-shadow(calc(var(--tag-s, 3px) * 1) calc(var(--tag-s, 3px) * 1) 0 rgba(26, 15, 22, .55)); }
+.tm-tag.hot .tm-face .tm-ico { --dur: 4s; }

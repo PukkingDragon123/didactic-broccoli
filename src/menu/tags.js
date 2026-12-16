@@ -72,8 +72,8 @@ export function paintTag(o) {
     else if (d <= 3.3) a.px(hx + x, hy + y, x + y < 0 ? BRASS[0] : x + y > 1 ? BRASS[2] : BRASS[1]);
     else if (d <= 3.9) a.px(hx + x, hy + y, INK);
   }
-  // the icon
-  const ic = o.icon && iconPx(o.icon);
+  // the icon (iconSpace: no painted icon, its room kept for the turning 3D one laid over the plank: src/menu/ui.js)
+  const ic = !o.iconSpace && o.icon && iconPx(o.icon);
   const ix = 16;
   if (ic) {
     const iy = Math.floor((h - ic.h) / 2);
@@ -81,7 +81,7 @@ export function paintTag(o) {
   }
   // the label, carved: the letters in ink (red ink / warm cream when hot), the groove's lower lip lit
   const m = textMask(o.label);
-  const lx = ic ? ix + 24 : 18, ly = Math.round((h - m.base) / 2) - 1 + (m.h - m.base > 2 ? 0 : 1);
+  const lx = ic || o.iconSpace ? ix + 24 : 18, ly = Math.round((h - m.base) / 2) - 1 + (m.h - m.base > 2 ? 0 : 1);
   const lip = shade(T.hi, 1.12 * warm);
   for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) if (m.at(i, j) && !m.at(i, j + 1) && inside(lx + i, ly + j + 1)) a.px(lx + i, ly + j + 1, lip);
   a.mask(m, lx, ly, o.primary ? (o.hot ? WARM : CREAM) : o.hot ? RED : INK);

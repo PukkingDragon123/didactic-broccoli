@@ -76,6 +76,30 @@ export function ink(canvas, on = true, col = [36, 24, 34]) {
   return c.toDataURL();
 }
 
+/** The piece as a turning icon's model (src/ui/spinIcons.js build): hats and glasses with a real model on their own,
+ *  everything else on you, framed on the part it changes (the same framing as the still). Null if there's no such piece;
+ *  a pending stand-in while a print or a model is still loading (spinIcons tries again). */
+export function cosmeticSpin(game, id, look = game.state.avatar) {
+  const c = COSMETIC_BY_ID[id];
+  if (!c) return null;
+  const wait = () => { const o = new THREE.Group(); o.userData.pending = true; return o; };
+  if (hasPrint(id) && !printOf(id)) { loadPrint(id); return wait(); }
+  if (c.wear && !c.wear.every(assetReady)) { preloadAssets(c.wear); return wait(); }
+  const head = c.slot === 'hat' || c.slot === 'face';
+  if (head && !painted(c)) return cosmeticPreview(id);
+  const base = normalizeAvatar(look);
+  const h = createAvatarHuman({ ...base, hat: c.slot === 'hat' ? id : null, face: c.slot === 'face' ? id : null, outfit: c.slot === 'outfit' ? id : null, bag: c.slot === 'bag' ? id : null, shoes: c.slot === 'shoes' ? id : null }, { lazy: false });
+  h.shiftT = 1e9; h.fidgetT = 1e9;
+  try { for (let i = 0; i < 4; i++) h.update(1 / 30, {}); } catch { /* (the bind pose will do) */ }
+  setTimeout(() => h.dispose?.(), 4000);
+  const H = h.height || 1.7;
+  const [y0, y1, w] = head ? [0.79, 1.07, 0.17] : c.slot === 'shoes' ? [0, 0.2, 0.2] : c.slot === 'bag' ? [0.35, 0.95, 0.3] : c.photoTee ? [0.5, 0.99, 0.24] : [-0.01, 1.04, 0.4];
+  return {
+    obj: h.root, solid: true,
+    fit: (b) => { b.min.y = H * y0; b.max.y = H * y1; b.min.x = Math.max(b.min.x, -w); b.max.x = Math.min(b.max.x, w); b.min.z = Math.max(b.min.z, -w); b.max.z = Math.min(b.max.z, w); },
+  };
+}
+
 export async function cosmeticThumbAsync(game, id, opts = {}) {
   if (hasPrint(id) && !printOf(id)) await loadPrint(id);
   const c = COSMETIC_BY_ID[id];
