@@ -1,13 +1,14 @@
 /* Kaburagi, the barbershop (src/dressing/DressingRoom.js, src/dressing/salonui.js): the shop fills the screen in 3D and
    its own things float loose over it, you big in the middle. Three layers: the hand-pixelled props (.kb-back: the cards
-   on the line, the pegs, the glass shelf, the dye trolley, the wig stand's turntable, the tape), the live 3D icons over
-   them (.sl-icons: one canvas, src/dressing/previews.js), and the floating type and fx on top (.kb-front). Every size
-   is a whole number of screen pixels per texel (--u: 2 at 720p, 3 at 1080p), nearest-neighbour.
-   Type: Alagard on its 16 px grid (--ta small, --tb big), PixelSans for the small print (--tp), DotGothic16 for kana;
+   on the line, the pegs, the trolley tray, the dye trolley, the tape), the live 3D icons over them (.sl-icons: one
+   canvas, src/dressing/previews.js: the wig turntable and its busts too), and the floating type and fx on top
+   (.kb-front). Every size is a whole number of screen pixels per texel (--u: 2 at 720p, 3 at 1080p), nearest-neighbour.
+   Type: Alagard on its 16 px grid (--ta small, --tb big), PixelSans for the small print (--tp; --tpp the prices: whole
+   multiples of its 11 px grid), DotGothic16 for kana;
    every word floats straight over the room with a hard ink outline and a hard drop shadow: no boxes behind text, no
    glows, no gradients, no soft shadows, no paper, no pink, no purple. Keyboard focus: a dashed brass line. */
 .sl {
-  --u: 2px; --ta: 16px; --tb: 32px; --tp: 16px;
+  --u: 2px; --ta: 16px; --tb: 32px; --tp: 22px; --tpp: 22px;
   --ink: #141620; --cream: #f4ecd4; --cream2: #e0d2ae; --dim: #9aa8b2; --gold: #f6dc84; --gold2: #d4aa40; --jade: #8ed2bc; --red: #ec7a58; --navy: #18284a;
   --o1: 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink), 0 -1px 0 var(--ink), 1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink);
   --o2: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink);
@@ -40,7 +41,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 
 /* the things arrive once she's turned you round */
 .kb-back, .sl-icons, .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand) { opacity: 0; transition: opacity .3s steps(4); }
-.sl.ui-on .kb-back, .sl.ui-on .sl-icons, .sl.ui-on .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand) { opacity: 1; }
+.sl.ui-on .kb-back, .sl.ui-on .sl-icons, .sl.ui-on .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand):not(.sl-hint.done) { opacity: 1; }
 
 /* floating type */
 .kb-front b, .kb-front span, .kb-marks button { font-weight: 400; white-space: nowrap; }
@@ -70,17 +71,18 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-new.gone { display: none; }
 .kb-card.locked::after { content: ''; position: absolute; right: calc(var(--u) * 2); bottom: calc(var(--u) * 4); width: calc(var(--u) * 9); height: calc(var(--u) * 11); background: var(--kb-lock) 0 0 / 100% 100%; image-rendering: pixelated; }
 .kb-prices, .kb-secs { position: absolute; inset: 0; }
-.kb-price { position: absolute; left: 0; top: 0; color: var(--gold); }
+.kb-price { position: absolute; left: 0; top: 0; color: var(--gold); font-size: var(--tpp);
+  text-shadow: var(--u) 0 0 var(--ink), calc(var(--u) * -1) 0 0 var(--ink), 0 var(--u) 0 var(--ink), 0 calc(var(--u) * -1) 0 var(--ink),
+    var(--u) var(--u) 0 var(--ink), calc(var(--u) * -1) var(--u) 0 var(--ink), var(--u) calc(var(--u) * -1) 0 var(--ink), calc(var(--u) * -1) calc(var(--u) * -1) 0 var(--ink),
+    calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); }
 .kb-sec { position: absolute; left: 0; top: 0; color: var(--gold); }
 .sl[data-disp="wig"] .kb-sec, .sl[data-disp="none"] .kb-sec { display: none; }
 
-/* ------------------------------------------------------------------ the wig stand */
+/* ------------------------------------------------------------------ the wig turntable (the disc and the busts are 3D) */
 .kb-wig { position: absolute; pointer-events: auto; touch-action: none; cursor: grab; }
-.kb-turntable { position: absolute; background-repeat: no-repeat; }
+.kb-wig:active { cursor: grabbing; }
 .kb-heads { position: absolute; inset: 0; }
 .kb-head { position: absolute; left: 0; top: 0; }
-.kb-head.back { pointer-events: none; }
-.kb-stem { position: absolute; left: 50%; bottom: calc(var(--u) * -14); width: calc(var(--u) * 8); height: calc(var(--u) * 16); margin-left: calc(var(--u) * -4); background: var(--kb-stem) 0 0 / 100% 100%; z-index: -1; }
 
 /* ------------------------------------------------------------------ the dye trolley */
 .kb-trolley { position: absolute; pointer-events: auto; }
@@ -90,7 +92,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-ring { position: absolute; left: 50%; bottom: calc(var(--u) * -3); width: calc(var(--u) * 14); height: calc(var(--u) * 5); margin-left: calc(var(--u) * -7); background: var(--kb-ring) 0 0 / 100% 100%; display: none; }
 .kb-bottle.worn .kb-ring { display: block; }
 
-/* ------------------------------------------------------------------ the glass shelf */
+/* ------------------------------------------------------------------ the trolley tray */
 .kb-shelf { position: absolute; }
 .kb-shelf-art { position: absolute; background: 0 0 / 100% 100% no-repeat; }
 .kb-cat { position: absolute; pointer-events: auto; }
@@ -131,7 +133,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 
 /* ------------------------------------------------------------------ fx */
 .kb-fx { position: absolute; inset: 0; }
-.kb-puff { position: absolute; left: 0; top: 0; width: calc(var(--u) * 24 * var(--s, 1)); height: calc(var(--u) * 24 * var(--s, 1)); background: var(--kb-puff) calc(var(--u) * -24 * var(--s, 1) * var(--f, 0)) 0 / calc(var(--u) * 96 * var(--s, 1)) 100% no-repeat; }
+.kb-puff { position: absolute; left: 0; top: 0; width: calc(var(--u) * 32 * var(--s, 1)); height: calc(var(--u) * 32 * var(--s, 1)); background: var(--kb-puff) calc(var(--u) * -32 * var(--s, 1) * var(--f, 0)) 0 / calc(var(--u) * 192 * var(--s, 1)) 100% no-repeat; }
 .kb-drop { position: absolute; left: 0; top: 0; width: calc(var(--u) * 5); height: calc(var(--u) * 7); background: 0 0 / 100% 100% no-repeat; }
 .kb-coin { position: absolute !important; left: 0; top: 0; }
 
@@ -146,7 +148,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .sl-caption i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 2); background: var(--gold); box-shadow: 0 var(--u) 0 var(--gold2), 0 calc(var(--u) * 2) 0 var(--ink); }
 .sl-caption span { white-space: nowrap; font-size: var(--tb); line-height: 1; color: var(--gold); text-shadow: var(--o2); }
 .sl-hint { position: absolute; transform: translateX(-50%); color: var(--cream2); transition: opacity .6s steps(4); pointer-events: none; }
-.sl.ui-on .sl-hint.done { opacity: 0; }
+.sl.ui-on .sl-hint.done { opacity: 0; } /* (kept out of the ui-on rule above, so a used hint really goes) */
 .sl-toast { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); transform: translateX(-50%); translate: 0 calc(var(--u) * -8); opacity: 0; transition: opacity .2s steps(3), translate .4s var(--spring); }
 .sl-toast.on { translate: 0 0; opacity: 1; }
 .sl-toast b { font-size: var(--ta); }

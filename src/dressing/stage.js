@@ -389,19 +389,21 @@ export class Stage {
   /** The framing's camera goal: a centre, the height to fit, a direction out toward the room. */
   framingGoal() {
     const F = FOCUS[this.focus] || FOCUS.full, P = this.bodyPoints(), H = this.height;
+    // (lying back in the chair, for the hair and the face: looked at from above, over your face, closer)
+    const lie = this.mode === 'sit' && (F.part === 'head' || F.part === 'upper') ? smooth(this.reclineK) : 0;
     let c, span;
-    if (F.part === 'head') { c = this._v3.copy(P.head); c.y += 0.0 * H / 1.7; span = 0.74 * H / 1.7; }
+    if (F.part === 'head') { c = this._v3.copy(P.head); c.y += 0.0 * H / 1.7; span = (0.74 - 0.24 * lie) * H / 1.7; }
     else if (F.part === 'upper') { const top = P.top.y + 0.06, bot = P.hips.y - 0.12; c = this._v3.copy(P.chest); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
     else if (F.part === 'legs') { const top = P.hips.y + 0.12, bot = P.feet.y - 0.04; c = this._v3.copy(P.hips); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
     else if (F.part === 'feet') { c = this._v3.copy(P.feet); c.y += 0.1; span = 0.44; }
     else { const top = P.top.y + 0.08, bot = Math.min(P.feet.y, this.mode === 'stand' ? 0 : P.feet.y) - 0.05; c = this._v3.copy(P.hips); c.y = (top + bot) / 2; span = (top - bot) * F.pad; }
     span = Math.max(MIN_SPAN, span * this.zoomK);
-    // seated, a two-shot: the framing leans toward Haiko at your right hand, so she's in the picture with you
-    if (this.mode === 'sit' && (F.part === 'head' || F.part === 'upper')) c.x -= (F.part === 'head' ? 0.16 : 0.22) * span;
+    // seated, a two-shot: the framing leans toward Haiko at your right hand, so she's in the picture with you (not
+    // lying back for the hair and the face: then it's your head, big, three-quarters on from her side, so she and the
+    // Stand behind her are off the edge of the picture)
+    if (this.mode === 'sit' && (F.part === 'head' || F.part === 'upper')) c.x -= (F.part === 'head' ? 0.16 : 0.22) * span * (1 - lie);
     // the direction: out toward the room (+z), orbited a little, pitched down
-    // (lying back in the chair: looked at from above, over your face)
-    const lie = this.mode === 'sit' && (F.part === 'head' || F.part === 'upper') ? smooth(this.reclineK) : 0;
-    const az = F.orbit + 0.32 * lie, pitch = F.pitch + 0.3 * lie;
+    const az = F.orbit * (1 - lie) - 0.3 * lie, pitch = F.pitch + 0.3 * lie;
     const dir = this._v2.set(Math.sin(az) * Math.cos(pitch), Math.sin(pitch), Math.cos(az) * Math.cos(pitch));
     const half = THREE.MathUtils.degToRad(FOV / 2);
     let dist = (span / 2) / Math.tan(half), fov = FOV;

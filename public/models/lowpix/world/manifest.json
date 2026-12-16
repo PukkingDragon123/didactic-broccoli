@@ -10942,6 +10942,24 @@
   ],
   "bytes": 32588
  },
+ "tokoya_turntable": {
+  "id": "tokoya_turntable",
+  "name": "Walnut wig turntable on a chrome stem (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_turntable.glb",
+  "title": "Walnut wig turntable on a chrome stem (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_turntable.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 3418,
+  "tex": 128,
+  "size": [
+   0.601,
+   0.301,
+   0.601
+  ],
+  "bytes": 48384
+ },
  "tomare": {
   "id": "tomare",
   "name": "Stop sign (止まれ)",

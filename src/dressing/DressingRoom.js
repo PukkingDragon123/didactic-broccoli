@@ -324,7 +324,7 @@ export class DressingRoom {
   choose(it) {
     if (!it) return;
     const g = this.game, look = this.saved, own = this.owned, st = status(g, it, own);
-    if (this.sel !== it.uid) this.confirm = false;
+    if (this.sel !== it.uid && this.confirm) { this.confirm = false; this.hush(); }
     this.sel = it.uid;
     this.ui?.picked(it, st);
     if (it.kind === 'cos' && st === 'locked' && howTo(g, it.c).kind === 'itch') { this.followItch(); return; }
@@ -391,6 +391,7 @@ export class DressingRoom {
     const g = this.game, c = it.c;
     if (status(g, it, this.owned) !== 'shop' || g.state.money < c.price) { this.confirm = false; this.renderDetail(); return; }
     if (!g.spend(c.price, `Salon: ${c.name}`)) { this.sfx('error', 0.45); return; }
+    this.hush(); // ("Ring again and it's yours" is done with: her thanks come with the beat)
     this.ui?.ring('pay');
     this.sfx('drBuy', 0.7);
     this.markSeen(c.id);
@@ -465,6 +466,7 @@ export class DressingRoom {
     const st = this.stage, t = TAB_BY_ID[id];
     if (id !== this.tab) {
       this.tab = id;
+      if (this.confirm) this.hush();
       this.sel = null; this.confirm = false;
       this.hover = {}; this.hoverUid = null; this.sticky = {};
       this.sfx('uiClick', 0.4);
@@ -506,6 +508,14 @@ export class DressingRoom {
     let onChar = () => {};
     try { onChar = talk(s.human, { vol: 0.5 }); } catch { /* audio not ready */ }
     this.saying = { text, t0: this.time, n: 0, onChar, until: this.time + 1.9 + text.length * 0.048 };
+  }
+  /** Stop what she's saying (it's no longer true). */
+  hush() {
+    this.sayAt = null;
+    if (!this.saying) return;
+    this.saying = null;
+    this.sayEl?.classList.remove('on');
+    if (this.stage?.stylist) this.stage.stylist.talking = false;
   }
   stepSay() {
     const S = this.saying, el = this.sayEl;
@@ -620,7 +630,7 @@ export class DressingRoom {
       const k = e.key;
       e.stopPropagation();
       if (this.ready && !this.introDone) { this.endIntro(); if (k !== 'Escape') { e.preventDefault(); return; } }
-      if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); if (this.confirm) { this.confirm = false; this.renderDetail(); } else this.ui.leave(); return; }
+      if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); if (this.confirm) { this.confirm = false; this.hush(); this.renderDetail(); } else this.ui.leave(); return; }
       if (k === 'q' || k === 'Q' || k === 'PageUp' || k === '[') { e.preventDefault(); this.tabStep(-1); return; }
       if (k === 'e' || k === 'E' || k === 'PageDown' || k === ']') { e.preventDefault(); this.tabStep(1); return; }
       if (k === 'z' || k === 'Z' || k === '+' || k === '=') { e.preventDefault(); this.zoomStep(1); return; }
@@ -666,7 +676,7 @@ export class DressingRoom {
     if (!dir) this.padHeld = false;
     if (this.ready && !this.introDone && [0, 1, 2, 3].some(edge)) this.endIntro();
     if (edge(0) && this.root.contains(document.activeElement)) this.ui.activate(document.activeElement);
-    if (edge(1)) { if (this.confirm) { this.confirm = false; this.renderDetail(); } else this.ui.leave(); }
+    if (edge(1)) { if (this.confirm) { this.confirm = false; this.hush(); this.renderDetail(); } else this.ui.leave(); }
     if (edge(2)) { const it = this.items.get(this.sel); if (it && it.kind === 'cos' && this.saved[it.key] === it.value) this.commit({ [it.key]: null }, { item: it }); }
     if (edge(3)) this.bell();
     if (edge(4)) this.tabStep(-1);

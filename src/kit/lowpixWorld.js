@@ -598,6 +598,7 @@ export const LP_WORLD = {
   tokoya_towel: { size: [0.08, 0.076, 0.315], credit: "Rolled hot towel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_towel.glb) (CC0 1.0)" },
   tokoya_trolley: { size: [0.477, 0.87, 0.415], credit: "Chrome two-tier barber's trolley with a drawer, on casters (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_trolley.glb) (CC0 1.0)" },
   tokoya_trousers: { size: [0.47, 1.084, 0.064], credit: "Denim trousers on a chrome clip hanger (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_trousers.glb) (CC0 1.0)" },
+  tokoya_turntable: { size: [0.601, 0.301, 0.601], credit: "Walnut wig turntable on a chrome stem (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_turntable.glb) (CC0 1.0)" },
   tomare: { size: [0.806, 2.256, 0.262], credit: "Stop sign (止まれ) by Gacha Garage (made for the game, art/lowpix/world/made/tomare.glb) (CC0 1.0)" },
   tomato_plant: { size: [0.332, 0.5, 0.283], credit: "Tomato Plant by zvanstone (CC BY 4.0)" },
   tomato_plant2: { size: [0.377, 0.5, 0.374], credit: "Tomato plant by ellievaskali (CC BY 4.0)" },

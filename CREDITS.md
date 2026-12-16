@@ -2941,6 +2941,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Twin tub (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/twin_tub.glb), CC0 1.0. Shipped as `models/lowpix/world/twin_tub_own.glb`
 - Wall shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shelf_wall.glb), CC0 1.0. Shipped as `models/lowpix/world/shelf_wall.glb`
 - Wall shelf on cast-iron brackets with sweet jars (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_jar_shelf.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_jar_shelf.glb`
+- Walnut wig turntable on a chrome stem (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_turntable.glb), CC0 1.0. Shipped as `models/lowpix/world/tokoya_turntable.glb`
 - Wash-place shower (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shower.glb), CC0 1.0. Shipped as `models/lowpix/world/shower_own.glb`
 - Waterlogged fishing magazine (our own model; cover photo koi_fish.jpg and back-cover sunflowers.jpg, credited with the prints) by Gacha Garage (made for the game, art/lowpix/world/made/magazine_soggy.glb), CC0 1.0. Shipped as `models/lowpix/world/magazine_soggy.glb`
 - Weekly magazine, real-photo cover (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_mag0.glb), CC0 1.0. Shipped as `models/lowpix/world/tokoya_mag0.glb`

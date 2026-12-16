@@ -10,6 +10,10 @@
 import * as THREE from 'three';
 import { Kana } from '../jojo/kana.js';
 import { Panel, plateArt } from '../jojo/panel.js';
+
+// the tokoya has no pink or purple anywhere (owner): its kana take the shop's teal and brass, not the default
+// purple / magenta (the global JoJo look elsewhere is untouched)
+const SALON_PAL = { go: 'zun', gom: 'zun', do: 'don', don: 'don', ban: 'ban' };
 import { MIDNIGHT } from './midnight.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -48,7 +52,7 @@ export class Moment {
     // the lettering beside you (and on her side too for a big one)
     const K = this.kana;
     if (kind === 'don') K.spawn({ kind: 'don', screen: [this.room.freeCentre(this.side > 0 ? 0.84 : 0.2), 0.2], dur: 1.2, size: 0.8, sound: true, text: word || undefined });
-    else K.spawn({ kind, at: me, n: big ? 3 : 2, dur: 1.4, side: this.side, size: 0.8, sound: true });
+    else K.spawn({ kind, pal: SALON_PAL[kind] || 'zun', at: me, n: big ? 3 : 2, dur: 1.4, side: this.side, size: 0.8, sound: true });
     // the snap: a low dutch close-up from the side, cut in, eased back out (not when changes come fast)
     const doSnap = snap ?? !quick;
     if (doSnap) {
@@ -71,7 +75,7 @@ export class Moment {
     const host = this.panel.canvas.parentNode, cw = host?.clientWidth || innerWidth;
     const half = this.plateSize(cw ? host.clientHeight || innerHeight : innerHeight).w / 2 / cw;
     at = [Math.min(Math.max(at[0], half + 0.01), Math.max(half + 0.01, 1 - half - 0.01)), at[1]];
-    if (sd) this.kana.spawn({ kind: 'go', at: sd.human, n: 2, dur: 1.5, side: 1, size: 0.7, sound: true });
+    if (sd) this.kana.spawn({ kind: 'go', pal: 'zun', at: sd.human, n: 2, dur: 1.5, side: 1, size: 0.7, sound: true });
     this.rv = [
       sd ? this.panel.aura({ target: sd.human, pal: ['#0a1426', '#1e4a7a', '#4ac0c8', '#fff0dc'], dur: 1.5, delay: 0.1 }) : null,
       this.panel.plate({ name: MIDNIGHT.name, sub: MIDNIGHT.title, kicker: 'STAND', pal: 'teal', at, dur: dur - 0.15, delay: 0.25 }),

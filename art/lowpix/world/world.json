@@ -7132,6 +7132,14 @@
    "name": "Tailor's tape measure (our own model, hand-painted)",
    "cap": 256,
    "direct": true
+  },
+  {
+   "id": "tokoya_turntable",
+   "src": "art/lowpix/world/made/tokoya_turntable.glb",
+   "h": 0.301,
+   "name": "Walnut wig turntable on a chrome stem (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
   }
  ]
 }

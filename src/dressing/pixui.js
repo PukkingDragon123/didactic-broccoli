@@ -2,13 +2,13 @@
 // themselves are real 3D models turning live (src/dressing/previews.js: the scissors, the dye bottles, the bell, the tin
 // tag, the steamer, the sign, the tape measure, the pieces); what's drawn here is what holds them and the fx: die-cut
 // enamel cards in the shape of what hangs in them (a shirt, trousers, a hat, specs, a shoe, a bag, a luggage tag),
-// beech clothes pegs, the cotton line, the glass shelf on its chrome brackets, the dye trolley's chrome frame, the wig
-// stand's turntable, the steel tape, the Stand's glove (open and closed) and its starry sleeve, the cloud puff, a dye
-// drop, a padlock, a brass star. Drawn texel by texel on small canvases, handed to CSS as images and shown at a whole
-// number of screen pixels per texel (--u), nearest-neighbour. Hard bevels (light from the top left), ink keylines,
-// painted chips. No gradients, no glows, no pink, no purple.
-//   card(shape, state) -> { url, w, h, box }   rope(ctx, pts)   shelf(w)   trolley(w, h, tiers) -> { url, shelves }
-//   turntable(w, h) -> url   drop(hex) -> url   installPixUI(root): the fixed ones as custom properties (--kb-*)
+// beech clothes pegs, the cotton line, the barber's trolley tray the categories stand on, the dye trolley's chrome
+// frame and its trays, the steel tape, the Stand's glove (open and closed) and its starry sleeve, the puff burst, a dye
+// drop, a padlock, a brass star (the wig turntable is a real 3D model, tokoya_turntable). Drawn texel by texel on small
+// canvases, handed to CSS as images and shown at a whole number of screen pixels per texel (--u), nearest-neighbour.
+// Hard bevels (light from the top left), ink keylines, painted chips. No gradients, no glows, no pink, no purple.
+//   card(shape, state) -> { url, w, h, box }   rope(ctx, pts)   tray(w, h, cells) -> url   trolley(w, h, tiers) -> { url, shelves }
+//   drop(hex) -> url   installPixUI(root): the fixed ones as custom properties (--kb-*)
 
 export const PAL = {
   k: '#141620', K: '#262a36', // ink
@@ -152,51 +152,49 @@ export function rope(g, pts) {
   }
 }
 
-// ------------------------------------------------------------------------------------------ the glass shelf
-/** The glass shelf on its chrome brackets, w texels long (14 tall): a light top face, the green-grey front edge, an
- *  ink keyline, a hard shadow under it, glints along it. */
-export function shelf(w) {
-  const c = cv(w, 14), g = c.getContext('2d'), R = (cc, x, y, ww = 1, h = 1) => { g.fillStyle = col(cc); g.fillRect(x, y, ww, h); };
-  R('k', 0, 0, w, 8); R('g4', 1, 1, w - 2, 1); R('g3', 1, 2, w - 2, 2); R('g1', 1, 4, w - 2, 2); R('g0', 1, 6, w - 2, 1);
-  for (let x = 6; x < w - 8; x += 22) { R('c5', x, 2, 4, 1); R('g4', x + 5, 2, 1, 1); }
-  R('rgba(20,22,32,0.45)', 2, 8, w - 4, 2);
-  for (const x of [5, w - 10]) { R('k', x, 7, 5, 7); R('c4', x + 1, 7, 3, 1); R('c3', x + 1, 8, 3, 4); R('c1', x + 1, 12, 3, 1); R('c5', x + 1, 8, 1, 4); }
+// ------------------------------------------------------------------------------------------ the trolley tray
+/** A tray's top and front seen from a little above, x0 .. x1 at row y (17 rows): the chrome gallery rail at the back,
+ *  the jade enamel top (a hard contact shadow under each thing standing on it, at cells: [x centre, half width]), the
+ *  rolled chrome nosing with its screw heads, the ink keylines, a hard shadow under it. */
+function trayRows(R, x0, x1, y, cells = [], plate = true) {
+  const w = x1 - x0;
+  R('k', x0, y, w, 4); R('c5', x0 + 1, y + 1, w - 2, 1); R('c3', x0 + 1, y + 2, w - 2, 1);           // the gallery rail
+  R('k', x0, y + 4, w, 6); R('j4', x0 + 1, y + 4, w - 2, 1); R('j3', x0 + 1, y + 5, w - 2, 4); R('j2', x0 + 1, y + 8, w - 2, 1);
+  for (let x = x0 + 5; x < x1 - 4; x += 13) R(((x * 7) % 3) ? 'j2' : 'j4', x, y + 6 + (x % 2), (x % 5) ? 1 : 2, 1); // worn flecks
+  for (const [cx, hw] of cells) { const a = Math.round(cx - hw), b = Math.round(cx + hw); R('j1', a + 2, y + 6, b - a - 4, 1); R('j1', a, y + 7, b - a, 2); R('j0', a + 3, y + 8, b - a - 6, 1); }
+  R('k', x0, y + 10, w, 7); R('c5', x0 + 1, y + 10, w - 2, 1); R('c4', x0 + 1, y + 11, w - 2, 1); R('c3', x0 + 1, y + 12, w - 2, 2); R('c2', x0 + 1, y + 14, w - 2, 1); R('c1', x0 + 1, y + 15, w - 2, 1);
+  for (let x = x0 + 9; x < x1 - 9; x += 40) { R('c1', x, y + 12, 2, 2); R('c5', x, y + 12, 1, 1); }  // screw heads
+  if (plate && w > 90) { const px = Math.round(x0 + w / 2 - 13); R('k', px - 1, y + 10, 28, 7); R('b3', px, y + 11, 26, 5); R('b4', px, y + 11, 26, 1); R('b1', px, y + 15, 26, 1); R('b2', px + 4, y + 13, 7, 1); R('b2', px + 15, y + 13, 7, 1); R('b4', px + 1, y + 12, 1, 3); }
+  R('rgba(20,22,32,0.45)', x0 + 2, y + 17, w - 4, 2);
+}
+/** The barber's trolley tray the categories stand on (w x h): the tray, its two chrome posts running down off the screen. */
+export function tray(w, h, cells = []) {
+  const c = cv(w, h), g = c.getContext('2d'), R = (cc, x, y, ww = 1, hh = 1) => { g.fillStyle = col(cc); g.fillRect(x, y, ww, hh); };
+  for (const x of [6, w - 12]) { R('k', x, 12, 6, h - 12); R('c4', x + 1, 12, 1, h - 12); R('c5', x + 2, 12, 1, h - 12); R('c3', x + 3, 12, 1, h - 12); R('c1', x + 4, 12, 1, h - 12); }
+  trayRows(R, 0, w, 0, cells);
+  for (const x of [5, w - 13]) { R('k', x, 17, 8, 3); R('c3', x + 1, 17, 6, 1); R('c2', x + 1, 18, 6, 1); } // the post collars
   return url(c);
 }
 
 // ------------------------------------------------------------------------------------------ the dye trolley
-/** The chrome trolley the dye bottles stand on: w x h texels, tiers glass shelves; returns { url, shelves: [y] }. */
-export function trolley(w, h, tiers) {
+/** The chrome trolley the dye bottles stand on: w x h texels, tiers enamel trays (three bottles a tray, cw apart from
+ *  x 7); returns { url, shelves: [y] } (where a bottle's foot stands on each). */
+export function trolley(w, h, tiers, cw = 20) {
   const c = cv(w, h), g = c.getContext('2d'), R = (cc, x, y, ww = 1, hh = 1) => { g.fillStyle = col(cc); g.fillRect(x, y, ww, hh); };
   const top = 6, bot = h - 10, step = (bot - top) / tiers, shelves = [];
-  for (const x of [3, w - 7]) { R('k', x, 2, 4, bot); R('c4', x + 1, 3, 1, bot - 2); R('c3', x + 2, 3, 1, bot - 2); R('c1', x + 3, 3, 1, bot - 2); }
-  R('k', 2, 0, w - 4, 4); R('c5', 3, 1, w - 6, 1); R('c3', 3, 2, w - 6, 1); // the push bar
+  for (const x of [3, w - 9]) { R('k', x, 2, 6, bot); R('c4', x + 1, 3, 1, bot - 2); R('c5', x + 2, 3, 1, bot - 2); R('c3', x + 3, 3, 1, bot - 2); R('c1', x + 4, 3, 1, bot - 2); }
+  R('k', 2, 0, w - 4, 5); R('c5', 3, 1, w - 6, 1); R('c4', 3, 2, w - 6, 1); R('c2', 3, 3, w - 6, 1); // the push bar
+  const cells = [0, 1, 2].map((i) => [7 + i * cw + cw / 2, cw * 0.32]);
   for (let i = 1; i <= tiers; i++) {
-    const y = Math.round(top + step * i) - 4;
-    shelves.push(y);
-    R('k', 1, y, w - 2, 5); R('g4', 2, y + 1, w - 4, 1); R('g2', 2, y + 2, w - 4, 1); R('g1', 2, y + 3, w - 4, 1);
-    R('rgba(20,22,32,0.4)', 3, y + 5, w - 6, 1);
+    const y = Math.round(top + step * i) - 14;
+    shelves.push(y + 7);
+    trayRows(R, 1, w - 1, y, cells, false);
   }
   for (const x of [1, w - 9]) { // castors
     R('k', x + 2, bot + 2, 4, 2); R('c3', x + 3, bot + 2, 2, 1);
     R('k', x, bot + 4, 8, 6); R('c0', x + 1, bot + 5, 6, 4); R('c2', x + 2, bot + 5, 4, 1); R('c3', x + 3, bot + 6, 2, 2);
   }
   return { url: url(c), shelves };
-}
-
-// ------------------------------------------------------------------------------------------ the wig stand
-/** The revolving wig stand's turntable seen from the front and a little above (w x h): chrome rim, cream top. */
-export function turntable(w, h) {
-  const c = cv(w, h), g = c.getContext('2d');
-  const M = new Mask(w, h - 6).oval(w / 2, (h - 6) / 2, w / 2 - 1, (h - 6) / 2 - 1);
-  const In = inset(M, 2);
-  g.fillStyle = 'rgba(20,22,32,0.4)';
-  for (let j = 0; j < M.h; j++) for (let i = 0; i < M.w; i++) if (M.at(i, j)) g.fillRect(i, j + 5, 1, 1);
-  g.fillStyle = PAL.k;
-  for (let j = 0; j < M.h; j++) for (let i = 0; i < M.w; i++) if (M.at(i, j) && !M.at(i, j + 1)) g.fillRect(i, j + 1, 1, 4);
-  for (let j = 0; j < M.h; j++) for (let i = 0; i < M.w; i++) if (M.at(i, j) && !M.at(i, j + 1)) { g.fillStyle = PAL.c2; g.fillRect(i, j + 1, 1, 2); g.fillStyle = PAL.c1; g.fillRect(i, j + 3, 1, 1); }
-  paintMask(g, M, (i, j) => (!In.at(i, j) ? (j > M.h / 2 ? 'c3' : 'c4') : (i + j * 2) % 9 === 0 ? 'e2' : 'e3'), { hi: 'c5', lo: 'c2', shadow: false });
-  return url(c);
 }
 
 // ------------------------------------------------------------------------------------------ the tape
@@ -261,14 +259,48 @@ function sleeve() {
 }
 
 // ------------------------------------------------------------------------------------------ fx
-/** A cloud puff, 4 frames of 24 x 24 side by side (cream, an ink keyline, a stepped grey underside: no glow). */
+/** The Stand's puff burst: 6 frames of 32 x 32 side by side, hand-pixelled. A tight knot of cloud lumps bursts out
+ *  into a ring, tears into separate wisps and thins to specks. Each lump is its own little cloud (drawn back to front,
+ *  its slate rim showing where it sits on the one behind), cream with a stepped blue-grey underside and a hard cream
+ *  top-left catch; flecks fly off ahead of it. No glow, no soft edge, no gradient. */
+export const PUFF_FRAMES = 6;
 function puff() {
-  const c = cv(96, 24), g = c.getContext('2d');
-  const blobs = [[[12, 13, 6]], [[9, 13, 6], [15, 11, 6], [13, 16, 5]], [[7, 12, 6], [16, 9, 6], [17, 16, 6], [10, 17, 5]], [[5, 8, 4], [18, 6, 4], [19, 18, 4], [6, 18, 4], [12, 12, 3]]];
-  blobs.forEach((B, f) => {
-    const M = new Mask(24, 24);
-    for (const [x, y, r] of B) M.oval(x, y, r, r);
-    paintMask(g, M, (i, j) => (j > 15 || (j > 12 && i > 15) ? 'e2' : 'e4'), { ox: f * 24, lo: 'e1', shadow: false });
+  const S = 32, c = cv(S * PUFF_FRAMES, S), g = c.getContext('2d');
+  // per frame: the lumps [angle (turns), distance, radius] round the centre, then the flecks [angle, distance, size]
+  const F = [
+    { lumps: [[0, 0, 5.5], [0.1, 4, 4.5], [0.43, 4, 4.5], [0.76, 4, 4]], flecks: [[0.2, 9, 1], [0.6, 9, 1], [0.9, 8, 1]] },
+    { lumps: [[0.05, 6, 5.5], [0.22, 6.5, 5], [0.4, 6, 5.5], [0.58, 6.5, 5], [0.76, 6, 5.5], [0.92, 6, 4.5], [0, 0, 5]], flecks: [[0.14, 12, 2], [0.5, 12, 1], [0.68, 13, 2], [0.84, 12, 1], [0.32, 13, 1]] },
+    { lumps: [[0.03, 9, 5], [0.19, 9.5, 4.5], [0.35, 9, 5], [0.52, 9.5, 4.5], [0.69, 9, 5], [0.86, 9.5, 4.5], [0.3, 2, 2.5]], flecks: [[0.11, 14, 2], [0.44, 14, 2], [0.61, 15, 1], [0.78, 14, 2], [0.95, 15, 1]] },
+    { lumps: [[0.02, 11, 4], [0.18, 11.5, 3.5], [0.34, 11, 4], [0.51, 11.5, 3.5], [0.68, 11, 4], [0.85, 11.5, 3.5]], flecks: [[0.1, 15, 1], [0.27, 15, 1], [0.6, 15, 1], [0.77, 15, 1]] },
+    { lumps: [[0.0, 12.5, 2.5], [0.17, 13, 2], [0.33, 12.5, 2.5], [0.5, 13, 2], [0.67, 12.5, 2.5], [0.84, 13, 2]], flecks: [[0.25, 15, 1], [0.92, 15, 1]] },
+    { lumps: [[0.01, 13.5, 1.5], [0.34, 13.5, 1.5], [0.68, 13.5, 1.5]], flecks: [[0.17, 14.5, 1], [0.5, 14.5, 1], [0.84, 14.5, 1]] },
+  ];
+  // (clipped to its own frame: x is in sheet pixels, so the frame's left edge is OX)
+  let OX = 0;
+  const put = (x, y, cc) => { if (x >= OX && y >= 0 && x < OX + S && y < S) { g.fillStyle = col(cc); g.fillRect(x, y, 1, 1); } };
+  F.forEach((fr, f) => {
+    const ox = (OX = f * S), cx = S / 2, cy = S / 2;
+    const at = ([a, d]) => [cx + Math.cos(a * Math.PI * 2) * d, cy + Math.sin(a * Math.PI * 2) * d * 0.9];
+    // back to front: the lumps higher up first, the low ones over them
+    const lumps = fr.lumps.map((L) => { const [x, y] = at(L); return [x, y, L[2]]; }).sort((p, q) => p[1] - q[1]);
+    for (const [x, y, r] of lumps) {
+      for (let j = Math.floor(y - r - 1); j <= Math.ceil(y + r + 1); j++) for (let i = Math.floor(x - r - 1); i <= Math.ceil(x + r + 1); i++) {
+        const dx = i + 0.5 - x, dy = j + 0.5 - y, q = Math.hypot(dx, dy);
+        if (q > r + 0.9) continue;
+        let cc;
+        if (q > r - 0.1) cc = 'g1';                                        // the slate rim
+        else if (dx * 0.55 + dy * 0.85 > r * 0.62) cc = 'g2';              // the underside, stepped: deep
+        else if (dx * 0.55 + dy * 0.85 > r * 0.25) cc = 'g3';              // and mid
+        else if (-dx * 0.6 - dy * 0.8 > r * 0.45 && r > 2) cc = 'e4';     // the catch, top left
+        else cc = 'e3';
+        put(ox + i, j, cc);
+      }
+    }
+    for (const [a, d, sz] of fr.flecks) {
+      const [x, y] = at([a, d]), i = Math.round(x), j = Math.round(y);
+      if (sz > 1) { put(ox + i, j, 'e4'); put(ox + i + 1, j, 'e3'); put(ox + i, j + 1, 'g3'); put(ox + i + 1, j + 1, 'g2'); }
+      else put(ox + i, j, 'e4');
+    }
   });
   return url(c);
 }
@@ -292,23 +324,18 @@ function star() {
   return sprite(['....k....', '...kBk...', 'kkkkBkkkk', 'kBBBbbbbk', '.kBbbbbk.', '..kbbbk..', '.kbbkbbk.', '.kbk.kbk.', '.kk...kk.'], { k: 'k', B: 'b4', b: 'b3' });
 }
 
-/** A wig head's stem (8 x 16): a chrome post on a beech foot, the head block sits on it. */
-function stem() {
-  return sprite(['..kkkk..', '..kCck..', '..kCck..', '..kCck..', '..kCck..', '..kCck..', '..kCck..', '..kCck..', '..kCck..', '..kCck..',
-    '.kkkkkk.', 'kHHhhhhk', 'kHhhhh1k', 'k111111k', '.kkkkkk.', '........'], { k: 'k', C: 'c4', c: 'c2', H: 'h4', h: 'h3', 1: 'h1' });
-}
 /** A brass ring (14 x 5) under the worn dye bottle. */
 function ring() {
   return sprite(['...kkkkkkkk...', '.kkBBBBBBBBkk.', 'kBbk......kbBk', '.kkbbbbbbbbkk.', '...kkkkkkkk...'], { k: 'k', B: 'b4', b: 'b2' });
 }
 
 // ------------------------------------------------------------------------------------------ install
-export const SIZE = { stem: [8, 16], ring: [14, 5], peg: [8, 16], tape: [8, 64], hook: [12, 8], glove: [23, 15], sleeve: [10, 14], puff: [24, 24], lock: [9, 11], star: [9, 9] };
+export const SIZE = { ring: [14, 5], peg: [8, 16], tape: [8, 64], hook: [12, 8], glove: [23, 15], sleeve: [10, 14], puff: [32, 32], lock: [9, 11], star: [9, 9] };
 let ART = null;
 export function installPixUI(root) {
   ART ||= {
     '--kb-peg': peg(), '--kb-tape': tapeTile(), '--kb-hook': tapeHook(), '--kb-glove': sprite(GLOVE_OPEN, GLOVE_MAP),
-    '--kb-fist': sprite(GLOVE_FIST, GLOVE_MAP), '--kb-sleeve': sleeve(), '--kb-puff': puff(), '--kb-lock': lock(), '--kb-star': star(), '--kb-stem': stem(), '--kb-ring': ring(),
+    '--kb-fist': sprite(GLOVE_FIST, GLOVE_MAP), '--kb-sleeve': sleeve(), '--kb-puff': puff(), '--kb-lock': lock(), '--kb-star': star(), '--kb-ring': ring(),
   };
   for (const [k, v] of Object.entries(ART)) root.style.setProperty(k, `url(${v})`);
 }

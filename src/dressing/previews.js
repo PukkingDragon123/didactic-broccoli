@@ -1,6 +1,6 @@
 // The salon's live 3D icons: every icon in the dressing room is a real model turning on the spot, drawn each frame by one
 // small renderer on a transparent canvas over the whole room (under the floating text): the category objects on the
-// glass shelf (scissors, a dye bottle, a hand mirror, a tonic bottle, a bathroom scale, a hat on its stand, specs on a
+// trolley tray (scissors, a dye bottle, a hand mirror, a tonic bottle, a bathroom scale, a hat on its stand, specs on a
 // nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a bag), the dye bottles (their dye tinted to the
 // colour), the brass service bell, the tin price tags, the towel steamer (its needle on the collection), the OPEN sign,
 // the tape measure, and the pieces themselves in their die-cut cards (hats, glasses and masks are their own models,
@@ -11,7 +11,11 @@
 // everything, the GL context included.
 //   const pv = new Previews(game, hostEl);  pv.setLook(look);
 //   const s = pv.add({ el | rect, clip, z, item, locked } | { ids: [lowpix world ids], arrange(parts), tint: { liquid: hex } })
-//   s.ang / spin / turn / up / roll / tip / sx / sy / dx / dy / zoom / hide / needle;  pv.remove(s);  pv.frame(dt);  pv.dispose()
+//   s.ang / spin / turn / up / roll / tip / sx / sy / dx / dy / zoom / hide / needle / pad / floor (stand it on the box's
+//   bottom edge) / over (a look over yours: the wig busts wear a plain white top) / crop (your framing by name: 'bust')
+//   pv.remove(s);  pv.frame(dt);  pv.dispose()
+//   pv.project(s, [[x, y, z], ...]) -> [{ x, y, d }]: where points on a model slot's model land on screen (CSS px) as it's
+//   posed now, d their distance from its camera (the heads stand on the wig turntable's sockets this way); null until loaded
 import * as THREE from 'three';
 import { cosmeticPreview } from '../people/cosmetics.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
@@ -25,6 +29,7 @@ const FOV = 26;
 // how a piece worn by you is framed: [y0, y1] as fractions of your height, half width, a turn to start from
 const CROP = {
   head: { y: [0.79, 1.08], w: 0.17 },
+  bust: { y: [0.848, 1.085], w: 0.15 }, // (a wig head: the head and the neck, standing on its socket)
   face: { y: [0.82, 1.0], w: 0.13 },
   torso: { y: [0.45, 0.92], w: 0.27 },
   legs: { y: [0.0, 0.6], w: 0.25 },
@@ -36,7 +41,7 @@ const CROP_OF = { hair: 'head', hairCol: 'head', eyes: 'face', brows: 'face', ch
 /** A hat / glasses piece painted onto you (no model of its own): shown on you. */
 const painted = (c) => typeof c.spec === 'function' && !c.preview && !c.wear;
 /** Is this piece's picture you (slow to build) rather than a model on its own? */
-const isPerson = (it) => !(it.kind === 'cos' && (it.c.slot === 'hat' || it.c.slot === 'face') && !painted(it.c)) && !(it.kind === 'none' && it.key !== 'shoes');
+export const isPerson = (it) => !(it.kind === 'cos' && (it.c.slot === 'hat' || it.c.slot === 'face') && !painted(it.c)) && !(it.kind === 'none' && it.key !== 'shoes');
 /** What stands in a card for "none": an empty hat stand, an empty nose stand, an empty hanger. */
 const NONE_MODEL = { hat: ['tokoya_hatstand'], face: ['tokoya_nosestand'], bag: ['hanger_wood'], outfit: ['hanger_wood'] };
 
@@ -61,6 +66,15 @@ export class Previews {
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 30);
     this.ink = new THREE.MeshBasicMaterial({ color: 0x24303c });
     this.lights = this.scene.children.filter((o) => o.isLight).map((l) => [l, l.intensity]);
+    // people write alpha 0.5 (a mark for the stage's ink pass, src/people/Human.js): on this see-through canvas that
+    // would let the room show through them, so after a person is drawn its box's alpha is doubled (0.5 -> 1; colour,
+    // empty and solid pixels untouched)
+    this.fixScene = new THREE.Scene();
+    this.fixScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({
+      color: 0x000000, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+      blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.DstAlphaFactor, blendDstAlpha: THREE.OneFactor,
+    })));
+    this.fixCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.entries = new Map(); // item key -> { obj, pivot, c, dist, human, used }
     this.slots = [];
     this.t = 0;
@@ -87,8 +101,9 @@ export class Previews {
   /** Drop every slot made with this tag (a page of pieces). */
   removeTag(tag) { for (const s of this.slots.filter((x) => x.tag === tag)) this.remove(s); }
 
-  keyOf(item) {
-    const L = this.look;
+  keyOf(item, over = null, crop = null) {
+    if (crop) return `${this.keyOf(item, over)}|${crop}`;
+    const L = over ? { ...this.look, ...over } : this.look;
     if (item.kind === 'cos') {
       const c = item.c;
       if ((c.slot === 'hat' || c.slot === 'face') && !painted(c)) return item.uid;
@@ -99,17 +114,18 @@ export class Previews {
   }
 
   /** Build a piece's model (null: not possible yet, try again later). */
-  build(item) {
+  build(item, over = null, crop = null) {
+    const L = over ? normalizeAvatar({ ...this.look, ...over }) : this.look;
     if (item.kind === 'cos') {
       const c = item.c;
       if (hasPrint(c.id) && !printOf(c.id)) { loadPrint(c.id); return null; }
       if (c.wear && !c.wear.every(assetReady)) { if (!this.loading?.has(c.id)) { (this.loading ||= new Set()).add(c.id); preloadAssets(c.wear).finally(() => this.loading.delete(c.id)); } return null; }
       if ((c.slot === 'hat' || c.slot === 'face') && !painted(c)) return this.modelEntry(c);
-      return this.humanEntry({ ...this.look, [c.slot]: c.id }, CROP_OF[c.slot], c);
+      return this.humanEntry({ ...L, [c.slot]: c.id }, CROP_OF[c.slot], c);
     }
-    if (item.kind === 'base') return this.humanEntry({ ...this.look, [item.key]: item.value, hat: null, face: null, bag: null, outfit: null }, CROP_OF[item.key], null, item.key);
+    if (item.kind === 'base') return this.humanEntry({ ...L, [item.key]: item.value, hat: null, face: null, bag: null, outfit: null }, crop || CROP_OF[item.key], null, item.key);
     if (item.kind === 'none') {
-      if (item.key === 'shoes') return this.humanEntry({ ...this.look, shoes: null }, 'feet');
+      if (item.key === 'shoes') return this.humanEntry({ ...L, shoes: null }, 'feet');
       const ids = NONE_MODEL[item.key] || ['hanger_wood'];
       const own = this.compose(ids);
       return own ? this.framed(own.root, { up: 0.25, turn: 0.5 }) : null;
@@ -136,7 +152,7 @@ export class Previews {
     root.position.sub(ctr);
     pivot.add(root);
     const rxz = Math.hypot(size.x, size.z) / 2;
-    return { obj: pivot, pivot, c: new THREE.Vector3(), dist: this.distFor(size.y / 2, rxz) * pad, up, turn };
+    return { obj: pivot, pivot, c: new THREE.Vector3(), dist: this.distFor(size.y / 2, rxz) * pad, up, turn, hy: size.y / 2, rxz };
   }
 
   /** You, wearing it, framed on the part that changes. */
@@ -232,7 +248,7 @@ export class Previews {
         e = s.entry || (s.entry = this.ownEntry(s));
         if (!e) continue;
       } else if (s.item) {
-        const key = this.keyOf(s.item);
+        const key = this.keyOf(s.item, s.over, s.crop);
         e = this.entries.get(key);
         if (e?.failed && now >= e.retry && e.tries < 3) { this.entries.delete(key); e = null; }
         if (!e) {
@@ -241,7 +257,7 @@ export class Previews {
           if (performance.now() - t0 > 12) continue;
           const tries = (this.tries ||= new Map()).get(key) || 0;
           let made = null;
-          try { made = tries >= 1 && s.item.kind === 'cos' ? this.humanEntry({ ...this.look, [s.item.c.slot]: s.item.c.id }, CROP_OF[s.item.c.slot], s.item.c) : this.build(s.item); }
+          try { made = tries >= 1 && s.item.kind === 'cos' ? this.humanEntry({ ...this.look, ...s.over, [s.item.c.slot]: s.item.c.id }, CROP_OF[s.item.c.slot], s.item.c) : this.build(s.item, s.over, s.crop); }
           catch (err) { console.warn('dressing preview', s.item.uid, err); made = { obj: null, failed: true, retry: now + 1.5, tries: tries + 1 }; this.tries.set(key, tries + 1); }
           if (!made) continue;
           if (person) built++;
@@ -253,16 +269,8 @@ export class Previews {
       } else continue;
       // turn it, pose it
       s.ang = (s.ang ?? (s.turn ?? e.turn ?? 0.4) + (s.item ? (hash(s.item.uid) - 0.5) * 1.2 : 0)) + dt * s.spin;
-      e.pivot.rotation.set(s.tilt || 0, s.ang, s.tip || 0);
-      e.pivot.scale.set(s.sx, s.sy, s.sx);
       if (s.needleMesh && s.needle != null) s.needleMesh.rotation.z = (0.5 - Math.max(0, Math.min(1, s.needle))) * Math.PI * 1.5;
-      const cam = this.camera, up = s.up ?? e.up ?? 0.2;
-      cam.aspect = w / h;
-      cam.fov = FOV * (w < h ? h / w : 1);
-      cam.updateProjectionMatrix();
-      cam.position.set(e.c.x, e.c.y + Math.sin(up) * e.dist, e.c.z + Math.cos(up) * e.dist);
-      cam.lookAt(e.c);
-      if (s.roll) cam.rotateZ(s.roll);
+      const cam = this.aim(s, e, w, h);
       this.scene.add(e.obj);
       this.scene.overrideMaterial = s.locked && !e.human ? this.ink : null;
       this.dim(!!(s.locked && e.human));
@@ -270,6 +278,7 @@ export class Previews {
       r.setScissor(sx0, this.h - sy1, sx1 - sx0, sy1 - sy0);
       r.clearDepth();
       r.render(this.scene, cam);
+      if (e.human) r.render(this.fixScene, this.fixCam);
       this.scene.remove(e.obj);
     }
     r.setScissorTest(false);
@@ -277,6 +286,46 @@ export class Previews {
     this.dim(false);
     r.setViewport(0, 0, this.w, this.h);
     this.evict(now);
+  }
+
+  /** Pose a slot's model and its camera for a w x h box. */
+  aim(s, e, w, h) {
+    e.pivot.rotation.set(s.tilt || 0, s.ang ?? 0, s.tip || 0);
+    e.pivot.scale.set(s.sx, s.sy, s.sx);
+    const cam = this.camera, up = s.up ?? e.up ?? 0.2;
+    cam.aspect = w / h;
+    cam.fov = FOV * (w < h ? h / w : 1);
+    cam.updateProjectionMatrix();
+    // floor: stand the model on the box's bottom edge (that fraction of the box above it) instead of centring it
+    let lift = 0;
+    if (s.floor != null && e.hy != null) {
+      const half = e.dist * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), low = e.hy * Math.cos(up) + e.rxz * Math.sin(up);
+      lift = Math.max(0, half * (1 - s.floor) - low) / Math.max(0.3, Math.cos(up));
+    }
+    const at = (this.at3 ||= new THREE.Vector3()).set(e.c.x, e.c.y + lift, e.c.z);
+    cam.position.set(at.x, at.y + Math.sin(up) * e.dist, at.z + Math.cos(up) * e.dist);
+    cam.lookAt(at);
+    if (s.roll) cam.rotateZ(s.roll);
+    return cam;
+  }
+
+  /** Where points on a model slot's model (its own coordinates) land on screen, posed as it is now (see the header). */
+  project(s, pts) {
+    const b = s.rect;
+    if (!s.ids || !b || !(b.w > 2 && b.h > 2)) return null;
+    const e = s.entry || (s.entry = this.ownEntry(s));
+    if (!e || !s.own) return null;
+    const k = s.zoom, w = b.w * k, h = b.h * k, cx = b.x + b.w / 2 + s.dx, cy = b.y + b.h / 2 + s.dy;
+    const cam = this.aim(s, e, w, h);
+    cam.updateMatrixWorld();
+    e.pivot.updateMatrixWorld(true);
+    const v = this.pv3 || (this.pv3 = new THREE.Vector3());
+    return pts.map(([px, py, pz]) => {
+      s.own.root.localToWorld(v.set(px, py, pz));
+      const d = v.distanceTo(cam.position);
+      v.project(cam);
+      return { x: cx + (v.x * w) / 2, y: cy - (v.y * h) / 2, d };
+    });
   }
 
   dim(on) {
@@ -310,6 +359,8 @@ export class Previews {
     for (const s of this.slots) if (s.own) disposeOwn(s.own);
     this.slots = [];
     this.ink.dispose();
+    const fix = this.fixScene.children[0];
+    fix.geometry.dispose(); fix.material.dispose();
     this.scene.clear();
     const r = this.renderer;
     r.dispose();

@@ -698,4 +698,31 @@ def tape():  # a tailor's steel tape measure (0.075 m): red enamel case, chrome 
     box(-0.03, 0.0142, 0.02, 0.03, 0.017, 0.05, mat('steel', 0.4), bev=0.002, k=4)
     finish()
 
-{'ext': ext, 'int': interior, 'trolley': trolley, 'tonic': tonic, 'oil': oil, 'talc': talc, 'jar': jar, 'towel': towel, 'mag0': lambda: mag(0), 'mag1': lambda: mag(1), 'mag2': lambda: mag(2), 'mag3': lambda: mag(3), 'dye': dye, 'handmirror': handmirror, 'scale': scale, 'hatstand': hatstand, 'nosestand': nosestand, 'trousers': trousers, 'bag': bag, 'tag': tag, 'steamer': steamer, 'sign': sign, 'tape': tape}[name]()
+TT_PEGS, TT_R, TT_TOP = 8, 0.215, 0.254   # the turntable's bust sockets: how many, their circle, the top's height
+def turntable():  # a wig turntable (0.6 m across): a walnut lazy Susan with a beech inlay ring and a chrome edge band, eight
+    # turned beech bust sockets with chrome pins round it (the game stands the heads on them), on a bearing hub, a chrome
+    # stem with a collar and a weighted chrome foot. The game finds the sockets at TT_R, TT_TOP (src/dressing/salonui.js).
+    chrome, cv, wal, beech, steel = mat('chrome', 0.15, 0.9), mat('chrome_v', 0.15, 0.9), mat('walnut', 0.45), mat('beech', 0.5), mat('steel', 0.35, 0.6)
+    lathe([(0.0, 0.0), (0.112, 0.0), (0.118, 0.004), (0.116, 0.012), (0.098, 0.02), (0.062, 0.03), (0.03, 0.038), (0.016, 0.046)], chrome, segs=28, k=4)
+    lathe([(0.108, -0.001), (0.108, 0.0), (0.0, 0.0)], mat('rubber', 0.9), segs=28, k=8, cap_top=False)
+    tube([(0, 0, 0.04), (0, 0, 0.205)], 0.011, cv, segs=12, k=4)
+    lathe([(0.011, 0.098), (0.018, 0.104), (0.019, 0.112), (0.018, 0.12), (0.011, 0.126)], chrome, segs=16, k=4, cap_top=False, cap_bot=False)
+    lathe([(0.011, 0.19), (0.026, 0.198), (0.046, 0.206), (0.05, 0.212), (0.05, 0.218)], steel, segs=20, k=4, cap_bot=False)
+    for i in range(6):  # the hub's screw heads
+        a = 2 * math.pi * (i + 0.5) / 6
+        lathe([(0.0, 0.0), (0.004, 0.0), (0.004, 0.002), (0.0, 0.003)], chrome, segs=6, rot=RX(180), at=(0.038 * math.cos(a), 0.038 * math.sin(a), 0.2175), k=8)
+    # the walnut top: its underside, the rounded edge (the chrome band round it), the flat top, the beech inlay
+    lathe([(0.05, 0.218), (0.27, 0.218), (0.29, 0.221), (0.298, 0.228), (0.298, 0.246), (0.293, 0.252), (0.286, TT_TOP)], wal, segs=40, k=3, cap_bot=False, cap_top=False)
+    lathe([(0.2985, 0.228), (0.3015, 0.23), (0.3015, 0.244), (0.2985, 0.246)], chrome, segs=40, k=4, cap_top=False, cap_bot=False)
+    lathe([(0.286, TT_TOP), (0.0, TT_TOP)], wal, segs=40, uv='box', k=2.2, cap_top=False, cap_bot=False)
+    lathe([(0.262, TT_TOP + 0.0012), (0.252, TT_TOP + 0.0012)], beech, segs=40, uv='box', k=3, cap_top=False, cap_bot=False)
+    lathe([(0.17, TT_TOP + 0.0012), (0.164, TT_TOP + 0.0012)], beech, segs=40, uv='box', k=3, cap_top=False, cap_bot=False)
+    lathe([(0.03, TT_TOP + 0.0004), (0.042, TT_TOP + 0.003), (0.034, TT_TOP + 0.008), (0.0, TT_TOP + 0.01)], chrome, segs=16, k=4, cap_bot=False)
+    for i in range(TT_PEGS):  # (peg 0 at the front, -y: the game's +z)
+        a = -math.pi / 2 + 2 * math.pi * i / TT_PEGS
+        x, y = TT_R * math.cos(a), TT_R * math.sin(a)
+        lathe([(0.0, TT_TOP), (0.036, TT_TOP), (0.038, TT_TOP + 0.004), (0.035, TT_TOP + 0.01), (0.028, TT_TOP + 0.015), (0.012, TT_TOP + 0.017), (0.006, TT_TOP + 0.017)], beech, segs=14, at=(x, y, 0), k=4, cap_bot=False, cap_top=False)
+        lathe([(0.006, TT_TOP + 0.016), (0.005, TT_TOP + 0.044), (0.0, TT_TOP + 0.047)], cv, segs=8, at=(x, y, 0), k=8, cap_bot=False)
+    finish()
+
+{'ext': ext, 'int': interior, 'trolley': trolley, 'tonic': tonic, 'oil': oil, 'talc': talc, 'jar': jar, 'towel': towel, 'mag0': lambda: mag(0), 'mag1': lambda: mag(1), 'mag2': lambda: mag(2), 'mag3': lambda: mag(3), 'dye': dye, 'handmirror': handmirror, 'scale': scale, 'hatstand': hatstand, 'nosestand': nosestand, 'trousers': trousers, 'bag': bag, 'tag': tag, 'steamer': steamer, 'sign': sign, 'tape': tape, 'turntable': turntable}[name]()
