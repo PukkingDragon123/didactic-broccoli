@@ -170,6 +170,9 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   puffs. **The old panel UI is deleted** (side panel, tab rows, card grid, detail box, and every reskin of it, incl.
   the purple / gilt, lacquer, tile and walnut mockups): the new UI is a different, hand-crafted, beautiful pixel-art
   design built around big spinning 3D renders of the real items and the character; never pink or purple.
+  Salon UI (owner, latest): the UI pieces (wig turntable, category trolley, clothesline) are 2D pixel art that bounce
+  and pop in; the item icons inside them stay spinning 3D renders. Hovering an item tries it on you at once (see it
+  before you apply it); click keeps it, the bell buys it. Every category has free items as well as paid ones.
 - People talk in 8-bit voices (src/people/voice.js).
 - **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
   the spirit of Beach Boy; people style, rig unchanged) teaches you to fish at the river by the shrine and sells the
