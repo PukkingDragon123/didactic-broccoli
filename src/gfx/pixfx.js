@@ -158,8 +158,10 @@ code('burst', 6, 63, 63, (k, set) => {
     let a = Math.atan2(dy, dx) - (k / 6) * (Math.PI * 4 / n);
     a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     const f = a / (Math.PI * 2) * n, i = Math.round(f) % n, d = Math.abs(f - Math.round(f));
-    const L = i % 2 ? 21 : 30, w = (i % 2 ? 0.22 : 0.3) * (1 - r / L); // (wide at the root, a point at the tip)
-    return r < L && d < w ? (i % 2 ? 2 : 1) : 0;
+    // (wide at the root, a point at the tip; never under two texels across short of the tip, so a ray stays a solid
+    // wedge and does not break into a dotted diagonal)
+    const L = i % 2 ? 21 : 30, wpx = Math.max((i % 2 ? 0.42 : 0.5) * (1 - r / L) * r * Math.PI * 2 / n, r < L - 3 ? 1.05 : 0.55);
+    return r < L && d * r * Math.PI * 2 / n < wpx ? (i % 2 ? 2 : 1) : 0;
   };
   for (let y = 0; y < 63; y++) for (let x = 0; x < 63; x++) m[y * 63 + x] = rayAt(x, y);
   const M = (x, y) => x >= 0 && y >= 0 && x < 63 && y < 63 && m[y * 63 + x];

@@ -830,7 +830,7 @@ export class GachaMachine {
     const vel = new THREE.Vector3(0, -0.2, 0.55).applyQuaternion(this.root.quaternion);
     g.state.pulls++;
     if (roll.rarity === 'secret') this.secretDrama();
-    else if (roll.rarity === 'ultra') g.effects.sparks({ pos: this.local(0, O.y1, this.L.front + 0.03), count: 24, colors: [0xff8af0, 0xffd23f], speed: 0.6, size: 0.012 });
+    else if (roll.rarity === 'ultra') g.effects.impact?.({ pos: this.local(0, O.y1, this.L.front + 0.03), color: 0xff8af0, ring: 0xffd23f, size: 0.12, shards: 4, life: 0.35 });
     g.tweens.wait(roll.rarity === 'secret' ? 0.9 : 0.05, () => {
       const ent = g.items.spawnCapsule(data, spawn, vel);
       if (roll.rarity === 'secret') ent.glint = 0;
@@ -849,7 +849,7 @@ export class GachaMachine {
     g.lighting?.flicker(0.9);
     const p = this.local(0, this.L.outlet.y1, this.L.front + 0.05);
     g.tweens.wait(0.5, () => {
-      g.effects.sparks({ pos: p, count: 50, colors: [0xffd23f, 0xff8af0, 0xffb347], speed: 0.9, size: 0.014 });
+      g.effects.impact?.({ pos: p, color: 0xffd23f, ring: 0xff8af0, colors: [0xffd23f, 0xff8af0], size: 0.16, shards: 6, life: 0.4 });
       g.effects.flash?.({ pos: p, color: 0xffd080, intensity: 4, distance: 2.5, dur: 0.8 });
     });
   }

@@ -1,14 +1,15 @@
 // Impact frames and pixel filters: one stepped post-process pass at the very end of the composer (off, and free,
 // unless something asks for it).
-//   impact frame  the anime's colour-shifted freeze frame (an affectionate homage to a famous manga's impact panels):
-//                 the frame freezes and flips into a bold two- or three-tone palette picked per moment (purple /
-//                 magenta / gold, teal / cyan / lime...): flat posterised bands read from a softened copy of the frame
-//                 (its own mip chain, so the bands are big clean shapes, never dither or texture noise), relative to the
-//                 frame's own mean brightness (so a dark shop and a sunny lane both split well), with hard ink lines
-//                 found from the depth buffer (silhouettes and creases: depth jumps and its curvature) when it was
-//                 grabbed. Stepped like a cut: a paper-white ink panel for a frame, a frame inverted, then the palette
-//                 (flipping between the moment's palettes), a stepped shake, and out in a three-step diagonal wipe.
-//                 The speed lines and the spiky frame are pixel sprites on the overlay (src/jojo/panel.js).
+//   impact frame  the anime's colour-shifted freeze frame (an affectionate homage to a famous manga's impact panels),
+//                 kept LIGHT (owner): a 0.4-0.7 s accent for the big moments only (a secret pull, a Stand awakening,
+//                 a first meeting). The frame freezes under a bold three-tone palette picked per moment (purple /
+//                 magenta / gold, teal / cyan / lime...) laid over it at half strength, so the scene stays readable
+//                 under the tint: flat bands read from a smoothed copy of the frame (a tent over its own mip
+//                 chain) and its depth (near lighter, far a band darker), so they are big clean shapes, never dither or
+//                 texture streaks; thin ink lines on the real silhouettes (one-sided depth jumps, sharp creases close
+//                 up; dropped where the lines crowd, as in foliage). Stepped like a cut: a frame inverted, the palette,
+//                 a one-texel shake, out in a three-step diagonal wipe. The slim speed lines and the shallow spiky
+//                 frame are pixel sprites on the overlay (src/jojo/panel.js).
 //   filters       the photo mode's looks: gekiga (1-bit ink and screentone), game pocket (four greens), Shōwa print
 //                 (sepia, stepped vignette), chunky pixel colour, negative, and the impact look itself.
 //   const fx = new Impact(game);  fx.frame({ at: Vector3 | [x, y] (0..1, y down), dur, lines: 'radial' | 'side' |
@@ -58,7 +59,7 @@ const Shader = {
     uP0: { value: new THREE.Color() }, uP1: { value: new THREE.Color() }, uP2: { value: new THREE.Color() }, uP3: { value: new THREE.Color() },
     uFocus: { value: new THREE.Vector2(0.5, 0.5) }, uLines: { value: 0 }, uSeed: { value: 0 }, uClear: { value: 0.18 },
     uOff: { value: new THREE.Vector2() }, uFlash: { value: 0 }, uDir: { value: 1 },
-    uInvert: { value: 0 }, uWipe: { value: 0 }, uLodMax: { value: 10 }, uBlurLod: { value: 2 },
+    uInvert: { value: 0 }, uWipe: { value: 0 }, uLodMax: { value: 10 }, uBlurLod: { value: 2 }, uLight: { value: 0 },
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;
@@ -69,7 +70,7 @@ const Shader = {
     uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3;
     uniform vec2 uFocus; uniform float uLines; uniform float uSeed; uniform float uClear; uniform vec2 uOff;
     uniform float uFlash; uniform float uDir;
-    uniform float uInvert; uniform float uWipe; uniform float uLodMax; uniform float uBlurLod;
+    uniform float uInvert; uniform float uWipe; uniform float uLodMax; uniform float uBlurLod; uniform float uLight;
     varying vec2 vUv;
     float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
     float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
@@ -82,15 +83,38 @@ const Shader = {
         vec2 fc = gl_FragCoord.xy + uOff;
         vec2 uv = clamp(fc / uRes, vec2(0.0), vec2(1.0));
         vec4 F = textureLod(tFreeze, uv, 0.0);
-        float l = dot(textureLod(tFreeze, uv, uBlurLod).rgb, vec3(0.299, 0.587, 0.114));
+        float ed = F.a > 1.5 ? 1.0 : 0.0, dep = F.a - ed * 2.0;
+        // the light, softened before it is cut into bands: a 3x3 tent over a mip, so texture, slats and grain melt
+        // into the big shapes and the cut follows them (no streaks on a flat wall)
+        vec2 px = exp2(uBlurLod) / uRes;
+        float l = 0.0;
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          float wt = (i == 0 ? 2.0 : 1.0) * (j == 0 ? 2.0 : 1.0);
+          l += wt * dot(textureLod(tFreeze, uv + vec2(float(i), float(j)) * px, uBlurLod).rgb, vec3(0.299, 0.587, 0.114));
+        }
+        l /= 16.0;
         float m = max(0.05, dot(textureLod(tFreeze, vec2(0.5), uLodMax).rgb, vec3(0.299, 0.587, 0.114)));
-        float k = l / m;
-        float band = k < 0.74 ? 0.0 : k < 1.22 ? 1.0 : 2.0;
+        // and the depth: what is near reads lighter, the far lane and sky sink a band (the subject pops, the shapes
+        // follow the geometry, which is smooth where the texture is not)
+        float k = (l / m) * mix(1.3, 0.72, smoothstep(0.15, 0.75, dep));
+        float band = k < 0.78 ? 0.0 : k < 1.18 ? 1.0 : 2.0;
         if (uInvert > 0.5) band = 2.0 - band;
         vec3 col = band < 0.5 ? uP1 : band < 1.5 ? uP2 : uP3;
         if (k < 0.18 && uInvert < 0.5) col = uP0;
         if (uFlash > 0.5) col = uP3;
-        if (F.a > 0.5) col = uP0;
+        // the light accent: the bands laid over the frozen scene at half strength, so it stays itself under the tint
+        // (the spiky ink frame and the slim lines on the overlay make the panel's edge)
+        if (uLight > 0.5) col = mix(F.rgb, col, 0.52);
+        // ink only on clean lines: a silhouette crosses a small ring round the pixel twice or so, a patch of grass or
+        // leaves many times; there the line is dropped (no scribble over foliage and clutter)
+        if (ed > 0.5) {
+          float busy = 0.0, rr = 5.0 * max(1.0, uRes.y / 720.0);
+          for (int q = 0; q < 12; q++) {
+            float an = float(q) * 0.5235988;
+            busy += step(1.5, textureLod(tFreeze, uv + vec2(cos(an), sin(an)) * rr / uRes, 0.0).a);
+          }
+          if (busy < 4.5) col = uP0;
+        }
         // the way out: a diagonal wipe in three steps (a sawtooth edge) back to the live frame
         if (uWipe > 0.5) {
           vec2 q = gl_FragCoord.xy / uRes;
@@ -162,9 +186,13 @@ const EdgeShader = {
       vec2 o = uW / uRes;
       float d = lin(vUv);
       float dl = lin(vUv - vec2(o.x, 0.0)), dr = lin(vUv + vec2(o.x, 0.0)), du = lin(vUv + vec2(0.0, o.y)), dd = lin(vUv - vec2(0.0, o.y));
-      float jump = max(max(abs(dl - d), abs(dr - d)), max(abs(du - d), abs(dd - d))) / d;
+      // (one-sided: only the near side of a depth jump is inked, so a silhouette is a one-pixel line on the object)
+      float jump = max(max(dl - d, dr - d), max(du - d, dd - d)) / d;
       float lap = abs(dl + dr + du + dd - 4.0 * d) / d;
-      gl_FragColor = vec4((jump > 0.07 || lap > 0.03) && d < 40.0 ? 1.0 : 0.0);
+      // (creases only up close and only sharp ones: a corrugated shutter or a tiled wall stays clean; the further off,
+      // the bigger a jump must be, so foliage and far clutter keep their outline without filling with scribble)
+      float e = (jump > 0.07 + d * 0.012 && d < 30.0) || (lap > 0.035 && d < 18.0) ? 1.0 : 0.0;
+      gl_FragColor = vec4(e, clamp(log2(d / 0.3) / log2(80.0 / 0.3), 0.0, 1.0), 0.0, 1.0);
     }`,
 };
 // The grab: the frame as it is, its ink lines in alpha
@@ -177,7 +205,9 @@ const GrabShader = {
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
-      gl_FragColor = vec4(clamp(c, 0.0, 1.0), uHasEdge > 0.5 ? texture2D(tEdge, vUv).r : 0.0);
+      // alpha: the depth (0..1), plus 2 on an ink line; without the depth, 0.5 (the bands then follow the light alone)
+      vec2 E = uHasEdge > 0.5 ? texture2D(tEdge, vUv).rg : vec2(0.0, 0.5);
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), E.y + (E.x > 0.5 ? 2.0 : 0.0));
     }`,
 };
 
@@ -218,7 +248,7 @@ export class Impact {
         renderer.setRenderTarget(self.freezeRT);
         self.copy.render(renderer);
         self.u.tFreeze.value = self.freezeRT.texture;
-        self.u.uBlurLod.value = 2.2 + Math.log2(Math.max(1, h / 720));
+        self.u.uBlurLod.value = 3.1 + Math.log2(Math.max(1, h / 720));
         self.grab = false;
       }
       baseRender(renderer, writeBuffer, readBuffer, dt, mask);
@@ -250,7 +280,7 @@ export class Impact {
     const w = T.width, h = T.height;
     if (!this.edgeRT || this.edgeRT.width !== w || this.edgeRT.height !== h) {
       this.edgeRT?.dispose();
-      this.edgeRT = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      this.edgeRT = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     }
     const U = this.edge.material.uniforms, cam = this.game.camera;
     U.tDepth.value = depth; U.uRes.value.set(w, h); U.uW.value = Math.max(1, Math.round(R.renderer.getPixelRatio()));
@@ -279,28 +309,32 @@ export class Impact {
   }
 
   /**
-   * An impact frame. opts: at (the subject), dur (0.75 s), lines ('radial' | 'side' | 'diag' | 'none'), palette (a
-   * name in ANIME or a list to flip through), freeze (true: the frame holds), dir (+1 / -1 for side lines), clear (the
-   * calm circle round the subject, fraction of the short side), shake (art pixels). Returns a promise that resolves
-   * when it ends.
+   * An impact frame: a short accent for the big moments only (a secret pull, a Stand awakening, a first meeting), kept
+   * light: 0.4-0.7 s, one inverted frame, then the scene frozen under the bands at half strength, thin ink lines on
+   * its silhouettes, slim focus lines out at the rim inside a shallow spiky frame, a one-texel shake, and
+   * out in a three-step wipe. opts: at (the subject), dur (0.55 s), lines ('radial' | 'side' | 'diag' | 'none'),
+   * palette (a name in ANIME or a list to flip through, two at most), freeze (true: the frame holds), dir (+1 / -1 for
+   * side lines), clear (the calm circle round the subject, fraction of the short side). Returns a promise that
+   * resolves when it ends.
    */
   frame(o = {}) {
-    const pals = Array.isArray(o.palette) ? o.palette : [o.palette || 'violet', ...(o.palette2 ? [o.palette2] : [])];
+    const pals = (Array.isArray(o.palette) ? o.palette : [o.palette || 'violet', ...(o.palette2 ? [o.palette2] : [])]).slice(0, 2);
     const P = ANIME[pals[0]] || ANIME.violet;
     this.u.uMode.value = 7;
     this.u.uFreeze.value = 1;
-    this.u.uWipe.value = 0; this.u.uInvert.value = 0;
+    this.u.uWipe.value = 0; this.u.uInvert.value = 0; this.u.uLight.value = 1;
     this.grab = true;
     this.live = o.freeze === false;
     this.setPalette(pals[0], true);
     this.pass.enabled = true;
     this.fx?.lines?.stop(); this.fx?.res?.();
-    const dur = o.dur ?? 0.75;
-    // the overlay: focus lines (or streaks) in the moment's ink and light, and the shake
+    const dur = Math.min(0.7, Math.max(0.4, o.dur ?? 0.55));
+    // the overlay: slim focus lines (or streaks) in the moment's ink and light, out at the rim, and a small shake
     const f = this.focusOf(o.at), at = [f[0], 1 - f[1]]; // (held where it was: the frame is frozen)
-    const lines = o.lines === 'none' ? null : this.panel.lines({ at, kind: o.lines === 'side' ? 'side' : o.lines === 'diag' ? 'diag' : 'radial', dur: dur - 0.05, ink: P[0], light: P[3], clear: o.clear ?? 0.16, dir: o.dir ?? 1 });
-    this.panel.shake(o.shake ?? 2, 0.24);
-    return new Promise((res) => { this.fx = { t: 0, dur, pals, step: -1, res, shake: o.shake ?? 2, lines }; });
+    this.u.uFocus.value.set(f[0], f[1]);
+    const lines = o.lines === 'none' ? null : this.panel.lines({ at, kind: o.lines === 'side' ? 'side' : o.lines === 'diag' ? 'diag' : 'radial', dur: dur - 0.05, ink: P[0], light: P[3], clear: Math.max(0.3, o.clear ?? 0.3), dir: o.dir ?? 1, thin: true });
+    this.panel.shake(1, 0.15);
+    return new Promise((res) => { this.fx = { t: 0, dur, pals, step: -1, res, shake: 1, lines }; });
   }
 
   /** Photo mode's look (null: off). */
@@ -315,7 +349,7 @@ export class Impact {
     if (!F) { this.pass.enabled = false; return; }
     const dpr = this.game.renderer.renderer.getPixelRatio();
     this.u.uMode.value = F.mode; this.u.uPix.value = Math.max(1, Math.round(F.pix * dpr));
-    this.u.uLines.value = 0; this.u.uFreeze.value = 0; this.u.uFlash.value = 0; this.u.uWipe.value = 0; this.u.uInvert.value = 0;
+    this.u.uLines.value = 0; this.u.uFreeze.value = 0; this.u.uFlash.value = 0; this.u.uWipe.value = 0; this.u.uInvert.value = 0; this.u.uLight.value = 0;
     this.u.uOff.value.set(0, 0); this.u.uFocus.value.set(0.5, 0.5); this.u.uClear.value = 0.22;
     // (the impact look in photo mode: the same anime bands and ink, grabbed live each frame)
     if (F.mode === 7) { this.live = true; this.u.uFreeze.value = 1; this.setPalette(F.pal, true); } else this.setPalette(F.pal);
@@ -327,24 +361,24 @@ export class Impact {
     const F = this.fx;
     if (!F) return;
     F.t += dt;
-    // stepped, like a cut: a paper-white ink panel for a frame, a frame inverted, then the palette (flipping through
-    // the moment's palettes), a stepped shake for the first beat, and out in a three-step diagonal wipe
+    // stepped, like a cut: a frame inverted, then the palette (flipping once at most), a one-texel shake for the first
+    // beat, and out in a three-step diagonal wipe
     const step = Math.floor(F.t / 0.05);
     if (step !== F.step) {
       F.step = step;
       const pi = Math.min(F.pals.length - 1, Math.floor((F.t / F.dur) * F.pals.length));
       this.setPalette(F.pals[pi], true);
       const dpr = this.game.renderer.renderer.getPixelRatio();
-      const s = F.t < 0.24 ? F.shake * Math.round(2 * dpr) * (step % 2 ? 1 : -1) : 0;
+      const s = F.t < 0.15 ? F.shake * Math.round(2 * dpr) * (step % 2 ? 1 : -1) : 0;
       this.u.uOff.value.set(Math.round(s), step % 3 === 1 ? Math.round(Math.abs(s) * 0.5) : 0);
-      this.u.uFlash.value = step === 0 ? 1 : 0;
-      this.u.uInvert.value = step === 1 ? 1 : 0;
+      this.u.uFlash.value = 0;
+      this.u.uInvert.value = step === 0 ? 1 : 0;
       const left = F.dur - F.t;
       this.u.uWipe.value = left < 0.15 ? Math.min(3, Math.floor((0.15 - left) / 0.05) + 1) : 0;
     }
     if (F.t >= F.dur) {
       this.fx = null;
-      this.u.uOff.value.set(0, 0); this.u.uFlash.value = 0; this.u.uFreeze.value = 0; this.u.uWipe.value = 0; this.u.uInvert.value = 0;
+      this.u.uOff.value.set(0, 0); this.u.uFlash.value = 0; this.u.uFreeze.value = 0; this.u.uWipe.value = 0; this.u.uInvert.value = 0; this.u.uLight.value = 0;
       if (this.filt) this.applyFilter(); else { this.pass.enabled = false; this.live = false; }
       F.res();
     }

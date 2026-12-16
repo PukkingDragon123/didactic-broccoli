@@ -186,8 +186,7 @@ export async function playStandScene(F, n) {
     // 2. the wind-up: ゴゴゴ climbs the air, and the rod doubles
     let t = 0;
     yield c.cam({ pos: V(base.x - 2.25, base.y + 1.0, base.z - 1.3), look: V(base.x - 0.05, base.y + 1.45, base.z), fov: 44, dur: 0 });
-    J?.kana.spawn({ kind: 'go', at: n.h, n: 4, dur: 4.2, side: 1, size: 1.1 });
-    J?.kana.spawn({ kind: 'go', screen: [0.16, 0.34], n: 3, dur: 3.8, side: -1, size: 1.0, delay: 0.4 });
+    J?.kana.spawn({ kind: 'go', at: n.h, n: 3, dur: 2.2, side: 1 });
     sfx('menace', { kind: 'go', vol: 0.9 });
     // his Stand's aura licks up round him, teal and lime, and its name slams in on a plate
     const rv = J?.standReveal({ target: n.h, name: STAND_NAME, sub: 'Stand of Pepsi', pal: 'teal', aura: ['#04161a', '#14807e', '#56e8c8', '#f2ffd8'], dur: 3.2, plateDelay: 0.5, at: [0.5, 0.18] });
@@ -203,9 +202,8 @@ export async function playStandScene(F, n) {
     yield c.until(() => cast.landed);
     yield c.wait(0.5);
     // 4. it bites at once; he lifts, the line goes taut, and the fish comes up out of the river to him
-    J?.kana.spawn({ kind: 'don', screen: [0.7, 0.36], n: 1, dur: 1.4, size: 1.3 });
+    J?.kana.spawn({ kind: 'don', screen: [0.7, 0.36], n: 1, dur: 1.2 });
     sfx('fishBite', { pos: land, vol: 1 });
-    try { J?.impact.frame({ at: [0.62, 0.5], palette: ['acid', 'ice'], dur: 0.45, lines: 'side' }); } catch { /* */ }
     t = 0; catchK = 0; fish.visible = true;
     g.effects.splash({ pos: land.clone().setY(R.YW + 0.01), color: 0xe2ece2, size: 0.12, count: 10, speed: 1.3 });
     yield c.cam({ pos: V(base.x - 0.75, base.y + 1.5, base.z - 5.2), look: V(base.x - 3.15, R.YW + 1.3, base.z - 0.3), fov: 50, dur: 0 });

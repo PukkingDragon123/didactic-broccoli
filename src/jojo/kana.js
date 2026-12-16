@@ -5,10 +5,11 @@
 // outline, a chunky four-texel extruded side (lit right face, darker bottom face, its own ink edge), a hard offset
 // shadow and a lighter face in flat bands with a one-texel highlight. They are drawn on one overlay canvas at a whole
 // number of screen pixels per art pixel, anchored to points in the world (a head, a capsule, a machine) or the screen.
-// Motion is stepped, like the anime: the glyphs march in from the screen edge in staggered steps and land with a
-// thump (a sound per glyph), stack up a diagonal (each pair a size bigger), pulse a size up on the beat, rock between
-// two baked leans (never resampled), ゴ trembles and ド stomps; they march back out at the end. No smoothing, no glows,
-// no dithered dissolves.
+// Motion is stepped, like the anime: the glyphs step in from just beside their spot in staggered steps and land with
+// a thump (a sound per glyph), stack up a diagonal (each pair a size bigger), pulse a size up on the beat, rock between
+// two baked leans (never resampled), ゴ trembles and ド stomps; they step back out at the end. No smoothing, no glows,
+// no dithered dissolves. Kept light (owner): three glyphs a column, four up at once at most (a word counts as one),
+// small, and gone within about two seconds.
 //   const K = new Kana(game);   K.spawn({ kind: 'go' | 'do' | 'don' | 'ban' | 'bam' | 'zun' | 'gyu' | 'ka', at, n, dur, side, size })
 //   at: Vector3 | Human (h.headTop) | Npc (n.h) | () => Vector3 | null (screen: [x, y] as 0..1 fractions; px: screen
 //   pixels per art pixel there), text: a word instead of the kind's own
@@ -36,7 +37,7 @@ const KINDS = {
   do: { ch: 'ド', col: true, n: 3, h: 0.42, jit: 0, stomp: true, s: 1 },
   don: { word: 'ドン!', h: 0.42, jit: 0, pal: 'don', s: 1.3, slam: true },
   ban: { word: 'バーン!', h: 0.36, jit: 0, pal: 'ban', s: 1.2, slam: true },
-  bam: { word: 'バーン!', h: 0.4, jit: 0, pal: 'ban', s: 1.3, slam: true, card: 'BAM!' },
+  bam: { word: 'バーン!', h: 0.4, jit: 0, pal: 'ban', s: 1, slam: true, card: 'BAM!' },
   zun: { word: 'ズン', h: 0.34, jit: 1, pal: 'zun', s: 1 },
   gyu: { word: 'ギュッ', h: 0.3, jit: 1, pal: 'do', s: 1 },
   ka: { word: 'カッ!', h: 0.36, jit: 0, pal: 'don', s: 1.1, slam: true },
@@ -214,20 +215,23 @@ export class Kana {
   spawn(o = {}) {
     const K = KINDS[o.kind] || KINDS.go;
     const pal = o.pal || K.pal || o.kind || 'go';
-    const glyphs = K.col && !o.text ? Array.from({ length: o.n ?? K.n }, () => K.ch) : [...(o.text || K.word || K.ch)];
+    // kept light (owner): three glyphs a column at most, smaller, shorter
+    const glyphs = K.col && !o.text ? Array.from({ length: Math.max(1, Math.min(3, o.n ?? K.n)) }, () => K.ch) : [...(o.text || K.word || K.ch)];
     const it = {
       id: SEQ++, kind: o.kind || 'go', K, pal, glyphs, col: !!K.col && !o.text,
-      at: o.at || null, screen: o.screen || null, t: -(o.delay || 0), dur: o.dur ?? 2.6,
-      side: o.side ?? (Math.random() < 0.5 ? -1 : 1), size: o.size ?? 1, lift: o.lift ?? 0, seed: Math.random() * 100,
+      at: o.at || null, screen: o.screen || null, t: -(o.delay || 0), dur: Math.min(2.2, o.dur ?? 1.8),
+      side: o.side ?? (Math.random() < 0.5 ? -1 : 1), size: (o.size ?? 1) * 0.72, lift: o.lift ?? 0, seed: Math.random() * 100,
       offset: o.offset || null, px: o.px || 0, sound: o.sound !== false, landed: 0,
       hand: glyphs.every((ch) => GLYPHS[ch]), // (a word is all hand-pixelled or all font: never two sizes mixed)
     };
     if (!it.at && !it.screen) it.screen = [it.side > 0 ? 0.8 : 0.12, 0.62];
-    // never a wall of letters: the same lettering at nearly the same spot within a beat is one burst, and at most
-    // six bursts are up at once (the oldest gives way)
+    // never a swarm: the same lettering at nearly the same spot within a beat is one burst, and at most four glyphs
+    // are up at once (a word counts as one; the oldest bursts give way)
     const twin = this.items.find((o) => o.kind === it.kind && o.t < 0.4 && ((o.screen && it.screen && Math.hypot(o.screen[0] - it.screen[0], o.screen[1] - it.screen[1]) < 0.12) || (o.at && o.at === it.at)));
     if (twin) return { stop: () => {} };
-    while (this.items.length >= 6) this.items.shift();
+    const cost = (x) => (x.col ? x.glyphs.length : 1), up = () => this.items.reduce((n, x) => n + cost(x), 0);
+    if (it.col && 4 - up() >= 2) it.glyphs.length = Math.min(it.glyphs.length, 4 - up()); // (a column shortens to fit)
+    while (this.items.length && up() + cost(it) > 4) this.items.shift();
     this.items.push(it);
     this.canvas.style.display = 'block';
     return { stop: () => { it.t = Math.max(it.t, it.dur - 0.3); } };
@@ -328,7 +332,7 @@ export class Kana {
       const gl = bake(it.glyphs[k], pal, out >= 0 ? 1 : lean, it.hand);
       let sc = S + (it.col ? Math.floor(k / 2) : 0) + block + (onBeat && it.col ? 1 : 0);
       if (out >= 2) sc = Math.max(1, sc - (out - 1));
-      // the march: from the screen edge on the column's side (a word drops in from above)
+      // the march: a short step in from the column's side (a word drops in a little from above)
       const step = Math.min(MARCH.length - 1, Math.floor(t / STEP));
       if (step === MARCH.length - 1 && !(it.landed & (2 << k))) { it.landed |= 2 << k; if (it.sound && it.col) this.thump(it.kind === 'do' ? 'do' : 'go', k); }
       const m = out >= 0 ? [0, 0.1, 0.32, 0.7][out] : MARCH[step];
@@ -340,14 +344,14 @@ export class Kana {
       if (it.col) {
         // a column stacks up a diagonal away from the anchor, each glyph overlapping the last like a manga panel
         const side = it.side >= 0 ? 1 : -1;
-        const ax = sx + side * k * 13 * S, ay = sy - k * 19 * S;
-        const edge = side > 0 ? W - ax + 40 * S : ax + gl.w * sc + 40 * S; // to the screen edge on that side
+        const ax = sx + side * k * 16 * S, ay = sy - k * 22 * S; // (a corner overlapping: each glyph still reads whole)
+        const edge = Math.min(36 * S, side > 0 ? W - ax + 40 * S : ax + gl.w * sc + 40 * S); // (a short step in from beside its spot)
         x = ax + side * edge * m - (side < 0 ? (gl.ox + 24) * sc : gl.ox * sc);
         y = ay - (gl.oy + gl.gh) * sc;
       } else {
         const cx = sx + (pen + gl.adv / 2) * (S + block);
         x = cx - (gl.ox + (gl.adv - 2) / 2) * sc;
-        y = sy - (gl.oy + gl.gh * 0.5) * sc - this.H * 0.4 * m + (k % 2 ? 2 * S : 0);
+        y = sy - (gl.oy + gl.gh * 0.5) * sc - 30 * S * m + (k % 2 ? 2 * S : 0); // (dropped in a short way)
         pen += gl.adv;
       }
       g.drawImage(gl.c, Math.round(x + (jx * 2 * S) + shx), Math.round(y + (jy - rise) * S + shy), gl.w * sc, gl.h * sc);

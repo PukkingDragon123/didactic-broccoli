@@ -3,8 +3,8 @@
 //   lines   manga focus lines: tapered ink wedges bursting from the subject inside a spiky ink frame (radial), or
 //           streaks raking across the panel between two hard colour slabs (side / diag); re-inked every other frame,
 //           they slam in and retract in three steps
-//   aura    a Stand's aura: hand-shaped pixel flame tongues licking up round a figure (a world object projected to the
-//           screen), six stepped frames, rising and falling in by steps
+//   aura    a Stand's aura: a flat flame mantle with hand-shaped pixel tongues licking up the figure's silhouette, on a
+//           plane just behind the figure in its scene (src/jojo/aura.js), six stepped frames, rising and sinking by steps
 //   plate   a name slammed in on an enamel plate: Alagard on dark enamel in a brass-lipped steel rim with rivets, chips and
 //           a hard drop shadow; two sizes up, one, settle, a shake; it slides out in steps
 //   shake   a stepped shake of the whole layer
@@ -12,13 +12,14 @@
 //   L.aura({ target, pal, dur })  L.plate({ name, sub, at, dur, pal })  L.shake(px, dur)  L.update(dt)  L.clear()
 //   every call returns { stop() }; at: [x, y] screen fractions (y down) or a Vector3 in the world
 import * as THREE from 'three';
+import { AuraMantle } from './aura.js';
 import { drawPx, textWPx } from '../gfx/pixfont.js';
 import { audio } from '../core/audio.js';
 
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const u32 = (h) => { const [r, g, b] = hex(h); return (255 << 24) | (b << 16) | (g << 8) | r; };
 const rnd = (s) => { s = Math.sin(s * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-const _v = new THREE.Vector3(), _b = new THREE.Box3();
+const _v = new THREE.Vector3();
 
 // ---------------------------------------------------------------------------------------------- the flame tongues
 // Six frames of one tongue, 11 x 22, set by hand as row spans from the base up (left, right of the outer flame; the
@@ -137,18 +138,19 @@ export class Panel {
     return { stop: () => { if (it.t < it.dur - 0.15) it.t = it.dur - 0.15; }, item: it };
   }
 
-  clear() { this.items.length = 0; this.sh = null; }
+  clear() { for (const it of this.items) it.mantle?.dispose(); this.items.length = 0; this.sh = null; }
 
   /** Focus lines. opts: at, kind 'radial' | 'side' | 'diag', dur, ink, light (hex colours), clear (calm radius,
    *  fraction of the short side), dir (+1 / -1: which way side streaks run), frame (true: the spiky ink frame). */
   lines(o = {}) {
-    return this.add({ type: 'lines', t: 0, dur: o.dur ?? 0.8, kind: o.kind || 'radial', at: o.at ?? [0.5, 0.45], ink: u32(o.ink || '#120818'), light: u32(o.light || '#fff4d8'), clear: o.clear ?? 0.18, dir: o.dir ?? 1, frame: o.frame !== false, seed: Math.random() * 50, step: -1 });
+    return this.add({ type: 'lines', t: 0, dur: o.dur ?? 0.8, kind: o.kind || 'radial', at: o.at ?? [0.5, 0.45], ink: u32(o.ink || '#120818'), light: u32(o.light || '#fff4d8'), clear: o.clear ?? 0.18, dir: o.dir ?? 1, frame: o.frame !== false, thin: !!o.thin, seed: Math.random() * 50, step: -1 });
   }
 
-  /** A Stand's aura round a world object (or a Human / an Npc). opts: target, pal [ink, outer, inner, core], dur,
-   *  scale (x the size it picks from the figure's height on screen). */
+  /** A Stand's aura: a flame mantle behind a world object (or a Human / an Npc), hugging its silhouette and sized to
+   *  it on screen (src/jojo/aura.js); 1.6 s at most. opts: target, pal [ink, outer, inner, core], dur, delay. */
   aura(o = {}) {
-    return this.add({ type: 'aura', t: 0, dur: o.dur ?? 3, target: o.target, pal: o.pal || ['#1a0828', '#8a3ad8', '#e070ff', '#fff0ff'], scale: o.scale ?? 1, rect: null, rt: 99 }, o.delay);
+    // (short-lived, owner: a flare of about a second and a half)
+    return this.add({ type: 'aura', t: 0, dur: Math.min(1.6, o.dur ?? 1.4), target: o.target, pal: o.pal || ['#1a0828', '#8a3ad8', '#e070ff', '#fff0ff'], scale: o.scale ?? 1 }, o.delay);
   }
 
   /** A name slammed in on an enamel plate. opts: name, sub, kicker ('STAND'), at, dur, pal ('navy' | 'teal' | 'plum'),
@@ -184,10 +186,10 @@ export class Panel {
     for (let i = 0; i < this.items.length; i++) {
       const it = this.items[i];
       it.t += dt;
-      if (it.t >= it.dur) { this.items.splice(i--, 1); continue; }
+      if (it.t >= it.dur) { it.mantle?.dispose(); this.items.splice(i--, 1); continue; }
       if (it.t < 0) continue;
       if (it.type === 'lines') this.drawLines(it, W, H, S, ox, oy);
-      else if (it.type === 'aura') this.drawAura(it, W, H, S, dt);
+      else if (it.type === 'aura') this.drawAura(it, W, H);
       else if (it.type === 'plate') this.drawPlate(it, W, H, S, ox, oy);
     }
   }
@@ -231,11 +233,12 @@ export class Panel {
     // the wedges: each a bin range at the rim narrowing to a point at its inner end; per bin keep the one that
     // reaches furthest in
     const rin = new Float32Array(NB).fill(1e9), cen = new Float32Array(NB), hw = new Float32Array(NB), col = new Uint8Array(NB);
-    const n = 96;
+    // (thin: the light accent, fewer and slimmer wedges kept out at the edges, the subject's middle left clear)
+    const n = it.thin ? 54 : 96;
     for (let k = 0; k < n; k++) {
       const s = it.seed + k * 1.7 + ink * 0.37 * (k % 3 === 0 ? 1 : 0); // (a third of the wedges re-ink each step)
-      const c0 = rnd(s) * NB, w = 1.5 + rnd(s + 3.1) * 4.5;
-      let r0 = it.clear * minD + rnd(s + 7.7) ** 2 * 0.5 * Rmax;
+      const c0 = rnd(s) * NB, w = it.thin ? 0.8 + rnd(s + 3.1) * 1.8 : 1.5 + rnd(s + 3.1) * 4.5;
+      let r0 = it.clear * minD + rnd(s + 7.7) ** 2 * (it.thin ? 0.3 : 0.5) * Rmax;
       r0 += out * 0.22 * Rmax;
       for (let b = Math.floor(c0 - w); b <= Math.ceil(c0 + w); b++) {
         const bb = ((b % NB) + NB) % NB;
@@ -243,11 +246,11 @@ export class Panel {
       }
     }
     // the frame: a ring of ink spikes round the panel's edge (26 teeth, long and short by turns)
-    const T = 26, fr = 1.08;
+    const T = 26, fr = it.thin ? 1.13 : 1.08, tl = it.thin ? 0.5 : 1;
     for (let i = 0; i < bw * bh; i++) {
       const b = it.bin[i], r = it.r[i];
       if (it.frame) {
-        const a = b / NB * T, tooth = 1 - Math.abs((a - Math.floor(a)) * 2 - 1), long = Math.floor(a) % 2 ? 0.07 : 0.12;
+        const a = b / NB * T, tooth = 1 - Math.abs((a - Math.floor(a)) * 2 - 1), long = (Math.floor(a) % 2 ? 0.07 : 0.12) * tl;
         const edge = fr + 0.06 * out + 0.12 - tooth * long;
         const rn = it.rn[i];
         if (rn > edge) { px[i] = it.ink; continue; }
@@ -265,13 +268,13 @@ export class Panel {
     const diag = Math.hypot(bw, bh);
     // the slabs: a hard band of the light colour across two corners, inked on its inner edge
     const vs = [0, -bw * sa, bh * ca, -bw * sa + bh * ca], vLo = Math.min(...vs), vHi = Math.max(...vs);
-    const slab = (bh * 0.11) * (1 - out / 3);
+    const slab = (bh * (it.thin ? 0.05 : 0.11)) * (1 - out / 3);
     // the streaks: rows of the rotated grid, each with a run along it (tapered over its thickness)
     const rows = Math.ceil(vHi - vLo) + 2, runs = new Map();
     for (let r = 0; r < rows; r += 1) {
       const s = it.seed + r * 3.3;
-      if (rnd(s) > 0.2) continue;
-      const th = 1 + Math.floor(rnd(s + 1) * 3), len = (0.25 + rnd(s + 2) * 0.5) * diag * (1 - out * 0.3);
+      if (rnd(s) > (it.thin ? 0.1 : 0.2)) continue;
+      const th = 1 + Math.floor(rnd(s + 1) * (it.thin ? 2 : 3)), len = (0.25 + rnd(s + 2) * 0.5) * diag * (1 - out * 0.3);
       const shift = ((ink * 0.09 * diag * (0.6 + rnd(s + 5))) % diag);
       const u0 = (rnd(s + 4) * diag + shift * dir) % diag - diag * 0.25;
       for (let j = 0; j < th; j++) {
@@ -283,6 +286,7 @@ export class Panel {
       const u = x * ca + y * sa, v = -x * sa + y * ca, i = y * bw + x;
       const fromTop = v - vLo, fromBot = vHi - v;
       if (fromTop < slab || fromBot < slab) { px[i] = (fromTop < slab - 2 && fromBot >= slab) || (fromBot < slab - 2 && fromTop >= slab) ? it.light : it.ink; continue; }
+      if (it.thin && Math.abs(fromTop - (vHi - vLo) / 2) < (vHi - vLo) * 0.2) continue; // (the light accent keeps the middle clear)
       const run = runs.get(Math.floor(fromTop));
       if (!run) continue;
       const uu = dir > 0 ? u : diag - u;
@@ -291,48 +295,10 @@ export class Panel {
   }
 
   // ---- the aura
-  rectOf(it) {
-    const cam = this.cam?.(), T = it.target;
-    if (!cam || !T) return null;
-    const obj = T.root?.isObject3D ? T.root : T.h?.root?.isObject3D ? T.h.root : T.isObject3D ? T : null;
-    if (!obj || !obj.visible) return null;
-    _b.setFromObject(obj, false);
-    if (_b.isEmpty()) return null;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, behind = true;
-    for (let i = 0; i < 8; i++) {
-      _v.set(i & 1 ? _b.max.x : _b.min.x, i & 2 ? _b.max.y : _b.min.y, i & 4 ? _b.max.z : _b.min.z).project(cam);
-      if (_v.z < 1) behind = false;
-      x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y);
-    }
-    return behind ? null : { x0: (x0 * 0.5 + 0.5), x1: (x1 * 0.5 + 0.5), y0: (0.5 - y1 * 0.5), y1: (0.5 - y0 * 0.5) };
-  }
-
-  drawAura(it, W, H, S, dt) {
-    it.rt += dt;
-    if (it.rt > 0.1) { it.rt = 0; it.rect = this.rectOf(it); } // (the figure's box, ten times a second)
-    const r = it.rect;
-    if (!r) return;
-    const x0 = Math.max(-0.2, r.x0) * W, x1 = Math.min(1.2, r.x1) * W, y0 = Math.max(-0.2, r.y0) * H, y1 = Math.min(1.2, r.y1) * H;
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    // the tongues grow in (and die down) in three steps; the size follows the figure's height on screen
-    const left = it.dur - it.t, grow = it.t < 0.15 ? Math.floor(it.t / 0.05) + 1 : left < 0.15 ? Math.max(0, Math.floor(left / 0.05)) : 3;
-    // tongues a third of the figure's height (never under one art pixel), packed so they overlap into one mantle
-    const fs = Math.max(S, Math.min(4 * S, Math.round(((y1 - y0) / 3 / FH) * it.scale))) * grow / 3;
-    const sc = Math.max(1, Math.round(fs));
-    // the ring stands off the body by half a tongue, so the flames frame the figure instead of covering it
-    const a = (x1 - x0) * 0.5 + FW * sc * 0.45 + 2 * S, b = (y1 - y0) * 0.5 + FW * sc * 0.2 + 2 * S;
-    const A0 = Math.PI * 0.6, A1 = Math.PI * 2.4, per = (A1 - A0) * Math.sqrt((a * a + b * b) / 2);
-    const n = Math.min(64, Math.max(16, Math.ceil(per / (FW * sc * 0.62))));
-    for (let i = 0; i < n; i++) {
-      // from the feet up one side, over the head and down the other (not under the feet), every tongue standing up
-      const u = i / (n - 1), ang = A0 + u * (A1 - A0) + (i % 2 ? 0.03 : -0.03);
-      const bx = cx + Math.cos(ang) * a, by = cy + Math.sin(ang) * b * (Math.sin(ang) < 0 ? 1.04 : 0.92);
-      const f = (Math.floor(it.t * 12) + i * 5) % FLAME.length;
-      const hk = [1, 0.8, 1, 0.9, 0.75, 1, 0.85][i % 7] * (i % 3 === 0 ? 1.15 : 0.9) * (Math.sin(ang) < -0.5 ? 1.2 : 1);
-      const s2 = Math.max(1, Math.round(sc * hk));
-      const lift = (Math.floor(it.t * 12 + i * 3) % 4) * Math.max(1, s2 >> 1); // a little hop per frame
-      this.g.drawImage(flame(f, it.pal), Math.round(bx - (FW / 2) * s2), Math.round(by - FH * s2 + s2 * 3 - lift), FW * s2, FH * s2);
-    }
+  drawAura(it, W, H) {
+    // (a flame mantle behind the figure, on a plane in its own scene: src/jojo/aura.js)
+    if (!it.mantle) it.mantle = new AuraMantle(flame, FW, FH);
+    it.mantle.draw(it, W, H, this.cam?.());
   }
 
   // ---- the plate

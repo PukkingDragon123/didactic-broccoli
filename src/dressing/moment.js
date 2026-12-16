@@ -1,11 +1,9 @@
 // The dramatic beat when a change lands in the salon (an affectionate nod to a certain bizarre manga's style, all original):
-// you strike a pose, so does Haiko, menacing pixel kana rise beside you (src/jojo/kana.js, drawn on the salon's own
-// overlay against the salon's camera), the camera snaps to a low dutch close-up and eases back, and the picture wipes
-// into the anime's colour-shifted frame (three flat bands and hard ink, src/dressing/stage.js) with pixel focus lines
-// bursting from your head and a stepped shake (src/jojo/panel.js), then wipes back. Quick (about a second), and lighter
-// when changes come fast: a second change inside a beat skips the camera snap and the lines, so browsing never turns
-// into a slideshow. Haiko's own entrance (M.reveal) is a Stand-style reveal: a pixel-flame aura round her and her
-// name slammed in on an enamel plate.
+// you strike a pose, so does Haiko, and a few small menacing pixel kana rise beside you (src/jojo/kana.js, drawn on the
+// salon's own overlay against the salon's camera) while the camera snaps to a low dutch close-up and eases back. Kept
+// light (owner): a swap is an ordinary moment, so no colour-shifted freeze and no focus lines, just the kana accent;
+// a second change inside a beat also skips the camera snap, so browsing never turns into a slideshow. Haiko's own
+// entrance (M.reveal) is a Stand-style reveal: a slim pixel-flame aura behind her and her name on an enamel plate.
 //   const M = new Moment(room);  M.play({ kind, big, word })  M.update(dt)  M.busy  M.dispose()
 //   kind: 'go' (ゴゴゴ) | 'do' (ドドド) | 'don' (ドン!, a purchase) | 'ban'; big: rare pieces (both sides, a longer hold)
 import * as THREE from 'three';
@@ -46,19 +44,8 @@ export class Moment {
     sty?.strike(pick(['pose_point', 'pose_cross', 'pose_lean']));
     // the lettering beside you (and on her side too for a big one)
     const K = this.kana;
-    if (kind === 'don') {
-      K.spawn({ kind: 'don', screen: [this.room.freeCentre(this.side > 0 ? 0.84 : 0.2), 0.2], dur: 1.5, size: 0.9, sound: true, text: word || undefined });
-      K.spawn({ kind: 'go', at: me, n: 3, dur: 1.6, side: -this.side, size: 0.9, sound: false, delay: 0.1 });
-    }
-    else K.spawn({ kind, at: me, n: 3, dur: 1.7, side: this.side, size: big ? 1.15 : 0.95, sound: true });
-    if (big && sty) K.spawn({ kind: kind === 'go' ? 'do' : 'go', at: sty.human, n: 3, dur: 1.6, side: -this.side, size: 0.9, sound: false, delay: 0.12 });
-    // the colour-shifted frame: wiped in, held, wiped out; focus lines from your head and a shake with it
-    st.bizGoal = 1;
-    this.at(big ? 0.8 : 0.6, () => { st.bizGoal = 0; });
-    if (!quick) {
-      this.panel.lines({ at: st.bodyPoints().head.clone(), kind: big ? 'radial' : 'diag', dur: big ? 0.8 : 0.6, ink: '#1c0616', light: '#ffe6a8', clear: 0.2, dir: this.side });
-      this.panel.shake(2, 0.2);
-    }
+    if (kind === 'don') K.spawn({ kind: 'don', screen: [this.room.freeCentre(this.side > 0 ? 0.84 : 0.2), 0.2], dur: 1.2, size: 0.8, sound: true, text: word || undefined });
+    else K.spawn({ kind, at: me, n: big ? 3 : 2, dur: 1.4, side: this.side, size: 0.8, sound: true });
     // the snap: a low dutch close-up from the side, cut in, eased back out (not when changes come fast)
     const doSnap = snap ?? !quick;
     if (doSnap) {

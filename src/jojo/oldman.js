@@ -376,11 +376,10 @@ export class ArrowSys {
     yield c.wait(0.34);
     sting('impact');
     try { J?.impact.frame({ at: [0.5, 0.45], palette: ['violet', 'violet'], dur: 0.7, lines: 'side' }); } catch { /* */ }
-    try { g.effects.sparks({ pos: chest, count: 36, colors: [0xffffff, 0xd8b0ff, 0xffe070], size: 0.06, star: true }); } catch { /* */ }
-    yield c.flash(null, 0.6);
+    try { g.effects.impact({ pos: chest, color: 0xd8b0ff, ring: 0xffe070, colors: [0xffffff, 0xd8b0ff], size: 0.22, shards: 6, life: 0.4 }); } catch { /* */ }
+    yield c.wait(0.6); // (no white flash over it: the freeze is the accent, the scene stays visible)
     // 4. ゴゴゴ: the Stand comes out behind you
-    J?.kana.spawn({ kind: 'go', screen: [0.16, 0.3], n: 4, dur: 4.2, side: -1, size: 1.2 });
-    J?.kana.spawn({ kind: 'go', screen: [0.84, 0.62], n: 4, dur: 4.2, side: 1, size: 1.2, delay: 0.5 });
+    J?.kana.spawn({ kind: 'go', screen: [0.84, 0.62], n: 3, dur: 2.2, side: 1 });
     try { audio.play('menace', { kind: 'go', vol: 1 }); } catch { /* */ }
     standOn = true;
     sr?.play('summon', { loop: false, fade: 0 });

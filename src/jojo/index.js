@@ -10,8 +10,9 @@
 //   the Sanchōme Pose Society on the lane (src/jojo/society.js)
 // Tense moments get their lettering here too: a customer haggling (ゴゴゴ over them), a timed question, a slap on
 // someone, a big sale (ドン!). The old screen-edge lettering (src/ui/menacing.js) is redrawn as the same pixel sprites.
-// The full-screen impact frame (dark, inverted, flickering) is kept for the staged moments only (a secret's reveal,
-// the pose-off): fired by an everyday slap or sale, out of nowhere, it read as a black glitch of the screen.
+// Kept light (owner): a few small kana, quick accents, the scene stays visible. The impact frame is a short (0.4-0.7 s)
+// accent for the big moments only (a secret's reveal, the Stand awakening, Pepsi's Stand, the pose-off's verdict);
+// ordinary moments (a rare pull, a salon swap, a slap, a sale) get a small kana accent and a sprite pop, no freeze.
 // Save: game.state.jojo = { learned, seen, posed, rival }.
 import './jojo.css';
 import * as THREE from 'three';
@@ -52,7 +53,7 @@ export class JoJo {
   standReveal(o = {}) {
     const dur = o.dur ?? 3.2;
     const a = o.target ? this.impact.panel.aura({ target: o.target, pal: o.aura, dur: o.auraDur ?? dur }) : null;
-    const p = o.name ? this.cards.plate({ name: o.name, sub: o.sub, kicker: o.kicker, pal: o.pal, at: o.at ?? [0.5, 0.2], dur: dur - (o.plateDelay ?? 0), delay: o.plateDelay ?? 0 }) : null;
+    const p = o.name ? this.cards.plate({ name: o.name, sub: o.sub, kicker: o.kicker, pal: o.pal, at: o.at ?? [0.5, 0.2], dur: Math.min(2.2, dur - (o.plateDelay ?? 0)), delay: o.plateDelay ?? 0 }) : null;
     return { stop: () => { a?.stop(); p?.stop(); } };
   }
 

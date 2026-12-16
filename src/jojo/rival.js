@@ -253,7 +253,7 @@ export class Rival {
       yield c.cam({ pos: V(HIM.x - 0.3, 0.5, HIM.z - 1.5), look: V(HIM.x, 1.5, HIM.z), fov: 36 });
       c.roll = -0.18;
       J.kana.spawn({ kind: 'ban', screen: [0.5, 0.24], dur: 2.2 });
-      yield c.all(this.impact(c, h.headTop(new THREE.Vector3()), { palette: ['violet', 'acid', 'blood'], dur: 1.0 }), line(c, g, 'goda', 'Im... impossible! Such SPINE...! Such ANGLES...!', { style: 'shout' }));
+      yield c.all(this.impact(c, h.headTop(new THREE.Vector3()), { palette: ['violet', 'acid'], dur: 0.6, big: true }), line(c, g, 'goda', 'Im... impossible! Such SPINE...! Such ANGLES...!', { style: 'shout' }));
       c.roll = 0;
       yield c.cam({ pos: V(ME.x - 0.6, 1.45, ME.z - 0.9), look: V(HIM.x, 1.4, HIM.z), fov: 46 });
       yield line(c, g, 'goda', 'Enjoy your little garage, keeper. While it lasts. The Kingdom never forgets!');
@@ -283,10 +283,10 @@ export class Rival {
     else g.news?.(lost ? 'Gōda won the pose-off' : 'The pose-off was a draw', 'He\'ll be back in a few days. Practise your poses (V)');
   }
 
-  /** An impact frame as a cutscene waiter. */
+  /** An impact frame as a cutscene waiter: only for the verdict (o.big); the other beats stay light (no freeze). */
   impact(c, at, o) {
     let done = false;
-    if (c.skipping) return null;
+    if (c.skipping || !o?.big) return null;
     this.game.jojo.impact.frame({ at, ...o }).then(() => { done = true; });
     return { update: () => done || c.skipping };
   }

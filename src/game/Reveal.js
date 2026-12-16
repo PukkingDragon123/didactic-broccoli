@@ -227,28 +227,27 @@ export class Reveal {
   effects(holder, data, isNew) {
     const g = this.game;
     const E = g.effects;
-    const camQ = g.camera.getWorldQuaternion(new THREE.Quaternion());
     const wp = () => holder.getWorldPosition(new THREE.Vector3());
     const r = data.rarity;
     const at = (sec, fn) => g.tweens.wait(sec, fn);
     if (r === 'common') {
       audio.play('revealCommon');
-      E.impact({ pos: wp(), color: 0xfff0b0, size: 0.1, shards: 4, life: 0.45 });
+      E.impact({ pos: wp(), color: 0xfff0b0, size: 0.08, shards: 3, life: 0.32 });
     } else if (r === 'uncommon') {
       audio.play('revealUncommon');
-      E.impact({ pos: wp(), color: 0x9cff9c, ring: 0xe8ffe0, size: 0.13, shards: 6, life: 0.5 });
+      E.impact({ pos: wp(), color: 0x9cff9c, ring: 0xe8ffe0, size: 0.1, shards: 4, life: 0.35 });
     } else if (r === 'rare') {
       audio.play('revealRare');
-      E.impact({ pos: wp(), color: 0x6cc8ff, ring: 0xb8e8ff, size: 0.18, shards: 8, life: 0.55 });
+      // the inked starburst and its shock ring, small and quick (no ray sprite or scattered dots)
+      E.impact({ pos: wp(), follow: holder, color: 0x6cc8ff, ring: 0xb8e8ff, colors: [0x6cc8ff, 0xffffff], size: 0.13, shards: 5, life: 0.4 });
       E.flash({ pos: wp(), color: 0x80c8ff, intensity: 3, distance: 2, dur: 0.6 });
-      E.beamBurst({ pos: wp(), face: camQ, count: 6, colors: [0x9fd9ff], length: 0.14, width: 0.009, dur: 1.4, strength: 0.6, follow: holder, back: 0.06 });
       g.player.fovKick = 2;
     } else if (r === 'ultra') {
       audio.play('revealUltra');
       menace({ kind: 'do', dur: 2.4 });
-      E.beamBurst({ pos: wp(), face: camQ, count: 10, colors: [0xff8af0, 0xffd23f, 0xffffff], length: 0.2, width: 0.012, dur: 2.4, strength: 0.85, follow: holder, back: 0.07 });
+      E.impact({ pos: wp(), follow: holder, color: 0xffd23f, ring: 0xff8af0, colors: [0xff8af0, 0xffd23f], size: 0.14, shards: 5, life: 0.4 });
       at(0.45, () => {
-        E.impact({ pos: wp(), color: 0xff8af0, ring: 0xffd23f, colors: [0xff8af0, 0xffd23f, 0xffffff], size: 0.24, shards: 10, life: 0.6 });
+        E.impact({ pos: wp(), color: 0xff8af0, ring: 0xffd23f, colors: [0xff8af0, 0xffd23f, 0xffffff], size: 0.16, shards: 6, life: 0.42 });
         E.confetti({ pos: wp().add(new THREE.Vector3(0, 0.05, 0)), count: 90, speed: 2.4 });
         E.flash({ pos: wp(), color: 0xffb0f0, intensity: 5, distance: 3, dur: 0.9 });
         g.player.shake = 0.35;
@@ -259,13 +258,16 @@ export class Reveal {
       g.state.stats.secrets++;
       audio.play('secretBurst', { vol: 1 });
       // the slam card (バーン! BAM!) in the pixel lettering, or the old screen lettering without it
-      if (g.jojo?.kana) g.jojo.kana.spawn({ kind: 'bam', screen: [0.5, 0.2], dur: 2.2 }); else menace({ kind: 'don', at: [innerWidth * 0.5 - 160, innerHeight * 0.18], dur: 2.2 });
-      const flash = g.renderer.grade.uniforms.uFlash.value;
-      flash.setRGB(1.2, 1.0, 0.6);
-      g.tweens.add({ dur: 0.9, update: (k) => flash.setRGB(1.2 * (1 - k), 1.0 * (1 - k), 0.6 * (1 - k)) });
-      E.beamBurst({ pos: wp(), face: camQ, count: 16, colors: [0xffd23f, 0xffffff, 0xffe9a0], length: 0.32, width: 0.016, dur: 4.2, strength: 1, spin: 0.4, follow: holder, back: 0.09 });
-      E.impact({ pos: wp(), color: 0xffd23f, ring: 0xffffff, colors: [0xffd23f, 0xffffff, 0xff8af0, 0x9fd9ff], size: 0.3, shards: 12, life: 0.65 });
-      for (let i = 1; i < 3; i++) at(i * 0.3, () => E.impact({ pos: wp(), color: i % 2 ? 0xff8af0 : 0x9fd9ff, ring: 0xffd23f, size: 0.22 + i * 0.06, shards: 6, life: 0.55 }));
+      if (g.jojo?.kana) g.jojo.kana.spawn({ kind: 'bam', screen: [0.5, 0.2], dur: 1.2 }); else menace({ kind: 'don', at: [innerWidth * 0.5 - 160, innerHeight * 0.18], dur: 2.2 });
+      // (a warm screen flash only without the impact frame: the frame grabs this very moment, and a whiteout under it
+      // would freeze a blank screen instead of the scene)
+      if (!g.jojo?.impact) {
+        const flash = g.renderer.grade.uniforms.uFlash.value;
+        flash.setRGB(1.2, 1.0, 0.6);
+        g.tweens.add({ dur: 0.9, update: (k) => flash.setRGB(1.2 * (1 - k), 1.0 * (1 - k), 0.6 * (1 - k)) });
+      }
+      E.impact({ pos: wp(), color: 0xffd23f, ring: 0xffffff, colors: [0xffd23f, 0xffffff, 0xff8af0, 0x9fd9ff], size: 0.2, shards: 8, life: 0.45 });
+      at(0.3, () => E.impact({ pos: wp(), follow: holder, color: 0xff8af0, ring: 0xffd23f, size: 0.18, shards: 4, life: 0.4 }));
       E.flash({ pos: wp(), color: 0xffe0a0, intensity: 10, distance: 5, dur: 1.6 });
       g.player.shake = 0.9;
       g.player.fovKick = 9;
@@ -305,10 +307,10 @@ export class Reveal {
         } else if (f === 'aurora') {
           audio.play('finishAurora');
           E.sparks({ pos: p, count: 160, colors: [0xff8af0, 0x8af0ff, 0xf0ff8a, 0xb08aff], speed: 1, size: 0.012, star: 0.8, life: 1.6 });
-          E.beamBurst({ pos: p, face: camQ, count: 12, colors: [0xff8af0, 0x8af0ff, 0xf0ff8a, 0xb08aff], length: 0.22, width: 0.011, dur: 2.2, follow: holder, back: 0.07 });
+          E.impact({ pos: p, follow: holder, color: 0x8af0ff, ring: 0xff8af0, colors: [0xff8af0, 0x8af0ff, 0xf0ff8a], size: 0.14, shards: 5, life: 0.4 });
         } else if (f === 'diamond') {
           audio.play('finishDiamond');
-          E.beamBurst({ pos: p, face: camQ, count: 18, colors: [0xff6f6f, 0xffd23f, 0x6fff8f, 0x6fd8ff, 0xb06fff], length: 0.3, width: 0.01, dur: 3, strength: 0.95, follow: holder, back: 0.08 });
+          E.impact({ pos: p, follow: holder, color: 0xd8f8ff, ring: 0x6fd8ff, colors: [0xffffff, 0x6fd8ff, 0xffd23f], size: 0.16, shards: 6, life: 0.42 });
           E.sparks({ pos: p, count: 220, colors: [0xffffff, 0xd8f8ff], speed: 1.4, size: 0.013, star: 1, life: 2 });
           E.flash({ pos: p, color: 0xe0f8ff, intensity: 8, distance: 3, dur: 1.4 });
           g.player.shake = Math.max(g.player.shake, 0.4);
