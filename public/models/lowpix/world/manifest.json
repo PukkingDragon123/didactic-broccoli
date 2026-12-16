@@ -6055,6 +6055,24 @@
   ],
   "bytes": 26188
  },
+ "mk_basket_stack": {
+  "id": "mk_basket_stack",
+  "name": "Stack of nested shopping baskets (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_basket_stack.glb",
+  "title": "Stack of nested shopping baskets (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_basket_stack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2192,
+  "tex": 512,
+  "size": [
+   0.472,
+   0.34,
+   0.38
+  ],
+  "bytes": 91664
+ },
  "mk_calc": {
   "id": "mk_calc",
   "name": "Desk calculator (our own model, hand-painted)",
@@ -6145,6 +6163,24 @@
    0.586
   ],
   "bytes": 101412
+ },
+ "mk_drink_fridge": {
+  "id": "mk_drink_fridge",
+  "name": "Glass-door drinks cooler (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_drink_fridge.glb",
+  "title": "Glass-door drinks cooler (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_drink_fridge.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 2864,
+  "tex": 1024,
+  "size": [
+   0.908,
+   1.95,
+   0.687
+  ],
+  "bytes": 139912
  },
  "mk_ema": {
   "id": "mk_ema",
@@ -6334,6 +6370,60 @@
   ],
   "bytes": 71552
  },
+ "mk_mag_rack": {
+  "id": "mk_mag_rack",
+  "name": "Stepped oak magazine stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_mag_rack.glb",
+  "title": "Stepped oak magazine stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_mag_rack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 540,
+  "tex": 512,
+  "size": [
+   1.1,
+   0.95,
+   0.492
+  ],
+  "bytes": 137620
+ },
+ "mk_news_rack": {
+  "id": "mk_news_rack",
+  "name": "Green steel newspaper rack (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_news_rack.glb",
+  "title": "Green steel newspaper rack (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_news_rack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 876,
+  "tex": 512,
+  "size": [
+   0.512,
+   0.995,
+   0.392
+  ],
+  "bytes": 41564
+ },
+ "mk_oden": {
+  "id": "mk_oden",
+  "name": "Oden pot on a stainless stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_oden.glb",
+  "title": "Oden pot on a stainless stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_oden.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1686,
+  "tex": 512,
+  "size": [
+   0.582,
+   1.224,
+   0.448
+  ],
+  "bytes": 217732
+ },
  "mk_outbox": {
   "id": "mk_outbox",
   "name": "Wooden Crate",
@@ -6371,6 +6461,24 @@
    0.474
   ],
   "bytes": 167864
+ },
+ "mk_pegboard": {
+  "id": "mk_pegboard",
+  "name": "Pegboard with chrome peg hooks (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_pegboard.glb",
+  "title": "Pegboard with chrome peg hooks (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_pegboard.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1640,
+  "tex": 512,
+  "size": [
+   0.72,
+   0.92,
+   0.159
+  ],
+  "bytes": 121600
  },
  "mk_phone": {
   "id": "mk_phone",
@@ -6445,6 +6553,42 @@
    0.483
   ],
   "bytes": 127728
+ },
+ "mk_shop_basket": {
+  "id": "mk_shop_basket",
+  "name": "Red plastic shopping basket (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_shop_basket.glb",
+  "title": "Red plastic shopping basket (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_shop_basket.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 548,
+  "tex": 512,
+  "size": [
+   0.472,
+   0.22,
+   0.38
+  ],
+  "bytes": 47832
+ },
+ "mk_shop_basket_b": {
+  "id": "mk_shop_basket_b",
+  "name": "Blue plastic shopping basket (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_shop_basket_b.glb",
+  "title": "Blue plastic shopping basket (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_shop_basket_b.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 548,
+  "tex": 512,
+  "size": [
+   0.472,
+   0.22,
+   0.38
+  ],
+  "bytes": 33908
  },
  "mk_snack_carton": {
   "id": "mk_snack_carton",

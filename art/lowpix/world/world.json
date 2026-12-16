@@ -7140,6 +7140,78 @@
    "name": "Walnut wig turntable on a chrome stem (our own model, hand-painted)",
    "cap": 256,
    "direct": true
+  },
+  {
+   "id": "mk_drink_fridge",
+   "src": "art/lowpix/world/made/mk_drink_fridge.glb",
+   "h": 1.95,
+   "cap": 1024,
+   "rough": 0.45,
+   "name": "Glass-door drinks cooler (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_mag_rack",
+   "src": "art/lowpix/world/made/mk_mag_rack.glb",
+   "h": 0.95,
+   "cap": 1024,
+   "rough": 0.75,
+   "name": "Stepped oak magazine stand (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_news_rack",
+   "src": "art/lowpix/world/made/mk_news_rack.glb",
+   "h": 0.995,
+   "cap": 512,
+   "rough": 0.6,
+   "name": "Green steel newspaper rack (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_pegboard",
+   "src": "art/lowpix/world/made/mk_pegboard.glb",
+   "h": 0.92,
+   "cap": 512,
+   "rough": 0.6,
+   "name": "Pegboard with chrome peg hooks (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_shop_basket",
+   "src": "art/lowpix/world/made/mk_shop_basket.glb",
+   "h": 0.22,
+   "cap": 512,
+   "rough": 0.55,
+   "name": "Red plastic shopping basket (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_shop_basket_b",
+   "src": "art/lowpix/world/made/mk_shop_basket_b.glb",
+   "h": 0.22,
+   "cap": 512,
+   "rough": 0.55,
+   "name": "Blue plastic shopping basket (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_oden",
+   "src": "art/lowpix/world/made/mk_oden.glb",
+   "h": 1.224,
+   "cap": 1024,
+   "rough": 0.4,
+   "name": "Oden pot on a stainless stand (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_basket_stack",
+   "src": "art/lowpix/world/made/mk_basket_stack.glb",
+   "h": 0.34,
+   "cap": 512,
+   "rough": 0.55,
+   "name": "Stack of nested shopping baskets (our own model, hand-painted)",
+   "direct": true
   }
  ]
 }

@@ -1,0 +1,21 @@
+{
+ "id": "mk_shop_basket",
+ "src": "art/lowpix/world/made/mk_shop_basket.glb",
+ "credit": {
+  "title": "Red plastic shopping basket (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_shop_basket.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 548,
+ "tex": 512,
+ "size": [
+  0.472,
+  0.22,
+  0.38
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

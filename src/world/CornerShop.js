@@ -20,7 +20,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // ------------------------------------------------------------------ the goods' packaging shapes
 // Modelled packets (art/lowpix/world/made/r6_goods.py -> public/models/made/pk_*.glb): pillow snack bags, cartons with
 // their flaps, display boxes, kit boxes, cans with rims, a folded newspaper. Each has a 'label' part (UVs over the
-// printed face) and an 'edge' part; prod() / can() size them and map the label onto the shop's label atlas.
+// printed face) and an 'edge' part; prod() sizes them and maps the label onto the shop's label atlas (the cartons and
+// cardboard left about; the stock itself is src/world/mikawayaGoods.js).
 const PK = ['pk_bagrow', 'pk_bag', 'pk_boxrow', 'pk_display', 'pk_kit', 'pk_carton', 'pk_can', 'pk_news'];
 const PACKS = new Map();
 await Promise.all(PK.map((k) => loadAsset('made/' + k).then((t) => {
@@ -66,6 +67,7 @@ import { archPlace } from './archModels.js';
 import { propGeometry, propMesh, propAsset } from './props.js';
 import { mikawayaAtlas, tatamiTexture, tvScreen } from './mikawayaArt.js';
 import { hasHD, hdMap } from '../gfx/hdtex.js';
+import { MikawayaGoods, GOODS } from './mikawayaGoods.js';
 
 const ZF = 14.9; // the far building line (Town.js)
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -159,6 +161,49 @@ export function buildCornerShop(t) {
   const stock = [];
   const R = rng(1962);
   const wd = I(m.wood), wdL = I(m.woodL), pv = I(m.pv), gl = I(m.gloss), mt = I(m.metal);
+  // the stock: real packs (src/world/mikawayaGoods.js: Blender shapes, photo labels, instanced, loose when touched),
+  // in pools by where a shop like this keeps them
+  const G = new MikawayaGoods(t), P0 = t.game.player;
+  const POOL = {
+    staples: ['rice_2kg', 'box_powder', 'det_laundry', 'rice_2kg', 'det_dish'],
+    pantry: ['tin_saba', 'tin_tuna', 'tin_mikan', 'tin_corn', 'box_curry', 'box_tea', 'box_cocoa', 'det_dish', 'box_soap', 'box_paste'],
+    breakfast: ['box_cereal', 'box_biscuit', 'box_cracker', 'box_tea', 'box_cocoa', 'box_choco'],
+    cups: ['cup_shoyu', 'cup_miso', 'cup_tonkotsu', 'cup_tantan', 'cup_curry'],
+    bags: ['bag_potato', 'bag_ebi', 'bag_corn', 'bag_caramel', 'bag_senbei', 'bag_nori', 'bag_karinto', 'bag_popcorn'],
+    sweets: ['bag_konpeito', 'bag_drops', 'bag_strawb', 'bag_surume', 'box_caramel', 'box_choco', 'box_ramune', 'box_gum'],
+    overstock: ['rice_5kg', 'box_cereal', 'box_powder', 'det_laundry', 'rice_5kg'],
+  };
+  /** A bin heaped with one kind of sweet: a grid of packs lying on their backs (standing ones laid down), layered, each a
+   *  little turned and off its neighbour (frame F; the bin's middle at (cx, cz), W x D, floor y). */
+  const heap = (F, id, cx, cz, W, D, y, layers) => {
+    const [w, h, d] = GOODS[id].size, flat = h > d * 1.6, fd = flat ? h : d, th = flat ? d : h, gp = 0.008;
+    const nx = Math.max(1, Math.floor(W / (w + gp))), nz = Math.max(1, Math.floor(D / (fd + gp)));
+    for (let L = 0; L < layers; L++) for (let ix = 0; ix < nx; ix++) for (let iz = 0; iz < nz; iz++) {
+      if (L && R() < 0.35) continue;
+      const x = cx + (ix - (nx - 1) / 2) * (w + gp) + (R() - 0.5) * 0.006, z = cz + (iz - (nz - 1) / 2) * (fd + gp) + (R() - 0.5) * 0.006 + (L % 2) * 0.006;
+      G.put(id, F, x, y + L * (th + 0.001), z, (R() - 0.5) * 0.12, flat ? { rx: -Math.PI / 2 } : {});
+    }
+  };
+  /** Magazines leaning back on a rack tier (frame F): side by side from a to b, n copies deep, the front copy's foot at
+   *  z = zf, leaning back until the last copy rests on the riser at z = zr. */
+  const lean = (F, ids, a, b, y, zf, zr, n = 3) => {
+    let x = a + 0.006, k = Math.floor(R() * ids.length);
+    for (;;) {
+      const id = ids[k++ % ids.length], [w, h, d] = GOODS[id].size;
+      if (x + w > b) break;
+      const step = d + 0.004, th = Math.asin(Math.min(0.9, Math.max(0.1, (zf - (n - 1) * step - zr - 0.006) / h)));
+      for (let j = n - 1; j >= 0; j--) {
+        if (j === 0 && R() < 0.12) continue; // (one sold off the front now and then)
+        const zb = zf - j * step;
+        G.put(id, F, x + w / 2 + (R() - 0.5) * 0.008, y, zb - (h / 2) * Math.sin(th) - (d / 2) * Math.cos(th), (R() - 0.5) * 0.05, { rx: -th });
+      }
+      x += w + 0.012;
+    }
+  };
+  /** A static collider in the current frame of F: local box x0..x1, y0..y1, z0..z1 (dropped and knocked stock lands on it). */
+  const col = (F, x0, x1, y0, y1, z0, z1, material = 'wood') => {
+    t.game.physics.addBox({ center: F.world((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), half: new THREE.Vector3((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), quat: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), F.yaw(0)), material });
+  };
 
   // --- helpers in the current local frame of Bi (push / pop)
   const vox = (id, lx, ly, lz, lry = 0, o = {}) => { const p = Bi.world(lx, ly, lz); (o.big ? big : small).push({ id, x: p.x, y: p.y, z: p.z, ry: Bi.yaw(lry), rx: o.rx, rz: o.rz, s: o.s, k: o.k }); };
@@ -180,18 +225,6 @@ export function buildCornerShop(t) {
     g.translate(x, y + h / 2, z);
     Bi.geo(prodMat, g, { tint: o.tint ?? 0xffffff, k: o.k ?? 1 });
   };
-  /** A can / cup / jar: the label wraps around, the caps take its edge colour. */
-  const can = (key, r, h, x, y, z, o = {}) => {
-    let g = packGeo('pk_can', r * 2 * (o.top ?? 1), h, r * 2 * (o.top ?? 1), A.uv(key), A.edge(key));
-    if (g) g.translate(0, -h / 2, 0);
-    else {
-      g = new THREE.CylinderGeometry(r * (o.top ?? 1), r, h, 10, 1);
-      const uv = g.attributes.uv, F = A.uv(key), E = A.edge(key);
-      for (let i = 0; i < uv.count; i++) { const rr = i < 22 ? F : E; uv.setXY(i, rr[0] + uv.getX(i) * (rr[2] - rr[0]), rr[1] + uv.getY(i) * (rr[3] - rr[1])); }
-    }
-    g.translate(x, y + h / 2, z);
-    Bi.geo(prodMat, g, { k: o.k ?? 1 });
-  };
   /** A flat printed decal (poster, sign) facing +z local. */
   const decal = (key, w, h, x, y, z, ry = 0, o = {}) => {
     const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, r = A.uv(key);
@@ -203,35 +236,6 @@ export function buildCornerShop(t) {
     Bi.geo(decalMat, g, { k: o.k ?? 1 });
   };
   const box = (mat, w, h, d, x, y, z, o = {}) => Bi.box(mat, w, h, d, x, y, z, o);
-  /** Fill a shelf (local x from a to b, front at z = 0, depth d) with product facings. */
-  const fillShelf = (a, b, y, d, hMax, kinds, o = {}) => {
-    let x = a + 0.01;
-    while (x < b - 0.05) {
-      const kind = kinds[Math.floor(R() * kinds.length)];
-      let w, h, key, dd = d * (0.8 + R() * 0.15);
-      if (kind === 'snack') { w = 0.07 + R() * 0.05; h = Math.min(hMax, 0.08 + R() * 0.08); key = 'snack' + Math.floor(R() * 24); }
-      else if (kind === 'tall') { w = 0.08 + R() * 0.05; h = Math.min(hMax, 0.18 + R() * 0.12); key = 'tall' + Math.floor(R() * 8); }
-      else if (kind === 'card') { w = 0.22 + R() * 0.14; h = Math.min(hMax, 0.16 + R() * 0.14); key = 'card' + Math.floor(R() * 4); dd = d * 0.92; }
-      else if (kind === 'kit') { w = 0.3; h = 0.05 + R() * 0.03; key = 'kit' + Math.floor(R() * 5); }
-      else { // a row of cans / cup noodles
-        const r = 0.035 + R() * 0.015, n = 2 + Math.floor(R() * 2), ck = 'can' + Math.floor(R() * 6), hh = Math.min(hMax, 0.08 + R() * 0.05);
-        for (let i = 0; i < n && x + r * 2 < b; i++) { for (const zz of [-r - 0.01, -r * 3 - 0.02]) can(ck, r, hh, x + r, y, zz, { top: R() < 0.3 ? 1.15 : 1, k: o.k }); if (R() < 0.35 && hh * 2 < hMax) can(ck, r, hh, x + r, y + hh, -r - 0.01, { k: o.k }); x += r * 2 + 0.005; }
-        x += 0.01;
-        continue;
-      }
-      if (x + w > b) w = b - x;
-      if (w < 0.05) break;
-      if (kind === 'kit') { // a pile of model kits
-        const n = 1 + Math.floor(R() * Math.min(5, hMax / h));
-        for (let i = 0; i < n; i++) prod(key, w, h, dd, x + w / 2 + (R() - 0.5) * 0.02, y + i * h, -dd / 2 - 0.01, (R() - 0.5) * 0.06, { k: o.k });
-      } else {
-        prod(key, w - 0.006, h, dd, x + w / 2, y, -dd / 2 - 0.01, (R() - 0.5) * 0.05, { k: o.k });
-        if (kind === 'snack' && R() < 0.4 && h * 2 < hMax) prod(key, w - 0.01, h, dd * 0.9, x + w / 2, y + h, -dd / 2 - 0.02, (R() - 0.5) * 0.1, { k: o.k });
-      }
-      x += w + 0.004;
-    }
-  };
-
   // ---- floor: concrete doma, a door mat
   box(I(t.M('domaFloor', { roughness: 0.9, bump: 0.6 })), x1 - x0 - 0.5, 0.06, MK.ZP - MK.ZI0 + 0.1, cx, -0.052, (MK.ZI0 + MK.ZP) / 2, { k: 0.85 }); // the doma: HD worn concrete (src/gfx/hdtex.js)
   box(pv, 1.2, 0.012, 0.55, (dx0 + dx1) / 2, 0, MK.ZI0 + 0.32, { tint: 0x6a4a3a }); // arch: the door mat (a flat floor covering)
@@ -262,7 +266,7 @@ export function buildCornerShop(t) {
   vox('mk_chabudai', -13.15, YP, 19.12, 0.2, { big: true });
   vox('mk_tea_set', -13.0, YP + 0.236, 19.02, 0.6);
   vox('mk_ashtray', -13.38, YP + 0.231, 19.2, 1.3, { k: 0.9 });
-  prod('news', 0.3, 0.012, 0.4, -12.85, YP + 0.236, 19.3, 0.5, { k: 0.95 });
+  G.putWorld('news_daily', -12.85, YP + 0.236, 19.3, new THREE.Quaternion().setFromAxisAngle(_v.set(0, 1, 0), 0.5));
   vox('mk_zabuton', -12.25, YP, 19.2, 0.15, { big: true });
   vox('mk_zabuton', -13.85, YP, 19.4, -0.3, { big: true, k: 0.92 });
   vox('mk_tansu', -10.3, YP, 19.46, Math.PI, { big: true });
@@ -294,8 +298,8 @@ export function buildCornerShop(t) {
   { // the sweets window: its pane, and boxes of sweets on the baize floor and the glass shelf behind it
     const g = t.glassPane(0.46, 0.6, ctr.x, 0.485, ctr.z - 0.262); g.rotation.y = Math.PI; shop.add(g);
     Bi.push(ctr.x, 0, ctr.z, Math.PI); Bi.push(0, 0, 0.215);
-    fillShelf(-0.22, 0.22, 0.19, 0.24, 0.13, ['snack', 'card', 'snack']);
-    fillShelf(-0.22, 0.22, 0.485, 0.24, 0.12, ['snack', 'can']);
+    G.fill(Bi, -0.22, 0.22, 0.19, 0.22, 0.13, ['box_caramel', 'box_ramune', 'box_choco', 'box_gum', 'box_matches'], { fixed: true, tip: 0 });
+    G.fill(Bi, -0.22, 0.22, 0.485, 0.22, 0.12, ['box_caramel', 'box_gum', 'can_coffee', 'box_ramune', 'box_matches'], { fixed: true, tip: 0 });
     Bi.pop(); Bi.pop();
   }
   shop.add(lpModel('mk_register', -12.45, 0.96, 17.42, { mat: I })); // the brass mechanical register: keys to the keeper, flags both ways
@@ -332,28 +336,26 @@ export function buildCornerShop(t) {
     // the shelving bay: a painted steel wall gondola (mk_fixtures.py mk_shelf: end panels, pegboard back, six folded
     // shelves with their lips, price rails and brackets); the goods stay clear of its 22 mm end panels
     { const p = Bi.world((a0 + b0) / 2, 0, 0.235); shop.add(lpModel('mk_shelf', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); }
-    const a = a0 + 0.035, b = b0 - 0.03;
+    const a = a0 + 0.035, b = b0 - 0.03, near = a > -1;
     const ys = [0.06, 0.46, 0.84, 1.22, 1.6, 2.0];
     ys.forEach((y, i) => {
+      // the shelf's collider (its folded plate; the bottom deck solid to the floor)
+      col(Bi, a0 + 0.022, b0 - 0.022, i ? y - 0.018 : 0, y, 0.018, 0.464, 'metal');
       if (i === ys.length - 1) return;
       const hMax = ys[i + 1] - y - 0.04;
       Bi.push(0, 0, 0.465);
-      // leave room on the bottom shelf of the near section for the tool kits
-      if (i === 0 && a > -1) fillShelf(a, a + 0.2, y, 0.42, hMax, ['card']);
-      else if (i === 0) fillShelf(a, b, y, 0.42, hMax, ['card', 'tall']);
-      else fillShelf(a, b, y, 0.42, hMax, i >= 4 ? ['kit', 'snack', 'card'] : i === 1 ? ['tall', 'can', 'snack'] : ['snack', 'can', 'tall', 'snack']);
+      // the back section: rice, soap powder and detergent low, the pantry, breakfast, cup noodles, snack bags up top; the
+      // near one: the tool kits on the floor shelf (detergent either side of them), cup noodles, snacks, sweets, tins
+      if (!near) G.fill(Bi, a, b, y, 0.42, hMax, [POOL.staples, POOL.pantry, POOL.breakfast, POOL.cups, POOL.bags][i]);
+      else if (i === 0) { G.fill(Bi, a, a + 0.19, y, 0.42, hMax, ['det_laundry', 'det_dish'], { faces: 1 }); G.fill(Bi, 1.22, b, y, 0.42, hMax, ['det_dish'], { faces: 1 }); }
+      else G.fill(Bi, a, b, y, 0.42, hMax, [POOL.cups, POOL.bags, POOL.sweets.concat(POOL.bags), POOL.pantry][i - 1]);
       Bi.pop(); // (the price cards are printed on the gondola's own price rails)
     });
-    // model kits and cardboard stacked to the ceiling on the top shelf, between the end panels
-    Bi.push(0, 2.0, 0.24);
-    let kx = a;
-    for (;;) {
-      const w = 0.26 + R() * 0.1, n = 3 + Math.floor(R() * 5), key = 'kit' + Math.floor(R() * 5);
-      if (kx + w > b) break;
-      for (let i = 0; i < n && 0.07 * (i + 1) < 0.76; i++) prod(key, w, 0.065, 0.36, kx + w / 2 + (R() - 0.5) * 0.02, i * 0.068, 0, (R() - 0.5) * 0.06);
-      kx += w + 0.02;
-    }
-    Bi.pop();
+    // overstock on the top: rice sacks, cereal, soap powder and detergent, two deep, up toward the joists
+    Bi.push(0, 0, 0.465); G.fill(Bi, a, b, 2.0, 0.42, 0.62, POOL.overstock, { rows: 2, stack: 2, sold: 0, tip: 0 }); Bi.pop();
+    // its back (the pegboard and the shelves' upstands) and its two end panels
+    col(Bi, a0, b0, 0, 2.12, 0, 0.03, 'metal');
+    for (const x of [a0, b0 - 0.022]) col(Bi, x, x + 0.022, 0, 2.12, 0, 0.47, 'metal');
   }
   // the tool kits for sale on the bottom shelf, near section
   stock.push({ id: 'toolkit', prop: 'toolkit_case', restock: 60, units: [unit(0.48, 0.06, 0.25, 0), unit(0.98, 0.06, 0.25, 0.05)] });
@@ -366,14 +368,21 @@ export function buildCornerShop(t) {
   const isl = { x: -13.88, z: 16.6 };
   Bi.push(isl.x, 0, isl.z, Math.PI / 2); // local +z = +x world (faces the main aisle), local x = -z world
   { const p = Bi.world(0, 0, 0); shop.add(lpModel('mk_island', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); } // the table, its riser tier and striped skirt (r6 mk_island)
-  // open trays of sweets on the lower tier, packets on the riser, a striped skirt round the base
-  for (let i = 0; i < 7; i++) {
-    const x = -0.58 + i * 0.165;
-    if (i === 1 || i === 2) continue; // the puff-stick box sits here
-    prod('snack' + ((i * 5) % 24), 0.15, 0.05, 0.13, x, 0.63, 0.22, (R() - 0.5) * 0.08);
-    for (let k = 0; k < 4; k++) prod('snack' + ((i * 5 + k * 3) % 24), 0.045, 0.03, 0.045, x - 0.04 + (k % 2) * 0.07, 0.68, 0.18 + Math.floor(k / 2) * 0.06, R() * 3, { k: 1.05 });
-  }
-  for (let i = 0; i < 9; i++) prod('snack' + ((i * 7 + 2) % 24), 0.1, 0.07 + R() * 0.05, 0.06, -0.55 + i * 0.135, 0.85, -0.06, (R() - 0.5) * 0.2);
+  // the tray's bins heaped with ten-yen sweets (bins 1-2 hold the puff-stick box), packs standing along the riser's front,
+  // more behind them left of the candy jars
+  heap(Bi, 'box_caramel', -0.58, 0.14, 0.15, 0.3, 0.63, 3); heap(Bi, 'box_ramune', 0.08, 0.14, 0.15, 0.3, 0.63, 3); heap(Bi, 'box_gum', 0.57, 0.14, 0.13, 0.3, 0.63, 3);
+  Bi.push(0, 0, 0.3); // (bagged sweets stand on end in theirs, a file of them front to back)
+  for (const [x0, x1, id] of [[-0.1675, -0.0025, 'bag_konpeito'], [0.1625, 0.3275, 'bag_strawb'], [0.3275, 0.49, 'bag_drops']]) G.fill(Bi, x0 + 0.004, x1 - 0.004, 0.63, 0.31, 0.3, [id], { faces: 1, rows: 8, sold: 0.3, tip: 0, jitter: 1.6 });
+  Bi.pop();
+  Bi.push(0, 0, -0.03);
+  G.fill(Bi, -0.64, 0.64, 0.85, 0.09, 0.3, ['bag_surume', 'box_ramune', 'bag_strawb', 'box_caramel', 'bag_drops', 'bag_konpeito'], { rows: 1, sold: 0.05 });
+  Bi.push(0, 0, -0.095); G.fill(Bi, -0.64, 0.04, 0.85, 0.17, 0.3, ['box_choco', 'bag_konpeito', 'box_caramel', 'bag_surume'], { sold: 0.2 }); Bi.pop();
+  Bi.pop();
+  // its colliders: the tray (a 2.5 cm rim round the front and ends, the low bin dividers), the riser and its lip
+  col(Bi, -0.67, 0.67, 0, 0.63, -0.02, 0.32); col(Bi, -0.67, 0.67, 0.63, 0.655, 0.304, 0.32);
+  for (const x of [-0.67, 0.654]) col(Bi, x, x + 0.016, 0.63, 0.655, -0.02, 0.32);
+  for (const i of [0, 2, 3, 4, 5]) { const x = -0.58 + (i + 0.5) * 0.165; col(Bi, x - 0.004, x + 0.004, 0.63, 0.645, -0.02, 0.3); }
+  col(Bi, -0.66, 0.66, 0, 0.85, -0.31, -0.01); col(Bi, -0.66, 0.66, 0.85, 0.866, -0.022, -0.008);
   vox('mk_puff_box', -0.32, 0.63, 0.2, 0, { big: false });
   for (const [i, id] of ['mk_candy_jar_a', 'mk_candy_jar_b', 'mk_candy_jar_c'].entries()) vox(id, 0.15 + i * 0.19, 0.85, -0.17, (i - 1) * 0.3);
   stock.push({ id: 'puffstick', prop: 'puff_stick', restock: 25, units: [-0.38, -0.34, -0.3, -0.26].flatMap((x, i) => [unit(x, 0.645, 0.18 + (i % 2) * 0.03, 0.3 * i, { rx: (i % 2 ? 0.08 : -0.06) })]) });
@@ -386,7 +395,7 @@ export function buildCornerShop(t) {
   for (const [i, key] of ['menko', 'bromide', 'strip2'].entries()) decal(key, key === 'strip2' ? 0.2 : 0.34, key === 'strip2' ? 0.9 : 0.42, -10.5, key === 'strip2' ? 1.85 : 2.1, 15.95 + i * 0.45, -Math.PI / 2 + 0.25, { rz: (i - 1) * 0.04 });
   shop.add(lpModel('hang_bar', -10.5, 2.5, 16.4, { ry: Math.PI / 2, size: [1.4, H1 - 2.5, 0.06], fit: 'stretch', mat: I }));
 
-  // ---- east wall: the glass-front sweets case, the jar shelf above, the open milk case
+  // ---- east wall: the glass-front sweets case, the jar shelf above, the pegboard, the drinks cooler, the oden
   // the glass-front sweets case (mk_fixtures.py mk_sweets_case: a panelled base with sliding doors, the glass case on it
   // with a stepped riser; its back against the plaster at x = XI1 - 0.02), sweets on its baize floor and its step, the
   // glass in its frames; over it a wooden shelf on cast-iron brackets with the sweet jars
@@ -394,8 +403,9 @@ export function buildCornerShop(t) {
     const sx = XI1 - 0.022 - 0.256;
     shop.add(lpModel('mk_sweets_case', sx, 0, 16.55, { ry: -Math.PI / 2, mat: I }));
     Bi.push(sx, 0, 16.55, -Math.PI / 2); // local +z = -x world (into the room)
-    Bi.push(0, 0, 0.215); fillShelf(-0.47, 0.47, 0.66, 0.2, 0.16, ['snack', 'can', 'snack']); Bi.pop();
-    Bi.push(0, 0, -0.012); fillShelf(-0.47, 0.47, 0.86, 0.2, 0.24, ['tall', 'can', 'snack', 'card']); Bi.pop();
+    Bi.push(0, 0, 0.215); G.fill(Bi, -0.47, 0.47, 0.66, 0.2, 0.16, ['box_caramel', 'box_ramune', 'can_coffee', 'box_choco', 'bag_konpeito', 'tin_mikan', 'box_gum'], { fixed: true, tip: 0 }); Bi.pop();
+    Bi.push(0, 0, -0.012); G.fill(Bi, -0.47, 0.47, 0.86, 0.2, 0.24, ['bag_drops', 'bag_strawb', 'box_tea', 'can_aulait', 'box_cocoa', 'bag_konpeito', 'box_biscuit'], { fixed: true, tip: 0 }); Bi.pop();
+    col(Bi, -0.5, 0.5, 0, 1.22, -0.25, 0.25); // (glass all round: one solid case)
     const pane = (w, h, lx, ly, lz, ry) => { const p = Bi.world(lx, ly, lz), g = t.glassPane(w, h, p.x, p.y, p.z); g.rotation.y = Bi.yaw(ry); shop.add(g); };
     pane(0.5, 0.49, -0.235, 0.915, 0.236, 0); pane(0.5, 0.49, 0.235, 0.915, 0.222, 0); // the two sliding panes
     pane(0.44, 0.53, -0.499, 0.915, -0.006, -Math.PI / 2); pane(0.44, 0.53, 0.499, 0.915, -0.006, Math.PI / 2); // the ends
@@ -404,22 +414,71 @@ export function buildCornerShop(t) {
   shop.add(lpModel('mk_jar_shelf', XI1 - 0.022 - 0.114, 1.36, 16.55, { ry: -Math.PI / 2, mat: I }));
   decal('poster0', 0.4, 0.6, XI1 - 0.01, 2.04, 16.15, -Math.PI / 2, { rz: 0.03 });
   decal('poster1', 0.4, 0.6, XI1 - 0.01, 2.06, 16.75, -Math.PI / 2, { rz: -0.04 });
-  decal('poster2', 0.36, 0.54, XI1 - 0.01, 1.04, 15.55, -Math.PI / 2, { rz: -0.02 });
-  Bi.push(XI1 - 0.315, 0, 17.55, -Math.PI / 2); // the milk case (local +z = -x world: into the room)
-  { const p = Bi.world(0, 0, 0); shop.add(lpModel('mk_dairy_case', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); } // (mk_fixtures.py: shelves at 0.8 / 1.16, the well at 0.6)
-  decal('milkSign', 0.36, 0.17, 0, 1.52, 0.298, 0);
-  Bi.push(0, 0, 0.2); fillShelf(-0.4, 0.4, 0.6, 0.36, 0.16, ['tall', 'can']); Bi.pop(); // yoghurt and juice cartons in the well
-  stock.push({ id: 'milk', prop: 'milk_carton', restock: 35, units: [unit(-0.16, 0.8, -0.02, 0.1), unit(0.06, 0.8, -0.03, -0.12), unit(-0.1, 1.16, -0.03, 0.05), unit(0.12, 1.16, -0.02, 0)] });
+  decal('poster2', 0.36, 0.54, XI1 - 0.01, 2.0, 15.55, -Math.PI / 2, { rz: -0.02 });
+  // a pegboard over the phone (mk_fixtures2.py mk_pegboard: 12 chrome pegs), blister cards hung two or three deep
+  Bi.push(XI1 - 0.04, 1.08, 15.6, -Math.PI / 2);
+  { const p = Bi.world(0, 0, 0.0595); shop.add(lpModel('mk_pegboard', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); } // (tools/lowpix-world.mjs centres a model on its bounds: these offsets put the modelled origin back)
+  ['bl_batt', 'bl_film', 'bl_car', 'bl_dino', 'bl_hair', 'bl_brush', 'bl_balloon', 'bl_batt', 'bl_car', 'bl_balloon', 'bl_dino', 'bl_film'].forEach((id, k) => {
+    const x = -0.25 + (k % 4) * (0.5 / 3), y = [0.21, 0.48, 0.75][Math.floor(k / 4)] - 0.14, n = 1 + Math.floor(R() * 3);
+    for (let j = 0; j < n; j++) G.put(id, Bi, x, y, 0.04 + j * 0.028, (R() - 0.5) * 0.06, {}); // (slid back to the board)
+  });
   Bi.pop();
-  decal('poster4', 0.4, 0.6, XI1 - 0.01, 1.95, 17.62, -Math.PI / 2, { rz: 0.02 });
+  // the drinks cooler (mk_fixtures2.py mk_drink_fridge: a glass door, a floor at 0.2 and wire shelves at 0.55 / 0.9 /
+  // 1.25; local +z = -x world, into the room): tea, water and barley tea on the floor, milk and juice cartons, pop, cans
+  // and the eggs, all behind the glass; the milk and the pudding (src/places/mikawaya/Mikawaya.js) are sold from it
+  Bi.push(XI1 - 0.325, 0, 17.55, -Math.PI / 2);
+  { const p = Bi.world(-0.004, 0, 0.0435); shop.add(lpModel('mk_drink_fridge', p.x, p.y, p.z, { ry: Bi.yaw(0), mat: I })); }
+  { const p = Bi.world(0, 0.945, 0.321), g = t.glassPane(0.79, 1.39, p.x, p.y, p.z); g.rotation.y = Bi.yaw(0); shop.add(g); }
+  Bi.push(0, 0, 0.235);
+  G.fill(Bi, -0.39, 0.39, 0.2, 0.45, 0.33, ['pet_greentea', 'pet_oolong', 'pet_water', 'pet_mugi'], { fixed: true, tip: 0, sold: 0.15 });
+  G.fill(Bi, -0.39, 0.12, 0.55, 0.45, 0.33, ['gab_milk', 'gab_orange', 'gab_coffee', 'gab_strawb'], { fixed: true, tip: 0 });
+  G.fill(Bi, -0.39, 0.1, 0.9, 0.45, 0.33, ['pet_cola', 'pet_sports', 'pet_lemon', 'pet_greentea'], { fixed: true, tip: 0 });
+  G.fill(Bi, -0.39, 0.39, 1.25, 0.45, 0.39, ['can_cider', 'can_melon', 'egg_ten', 'can_mikan', 'can_grape', 'can_coffee', 'can_aulait'], { fixed: true, tip: 0 });
+  Bi.pop();
+  stock.push({ id: 'milk', prop: 'milk_carton', restock: 35, units: [unit(0.2, 0.55, 0.15, 0.1), unit(0.32, 0.55, 0.14, -0.12), unit(0.21, 0.55, 0.0, 0.05), unit(0.33, 0.55, -0.01, 0)] });
+  col(Bi, -0.45, 0.45, 0, 1.95, -0.3, 0.34, 'metal');
+  Bi.pop();
+  decal('poster4', 0.4, 0.6, XI1 - 0.01, 2.02, 17.62, -Math.PI / 2, { rz: 0.02 });
+  // the oden pot on its stand by the till (mk_fixtures2.py mk_oden), simmering (steam: update below)
+  const ODEN = { x: -10.85, z: 17.38 };
+  shop.add(lpModel('mk_oden', ODEN.x - 0.011, 0, ODEN.z + 0.014, { ry: Math.PI, mat: I }));
+  Bi.push(ODEN.x, 0, ODEN.z, Math.PI); col(Bi, -0.28, 0.28, 0, 0.93, -0.21, 0.21, 'metal'); Bi.pop();
   vox('pink_phone', XI1 - 0.22, 0, 15.52, -Math.PI / 2, { big: true });
 
-  // ---- the front: ramune in a tub of ice water, the broom bucket, the ice-cream chest, the fluorescent tubes
-  vox('mk_ramune_tub', -14.3, 0, 15.6, Math.PI, { big: true });
-  stock.push({ id: 'ramune', prop: 'ramune_bottle', restock: 30, units: [[-14.53, 15.5], [-14.35, 15.66], [-14.2, 15.52], [-14.05, 15.7], [-14.4, 15.8]].map(([x, z], i) => ({ p: new THREE.Vector3(x, 0.47, z), q: new THREE.Quaternion().setFromEuler(new THREE.Euler((i - 2) * 0.06, i, (i % 2 ? 0.1 : -0.08))), s: 1 })) });
-  vox('mk_broom_bin', -13.62, 0, 15.42, 0.3, { big: true });
-  stock.push({ id: 'broom', prop: 'broom', restock: 50, units: [[-13.66, 15.4, 0.12, 0.1, 0.3], [-13.58, 15.46, -0.1, 0.06, 1.8], [-13.6, 15.36, 0.04, -0.12, 3.4]].map(([x, z, rz, rx, ry]) => ({ p: new THREE.Vector3(x, 0.03, z), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), s: 1 })) });
+  // ---- the front: the magazine stand under the west window, the baskets by the door, the ice-cream chest
+  // the stand (mk_fixtures2.py mk_mag_rack: flat oak tiers at 0.42 / 0.62 / 0.82 with front lips): monthlies leaning
+  // three deep on the top two, comic volumes along the bottom
+  Bi.push(-14.18, 0, 15.44, 0);
+  shop.add(lpModel('mk_mag_rack', -14.18, 0, 15.446, { mat: I }));
+  lean(Bi, ['mag_pro', 'mag_travel', 'mag_sky', 'mag_cats', 'mag_cook'], -0.53, 0.53, 0.82, -0.09, -0.215, 3);
+  lean(Bi, ['mag_cats', 'mag_cook', 'mag_pro', 'mag_sky', 'mag_travel'], -0.53, 0.53, 0.62, 0.066, -0.066, 3);
+  lean(Bi, ['mag_robo', 'mag_space', 'mag_sea'], -0.53, 0.53, 0.42, 0.226, 0.094, 4);
+  col(Bi, -0.55, 0.55, 0, 0.42, 0.08, 0.252); col(Bi, -0.55, 0.55, 0, 0.62, -0.08, 0.08); col(Bi, -0.55, 0.55, 0, 0.82, -0.22, -0.08);
+  col(Bi, -0.55, 0.55, 0, 0.95, -0.24, -0.22); // the back board
+  for (const [z, y] of [[0.24, 0.42], [0.08, 0.62], [-0.08, 0.82]]) col(Bi, -0.53, 0.53, y, y + 0.025, z, z + 0.012); // the tiers' lips
+  for (const x of [-0.55, 0.53]) { col(Bi, x, x + 0.02, 0.42, 0.5, 0.08, 0.24); col(Bi, x, x + 0.02, 0.62, 0.72, -0.08, 0.08); col(Bi, x, x + 0.02, 0.82, 0.95, -0.22, -0.08); } // the stepped cheeks
+  Bi.pop();
+  // shopping baskets just inside the door: a nested stack and two loose ones (PropPhysics: pick one up)
+  shop.add(lpModel('mk_basket_stack', -11.82, 0, 15.42, { ry: 0.12, mat: I }));
+  P0.addObstacle(-12.07, -11.57, 15.2, 15.64);
+  t.prop('lp_mk_basket', -11.95, 0, 15.86, 1.45, { indoor: true });
+  t.prop('lp_mk_basket_b', -13.05, 0, 15.4, -0.2, { indoor: true });
   vox('mk_ice_freezer', -10.8, 0, 15.56, Math.PI, { big: true });
+  // ---- outside, under the awning: the ramune tub and the broom bucket out front, an umbrella stand by the door, the
+  // newspaper rack, a taller stack of beer crates
+  vox('mk_ramune_tub', -14.6, 0, 14.38, Math.PI, { big: true, s: 0.8 });
+  stock.push({ id: 'ramune', prop: 'ramune_bottle', restock: 30, units: [[-14.53, 15.5], [-14.35, 15.66], [-14.2, 15.52], [-14.05, 15.7], [-14.4, 15.8]].map(([x, z], i) => ({ p: new THREE.Vector3(-14.6 + (x + 14.3) * 0.8, 0.376, 14.38 + (z - 15.6) * 0.8), q: new THREE.Quaternion().setFromEuler(new THREE.Euler((i - 2) * 0.06, i, (i % 2 ? 0.1 : -0.08))), s: 1 })) });
+  vox('mk_broom_bin', -15.25, 0, 14.62, 0.3, { big: true });
+  stock.push({ id: 'broom', prop: 'broom', restock: 50, units: [[-13.66, 15.4, 0.12, 0.1, 0.3], [-13.58, 15.46, -0.1, 0.06, 1.8], [-13.6, 15.36, 0.04, -0.12, 3.4]].map(([x, z, rz, rx, ry]) => ({ p: new THREE.Vector3(x - 1.63, 0.03, z - 0.8), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), s: 1 })) });
+  shop.add(lpModel('umbrella_stand', -13.42, 0, 14.72, { ry: 0.4, mat: I }));
+  Bi.push(-10.6, 0, 14.6, Math.PI);
+  shop.add(lpModel('mk_news_rack', -10.6, 0, 14.6, { ry: Math.PI, mat: I }));
+  for (const [y, id, n] of [[0.45, 'news_daily', 7], [0.75, 'news_sports', 6], [0.96, 'news_daily', 4]]) {
+    for (let k = 0; k < n; k++) G.put(id, Bi, (R() - 0.5) * 0.012, y + k * 0.0122, (R() - 0.5) * 0.01, Math.PI / 2 + (R() - 0.5) * 0.05, {});
+    col(Bi, -0.25, 0.25, y - 0.012, y, -0.19, 0.19, 'metal');
+  }
+  Bi.pop();
+  t.prop('lp_beer_crates', -10.05, 0, 13.98, Math.PI + 0.12);
   decal('freezerSign', 0.6, 0.13, -10.8, 0.5, 15.235, Math.PI);
   vox('mk_tube_box', -14.45, 0, 17.88, 0.35, { big: true });
   stock.push({ id: 'tube', prop: 'tube_box', restock: 45, units: [[-14.5, 17.86, 0.06], [-14.42, 17.9, -0.05], [-14.46, 17.82, 0.02]].map(([x, z, tilt], i) => ({ p: new THREE.Vector3(x, 0.65 + i * 0.01, z), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0.35 + i * 0.4, Math.PI / 2 + tilt * 0.5, 'YXZ')), s: 1 })) });
@@ -427,8 +486,7 @@ export function buildCornerShop(t) {
   prod('card2', 0.45, 0.34, 0.4, -14.0, 0, 17.62, 0.12);
   prod('card3', 0.38, 0.28, 0.36, -14.02, 0.34, 17.6, -0.2);
   vox('mk_snack_carton', -13.78, 0, 18.0, 0.1, { big: true, s: 0.85 });
-  for (let i = 0; i < 3; i++) { prod('news', 0.3, 0.08, 0.42, -14.55, i * 0.085, 17.42 - 0.02 * i, 0.3 * i, { top: 'news' }); }
-  box(pv, 0.31, 0.005, 0.01, -14.55, 0.26, 17.42, { tint: 0xd8c88a });
+  for (let i = 0; i < 16; i++) G.putWorld(i % 3 ? 'news_daily' : 'news_sports', -14.55 + (R() - 0.5) * 0.02, i * 0.0122, 17.42 + (R() - 0.5) * 0.02, new THREE.Quaternion().setFromAxisAngle(_v.set(0, 1, 0), 0.3 + (R() - 0.5) * 0.12));
   // signs over the door and on the windows
   decal('manbiki', 0.56, 0.12, (dx0 + dx1) / 2, 2.35, MK.ZI0 + 0.01, 0);
   decal('flypaper', 0.06, 0.5, -13.55, 2.28, 17.95, 0.4);
@@ -454,6 +512,7 @@ export function buildCornerShop(t) {
 
   // ---- assemble: batch + two merged voxel meshes + the TV screen
   Bi.build(shop);
+  G.build(shop);
   const vm = t.indoorVoxel();
   // props drawn with a model (src/data/propModels.js) keep their own textured materials, one mesh each: the merge below
   // only carries the six voxel materials, so a model's groups would be dropped and the prop would vanish
@@ -489,6 +548,7 @@ export function buildCornerShop(t) {
     light: L,
     detail,
     tris: { fixtures: fixtures.userData.tris, detail: detail.userData.tris },
+    goods: G,
     /** Per frame (from the plugin): the TV, and the small clutter only when you're close enough to see it. */
     update(dt, pp) {
       L.intensity = LAMP_I * (0.72 + 0.28 * (t.game.lighting?.state?.night ?? 1));
@@ -496,6 +556,12 @@ export function buildCornerShop(t) {
       detail.visible = d < 11;
       scr.visible = d < 16;
       if (scr.visible) tv.update(dt);
+      // the oden simmering: a wisp of pixel steam off one of its wells now and then, while you're near enough to see it
+      if (d < 9 && (this.steamT = (this.steamT ?? 0) - dt) <= 0 && t.game.effects) {
+        this.steamT = 0.28 + Math.random() * 0.25;
+        const fx = t.game.effects, wx = (Math.random() < 0.5 ? -1 : 1) * (0.06 + Math.random() * 0.12), wz = (Math.random() - 0.5) * 0.2;
+        fx.emit({ sprite: 'steam', x: ODEN.x + wx, y: 0.94, z: ODEN.z + wz, vx: (Math.random() - 0.5) * 0.03, vy: 0.16 + Math.random() * 0.06, vz: (Math.random() - 0.5) * 0.03, drag: 0.6, gravity: -0.04, color: Math.random() < 0.5 ? 0xf2f2ee : 0xe4e4e0, life: 1.6 + Math.random() * 0.8, size: 0.09 + Math.random() * 0.04, flip: true, fade: 0.45, fadeIn: 0.15, alpha: 0.75 });
+      }
     },
   };
 
@@ -507,9 +573,11 @@ export function buildCornerShop(t) {
   o(XI0, XI0 + 0.5, 15.2, 18.15); // west shelving
   o(-14.25, -13.5, 15.88, 17.32); // the island
   o(XI0, -13.62, 17.3, 18.15); // floor clutter, tube box
-  o(-14.74, -13.86, 15.2, 15.95); o(-13.8, -13.44, 15.2, 15.62); // ramune tub, brooms
+  o(-14.75, -13.61, 15.18, 15.71); // the magazine stand
+  o(-15.07, -14.13, 13.96, 14.8); o(-15.42, -15.08, 14.46, 14.78); o(-13.7, -13.14, 14.44, 15.0); o(-10.87, -10.33, 14.39, 14.81); // outside: the tub, the brooms, the umbrellas, the news rack
+  o(ODEN.x - 0.31, ODEN.x + 0.3, ODEN.z - 0.23, ODEN.z + 0.25); // the oden
   o(-11.42, -10.18, 15.2, 15.9); o(-10.15, XI1, 15.2, 15.78); // ice-cream chest, phone
-  o(-10.2, XI1, 16.03, 17.07); o(-10.27, XI1, 17.08, 18.05); // sweets case, milk case
+  o(-10.2, XI1, 16.03, 17.07); o(-10.4, XI1, 17.08, 18.05); // sweets case, drinks cooler
   o(-12.97, -11.33, 17.03, 17.63); // the counter
   o(-12.97, -11.2, 17.63, 18.15); // behind the counter: the old man's knees
   o(XI0, XI1, 18.12, ZI1); // the raised back room
@@ -519,8 +587,7 @@ export function buildCornerShop(t) {
   }
   ph.addBox({ center: new THREE.Vector3(ctr.x, 0.48, ctr.z), half: new THREE.Vector3(0.82, 0.48, 0.3), material: 'wood' });
   ph.addBox({ center: new THREE.Vector3((XI0 + XI1) / 2, YP / 2, (ZP + ZI1) / 2), half: new THREE.Vector3((XI1 - XI0) / 2, YP / 2, (ZI1 - ZP) / 2), material: 'wood' });
-  ph.addBox({ center: new THREE.Vector3(isl.x, 0.42, isl.z), half: new THREE.Vector3(0.32, 0.42, 0.66), material: 'wood' });
-  ph.addBox({ center: new THREE.Vector3(XI0 + 0.24, 1.2, 16.68), half: new THREE.Vector3(0.24, 1.2, 1.4), material: 'wood' });
+  // (the island, the gondola, the cases, the cooler, the stands: board by board where the stock sits on them, above)
 }
 
 /** The building: walls, shopfront, signboard, awning, the dwelling upstairs, the alley side (merged with the town). */

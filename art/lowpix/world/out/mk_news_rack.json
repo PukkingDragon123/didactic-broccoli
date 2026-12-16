@@ -1,0 +1,21 @@
+{
+ "id": "mk_news_rack",
+ "src": "art/lowpix/world/made/mk_news_rack.glb",
+ "credit": {
+  "title": "Green steel newspaper rack (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_news_rack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 876,
+ "tex": 512,
+ "size": [
+  0.512,
+  0.995,
+  0.392
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

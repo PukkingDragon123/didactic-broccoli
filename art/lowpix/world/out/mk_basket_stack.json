@@ -1,0 +1,21 @@
+{
+ "id": "mk_basket_stack",
+ "src": "art/lowpix/world/made/mk_basket_stack.glb",
+ "credit": {
+  "title": "Stack of nested shopping baskets (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_basket_stack.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 2192,
+ "tex": 512,
+ "size": [
+  0.472,
+  0.34,
+  0.38
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

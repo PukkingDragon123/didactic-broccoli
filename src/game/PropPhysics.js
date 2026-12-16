@@ -14,6 +14,10 @@
 //   - decor pieces placed with the builder (src/build/Decor.js) that stand on surfaces (the piggy bank, plush, radios...)
 //     are physical the same way; moved pieces write their new pose back into the save
 //   - moved props persist: game.state.props.moved[key] = [x, y, z, qx, qy, qz, qw] (key: instancer name # index)
+//   - an instancer of loose things (userData.loose: Mikawa-ya's stock, src/world/mikawayaGoods.js) gives its own names,
+//     materials and single meshes; with `touch` its things stay instanced until touched: the one under the crosshair
+//     within reach, ones a moving body runs into or your feet walk through, a sweep (RMB) along a shelf; they go back
+//     into the instancer a few steps after they settle; `noSave` ones are not saved (the shopkeeper tidies up)
 //   dbg.props: { stats(), near(), audit() }
 import * as THREE from 'three';
 import { Game } from './Game.js';
@@ -24,9 +28,11 @@ import { PROPS } from '../world/props.js';
 const NEAR = 5.5; // m: extract instances this close to the player
 const FAR = 11; // m: put sleeping ones back beyond this
 const MAX_LIVE = 180;
+const TOUCH_FAR = 3.2; // m: sleeping touch things go back into their instancer beyond this
+const TOUCH_MAX = 70; // live touch things at most
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _box = new THREE.Box3(), _box2 = new THREE.Box3();
-const DOWN = new THREE.Vector3(0, -1, 0);
+const DOWN = new THREE.Vector3(0, -1, 0), _dir = new THREE.Vector3();
 
 // what counts as a loose thing (matched on the prop id and its model id)
 const INCLUDE = /(cup|mug|bottle|ramune|_can|can_|^can|tin|jar|box|carton|crate|toy|capsule|book|ledger|news|paper|magazine|manga|tool|wrench|hammer|cushion|pillow|zabuton|puff|bucket|pail|piggy|plush|teddy|bear|doll|ball|basket|bag|sack|kettle|thermos|teapot|radio|cassette|boombox|tape|phone|helmet|daruma|maneki|batter|spray|paint|jerry|milk|watering|robot|train|soroban|camera|cactus|planter|plant_small|pot\b|_pot|dustpan|stool|fan\b|_fan|noodle|bowl|glass|vase|rag|cone|figure|kokeshi|clock|comb|lunch|bento|snack|candy|drink|soda|juice|beer|sake|tea|coffee|tray|tub|cooler|pan\b|_pan\b|ladle|sponge|brush|shoe|sandal|geta|umbrella|hat|cap\b|_cap|glove|towel|cloth|scarf|plushie|keg|apple|melon|fruit|veg|lantern_s|frame_s)/;
@@ -44,7 +50,7 @@ const MATS = [
 ];
 const DEF = { d: 260, f: 0.5, e: 0.12, s: 'wood' };
 const NAMES = [[/piggy/, 'Piggy bank'], [/plush|teddy|bear/, 'Plush'], [/bottle|ramune/, 'Bottle'], [/cup|mug/, 'Cup'], [/can/, 'Can'], [/jar/, 'Jar'],
-  [/crate/, 'Crate'], [/carton|box|noodle/, 'Box'], [/book|ledger|manga|magazine/, 'Book'], [/news|paper/, 'Papers'], [/bucket|pail/, 'Bucket'],
+  [/crate/, 'Crate'], [/basket/, 'Basket'], [/carton|box|noodle/, 'Box'], [/book|ledger|manga|magazine/, 'Book'], [/news|paper/, 'Papers'], [/bucket|pail/, 'Bucket'],
   [/tool|wrench|hammer/, 'Tools'], [/cushion|pillow|zabuton|puff/, 'Cushion'], [/kettle|thermos|teapot/, 'Kettle'], [/radio|cassette|boombox/, 'Radio'],
   [/fan/, 'Fan'], [/stool/, 'Stool'], [/plant|cactus|planter|pot/, 'Pot plant'], [/daruma/, 'Daruma'], [/maneki/, 'Lucky cat'], [/toy|robot|train/, 'Toy'],
   [/bowl/, 'Bowl'], [/clock/, 'Clock'], [/helmet/, 'Helmet'], [/camera/, 'Camera'], [/jerry/, 'Jerrycan'], [/spray/, 'Spray bottle'], [/paint/, 'Paint tin']];
@@ -124,7 +130,8 @@ export class PropPhysics {
     for (const e of list) {
       this.seen.add(e);
       const im = e.im, nm = im.name || '';
-      const id = nm.startsWith('props:') ? nm.slice(6) : nm.startsWith('garageMess:') ? nm.slice(11) : null;
+      const loose = im.userData.loose || null; // a whole instancer of loose things (src/world/mikawayaGoods.js)
+      const id = loose ? loose.kind : nm.startsWith('props:') ? nm.slice(6) : nm.startsWith('garageMess:') ? nm.slice(11) : null;
       const geo = im.geometry;
       if (!geo.boundingBox) geo.computeBoundingBox();
       // every instance's world bounds (the support probe looks through the static ones)
@@ -137,9 +144,9 @@ export class PropPhysics {
       }
       e.aabbs = aabbs;
       this.statics.push(e);
-      if (!id || !loosePropId(id)) continue;
+      if (!id || (!loose && !loosePropId(id))) continue;
       const lc = geo.boundingBox.getCenter(new THREE.Vector3()), ls = geo.boundingBox.getSize(new THREE.Vector3());
-      const mat = matFor(id), name = nameFor(id);
+      const mat = loose ? null : matFor(id), name = loose ? null : nameFor(id);
       const map = new Map();
       for (let i = 0; i < n; i++) {
         _m.fromArray(e.base, i * 16);
@@ -148,13 +155,15 @@ export class PropPhysics {
         const mx = Math.max(size.x, size.y, size.z), mn = Math.min(size.x, size.y, size.z), vol = size.x * size.y * size.z;
         if (mx > 0.8 || vol > 0.14 || mn < 0.006 || vol < 2e-6) continue;
         const key = nm + '#' + i;
+        const cm = loose ? loose.mat(i) : mat;
         const c = {
-          key, id, name, im, e, idx: i, lc: lc.clone().multiply(_s), scale: _s.clone(), half: size.clone().multiplyScalar(0.5).max(_v.set(0.008, 0.008, 0.008)),
-          pos: _p.clone().add(lc.clone().multiply(_s).applyQuaternion(_q)), quat: _q.clone(), mat, state: 'idle', body: null, mesh: null,
-          mass: THREE.MathUtils.clamp(vol * mat.d * 0.55, 0.04, 9), // (the bounds are mostly air round a real shape)
+          key, id, name: loose ? loose.name(i) : name, im, e, idx: i, lc: lc.clone().multiply(_s), scale: _s.clone(), half: size.clone().multiplyScalar(0.5).max(_v.set(0.008, 0.008, 0.008)),
+          pos: _p.clone().add(lc.clone().multiply(_s).applyQuaternion(_q)), quat: _q.clone(), mat: cm, state: 'idle', body: null, mesh: null,
+          mass: THREE.MathUtils.clamp(vol * cm.d * 0.55, 0.04, 9), // (the bounds are mostly air round a real shape)
         };
+        if (loose) { c.touch = !!loose.touch; c.noSave = !!loose.noSave; c.hung = !!loose.hung?.(i); if (c.touch) this.touchN = (this.touchN || 0) + 1; }
         // a moved prop from the save goes where it was left
-        const mv = this.s.moved[key];
+        const mv = !c.noSave && this.s.moved[key];
         if (mv && Math.hypot(mv[0] - c.pos.x, mv[2] - c.pos.z) < 20) { c.pos.set(mv[0], mv[1], mv[2]); c.quat.set(mv[3], mv[4], mv[5], mv[6]).normalize(); this.writeBase(c); }
         if (targetBoxes.some((b) => b.containsPoint(c.pos))) continue;
         map.set(i, c);
@@ -293,9 +302,12 @@ export class PropPhysics {
     for (let a = c.im.parent; vis && a; a = a.parent) vis = a.visible;
     if (!vis) return false;
     if (c.sup === undefined) {
-      if (this.embedded(c)) { c.state = 'static'; return false; }
-      c.sup = this.support(c);
-      if (!c.sup) { c.state = 'static'; return false; }
+      if (c.hung && !c.moved) c.sup = 'collider'; // on a peg: it stays put until knocked or taken
+      else {
+        if (this.embedded(c)) { c.state = 'static'; return false; }
+        c.sup = this.support(c);
+        if (!c.sup) { c.state = 'static'; return false; }
+      }
     }
     if (c.sup && c.sup !== 'collider' && !c.sup.patch) {
       // stands on another loose thing: that one first (or, if it can't move, a patch on top of it)
@@ -309,7 +321,7 @@ export class PropPhysics {
       c.patched = true;
     }
     const g = this.game, im = c.im;
-    const mesh = new THREE.Mesh(im.geometry, im.material);
+    const mesh = im.userData.loose?.single ? im.userData.loose.single(c.idx) : new THREE.Mesh(im.geometry, im.material);
     mesh.name = 'prop:' + c.id;
     mesh.castShadow = im.castShadow; mesh.receiveShadow = im.receiveShadow;
     mesh.scale.copy(c.scale);
@@ -373,7 +385,7 @@ export class PropPhysics {
     c.pos.copy(b.pos); c.quat.copy(b.quat);
     this.cellMove(c);
     if (c.decor) this.decorMoved(c);
-    else this.s.moved[c.key] = [...b.pos.toArray().map((v) => +v.toFixed(4)), ...b.quat.toArray().map((v) => +v.toFixed(5))];
+    else if (!c.noSave) this.s.moved[c.key] = [...b.pos.toArray().map((v) => +v.toFixed(4)), ...b.quat.toArray().map((v) => +v.toFixed(5))];
   }
   lost(c) {
     // fell out of the world: back where it was placed
@@ -398,9 +410,10 @@ export class PropPhysics {
       hint: (held) => {
         if (g.drag?.body === c.body) return g.drag.hint();
         if (held || !c.body || g.held.busy) return null;
-        return { key: 'Hold LMB', text: c.name, sub: c.mass > 7 ? 'Heavy' : '' };
+        return { key: 'Hold LMB', text: c.name, sub: c.mass > 7 ? 'Heavy' : c.touch ? 'RMB to sweep' : '' };
       },
       use: () => undefined,
+      alt: c.touch ? (hit) => this.sweep(c, hit) : undefined,
       hold: {
         canStart: () => !!c.body && !!g.drag,
         start: () => { const hp = g.interaction.hover?.hit?.point; g.drag.start(c.body, hp || c.body.pos, c); },
@@ -482,7 +495,7 @@ export class PropPhysics {
       const near = this.around(P.x, P.z, NEAR, this._near || (this._near = []));
       near.sort((a, b) => Math.hypot(a.pos.x - P.x, a.pos.z - P.z) - Math.hypot(b.pos.x - P.x, b.pos.z - P.z));
       for (const c of near) {
-        if (c.state !== 'idle' || Math.abs(c.pos.y - P.y) > 4) continue;
+        if (c.state !== 'idle' || c.touch || Math.abs(c.pos.y - P.y) > 4) continue;
         if (this.live.size >= MAX_LIVE) break;
         this.extract(c);
         if (++n >= 12) break;
@@ -498,9 +511,10 @@ export class PropPhysics {
         if (!b || !b.sleeping || b.userData.grabbed) continue;
         let vis = true;
         for (let a = c.im.parent; vis && a; a = a.parent) vis = a.visible;
-        if (!vis || Math.hypot(b.pos.x - P.x, b.pos.z - P.z) > FAR) this.stow(c);
+        if (!vis || Math.hypot(b.pos.x - P.x, b.pos.z - P.z) > (c.touch ? TOUCH_FAR : FAR)) this.stow(c);
       }
     }
+    if (this.touchN) this.touchUpdate(dt);
     // things in flight or tumbling: make sure there's something to land on
     this.landT = (this.landT || 0) - dt;
     if (this.landT <= 0) {
@@ -519,6 +533,98 @@ export class PropPhysics {
       if (!b?.ignore?.size || b.sleeping) continue;
       for (const o of b.ignore) if (!this.overlap(b, o)) { b.ignore.delete(o); o.ignore?.delete(b); }
     }
+  }
+
+  // ------------------------------------------------------------------ touch things (src/world/mikawayaGoods.js)
+  /** Touch things come to life when touched: under the crosshair within reach, run into by a moving body, under your feet. */
+  touchUpdate(dt) {
+    const g = this.game, P = g.player.pos;
+    let live = 0;
+    for (const c of this.live) if (c.touch) live++;
+    if (live > TOUCH_MAX) { // too many awake: the furthest settled ones go back
+      const l = [...this.live].filter((c) => c.touch && c.body?.sleeping && !c.body.userData.grabbed).sort((a, b) => b.body.pos.distanceToSquared(P) - a.body.pos.distanceToSquared(P));
+      for (const c of l.slice(0, live - TOUCH_MAX)) this.stow(c);
+    }
+    // the thing under the crosshair (so it can be grabbed or swept)
+    this.aimT = (this.aimT || 0) - dt;
+    if (this.aimT <= 0 && !g.drag?.active) {
+      this.aimT = 0.05;
+      const o = g.camera.getWorldPosition(_v2), d = g.camera.getWorldDirection(_dir);
+      let best = null, bd = 2.3;
+      for (const c of this.around(o.x, o.z, 2.5, this._aim || (this._aim = []))) {
+        if (!c.touch || c.state !== 'idle') continue;
+        const t = rayOBB(o, d, c.pos, c.quat, c.half);
+        if (t !== null && t < bd) { bd = t; best = c; }
+      }
+      if (best) this.extract(best);
+      this.aimed = best;
+    }
+    // settled packs go back into their instancer where they came to rest (writeBase): only what moves, is held or is
+    // under the crosshair stays a body, so the live count stays small however much of the shop ends up on the floor
+    this.settleT = (this.settleT || 0) - dt;
+    if (this.settleT <= 0) {
+      this.settleT = 0.25;
+      for (const c of [...this.live]) {
+        const b = c.body;
+        if (!c.touch || c === this.aimed || !b?.sleeping || b.userData.grabbed || c === g.drag?.cand) continue;
+        let busy = false; // (something still moving resting on it keeps it)
+        for (const o of this.live) if (o !== c && o.body && !o.body.sleeping && o.body.pos.y > b.pos.y && o.body.pos.distanceToSquared(b.pos) < 0.09) { busy = true; break; }
+        if (!busy) this.stow(c);
+      }
+    }
+    // a pack that has all but stopped (rocking on a corner, creeping on a slope) is put to sleep after a moment, so a
+    // knocked-over shelf settles in a second or two instead of jittering awake (the solver never quite zeroes a thin box)
+    for (const c of this.live) {
+      const b = c.body;
+      if (!c.touch || !b || b.sleeping || b.userData.grabbed) continue;
+      if (b.contact && b.vel.lengthSq() < 0.012 && b.angVel.lengthSq() < 1) c.restT = (c.restT || 0) + dt; else c.restT = 0;
+      if (c.restT > 0.25) { const k = Math.pow(0.6, dt * 60); b.angVel.multiplyScalar(k); b.vel.x *= k; b.vel.z *= k; } // (stops it waking what's on it)
+      if (c.restT > 0.9) { c.restT = 0; b.sleeping = true; b.sleepTimer = 0; b.vel.set(0, 0, 0); b.angVel.set(0, 0, 0); b.userData.onSleep?.(b); }
+    }
+    // what a moving body runs into (a thrown pack, a sweep, one dragged along a shelf), and what your feet walk through
+    for (const c of this.live) {
+      const b = c.body;
+      if (!b || b.sleeping) continue;
+      const sp = b.vel.length();
+      if (sp < 0.04 && !b.userData.grabbed) continue;
+      const r = b.radius + 0.03 + sp * 0.04;
+      for (const o of this.around(b.pos.x, b.pos.z, r + 0.35, this._bump || (this._bump = []))) {
+        if (!o.touch || o.state !== 'idle') continue;
+        if (o.pos.distanceTo(b.pos) < r + o.half.length()) this.extract(o);
+      }
+    }
+    const pv = g.player.vel, ps = pv ? Math.hypot(pv.x, pv.z) : 0;
+    if (ps > 0.4) {
+      for (const o of this.around(P.x, P.z, 0.42, this._feet || (this._feet = []))) {
+        if (!o.touch || o.state !== 'idle' || o.pos.y > P.y + 0.45) continue;
+        if (this.extract(o) && o.body) { o.body.wake(); o.body.vel.set(pv.x * 1.2, 0.6 + Math.random() * 0.4, pv.z * 1.2); o.body.angVel.set(Math.random() * 6 - 3, Math.random() * 4 - 2, Math.random() * 6 - 3); }
+      }
+    }
+  }
+
+  /** RMB on a touch thing: a swipe of the arm along the shelf, everything it meets flies off the front. */
+  sweep(c, hit) {
+    const g = this.game, at = (hit?.point || c.body?.pos || c.pos).clone();
+    const fwd = g.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    g.fp?.slap?.();
+    const go = () => {
+      // (the 14 nearest on that shelf: an arm's sweep, not the whole bay)
+      const near = this.around(at.x, at.z, 0.5, []).filter((o) => o.touch && Math.abs(o.pos.y - at.y) <= 0.16).sort((a, b) => a.pos.distanceToSquared(at) - b.pos.distanceToSquared(at)).slice(0, 14);
+      for (const o of near) {
+        _v.subVectors(o.pos, at); const along = _v.dot(right) * side;
+        if (along < -0.12) continue; // only what's ahead of the hand
+        if (o.state === 'idle') this.extract(o);
+        const b = o.body;
+        if (!b) continue;
+        const k = 1 - Math.min(1, Math.abs(along) / 0.55);
+        b.wake();
+        b.vel.copy(right).multiplyScalar(side * (1.6 + 1.4 * k + Math.random() * 0.5)).addScaledVector(fwd, -(0.7 + Math.random() * 0.6)).setY(0.35 + Math.random() * 0.5);
+        b.angVel.set(Math.random() * 8 - 4, Math.random() * 6 - 3, Math.random() * 8 - 4);
+      }
+      audio.play('whoosh', { pos: at, vol: 0.3, v: 0.2, dur: 0.15 });
+    };
+    if (g.tweens?.wait) g.tweens.wait(0.12, go); else setTimeout(go, 120);
   }
 
   /** A falling / released thing: is there a physics surface under it? If a model is there without one, add a patch. */
@@ -542,6 +648,23 @@ export class PropPhysics {
 }
 
 function g_removeCollider(ph, p) { ph.removeCollider(p.collider); p.collider = null; }
+
+const _ro = new THREE.Vector3(), _rd = new THREE.Vector3(), _rq = new THREE.Quaternion();
+/** Distance along a ray (origin o, unit direction d) to an oriented box (centre p, rotation q, half extents h), or null. */
+function rayOBB(o, d, p, q, h) {
+  _rq.copy(q).invert();
+  _ro.subVectors(o, p).applyQuaternion(_rq); _rd.copy(d).applyQuaternion(_rq);
+  let t0 = 0, t1 = Infinity;
+  for (const ax of ['x', 'y', 'z']) {
+    const O = _ro[ax], D = _rd[ax], H = h[ax];
+    if (Math.abs(D) < 1e-9) { if (O < -H || O > H) return null; continue; }
+    let a = (-H - O) / D, b = (H - O) / D;
+    if (a > b) { const t = a; a = b; b = t; }
+    t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+    if (t0 > t1) return null;
+  }
+  return t0;
+}
 
 export function installPropPhysics(game) {
   const pp = new PropPhysics(game);

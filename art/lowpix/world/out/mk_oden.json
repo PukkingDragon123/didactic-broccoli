@@ -1,0 +1,21 @@
+{
+ "id": "mk_oden",
+ "src": "art/lowpix/world/made/mk_oden.glb",
+ "credit": {
+  "title": "Oden pot on a stainless stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_oden.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1686,
+ "tex": 512,
+ "size": [
+  0.582,
+  1.224,
+  0.448
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

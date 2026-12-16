@@ -1,0 +1,21 @@
+{
+ "id": "mk_drink_fridge",
+ "src": "art/lowpix/world/made/mk_drink_fridge.glb",
+ "credit": {
+  "title": "Glass-door drinks cooler (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_drink_fridge.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 2864,
+ "tex": 1024,
+ "size": [
+  0.908,
+  1.95,
+  0.687
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

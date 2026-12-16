@@ -1,5 +1,5 @@
 // Mikawa-ya, the corner store, run for real: everything for sale stands on its shelves (src/world/CornerShop.js stock
-// plus the bread and onigiri wagon, pudding in the milk case, cup noodles, seeds and a watering can). Look at a thing:
+// plus the bread and onigiri wagon, pudding in the drinks cooler, cup noodles, seeds and a watering can). Look at a thing:
 // its name and price; click: you pay cash (the coins fly to the counter) and it's in your hands. Things come back on
 // the shelves after a while. The old man (src/places/mikawaya/oldman.js) stands behind the counter puffing a cigar
 // through his mask; he dozes off late at night (pay into the tray, he won't notice). Talk to him (click him or the
@@ -98,8 +98,8 @@ export class Mikawaya {
     add('fertiliser', 'fertiliser', 'plant', [[wx, low, 16.7, -Math.PI / 2]], 60);
     this.fert.push(this.units[this.units.length - 1]);
     add('watering_can', 'watering_can', 'plant', [[-11.12, 0, 16.92, -2.2]], 90);
-    // chilled pudding in the milk case
-    add('purin', 'food_purin', 'food', [[-9.91, 0.8, 17.73, -Math.PI / 2], [-9.91, 1.16, 17.56, -Math.PI / 2]], 50);
+    // chilled pudding in the drinks cooler (src/world/CornerShop.js: its middle shelf, right of the pop)
+    add('purin', 'food_purin', 'food', [[-9.94, 0.9, 17.73, -Math.PI / 2], [-9.94, 0.9, 17.86, -Math.PI / 2]], 50);
     this.refreshFert();
   }
 
