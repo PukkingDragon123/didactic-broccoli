@@ -30,6 +30,8 @@ const FAR = 11; // m: put sleeping ones back beyond this
 const MAX_LIVE = 180;
 const TOUCH_FAR = 3.2; // m: sleeping touch things go back into their instancer beyond this
 const TOUCH_MAX = 70; // live touch things at most
+const AWAKE_MAX = 24; // awake touch things at most: past it the slowest ones lying on something are put to sleep
+const TOUCH_WAKE = 0.8; // m/s: the impact that wakes a sleeping touch thing (physics.js wakeV; slower knocks just stop)
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _box = new THREE.Box3(), _box2 = new THREE.Box3();
 const DOWN = new THREE.Vector3(0, -1, 0), _dir = new THREE.Vector3();
@@ -329,11 +331,12 @@ export class PropPhysics {
     g.scene.add(mesh);
     const M = c.mat;
     const body = this.ph.addBoxBody({
-      half: c.half, position: c.pos, quaternion: c.quat, mass: c.mass, friction: M.f, restitution: M.e, material: M.s === 'soft' ? 'wood' : M.s,
+      half: c.half, position: c.pos, quaternion: c.quat, mass: c.mass, friction: M.f, restitution: M.e, material: M.s === 'soft' ? 'wood' : M.s, angularDamping: M.ad,
       object: mesh, objOffset: c.lc.clone().negate(), sleeping: true,
       onImpact: (sp) => this.impact(c, sp),
       userData: { cand: c, onSleep: () => this.slept(c), onLost: () => this.lost(c) },
     });
+    if (c.touch) body.wakeV = c.hung && !c.moved ? 1e9 : TOUCH_WAKE; // (on its peg it hangs there until it's pulled or swept)
     c.body = body; c.mesh = mesh; c.state = 'live';
     this.hideInstance(c);
     this.live.add(c);
@@ -572,14 +575,30 @@ export class PropPhysics {
         if (!busy) this.stow(c);
       }
     }
-    // a pack that has all but stopped (rocking on a corner, creeping on a slope) is put to sleep after a moment, so a
-    // knocked-over shelf settles in a second or two instead of jittering awake (the solver never quite zeroes a thin box)
+    // a pack that has all but stopped (rocking on a corner, creeping on a slope) is put to sleep after a moment, one that
+    // is stalled (wedged or jittering against a neighbour: under a centimetre in two quarter-seconds while touching
+    // something) at once, one still slithering about on something 2.5 s after it woke too, and past AWAKE_MAX awake the
+    // slowest ones lying on something go first: a swept shelf settles in a second or two instead of jittering awake (the
+    // solver never quite zeroes a thin box)
+    const nap = (c, b) => { c.restT = 0; c.stalled = 0; c.upT = 0; b.sleeping = true; b.sleepTimer = 0; b.vel.set(0, 0, 0); b.angVel.set(0, 0, 0); b.userData.onSleep?.(b); };
+    const awake = this._awake || (this._awake = []);
+    awake.length = 0;
     for (const c of this.live) {
       const b = c.body;
-      if (!c.touch || !b || b.sleeping || b.userData.grabbed) continue;
-      if (b.contact && b.vel.lengthSq() < 0.012 && b.angVel.lengthSq() < 1) c.restT = (c.restT || 0) + dt; else c.restT = 0;
-      if (c.restT > 0.25) { const k = Math.pow(0.6, dt * 60); b.angVel.multiplyScalar(k); b.vel.x *= k; b.vel.z *= k; } // (stops it waking what's on it)
-      if (c.restT > 0.9) { c.restT = 0; b.sleeping = true; b.sleepTimer = 0; b.vel.set(0, 0, 0); b.angVel.set(0, 0, 0); b.userData.onSleep?.(b); }
+      if (!c.touch || !b || b.sleeping || b.userData.grabbed) { c.upT = 0; continue; }
+      c.upT = (c.upT || 0) + dt;
+      if (b.contact && b.vel.lengthSq() < 0.02 && b.angVel.lengthSq() < 2) c.restT = (c.restT || 0) + dt; else c.restT = 0;
+      if ((c.stallT = (c.stallT || 0) + dt) >= 0.25) {
+        c.stalled = b.contact && c.stallP && b.pos.distanceToSquared(c.stallP) < 1.4e-4 ? (c.stalled || 0) + 1 : 0;
+        (c.stallP ||= new THREE.Vector3()).copy(b.pos); c.stallT = 0;
+      }
+      if (c.restT > 0.2) { const k = Math.pow(0.6, dt * 60); b.angVel.multiplyScalar(k); b.vel.x *= k; b.vel.z *= k; } // (stops it waking what's on it)
+      if (c.restT > 0.6 || c.stalled >= 2 || (c.upT > 2.5 && b.contact && b.vel.lengthSq() < 0.25)) nap(c, b);
+      else awake.push(c);
+    }
+    if (awake.length > AWAKE_MAX) {
+      const rest = awake.filter((c) => c.body.contact).sort((a, b) => a.body.vel.lengthSq() - b.body.vel.lengthSq());
+      for (const c of rest.slice(0, awake.length - AWAKE_MAX)) nap(c, c.body);
     }
     // what a moving body runs into (a thrown pack, a sweep, one dragged along a shelf), and what your feet walk through
     for (const c of this.live) {

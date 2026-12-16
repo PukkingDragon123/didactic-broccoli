@@ -49,7 +49,7 @@ export function install(game) {
   const cs = G.town?.cornerShop;
   if (cs) {
     gi.add({
-      id: 'mikawaya', box: box(MK.XI0, 0, MK.ZI0, MK.XI1, MK.H1, MK.ZI1), sky: true, k: 0.9, exp: 1.0,
+      id: 'mikawaya', box: box(MK.XI0, 0, MK.ZI0, MK.XI1, MK.H1, MK.ZI1), sky: true, k: 0.9, exp: 1.0, mirrors: true, // (its reflection probe on every preset: the cooler's glass door, the oden's steel)
       at: V(-12.4, 1.35, 16.9),
       lights: () => {
         if (game.places?.where) return [];

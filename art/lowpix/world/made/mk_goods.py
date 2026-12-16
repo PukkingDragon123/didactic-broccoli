@@ -79,7 +79,7 @@ class Mesh:
         return self.face(vs, [self.ruv(reg, *uvf(v.co)) for v in vs], smooth)
 
 
-OUTWARD = {'bag', 'box'}
+OUTWARD = {'bag', 'box', 'mag', 'gable'}
 
 
 def to_object(m, name, mat):
@@ -253,10 +253,14 @@ def gable(lod):
     def side(reg, pts, a, b):  # pts on a body face, (a(co), b(co)) -> fractions
         m.quad_uv(pts, reg, lambda co: (a(co), b(co)))
     vz = lambda co: 1 - co.z / Hb
-    side('front', [(x0, y0, 0), (x1, y0, 0), (x1, y0, Hb), (x0, y0, Hb)], lambda co: (co.x - x0) / w, vz)
-    side('right', [(x1, y0, 0), (x1, y1, 0), (x1, y1, Hb), (x1, y0, Hb)], lambda co: (co.y - y0) / d, vz)
-    side('back', [(x1, y1, 0), (x0, y1, 0), (x0, y1, Hb), (x1, y1, Hb)], lambda co: (x1 - co.x) / w, vz)
-    side('left', [(x0, y1, 0), (x0, y0, 0), (x0, y0, Hb), (x0, y1, Hb)], lambda co: (y1 - co.y) / d, vz)
+    # the body: on LOD0 in four bands, bellied out by the milk inside (1.3 mm at the middle, square at the base and the folds)
+    Z, O = ([0, 0.1 * Hb, 0.45 * Hb, 0.8 * Hb, Hb], [0, 0.0007, 0.0013, 0.0007, 0]) if lod == 0 else ([0, Hb], [0, 0])
+    P = lambda sx, sy, z, o: (sx * (w / 2 + o), sy * (d / 2 + o), z)
+    for za, zb, oa, ob in zip(Z, Z[1:], O, O[1:]):
+        side('front', [P(-1, -1, za, oa), P(1, -1, za, oa), P(1, -1, zb, ob), P(-1, -1, zb, ob)], lambda co: (co.x - x0) / w, vz)
+        side('right', [P(1, -1, za, oa), P(1, 1, za, oa), P(1, 1, zb, ob), P(1, -1, zb, ob)], lambda co: (co.y - y0) / d, vz)
+        side('back', [P(1, 1, za, oa), P(-1, 1, za, oa), P(-1, 1, zb, ob), P(1, 1, zb, ob)], lambda co: (x1 - co.x) / w, vz)
+        side('left', [P(-1, 1, za, oa), P(-1, -1, za, oa), P(-1, -1, zb, ob), P(-1, 1, zb, ob)], lambda co: (y1 - co.y) / d, vz)
     side('base', [(x0, y1, 0), (x1, y1, 0), (x1, y0, 0), (x0, y0, 0)], lambda co: (co.x - x0) / w, lambda co: (co.y - y0) / d)
     rv = lambda co: 1 - (co.z - Hb) / (Hr - Hb)
     side('roof_f', [(x0, y0, Hb), (x1, y0, Hb), (x1, -0.0016, Hr), (x0, -0.0016, Hr)], lambda co: (co.x - x0) / w, rv)
@@ -296,8 +300,22 @@ def box(lod):
     m.quad_uv([(x1, y1, 0), (x0, y1, 0), (x0, y1, h), (x1, y1, h)], 'back', lambda co: (1 - fu(co), fv(co)))
     m.quad_uv([(x1, y0, 0), (x1, y1, 0), (x1, y1, h), (x1, y0, h)], 'right', lambda co: ((co.y - y0) / d, fv(co)))
     m.quad_uv([(x0, y1, 0), (x0, y0, 0), (x0, y0, h), (x0, y1, h)], 'left', lambda co: ((y1 - co.y) / d, fv(co)))
-    m.quad_uv([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], 'top', lambda co: (fu(co), 1 - (co.y - y0) / d))
     m.quad_uv([(x0, y1, 0), (x1, y1, 0), (x1, y0, 0), (x0, y0, 0)], 'bottom', lambda co: (fu(co), (co.y - y0) / d))
+    if lod == 0:
+        # the closure panel hinged at the back, sprung up 2.5 mm at the front where its tab tucks in; the dust flaps'
+        # card edges in the two side gaps; the rounded fold down into the tuck along the front
+        up = 0.0025
+        tv = lambda co: 1 - (co.y - y0) / d
+        m.quad_uv([(x0, y0, h + up), (x1, y0, h + up), (x1, y1, h), (x0, y1, h)], 'top', lambda co: (fu(co), tv(co)))
+        for x in (x0, x1):
+            m.quad_uv([(x, y0, h), (x, y0, h + up), (x, y1, h)], 'flap', lambda co: (0.5, 0.6))
+        m.quad_uv([(x0, y0 - 0.0006, h + up * 0.45), (x1, y0 - 0.0006, h + up * 0.45), (x1, y0, h + up), (x0, y0, h + up)], 'top', lambda co: (fu(co), 0.995))
+        m.quad_uv([(x0, y0, h), (x1, y0, h), (x1, y0 - 0.0006, h + up * 0.45), (x0, y0 - 0.0006, h + up * 0.45)], 'flap', lambda co: (0.5, 0.9))
+        # the glued joint down the back by the right edge: the flap's edge stands 0.6 mm proud of the panel
+        ja, jb, t = x1 - 0.016, x1 - 0.002, 0.0006
+        m.quad_uv([(jb, y1 + t, 0.002), (ja, y1 + t, 0.002), (ja, y1 + t, h - 0.002), (jb, y1 + t, h - 0.002)], 'back', lambda co: (1 - fu(co), fv(co)))
+        m.quad_uv([(ja, y1 + t, 0.002), (ja, y1, 0.002), (ja, y1, h - 0.002), (ja, y1 + t, h - 0.002)], 'back', lambda co: (1 - fu(co), fv(co)))
+    else: m.quad_uv([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], 'top', lambda co: (fu(co), 1 - (co.y - y0) / d))
     return m
 
 
@@ -477,6 +495,27 @@ def mag(lod):
     m = Mesh('mag')
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
     fv = lambda co: 1 - co.z / h
+    if lod == 0:
+        r, n, hx, sc = d / 2, 4, x0 + d / 2 + 0.007, 0.0004  # the fold's radius and segments, the hinge score 7 mm in
+        fu_ = lambda co: (co.x - x0) / w
+        m.quad_uv([(x0 + r, y0, 0), (hx, y0 + sc, 0), (hx, y0 + sc, h), (x0 + r, y0, h)], 'front', lambda co: (fu_(co), fv(co)))
+        m.quad_uv([(hx, y0 + sc, 0), (x1 - 0.0012, y0, 0), (x1 - 0.0012, y0, h), (hx, y0 + sc, h)], 'front', lambda co: (fu_(co), fv(co)))
+        m.quad_uv([(x1 - 0.0012, y1, 0), (x0 + r, y1, 0), (x0 + r, y1, h), (x1 - 0.0012, y1, h)], 'back', lambda co: ((x1 - co.x) / w, fv(co)))
+        arc = [(x0 + r - r * math.sin(math.pi * k / n), -r * math.cos(math.pi * k / n)) for k in range(n + 1)]  # front round to back
+        for k in range(n):
+            (xa, ya), (xb, yb) = arc[k], arc[k + 1]
+            m.quad_uv([(xb, yb, 0), (xa, ya, 0), (xa, ya, h), (xb, yb, h)], 'spine', lambda co: ((y1 - co.y) / d, fv(co)))
+        # the fore-edge: the leaves fanned 1.2 mm proud at the middle, and the top and bottom faces round it all
+        fe = [(x1 - 0.0012, y0), (x1, 0.0), (x1 - 0.0012, y1)]
+        for (xa, ya), (xb, yb) in zip(fe, fe[1:]):
+            m.quad_uv([(xa, ya, 0), (xb, yb, 0), (xb, yb, h), (xa, ya, h)], 'pages', lambda co: ((co.y - y0) / d, fv(co)))
+        ring = [(x0 + r, y0), (hx, y0 + sc)] + fe + [(x0 + r, y1)] + arc[::-1][1:-1]
+        for z, rv in ((h, False), (0, True)):
+            c = (sum(p[0] for p in ring) / len(ring), 0.0)
+            for (xa, ya), (xb, yb) in zip(ring, ring[1:] + ring[:1]):
+                tri = [(c[0], c[1], z), (xa, ya, z), (xb, yb, z)]
+                m.quad_uv(tri[::-1] if rv else tri, 'pages', lambda co: ((co.y - y0) / d, (co.x - x0) / w))
+        return m
     m.quad_uv([(x0, y0, 0), (x1, y0, 0), (x1, y0, h), (x0, y0, h)], 'front', lambda co: ((co.x - x0) / w, fv(co)))
     m.quad_uv([(x1, y1, 0), (x0, y1, 0), (x0, y1, h), (x1, y1, h)], 'back', lambda co: ((x1 - co.x) / w, fv(co)))
     m.quad_uv([(x0, y1, 0), (x0, y0, 0), (x0, y0, h), (x0, y1, h)], 'spine', lambda co: ((y1 - co.y) / d, fv(co)))

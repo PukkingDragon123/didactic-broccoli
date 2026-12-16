@@ -18,6 +18,7 @@ import GD from '../data/mkgoods.json';
 import { loadAsset } from '../kit/assets.js';
 import { printTexture } from '../gfx/printAtlas.js';
 import { InstanceCuller } from './propCull.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const GOODS = GD.products;
 const TEMPL = new Map();
@@ -29,12 +30,14 @@ await Promise.all(Object.entries(GD.templates).map(([t, T]) => loadAsset(T.model
 
 // physics per template: density of the bounds (kg/m^3), friction, bounce, impact sound
 const PHYS = {
-  bag: { d: 60, f: 0.75, e: 0.04, s: 'soft' }, cup: { d: 160, f: 0.55, e: 0.14, s: 'capsule' }, pet: { d: 1000, f: 0.45, e: 0.18, s: 'capsule' },
+  bag: { d: 60, f: 0.75, e: 0.04, s: 'soft' }, cup: { d: 160, f: 0.55, e: 0.14, s: 'capsule', ad: 5 }, pet: { d: 1000, f: 0.45, e: 0.18, s: 'capsule' },
   can: { d: 1000, f: 0.42, e: 0.2, s: 'metal' }, tin: { d: 1100, f: 0.45, e: 0.16, s: 'metal' }, gable: { d: 900, f: 0.55, e: 0.08, s: 'wood' },
   box: { d: 260, f: 0.6, e: 0.08, s: 'wood' }, eggs: { d: 380, f: 0.5, e: 0.1, s: 'capsule' }, rice: { d: 820, f: 0.85, e: 0.02, s: 'soft' },
   deterg: { d: 900, f: 0.5, e: 0.12, s: 'capsule' }, blister: { d: 160, f: 0.5, e: 0.1, s: 'capsule' }, mag: { d: 640, f: 0.6, e: 0.04, s: 'wood' },
   news: { d: 600, f: 0.65, e: 0.03, s: 'wood' },
 };
+// (ad: angular damping, a light cup on its rim stops rocking instead of see-sawing for seconds)
+const LIFT = { box: 0.0025 / 0.15 }; // (of its height: a tuck box's closure stands sprung that far up at the front, mk_goods.py)
 const STACK = { box: 3, tin: 3, cup: 2, mag: 6, news: 6, eggs: 2 }; // how high a facing may be piled
 const LOD_NEAR = 3.4; // m: LOD0 within this (back rows within LOD_NEAR * 0.6)
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _c = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -139,7 +142,7 @@ export class MikawayaGoods {
           if (zr - d < -depth) break;
           for (let s = 0; s < pile; s++) {
             if (s > 0 && R() < 0.25) break;
-            this.put(id, F, cx + jx + (s ? (R() - 0.5) * 0.006 : 0), y + s * h, zr - d / 2 + jz, jr + (s ? (R() - 0.5) * 0.06 : 0), { back: r > 0, fixed: o.fixed });
+            this.put(id, F, cx + jx + (s ? (R() - 0.5) * 0.006 : 0), y + s * h * (1 + (LIFT[P.t] || 0)), zr - d / 2 + jz, jr + (s ? (R() - 0.5) * 0.06 : 0), { back: r > 0, fixed: o.fixed });
             n++;
           }
           zr -= d + 0.004;
@@ -156,8 +159,10 @@ export class MikawayaGoods {
     const t = this.t, cull = (t.cull ||= new InstanceCuller());
     this.mats = new Map();
     this.ims = [];
+    this.buildFixed(parent);
     for (const [key, list] of this.list) {
       const tk = key.split(':')[0], fixed = key !== tk, T = TEMPL.get(tk), n = list.length;
+      if (fixed) continue; // (merged: buildFixed)
       const mat = this.mats.get(tk) || t.indoor(goodsMaterial(tk, T.rough));
       this.mats.set(tk, mat);
       const mk = (geo, lod) => {
@@ -204,6 +209,50 @@ export class MikawayaGoods {
       this.ims.push(A.im, B.im);
     }
     return this;
+  }
+  /** The display stock behind glass (o.fixed: the cooler, the sweets case, the counter window) never comes loose: each
+   *  fixture's packs baked into one mesh per LOD (labels in the UVs, one material) under a THREE.LOD, instead of an
+   *  instancer pair per template (draw calls). */
+  buildFixed(parent) {
+    const cells = new Map();
+    for (const [key, list] of this.list) {
+      if (!key.endsWith(':fix')) continue;
+      const T = TEMPL.get(key.split(':')[0]);
+      for (const it of list) {
+        _v.setFromMatrixPosition(it.m);
+        const ck = Math.floor(_v.x / 1.2) * 4096 + Math.floor(_v.z / 1.2);
+        if (!cells.has(ck)) cells.set(ck, { at: new THREE.Vector3(), n: 0, parts: [[], []] });
+        const c = cells.get(ck);
+        c.at.add(_v); c.n++;
+        [T.lod0, T.lod1].forEach((geo, l) => {
+          const g = new THREE.BufferGeometry(), [x, y, w, h] = lbl(GOODS[it.id]);
+          for (const a of ['position', 'normal', 'uv']) g.setAttribute(a, geo.attributes[a].clone());
+          if (geo.index) g.setIndex(geo.index.clone());
+          const uv = g.attributes.uv;
+          for (let j = 0; j < uv.count; j++) uv.setXY(j, x + uv.getX(j) * w, y + uv.getY(j) * h);
+          g.applyMatrix4(it.m);
+          c.parts[l].push(g);
+        });
+      }
+    }
+    if (!cells.size) return;
+    const mat = this.t.indoor(goodsMaterial('fixed', 0.55));
+    for (const c of cells.values()) {
+      c.at.divideScalar(c.n);
+      const lod = new THREE.LOD();
+      lod.name = 'mkgoods:fixed';
+      lod.position.copy(c.at);
+      c.parts.forEach((ps, l) => {
+        const g = mergeGeometries(ps.every((p) => p.index) ? ps : ps.map((p) => (p.index ? p.toNonIndexed() : p)), false);
+        g.translate(-c.at.x, -c.at.y, -c.at.z);
+        g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, mat);
+        m.name = 'mkgoods:fixed' + (l ? ':lod1' : '');
+        m.castShadow = false; m.receiveShadow = true;
+        lod.addLevel(m, l ? LOD_NEAR + 0.6 : 0);
+      });
+      parent.add(lod);
+    }
   }
   stats() {
     const out = {};

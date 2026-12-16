@@ -1,0 +1,21 @@
+{
+ "id": "mk_door_mat",
+ "src": "art/lowpix/world/made/mk_door_mat.glb",
+ "credit": {
+  "title": "Coir door mat on a rubber back (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_door_mat.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 248,
+ "tex": 640,
+ "size": [
+  1.201,
+  0.032,
+  0.55
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

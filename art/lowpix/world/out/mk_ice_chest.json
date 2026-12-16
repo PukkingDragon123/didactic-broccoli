@@ -1,0 +1,21 @@
+{
+ "id": "mk_ice_chest",
+ "src": "art/lowpix/world/made/mk_ice_chest.glb",
+ "credit": {
+  "title": "Ice-cream chest freezer with sliding glass lids (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_ice_chest.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 3110,
+ "tex": 1024,
+ "size": [
+  1.23,
+  0.91,
+  0.732
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

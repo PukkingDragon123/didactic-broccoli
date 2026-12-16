@@ -234,7 +234,8 @@ async function gameReady(it, dir) {
   const done = new Map();
   for (const m of root.listMaterials()) {
     m.setExtension('KHR_materials_unlit', null);
-    m.setRoughnessFactor(it.rough ?? 0.88).setMetallicFactor(it.metal ?? 0);
+    const mo = it.mats?.[m.getName()] || {}; // (per material: `mats: { stainless: { metal: 0.8, rough: 0.3 } }`)
+    m.setRoughnessFactor(mo.rough ?? it.rough ?? 0.88).setMetallicFactor(mo.metal ?? it.metal ?? 0);
     if (!it.alpha) m.setAlphaMode('OPAQUE'); else m.setAlphaMode('MASK').setAlphaCutoff(0.5).setDoubleSided(true);
     const t = m.getBaseColorTexture();
     if (t && !done.has(t)) {

@@ -63,12 +63,21 @@ def flat(name, ramp, n=160, amt=20):
     im = ramp_map(grime(L.filter(ImageFilter.GaussianBlur(2)), amt), ramp); save(im, name); return im
 
 
-# ---- brushed stainless (the oden pot, the cooler's kick plate): a fine horizontal grain on a cool ramp
+# ---- brushed stainless (the oden pot, the cooler's kick plate): a fine horizontal grain on a cool mid-grey ramp (it is
+# shipped metallic, world.json mats, so the room's reflection probe does the brightness), broth splashes and fingerprints
+# dulled into it, a brown heat tint in patches
 L = Image.new('L', (S, S), 140); d = ImageDraw.Draw(L)
 for y in range(S):
-    if random.random() < 0.5: d.line([(0, y), (S, y)], fill=random.randint(110, 175))
-L = grime(L.filter(ImageFilter.GaussianBlur(0.6)), 26)
-save(ramp_map(L, [(88, 92, 96), (122, 126, 130), (152, 156, 160), (178, 182, 186), (204, 208, 212), (226, 230, 232)], 0), 'stainless')
+    if random.random() < 0.55: d.line([(0, y), (S, y)], fill=random.randint(100, 180))
+for _ in range(260):  # short scratches across the grain
+    x, y = random.uniform(0, S), random.uniform(0, S); d.line([(x, y), (x + random.uniform(6, 30), y + random.uniform(-4, 4))], fill=random.choice([90, 196]), width=1)
+L = grime(L.filter(ImageFilter.GaussianBlur(0.5)), 46, r=(8, 30))
+im = ramp_map(L, [(62, 64, 66), (84, 86, 90), (106, 108, 112), (128, 130, 134), (150, 152, 156), (172, 174, 176)], 0)
+d = ImageDraw.Draw(im)
+for _ in range(12):  # dried broth spots and the heat's straw tint
+    x, y, r = random.randrange(S), random.randrange(S), random.randint(2, 5)
+    d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=random.choice([(110, 102, 88), (96, 90, 80), (124, 116, 100)]))
+save(im, 'stainless')
 
 # ---- shopping basket plastic: a moulded grid (rectangular slots 20 x 8 mm, 4 mm ribs), the inside seen through the slots
 for name, ramp in (('basket_red', [(90, 18, 16), (140, 28, 24), (176, 40, 32), (204, 58, 44), (226, 86, 64)]),

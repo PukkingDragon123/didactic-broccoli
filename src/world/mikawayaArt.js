@@ -297,6 +297,8 @@ P.dagashi = (p) => {
 for (const [i, v] of ['10', '20', '30', '50'].entries()) {
   P['tag' + i] = (p) => { p.fill(0xfbf8f0); p.rect(0, 0, p.w, 1, 0xd8302a); digits(p, v, 1, 2, 0xd8302a); p.rect(9, 3, 2, 3, 0xd8302a); };
 }
+// the hand-written price cards (baked: tools/bake-print.py PCARDS, pixel type on paper scans; this is only the stand-in)
+for (let i = 0; i < 12; i++) P['pc' + i] = (p) => { p.fill(0xf0e6d0); p.rect(3, 4, 10, 1, 0x2a2420); p.rect(2, 5, 12, 1, 0xd8302a); p.rect(5, 7, 6, 2, 0xd8302a); };
 P.menu = (p) => {
   p.fill(0x5a3a22); p.frame(0, 0, p.w, p.h, 0x3a2414);
   const rows = [['MILK', '150'], ['BROOM', '600'], ['TOOLS', '900'], ['AA', '300'], ['TUBE', '400'], ['FLYER', '500'], ['WATCH', '4000']];
@@ -324,10 +326,6 @@ P.noren = (p) => {
   for (let x = 0; x < p.w; x++) if ((x * 5) % 7 < 2) p.d[((p.h - 1) * p.w + x) * 4 + 3] = 0; // frayed hem
   p.dirty = true;
 };
-P.freezerSign = (p) => {
-  p.fill(0xfbf8f0); p.rect(0, 0, p.w, 3, 0x2f6fd6); p.rect(0, p.h - 3, p.w, 3, 0x2f6fd6);
-  p.text('アイスクリーム', p.w / 2, 3, { size: 9, color: 0xd8302a, align: 'center', font: FONT_JP });
-};
 P.milkSign = (p) => {
   p.fill(0x2f6fd6); p.frame(0, 0, p.w, p.h, 0xfbf6e8);
   p.text('牛乳', p.w / 2, 1, { size: 10, color: 0xfbf6e8, align: 'center', font: FONT_JP });
@@ -351,8 +349,9 @@ const CELLS = [
   ...Array.from({ length: 4 }, (_, i) => ['strip' + i, 12, 54]),
   ['flypaper', 6, 48], ['menu', 44, 60], ['photo', 16, 20], ['noren', 72, 26],
   ['tabako', 40, 15], ['kinen', 24, 12], ['manbiki', 56, 12], ['tsuke', 64, 12], ['dagashi', 40, 15],
-  ['freezerSign', 64, 14], ['milkSign', 28, 14], ['flyerSign', 32, 17],
+  ['milkSign', 28, 14], ['flyerSign', 32, 17],
   ...['10', '20', '30', '50'].map((_, i) => ['tag' + i, 12, 8]),
+  ...Array.from({ length: 12 }, (_, i) => ['pc' + i, 16, 12]),
 ];
 const ALPHA = new Set(['flypaper', 'noren']); // painted with transparent gaps
 

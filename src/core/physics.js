@@ -583,8 +583,9 @@ export class Physics {
         if (o === b || o.frozen || (!o.sleeping && o._pair === this.time) || b.ignore?.has(o)) continue;
         const rr = r + o.radius + 0.02;
         if (_v.subVectors(o.pos, b.pos).lengthSq() > rr * rr) continue;
-        // whatever rests on a moving box loses its footing
-        if (moving && o.sleeping && o.pos.y > b.pos.y) o.wake();
+        // whatever rests on a moving box loses its footing (one with an impact-wake threshold, wakeV: only when it's
+        // pulled from under it or goes faster than half that; a pinned one, wakeV >= 50, never)
+        if (moving && o.sleeping && o.pos.y > b.pos.y && (o.wakeV === undefined || (o.wakeV < 50 && (b.userData.grabbed || b.vel.lengthSq() > o.wakeV * o.wakeV * 0.25)))) o.wake();
         this.boxBox(b, o, h);
       }
       if (moving) for (const s of this.bodies) {
@@ -601,7 +602,7 @@ export class Physics {
       c.rA.subVectors(c.p, A.pos);
       if (B) c.rB.subVectors(c.p, B.pos);
       const vn = this.relVel(c, _v).dot(c.n);
-      if (B && B.sleeping && (vn < -0.5 || (A.userData.grabbed && c.pen > 0.004))) B.wake();
+      if (B && B.sleeping && (vn < -(B.wakeV ?? 0.5) || (A.userData.grabbed && c.pen > 0.004 && !(B.wakeV >= 50)))) B.wake(); // (wakeV: the impact it takes)
       const kn = this.effMass(A, B, c.rA, c.rB, c.n);
       c.mn = kn > 0 ? 1 / kn : 0;
       // tangent basis

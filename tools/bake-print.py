@@ -544,7 +544,7 @@ S['photo'] = (64, 80, aged(photo_, paper='Paper001', fade=0.5, seed=24))
 for key, (w, h, t, bg, fg, face) in {
     'tabako': (160, 60, 'たばこ', 0xb8241c, WHITE, 'oldmincho'), 'kinen': (96, 48, '禁煙', WHITE, RED, 'kaku'),
     'manbiki': (224, 48, '万引きは犯罪です', 0xfdf6e0, RED, 'kakub'), 'tsuke': (256, 48, 'ツケはききません 店主', 0xfdf6e0, INK, 'yusei'),
-    'dagashi': (160, 60, 'だがし', 0x2a5aa8, WHITE, 'mochiy'), 'freezerSign': (256, 56, 'アイスクリーム', 0x2a8ac8, WHITE, 'mochiy'),
+    'dagashi': (160, 60, 'だがし', 0x2a5aa8, WHITE, 'mochiy'),
     'milkSign': (112, 56, '牛乳', 0x1f4ea8, WHITE, 'kaku'), 'flyerSign': (128, 68, 'チラシ ご自由に', 0xfdf6e0, INK, 'yusei')}.items():
     def sign_(P, w=w, h=h, t=t, bg=bg, fg=fg, face=face):
         P.rect(0, 0, w, h, bg); P.text(t, face, h * 0.55, w / 2, h / 2, fg, maxw=w - 10)
@@ -554,6 +554,26 @@ for i, v in enumerate(['10', '20', '30', '50']):
     def tag_(Q, v=v):
         Q.rect(0, 0, 96, 64, 0xfbf8f0); Q.rect(0, 0, 96, 8, RED); Q.frame(0, 0, 96, 64, 0xd8d0c0, 1); pyen(Q, v, 48, 37, RED, 2)
     S['tag%d' % i] = (96, 64, tag_)
+# the old man's hand-written price cards (128 x 96 px: 7.5 x 5.6 cm in the shop, ~1700 px/m): a scrap of real card (the
+# ambientCG paper scans), the name in black or blue felt pen, the price big in red, a note under it; the letters a little
+# off their line, the underline drawn freehand
+import random
+PCARDS = [('キャラメル', 10, 'おひとつ', INK, 'Paper004'), ('ラムネ', 10, 'すっぱいよ', 0x1f3f8a, 'Paper005'), ('ガム', 10, 'あたりつき', INK, 'Paper001'),
+          ('カップめん', 150, 'おゆ あります', INK, 'Paper004'), ('おかし', 100, 'ふくろ', 0x1f3f8a, 'Paper006'), ('かんづめ', 120, 'さば ツナ', INK, 'Paper005'),
+          ('せんざい', 280, 'とくばい', INK, 'Paper001'), ('おこめ 2kg', 980, 'しんまい', INK, 'Paper004'), ('ぎゅうにゅう', 180, 'つめたい', 0x1f3f8a, 'Paper005'),
+          ('アイス', 50, 'えらんでね', 0x1f3f8a, 'Paper006'), ('おでん', 80, 'たまご 100円', INK, 'Paper004'), ('まんが', 300, 'たちよみ ダメ', INK, 'Paper001')]
+for i, (name, v, note, ink, paper) in enumerate(PCARDS):
+    @pixpanel
+    def pcard_(Q, name=name, v=v, note=note, ink=ink, paper=paper, i=i):
+        Q.photo('acg:' + paper, 0, 0, 128, 96, f=(0.2 + (i % 4) * 0.2, 0.3 + (i % 3) * 0.2, 2.2), sat=0.7, con=1.0)
+        k = 2 if len(name) <= 3 else 1
+        y = Q.text(name, 64, 6, 'dot', k, ink, anchor='mt', bounce=[0, 1, 0, -1, 1, 0, -1], maxw=120)[3] + 3
+        rn = random.Random(40 + i)
+        Q.line([(14 + rn.randint(-2, 2), y + rn.randint(-1, 1)), (64, y + rn.randint(-1, 1)), (114 + rn.randint(-2, 2), y + rn.randint(-1, 1))], RED, 2)
+        s_ = str(v); w1 = text_size(s_, 'pxs', 3)[0]; w2 = text_size('円', 'dot', 1)[0]; x0 = int(64 - (w1 + 3 + w2) / 2)
+        r = Q.text(s_, x0, (y + 3 + 76) // 2, 'pxs', 3, RED, anchor='lm', bounce=[0, -1, 1]); Q.text('円', r[2] + 3, r[3], 'dot', 1, RED, anchor='lb')
+        Q.text(note, 64, 91, 'dot', 1, ink, anchor='mb', bounce=[0, 1, 0, -1], maxw=122)
+    S['pc%d' % i] = (128, 96, pcard_)
 
 
 # ================================================================== street (src/world/LanePosters.js, keys 'lane:<design>:<n>')

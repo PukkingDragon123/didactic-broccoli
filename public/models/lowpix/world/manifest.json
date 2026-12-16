@@ -6065,13 +6065,13 @@
   "url": "",
   "site": "Original",
   "tris": 2192,
-  "tex": 512,
+  "tex": 1024,
   "size": [
    0.472,
    0.34,
    0.38
   ],
-  "bytes": 91664
+  "bytes": 145680
  },
  "mk_calc": {
   "id": "mk_calc",
@@ -6093,9 +6093,9 @@
  },
  "mk_cig_rack": {
   "id": "mk_cig_rack",
-  "name": "Hanging tobacco rack (our own model, hand-painted)",
+  "name": "Hanging goods rack: gum, mints, matches, cards, sweets (our own model, hand-painted)",
   "src": "art/lowpix/world/made/mk_cig_rack.glb",
-  "title": "Hanging tobacco rack (our own model, hand-painted)",
+  "title": "Hanging goods rack: gum, mints, matches, cards, sweets (our own model, hand-painted)",
   "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_cig_rack.glb)",
   "license": "CC0 1.0",
   "url": "",
@@ -6107,7 +6107,7 @@
    0.644,
    0.15
   ],
-  "bytes": 142352
+  "bytes": 186908
  },
  "mk_cigar_box": {
   "id": "mk_cigar_box",
@@ -6164,6 +6164,24 @@
   ],
   "bytes": 101412
  },
+ "mk_door_mat": {
+  "id": "mk_door_mat",
+  "name": "Coir door mat on a rubber back (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_door_mat.glb",
+  "title": "Coir door mat on a rubber back (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_door_mat.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 248,
+  "tex": 640,
+  "size": [
+   1.201,
+   0.032,
+   0.55
+  ],
+  "bytes": 52276
+ },
  "mk_drink_fridge": {
   "id": "mk_drink_fridge",
   "name": "Glass-door drinks cooler (our own model, hand-painted)",
@@ -6174,13 +6192,13 @@
   "url": "",
   "site": "Original",
   "tris": 2864,
-  "tex": 1024,
+  "tex": 2048,
   "size": [
    0.908,
    1.95,
    0.687
   ],
-  "bytes": 139912
+  "bytes": 345864
  },
  "mk_ema": {
   "id": "mk_ema",
@@ -6219,6 +6237,24 @@
    0.067
   ],
   "bytes": 66400
+ },
+ "mk_ice_chest": {
+  "id": "mk_ice_chest",
+  "name": "Ice-cream chest freezer with sliding glass lids (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_ice_chest.glb",
+  "title": "Ice-cream chest freezer with sliding glass lids (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_ice_chest.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 3110,
+  "tex": 1024,
+  "size": [
+   1.23,
+   0.91,
+   0.732
+  ],
+  "bytes": 234404
  },
  "mk_ice_freezer": {
   "id": "mk_ice_freezer",
@@ -6351,6 +6387,24 @@
   ],
   "bytes": 52084
  },
+ "mk_kuji_stand": {
+  "id": "mk_kuji_stand",
+  "name": "Kuji prize stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/mk_kuji_stand.glb",
+  "title": "Kuji prize stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_kuji_stand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1260,
+  "tex": 1024,
+  "size": [
+   0.66,
+   1.75,
+   0.47
+  ],
+  "bytes": 326952
+ },
  "mk_kumade": {
   "id": "mk_kumade",
   "name": "Kumade - XYZ Speedraft",
@@ -6380,13 +6434,13 @@
   "url": "",
   "site": "Original",
   "tris": 540,
-  "tex": 512,
+  "tex": 1024,
   "size": [
    1.1,
    0.95,
    0.492
   ],
-  "bytes": 137620
+  "bytes": 264352
  },
  "mk_news_rack": {
   "id": "mk_news_rack",
@@ -6398,13 +6452,13 @@
   "url": "",
   "site": "Original",
   "tris": 876,
-  "tex": 512,
+  "tex": 1024,
   "size": [
    0.512,
    0.995,
    0.392
   ],
-  "bytes": 41564
+  "bytes": 76968
  },
  "mk_oden": {
   "id": "mk_oden",
@@ -6422,7 +6476,7 @@
    1.224,
    0.448
   ],
-  "bytes": 217732
+  "bytes": 83140
  },
  "mk_outbox": {
   "id": "mk_outbox",
@@ -6472,13 +6526,13 @@
   "url": "",
   "site": "Original",
   "tris": 1640,
-  "tex": 512,
+  "tex": 1024,
   "size": [
    0.72,
    0.92,
    0.159
   ],
-  "bytes": 121600
+  "bytes": 168300
  },
  "mk_phone": {
   "id": "mk_phone",
@@ -6570,7 +6624,7 @@
    0.22,
    0.38
   ],
-  "bytes": 47832
+  "bytes": 36040
  },
  "mk_shop_basket_b": {
   "id": "mk_shop_basket_b",
@@ -6588,7 +6642,7 @@
    0.22,
    0.38
   ],
-  "bytes": 33908
+  "bytes": 39884
  },
  "mk_snack_carton": {
   "id": "mk_snack_carton",
@@ -10924,42 +10978,6 @@
   ],
   "bytes": 14720
  },
- "tokoya_sign": {
-  "id": "tokoya_sign",
-  "name": "OPEN / CLOSED enamel shop sign (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/tokoya_sign.glb",
-  "title": "OPEN / CLOSED enamel shop sign (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_sign.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 272,
-  "tex": 256,
-  "size": [
-   0.28,
-   0.31,
-   0.019
-  ],
-  "bytes": 12420
- },
- "tokoya_steamer": {
-  "id": "tokoya_steamer",
-  "name": "Jade enamel towel steamer with a gauge (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/tokoya_steamer.glb",
-  "title": "Jade enamel towel steamer with a gauge (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_steamer.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 1482,
-  "tex": 256,
-  "size": [
-   0.348,
-   0.356,
-   0.299
-  ],
-  "bytes": 44924
- },
  "tokoya_tag": {
   "id": "tokoya_tag",
   "name": "Tin price tag on a string (our own model, hand-painted)",
@@ -10995,24 +11013,6 @@
    0.068
   ],
   "bytes": 15796
- },
- "tokoya_tape": {
-  "id": "tokoya_tape",
-  "name": "Tailor's tape measure (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/tokoya_tape.glb",
-  "title": "Tailor's tape measure (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_tape.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 556,
-  "tex": 128,
-  "size": [
-   0.15,
-   0.076,
-   0.037
-  ],
-  "bytes": 17544
  },
  "tokoya_tonic": {
   "id": "tokoya_tonic",
@@ -11085,24 +11085,6 @@
    0.064
   ],
   "bytes": 32588
- },
- "tokoya_turntable": {
-  "id": "tokoya_turntable",
-  "name": "Walnut wig turntable on a chrome stem (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/tokoya_turntable.glb",
-  "title": "Walnut wig turntable on a chrome stem (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_turntable.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 3418,
-  "tex": 128,
-  "size": [
-   0.601,
-   0.301,
-   0.601
-  ],
-  "bytes": 48384
  },
  "tomare": {
   "id": "tomare",

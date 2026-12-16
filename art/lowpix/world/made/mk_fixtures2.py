@@ -16,7 +16,15 @@ mk_shop_basket  0.46 x 0.22 x 0.33 a red plastic shopping basket: tapered moulde
                 floor, two folded wire handles (mk_shop_basket_b: blue; mk_basket_stack: four nested, 0.34 high)
 mk_oden         0.56 x 0.98 x 0.42 an oden pot on its stand: a stainless steel stand with a shelf, a rectangular pot split into
                 four wells, the simmering broth with daikon, eggs, konnyaku and chikuwa, the lid leaning at the back, a ladle
-                and a tray of skewers"""
+                and a tray of skewers
+mk_ice_chest    1.2 x 0.88 x 0.66  an ice-cream chest freezer (Showa white enamel): a rounded tub with rolled top and bottom
+                edges, a frosted well with the ices heaped in it, two sliding glass lids on chrome rails (one pushed over
+                the other; the glass is the game's), the maker's enamel panel on both long sides, a louvred end grille, the
+                thermostat, a kick plinth on castors, the cord
+mk_door_mat     1.2 x 0.02 x 0.55  a coir door mat on a rubber back with rounded corners, one corner curling up
+mk_kuji_stand   0.66 x 1.75 x 0.45 the kuji stand out front: a panelled cabinet with a drawer, an oak counter, the prize
+                board leaning on its easel, two posts carrying the enamel header and a rail of prizes hanging under it, a
+                coin tin and the pulled tabs on the counter"""
 import bpy, sys, os, math, random
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, H)
@@ -204,6 +212,260 @@ def mk_basket_stack():
         for o in F.parts[n0:]: o.location.z += i * 0.04
 
 
+# ================================================================== the ice-cream chest freezer
+def rr_loop(w, d, r, n=4):
+    """A rounded rectangle's outline (centred, w along x, d along y, corner radius r, n segments per corner), CCW."""
+    pts = []
+    for cx, cy, a0 in ((w / 2 - r, d / 2 - r, 0.0), (-w / 2 + r, d / 2 - r, 0.5 * math.pi), (-w / 2 + r, -d / 2 + r, math.pi), (w / 2 - r, -d / 2 + r, 1.5 * math.pi)):
+        for k in range(n + 1):
+            a = a0 + 0.5 * math.pi * k / n
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def shell(rings, m, cap_bottom=False, cap_top=False, uvs=1.0):
+    """Loft a stack of rings [(w, d, r, z)] into a tube (faces outward when the rings run up a convex outline)."""
+    bm = __import__('bmesh').new()
+    L = [[bm.verts.new((x, y, z)) for x, y in rr_loop(w, d, r)] for w, d, r, z in rings]
+    n = len(L[0])
+    for a, b in zip(L, L[1:]):
+        for k in range(n): bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    if cap_bottom: bm.faces.new(list(reversed(L[0])))
+    if cap_top: bm.faces.new(L[-1])
+    __import__('bmesh').ops.recalc_face_normals(bm, faces=bm.faces)
+    F.uv_planar(bm, uvs)
+    return F.obj(bm, m)
+
+
+def mk_ice_chest():
+    W, D, Ht = 1.2, 0.66, 0.86
+    import bmesh
+    # the plinth first (the joined part keeps the first part's origin: keep it at 0), castors at its corners
+    bx(-W / 2 + 0.03, W / 2 - 0.03, -D / 2 + 0.03, D / 2 - 0.03, 0.03, 0.08, 'steel_dark', 0.006)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl(0.022, 0.022, (sx * (W / 2 - 0.08), sy * (D / 2 - 0.08), 0.022), 'rubber', 10, rot=(math.pi / 2, 0, 0))
+            bx(sx * (W / 2 - 0.08) - 0.018, sx * (W / 2 - 0.08) + 0.018, sy * (D / 2 - 0.08) - 0.018, sy * (D / 2 - 0.08) + 0.018, 0.036, 0.042, 'chrome', 0.002)
+    # the cabinet: a rounded tub with rolled bottom and top edges, open on top; the top deck round the opening
+    R = 0.06
+    shell([(W - 0.03, D - 0.03, R - 0.015, 0.075), (W - 0.008, D - 0.008, R - 0.004, 0.09), (W, D, R, 0.11),
+           (W, D, R, Ht - 0.05), (W - 0.008, D - 0.008, R - 0.004, Ht - 0.025), (W - 0.026, D - 0.026, R - 0.013, Ht - 0.008)], 'enamel_white', cap_bottom=True)
+    # (the deck: a ring between the rolled edge and the well's mouth)
+    bm = bmesh.new()
+    o_ = [bm.verts.new((x, y, Ht - 0.008)) for x, y in rr_loop(W - 0.026, D - 0.026, R - 0.013)]
+    i_ = [bm.verts.new((x, y, Ht - 0.008)) for x, y in rr_loop(W - 0.14, D - 0.14, 0.03)]
+    n = len(o_)
+    for k in range(n): bm.faces.new((o_[k], o_[(k + 1) % n], i_[(k + 1) % n], i_[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0: f.normal_flip()
+    F.uv_planar(bm); F.obj(bm, 'enamel_white')
+    # the well: frost-lined walls down to its floor at 0.5 (faces inward; kept full, the stock heaped to the lids)
+    zf = 0.64
+    o = shell([(W - 0.14, D - 0.14, 0.03, zf), (W - 0.14, D - 0.14, 0.03, Ht - 0.008)], 'frost')
+    for p in o.data.polygons: p.flip()
+    bx(-W / 2 + 0.07, W / 2 - 0.07, -D / 2 + 0.07, D / 2 - 0.07, zf - 0.02, zf, 'frost', 0.0)
+    # the rails each side of the mouth, the lids' chrome frames (the near one pushed over the far one), their grips
+    for sy in (-1, 1):
+        bx(-W / 2 + 0.05, W / 2 - 0.05, sy * (D / 2 - 0.07) - 0.012, sy * (D / 2 - 0.07) + 0.012, Ht - 0.008, Ht + 0.004, 'chrome', 0.002)
+    for sx in (-1, 1): bx(sx * (W / 2 - 0.07) - 0.012, sx * (W / 2 - 0.07) + 0.012, -D / 2 + 0.06, D / 2 - 0.06, Ht - 0.008, Ht + 0.004, 'chrome', 0.002)
+    lids = [(0.0, 0.53, Ht + 0.006), (-0.25, 0.3, Ht + 0.024)]  # (x0, x1, z): the left lid slid right over the other one
+    y0, y1 = -D / 2 + 0.065, D / 2 - 0.065
+    for x0, x1, z in lids:
+        for a, b, c, d in ((x0, x1, y0, y0 + 0.022), (x0, x1, y1 - 0.022, y1), (x0, x0 + 0.022, y0, y1), (x1 - 0.022, x1, y0, y1)):
+            bx(a, b, c, d, z, z + 0.016, 'chrome', 0.003)
+        bx(x1 - 0.06, x1 - 0.022, -0.06, 0.06, z + 0.016, z + 0.026, 'black', 0.003)        # the finger grip
+    # the maker's enamel panel on both long sides, framed in chrome
+    for sy in (-1, 1):
+        y = sy * (D / 2)
+        a, b = sorted((y - sy * 0.002, y + sy * 0.004))
+        o = bx(-0.38, 0.38, a, b, 0.48, 0.67, 'ice_panel', 0.002)
+        uv_fn(o, lambda c, n, sy=sy: (((c.x + 0.38) / 0.76) if sy < 0 else ((0.38 - c.x) / 0.76), (c.z - 0.48) / 0.19) if abs(n.y) > 0.5 else (0.5, 0.97))
+        a, b = sorted((y - sy * 0.002, y + sy * 0.007))
+        for z in (0.474, 0.676): bx(-0.388, 0.388, a, b, z - 0.006, z + 0.006, 'chrome', 0.002)
+    # one end: the louvred compressor grille, the thermostat, the maker's badge; the cord out of the back
+    bx(W / 2 - 0.004, W / 2 + 0.008, -0.2, 0.2, 0.14, 0.36, 'grille', 0.002)
+    cyl(0.026, 0.02, (W / 2 + 0.008, 0.2, 0.66), 'chrome', 14, rot=(0, math.pi / 2, 0))
+    cyl(0.016, 0.02, (W / 2 + 0.02, 0.2, 0.66), 'black', 10, rot=(0, math.pi / 2, 0))
+    bar((W / 2 - 0.12, D / 2 + 0.004, 0.16), (W / 2 - 0.2, D / 2 + 0.06, 0.012), 0.005, 'black', 6)
+    # the ices: square monaka sandwiches and paper cups, heaped two or three deep in the well (faces from ice_stock)
+    rn = random.Random(7)
+    def cell(i): u0 = (i % 4) * 0.25; v1 = 1 - (i // 4) * 0.5; return u0, v1 - 0.5, u0 + 0.25, v1
+    def ice_box(x, y, z, a, i, tilt=(0.0, 0.0)):
+        s, h = 0.085, 0.028
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); bmesh.ops.scale(bm, vec=(s, s, h), verts=bm.verts)
+        uv = bm.loops.layers.uv.verify(); u0, v0, u1, v1 = cell(i)
+        for f in bm.faces:
+            for l in f.loops:
+                c = l.vert.co
+                if f.normal.z > 0.5: l[uv].uv = (u0 + (c.x / s + 0.5) * (u1 - u0), v0 + (c.y / s + 0.5) * (v1 - v0))
+                else: l[uv].uv = (u0 + 0.02, v1 - 0.02)
+        F.xform(bm, (x, y, z), (tilt[0], tilt[1], a)); F.obj(bm, 'ice_stock')
+    def ice_cup(x, y, z, i):
+        r, h = 0.038, 0.05
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=10, radius1=r * 0.82, radius2=r, depth=h)
+        uv = bm.loops.layers.uv.verify(); u0, v0, u1, v1 = cell(i)
+        for f in bm.faces:
+            for l in f.loops:
+                c = l.vert.co
+                if f.normal.z > 0.5: l[uv].uv = (u0 + (c.x / (2.4 * r) + 0.5) * (u1 - u0), v0 + (c.y / (2.4 * r) + 0.5) * (v1 - v0))
+                else: l[uv].uv = (u0 + 0.03 + (math.atan2(c.y, c.x) / math.pi + 1) * 0.1, v1 - 0.03 - 0.02 * (c.z / h + 0.5))
+        F.xform(bm, (x, y, z + h / 2)); F.obj(bm, 'ice_stock')
+    xs = [-0.47 + k * 0.094 for k in range(11)]
+    for j, y in enumerate((-0.19, -0.095, 0.0, 0.095, 0.19)):
+        for k, x in enumerate(xs):
+            i = rn.randrange(8)
+            if (k + j) % 4 == 0: ice_cup(x + rn.uniform(-0.01, 0.01), y + rn.uniform(-0.01, 0.01), zf, i)
+            else: ice_box(x + rn.uniform(-0.008, 0.008), y + rn.uniform(-0.008, 0.008), zf + 0.014, rn.uniform(-0.25, 0.25), i)
+    for _ in range(34):  # the second layer, heaped toward the middle, tipped on the ones below
+        x, y = rn.uniform(-0.44, 0.44), rn.uniform(-0.17, 0.17)
+        ice_box(x, y, zf + 0.045 + rn.uniform(0.0, 0.02) + 0.03 * (1 - abs(x) / 0.5), rn.uniform(-3.1, 3.1), rn.randrange(8), (rn.uniform(-0.25, 0.25), rn.uniform(-0.25, 0.25)))
+
+
+# ================================================================== the door mat
+def mk_door_mat():
+    import bmesh
+    W, D = 1.2, 0.55
+    def curl(o):  # the near right corner lifts a little where it has been kicked
+        for v in o.data.vertices:
+            d = max(0.0, (v.co.x - 0.36) / 0.24) * max(0.0, (-v.co.y - 0.1) / 0.175)
+            v.co.z += 0.03 * d * d
+    def slab(w, d, r, z0, z1, m, nx, ny, top_uv):
+        bm = bmesh.new()
+        ring = rr_loop(w, d, r, 3)
+        # top as a grid clipped to the rounded outline: a fan from a grid would be messy, so: the outline + inner grid via
+        # a triangle fill (beauty), then the sides
+        top = [bm.verts.new((x, y, z1)) for x, y in ring]
+        bot = [bm.verts.new((x, y, z0)) for x, y in ring]
+        n = len(top)
+        for k in range(n): bm.faces.new((bot[k], bot[(k + 1) % n], top[(k + 1) % n], top[k]))
+        bm.faces.new(list(reversed(bot)))
+        ft = bm.faces.new(top)
+        # subdivide the top so it can bend: inset rings
+        bmesh.ops.inset_region(bm, faces=[ft], thickness=0.06, depth=0.0)
+        bmesh.ops.inset_region(bm, faces=[ft], thickness=0.06, depth=0.0)
+        bmesh.ops.triangulate(bm, faces=[ft])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        uv = bm.loops.layers.uv.verify()
+        for f in bm.faces:
+            for l in f.loops:
+                c = l.vert.co
+                l[uv].uv = ((c.x / w + 0.5), (c.y / d + 0.5)) if (top_uv and f.normal.z > 0.5) else (c.x + c.z * 3, c.y + c.z * 3)
+        return F.obj(bm, m)
+    a = slab(W, D, 0.035, 0.0, 0.007, 'mat_rubber', 0, 0, False)
+    b = slab(W - 0.06, D - 0.06, 0.02, 0.006, 0.018, 'coir', 0, 0, True)
+    for o in (a, b): curl(o)
+
+
+# ================================================================== the kuji stand
+def mk_kuji_stand():
+    import bmesh
+    W, D = 0.62, 0.42
+    xo, yf, yb = W / 2, -D / 2, D / 2
+    bx(-xo + 0.02, xo - 0.02, yf + 0.03, yb - 0.02, 0.0, 0.06, 'wood_dark', 0.004)                 # the plinth
+    bx(-xo, xo, yf, yb, 0.06, 0.78, 'wood_case', 0.004)                                            # the cabinet
+    for a, b, c, d in ((-xo, xo, 0.06, 0.1), (-xo, xo, 0.74, 0.78), (-xo, -xo + 0.05, 0.06, 0.78), (xo - 0.05, xo, 0.06, 0.78), (-0.02, 0.02, 0.1, 0.56)):
+        bx(a, b, yf - 0.012, yf, c, d, 'wood_dark', 0.003)                                          # stiles and rails
+    bx(-xo + 0.05, xo - 0.05, yf - 0.014, yf, 0.56, 0.6, 'wood_dark', 0.003)
+    bx(-xo + 0.06, xo - 0.06, yf - 0.02, yf, 0.61, 0.73, 'wood_case_v', 0.004)                     # the drawer front
+    cyl(0.012, 0.02, (0.0, yf - 0.03, 0.67), 'brass', 10, rot=(math.pi / 2, 0, 0))
+    bx(-xo - 0.02, xo + 0.02, yf - 0.03, yb + 0.01, 0.78, 0.81, 'oak', 0.005)                       # the counter
+    # the prize board on its easel, leaning back at the rear of the counter
+    t = 0.26
+    ca, sa = math.cos(t), math.sin(t)
+    by, bz = 0.06, 0.81
+    o = box(0.52, 0.012, 0.52, (0.0, by + 0.26 * sa + 0.01, bz + 0.26 * ca + 0.02), 'oak', 0.003, rot=(-t, 0, 0))
+    o = box(0.48, 0.004, 0.48, (0.0, by + 0.26 * sa + 0.002, bz + 0.26 * ca + 0.02), 'kuji_board', 0.0, rot=(-t, 0, 0))
+    uv_fn(o, lambda c, n: ((c.x + 0.24) / 0.48, ((c.z - bz - 0.02) / ca - 0.02) / 0.48) if n.y < -0.5 else (0.5, 0.97))
+    for x in (-0.2, 0.2): bar((x, 0.2, bz + 0.004), (x, by + 0.3 * sa + 0.014, bz + 0.02 + 0.3 * ca), 0.007, 'wood_dark', 6)  # the easel's back props
+    bx(-0.27, 0.27, by - 0.025, by + 0.005, bz, bz + 0.025, 'oak', 0.003)                          # the ledge it stands on
+    # the posts, the enamel header, the rail with the prizes hanging under it
+    for sx in (-1, 1): bx(sx * (xo - 0.02) - 0.02, sx * (xo - 0.02) + 0.02, yb - 0.05, yb - 0.01, 0.81, 1.75, 'wood_dark', 0.004)
+    o = bx(-xo, xo, yb - 0.065, yb - 0.05, 1.62, 1.74, 'kuji_sign', 0.002)
+    uv_fn(o, lambda c, n: ((c.x + xo) / W, (c.z - 1.62) / 0.12) if n.y < -0.5 else (0.5, 0.97))
+    for z in (1.616, 1.744): bx(-xo - 0.004, xo + 0.004, yb - 0.068, yb - 0.05, z - 0.004, z + 0.004, 'chrome', 0.002)
+    bar((-xo + 0.01, yb - 0.08, 1.58), (xo - 0.01, yb - 0.08, 1.58), 0.005, 'chrome', 8)
+    for i in range(4):
+        x = -0.21 + i * 0.14
+        bar((x, yb - 0.08, 1.58), (x, yb - 0.08, 1.555), 0.0025, 'chrome', 6)
+        o = bx(x - 0.055, x + 0.055, yb - 0.086, yb - 0.074, 1.43, 1.55, 'kuji_prize', 0.002)
+        uv_fn(o, lambda c, n, i=i, x=x: ((i * 128 + 4 + (c.x - x + 0.055) / 0.11 * 120) / 512, (c.z - 1.43) / 0.12) if abs(n.y) > 0.5 else ((i * 128 + 64) / 512, 0.3))
+    # on the counter: the coin tin with its slot, and the tabs already pulled (curled paper)
+    bx(-0.26, -0.14, yf + 0.01, yf + 0.11, 0.81, 0.88, 'enamel_red', 0.004)
+    bx(-0.225, -0.175, yf + 0.055, yf + 0.065, 0.879, 0.882, 'black', 0.0)
+    rn = random.Random(5)
+    for k in range(7):
+        box(0.034, 0.024, 0.002, (rn.uniform(0.02, 0.26), rn.uniform(yf + 0.02, yf + 0.13), 0.812 + k * 0.0005), 'paper', 0.0, rot=(rn.uniform(-0.2, 0.2), rn.uniform(-0.3, 0.3), rn.uniform(-3, 3)))
+
+
+# ================================================================== one texture per model (draw calls)
+ATLAS = {  # model: (materials kept as they are: printed type and the metal ones), texels per metre for the rest
+    'mk_drink_fridge': (('fridge_sign', 'rail'), 320), 'mk_oden': (('stainless',), 400), 'mk_mag_rack': ((), 250),
+    'mk_news_rack': ((), 320), 'mk_pegboard': ((), 400), 'mk_shop_basket': ((), 400), 'mk_shop_basket_b': ((), 400),
+    'mk_basket_stack': ((), 320), 'mk_ice_chest': (('ice_panel', 'ice_stock'), 280), 'mk_kuji_stand': (('kuji_board', 'kuji_sign', 'kuji_prize'), 360),
+    'mk_door_mat': (('coir',), 320), 'mk_cig_rack': (('packs',), 400),  # (mk_cig_rack: mk_fixtures.py's, built through here)
+}
+
+
+def bake_atlas(model, keep=(), ppm=320):
+    """Bake every part whose material isn't in `keep` into one texture: a fresh UV layout (smart project), Cycles' diffuse
+    colour sampled nearest from the hand-painted tiles (one sample a texel, 2x the close-surface density of docs/ART.md),
+    so the model draws in 1 + len(keep) calls instead of one per material. Printed type and the metals stay their own."""
+    import bmesh
+    for o in F.parts:
+        bpy.context.view_layer.objects.active = o
+    for o in bpy.context.selected_objects: o.select_set(False)
+    for o in F.parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = F.parts[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    base = [o for o in F.parts if o.data.materials[0].name not in keep]
+    rest = [o for o in F.parts if o.data.materials[0].name in keep]
+    if len({o.data.materials[0].name for o in base}) < 2: return
+    for o in bpy.context.selected_objects: o.select_set(False)
+    for o in base: o.select_set(True)
+    bpy.context.view_layer.objects.active = base[0]
+    bpy.ops.object.join()
+    J = bpy.context.active_object
+    area = sum(p.area for p in J.data.polygons)
+    size = 256
+    while size < 2048 and size * size < area * ppm * ppm / 0.62: size *= 2
+    src = J.data.uv_layers[0].name
+    uvA = J.data.uv_layers.new(name='atlas'); J.data.uv_layers.active = uvA
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=2.5 / size, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    img = bpy.data.images.new(model + '_atlas', size, size, alpha=False)
+    for m in J.data.materials:
+        nt = m.node_tree
+        for n in list(nt.nodes):
+            if n.type == 'TEX_IMAGE':
+                uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = src
+                nt.links.new(uvn.outputs['UV'], n.inputs['Vector'])
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
+        for n in nt.nodes: n.select = False
+        t.select = True; nt.nodes.active = t
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 1; sc.cycles.filter_width = 0.01
+    sc.render.bake.use_pass_direct = False; sc.render.bake.use_pass_indirect = False; sc.render.bake.use_pass_color = True
+    sc.render.bake.margin = 6; sc.render.bake.use_clear = True
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, margin=6, use_clear=True)
+    img.pack()
+    mat = bpy.data.materials.new(model + '_atlas'); mat.use_nodes = True
+    b = mat.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 0.7
+    i = mat.node_tree.nodes.new('ShaderNodeTexImage'); i.image = img; i.interpolation = 'Closest'
+    mat.node_tree.links.new(i.outputs['Color'], b.inputs['Base Color'])
+    J.data.materials.clear(); J.data.materials.append(mat)
+    for p in J.data.polygons: p.material_index = 0
+    J.data.uv_layers.remove(J.data.uv_layers[src])
+    for o in [J] + rest:  # (one layer each, under one name, so the join below keeps a single set)
+        while len(o.data.uv_layers) > 1: o.data.uv_layers.remove(o.data.uv_layers[-1])
+        o.data.uv_layers[0].name = 'UVMap'
+    F.parts[:] = [J] + rest
+    print('atlas', model, size, 'px', round(area, 2), 'm2', len(base), 'parts baked;', len(rest), 'kept')
+
+
 if __name__ == '__main__':
-    globals()[what]()
+    (globals().get(what) or getattr(F, what))()
+    if what in ATLAS and '--no-atlas' not in sys.argv: bake_atlas(what, *ATLAS[what])
     finish(F.parts, out, smooth=False)

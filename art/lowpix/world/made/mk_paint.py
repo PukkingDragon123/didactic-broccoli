@@ -242,21 +242,7 @@ for x in range(0, 256, 16): d.line([x, 96, x + 8, 92], fill=(140, 176, 200))
 save(im, 'tissue_box')
 flat_paint('tissue', [(222, 222, 218), (236, 236, 232), (246, 246, 242), (252, 252, 250)], amt=6)
 # the bell's nickel dome and the spike's steel are 'chrome'; the spike's base is 'iron'
-# ------------------------------------------------------------------ cigarette packs: original makes, flat printed faces
-# 8 pack faces (64 x 96 px each) in a 512 x 96 strip, set in PixelSans; the 'kinen' and 'tabako' signs elsewhere stay
-PACKS = [('KIRI', (236, 232, 220), (40, 70, 140)), ('HIBARI', (40, 70, 60), (230, 210, 140)), ('NAMI', (30, 60, 120), (240, 240, 236)),
-         ('TSUBAME', (200, 40, 36), (250, 244, 230)), ('KAZE', (238, 226, 190), (150, 40, 40)), ('AOI', (120, 170, 200), (250, 250, 250)),
-         ('KOHAKU', (180, 120, 40), (250, 240, 210)), ('YAMA', (60, 60, 64), (220, 190, 90))]
-im = Image.new('RGB', (512, 96), (0, 0, 0)); d = ImageDraw.Draw(im); d.fontmode = '1'
-for i, (nm, bg, fg) in enumerate(PACKS):
-    x0 = i * 64
-    d.rectangle([x0, 0, x0 + 63, 95], fill=bg)
-    d.rectangle([x0, 0, x0 + 63, 10], fill=mix(bg, (255, 255, 255), 0.5))          # the foil top
-    d.rectangle([x0 + 6, 30, x0 + 57, 33], fill=fg)
-    w = d.textlength(nm, font=fnt); d.text((x0 + 32 - w / 2, 40), nm, font=fnt, fill=fg)
-    d.rectangle([x0 + 6, 56, x0 + 57, 57], fill=fg)
-    d.rectangle([x0 + 4, 74, x0 + 59, 90], fill=(244, 242, 234)); d.text((x0 + 8, 77), '20', font=fnt, fill=(60, 60, 60))
-save(im, 'packs')
+# (the hanging rack's 'packs' strip, its goods now sweets, matches and cards: painted by mk_paint3.py)
 print('ok', sorted(os.listdir(OUT)))
 # glass sweet jars: boiled sweets and wrapped candies seen through the glass (round drops with a hard highlight, a few
 # twist wrappers), the glass's vertical shine streaks, and the clear neck band at the top (v ~ 0.78..1 of a 0.24 m jar)

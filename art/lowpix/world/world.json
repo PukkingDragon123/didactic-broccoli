@@ -6800,7 +6800,7 @@
    "h": 0.6435,
    "cap": 512,
    "rough": 0.8,
-   "name": "Hanging tobacco rack (our own model, hand-painted)",
+   "name": "Hanging goods rack: gum, mints, matches, cards, sweets (our own model, hand-painted)",
    "direct": true
   },
   {
@@ -7110,42 +7110,10 @@
    "direct": true
   },
   {
-   "id": "tokoya_steamer",
-   "src": "art/lowpix/world/made/tokoya_steamer.glb",
-   "h": 0.356,
-   "name": "Jade enamel towel steamer with a gauge (our own model, hand-painted)",
-   "cap": 256,
-   "direct": true
-  },
-  {
-   "id": "tokoya_sign",
-   "src": "art/lowpix/world/made/tokoya_sign.glb",
-   "h": 0.3103,
-   "name": "OPEN / CLOSED enamel shop sign (our own model, hand-painted)",
-   "cap": 256,
-   "direct": true
-  },
-  {
-   "id": "tokoya_tape",
-   "src": "art/lowpix/world/made/tokoya_tape.glb",
-   "h": 0.076,
-   "name": "Tailor's tape measure (our own model, hand-painted)",
-   "cap": 256,
-   "direct": true
-  },
-  {
-   "id": "tokoya_turntable",
-   "src": "art/lowpix/world/made/tokoya_turntable.glb",
-   "h": 0.301,
-   "name": "Walnut wig turntable on a chrome stem (our own model, hand-painted)",
-   "cap": 256,
-   "direct": true
-  },
-  {
    "id": "mk_drink_fridge",
    "src": "art/lowpix/world/made/mk_drink_fridge.glb",
    "h": 1.95,
-   "cap": 1024,
+   "cap": 2048,
    "rough": 0.45,
    "name": "Glass-door drinks cooler (our own model, hand-painted)",
    "direct": true
@@ -7163,7 +7131,7 @@
    "id": "mk_news_rack",
    "src": "art/lowpix/world/made/mk_news_rack.glb",
    "h": 0.995,
-   "cap": 512,
+   "cap": 1024,
    "rough": 0.6,
    "name": "Green steel newspaper rack (our own model, hand-painted)",
    "direct": true
@@ -7172,7 +7140,7 @@
    "id": "mk_pegboard",
    "src": "art/lowpix/world/made/mk_pegboard.glb",
    "h": 0.92,
-   "cap": 512,
+   "cap": 1024,
    "rough": 0.6,
    "name": "Pegboard with chrome peg hooks (our own model, hand-painted)",
    "direct": true
@@ -7202,15 +7170,53 @@
    "cap": 1024,
    "rough": 0.4,
    "name": "Oden pot on a stainless stand (our own model, hand-painted)",
-   "direct": true
+   "direct": true,
+   "mats": {
+    "stainless": {
+     "metal": 0.8,
+     "rough": 0.3
+    }
+   }
   },
   {
    "id": "mk_basket_stack",
    "src": "art/lowpix/world/made/mk_basket_stack.glb",
    "h": 0.34,
-   "cap": 512,
+   "cap": 1024,
    "rough": 0.55,
    "name": "Stack of nested shopping baskets (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_ice_chest",
+   "src": "art/lowpix/world/made/mk_ice_chest.glb",
+   "h": 0.91,
+   "cap": 1024,
+   "rough": 0.35,
+   "name": "Ice-cream chest freezer with sliding glass lids (our own model, hand-painted)",
+   "direct": true,
+   "mats": {
+    "ice_stock": {
+     "rough": 0.6
+    }
+   }
+  },
+  {
+   "id": "mk_kuji_stand",
+   "src": "art/lowpix/world/made/mk_kuji_stand.glb",
+   "h": 1.75,
+   "cap": 1024,
+   "rough": 0.7,
+   "name": "Kuji prize stand (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "mk_door_mat",
+   "src": "art/lowpix/world/made/mk_door_mat.glb",
+   "h": 0.0318,
+   "cap": 1024,
+   "rough": 0.95,
+   "name": "Coir door mat on a rubber back (our own model, hand-painted)",
    "direct": true
   }
  ]
