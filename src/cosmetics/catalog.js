@@ -275,6 +275,10 @@ const OLD = {
   cone: 'common', party: 'common', bow: 'common', nigiri: 'uncommon', shades: 'common', stars: 'uncommon', groucho: 'common', kitsune: 'rare',
 };
 for (const c of COSMETICS) if (OLD[c.id]) { c.rarity ||= OLD[c.id]; c.shop = true; }
+// free in the closet from the start (every wardrobe category has some free pieces as well as paid ones): take one and
+// it's yours, no yen (src/dressing). Plain everyday pieces, each its own model.
+export const FREE_WEAR = ['party', 'cx_hachimaki', 'cx_sakuraclip', 'cx_mask', 'groucho', 'cx_gariben', 'cx_negi', 'cx_pouch', 'cw_neckerchief',
+  'cx_slippers', 'cx_uwabaki', 'cx_zori', 'box', 'cx_cardigan', 'cx_overtime'];
 // the closet's stock comes in a couple of pieces at a time as the shop grows (shop level; pieces you already own stay
 // yours). The levels live with every other unlock in src/data/unlocks.js (WEAR_LEVEL / closetLevel).
 
@@ -287,14 +291,16 @@ for (const c of [...EXTRA, ...MORE, ...WEAR_NEW]) {
 }
 // every voxel-era piece redrawn with a real model (src/cosmetics/wearCatalog.js), same ids
 applyWear(COSMETICS, COSMETIC_BY_ID);
+for (const id of FREE_WEAR) if (COSMETIC_BY_ID[id]) Object.assign(COSMETIC_BY_ID[id], { free: true, price: 0, level: 1 });
 COSMETICS.filter((c) => !c.exclusive && !c.web && !c.thrift && !c.secondhand && !c.ach && !c.quest && !c.capsule && !c.itch)
   .sort((a, b) => (a.price || 0) - (b.price || 0))
-  .forEach((c, i) => { c.level = closetLevel(c, i); if (c.level > 1) addUnlock(`wear:${c.id}`, c.level, 'wear', c.name); });
+  .forEach((c, i) => { if (c.free) return; c.level = closetLevel(c, i); if (c.level > 1) addUnlock(`wear:${c.id}`, c.level, 'wear', c.name); }); // (free ones keep their rank, so the rest stock as before)
 
 /** How you get a cosmetic, for the closet / shop cards. */
 export function sourceOf(c) {
   if (!c) return null;
   if (c.itch) return { kind: 'itch', text: 'A free gift' };
+  if (c.free) return { kind: 'free', text: 'Free in the closet' };
   if (c.thrift || c.secondhand) return { kind: 'thrift', text: 'Thrift find on Off-Hobby' };
   if (c.ach) return { kind: 'ach', text: 'Achievement reward', id: c.ach };
   if (c.quest) return { kind: 'quest', text: 'Side quest reward', id: c.quest };

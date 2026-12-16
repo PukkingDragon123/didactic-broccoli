@@ -1,8 +1,11 @@
 /* Kaburagi, the barbershop (src/dressing/DressingRoom.js, src/dressing/salonui.js): the shop fills the screen in 3D and
-   its own things float loose over it, you big in the middle. Three layers: the hand-pixelled props (.kb-back: the cards
-   on the line, the pegs, the trolley tray, the dye trolley, the tape), the live 3D icons over them (.sl-icons: one
-   canvas, src/dressing/previews.js: the wig turntable and its busts too), and the floating type and fx on top
-   (.kb-front). Every size is a whole number of screen pixels per texel (--u: 2 at 720p, 3 at 1080p), nearest-neighbour.
+   its own things float loose over it, you big in the middle. Three layers: the hand-pixelled 2D props (.kb-back,
+   src/dressing/pixui.js: the OPEN sign, the towel steamer and its gauge, the cards on the line and their tin tags, the
+   wig turntable, the trolley tray, the dye trolley, the tape and its case, the bell), the live 3D icons over them
+   (.sl-icons: one canvas, src/dressing/previews.js: the pieces, the wig busts, the category props), and the floating
+   type and fx on top (.kb-front). The pieces pop in and out and hop when you point at them (salonui.js stepPops(): it
+   writes their scale / translate or folds it into their transform, so nothing here animates them but the catname,
+   the purse and the yen). Every size is a whole number of screen pixels per texel (--u: 2 at 720p, 3 at 1080p), nearest-neighbour.
    Type: Alagard on its 16 px grid (--ta small, --tb big), PixelSans for the small print (--tp; --tpp the prices: whole
    multiples of its 11 px grid), DotGothic16 for kana;
    every word floats straight over the room with a hard ink outline and a hard drop shadow: no boxes behind text, no
@@ -39,8 +42,9 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-back i, .kb-front i { font-style: normal; }
 .kb-back [class], .kb-fx > * { image-rendering: pixelated; }
 
-/* the things arrive once she's turned you round */
-.kb-back, .sl-icons, .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand) { opacity: 0; transition: opacity .3s steps(4); }
+/* the things arrive once she's turned you round: they pop in (salonui.js arrive()), so only the loose type fades */
+.kb-back, .sl-icons, .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand) { opacity: 0; }
+.kb-front > :is(.kb-catname, .kb-label, .kb-trying) { transition: opacity .3s steps(4); }
 .sl.ui-on .kb-back, .sl.ui-on .sl-icons, .sl.ui-on .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand):not(.sl-hint.done) { opacity: 1; }
 
 /* floating type */
@@ -49,11 +53,18 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-price, .kb-sec, .kb-count span, .kb-label span, .sl-hint, .sl-toast span { font-family: 'PixelSans', 'DotGothic16'; font-size: var(--tp); line-height: 1; text-shadow: var(--o1), 1px 2px 0 var(--ink); }
 
 /* ------------------------------------------------------------------ the OPEN sign: leave */
-.kb-sign { position: absolute; pointer-events: auto; }
+.kb-sign { position: absolute; pointer-events: auto; transform-origin: 50% 0; display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--u) * 18); gap: var(--u); }
+.kb-sign-art { position: absolute; inset: 0; background: var(--kb-sign-open) 0 0 / 100% 100% no-repeat; }
+.kb-sign.closed .kb-sign-art { background-image: var(--kb-sign-closed); }
+.kb-sign-t, .kb-sign-k { position: relative; font-weight: 400; line-height: 1; white-space: nowrap; color: var(--cream); text-shadow: var(--o1), 1px 2px 0 var(--ink); }
+.kb-sign-t { font-family: 'Alagard', 'DotGothic16'; font-size: var(--ts, 16px); letter-spacing: 1px; }
+.kb-sign-k { font-family: 'DotGothic16'; font-size: var(--ts, 16px); color: var(--gold); }
 .kb-leave { position: absolute; font-size: var(--ta); text-align: center; color: var(--cream2); }
 
 /* ------------------------------------------------------------------ the steamer's count */
-.kb-steamer { position: absolute; }
+.kb-steamer { position: absolute; transform-origin: 50% 100%; }
+.kb-steamer-art { position: absolute; inset: 0; background: var(--kb-steamer) 0 0 / 100% 100% no-repeat; }
+.kb-gauge { position: absolute; }
 .kb-count { position: absolute; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); }
 .kb-count b { font-size: var(--ta); color: var(--jade); }
 .kb-count span { color: var(--cream2); }
@@ -71,47 +82,51 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-new.gone { display: none; }
 .kb-card.locked::after { content: ''; position: absolute; right: calc(var(--u) * 2); bottom: calc(var(--u) * 4); width: calc(var(--u) * 9); height: calc(var(--u) * 11); background: var(--kb-lock) 0 0 / 100% 100%; image-rendering: pixelated; }
 .kb-prices, .kb-secs { position: absolute; inset: 0; }
+.kb-tag { position: absolute; left: 0; top: 0; width: calc(var(--u) * 16); height: calc(var(--u) * 26); background: var(--kb-tag) 0 0 / 100% 100% no-repeat; transform-origin: calc(var(--u) * 7.5) 0; will-change: transform; }
+.kb-tag.free { background-image: var(--kb-tag-free); }
 .kb-price { position: absolute; left: 0; top: 0; color: var(--gold); font-size: var(--tpp);
   text-shadow: var(--u) 0 0 var(--ink), calc(var(--u) * -1) 0 0 var(--ink), 0 var(--u) 0 var(--ink), 0 calc(var(--u) * -1) 0 var(--ink),
     var(--u) var(--u) 0 var(--ink), calc(var(--u) * -1) var(--u) 0 var(--ink), var(--u) calc(var(--u) * -1) 0 var(--ink), calc(var(--u) * -1) calc(var(--u) * -1) 0 var(--ink),
     calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); }
+.kb-price.free { color: var(--jade); }
 .kb-sec { position: absolute; left: 0; top: 0; color: var(--gold); }
 .sl[data-disp="wig"] .kb-sec, .sl[data-disp="none"] .kb-sec { display: none; }
 
-/* ------------------------------------------------------------------ the wig turntable (the disc and the busts are 3D) */
+/* ------------------------------------------------------------------ the wig turntable (the disc is drawn live in 2D, the busts are 3D) */
 .kb-wig { position: absolute; pointer-events: auto; touch-action: none; cursor: grab; }
 .kb-wig:active { cursor: grabbing; }
 .kb-heads { position: absolute; inset: 0; }
-.kb-head { position: absolute; left: 0; top: 0; }
+.kb-disc { position: absolute; transform-origin: 50% 100%; }
+.kb-head { position: absolute; left: 0; top: 0; transform-origin: 50% 95%; }
 
 /* ------------------------------------------------------------------ the dye trolley */
 .kb-trolley { position: absolute; pointer-events: auto; }
-.kb-trolley-art { position: absolute; background-repeat: no-repeat; }
+.kb-trolley-art { position: absolute; background-repeat: no-repeat; transform-origin: 50% 100%; }
 .kb-bottles { position: absolute; inset: 0; }
-.kb-bottle { position: absolute; }
+.kb-bottle { position: absolute; transform-origin: 50% 100%; }
 .kb-ring { position: absolute; left: 50%; bottom: calc(var(--u) * -3); width: calc(var(--u) * 14); height: calc(var(--u) * 5); margin-left: calc(var(--u) * -7); background: var(--kb-ring) 0 0 / 100% 100%; display: none; }
 .kb-bottle.worn .kb-ring { display: block; }
 
 /* ------------------------------------------------------------------ the trolley tray */
 .kb-shelf { position: absolute; }
-.kb-shelf-art { position: absolute; background: 0 0 / 100% 100% no-repeat; }
-.kb-cat { position: absolute; pointer-events: auto; }
+.kb-shelf-art { position: absolute; background: 0 0 / 100% 100% no-repeat; transform-origin: 50% 100%; }
+.kb-cat { position: absolute; pointer-events: auto; transform-origin: 50% 100%; }
 .kb-cat.new::after { content: ''; position: absolute; right: 0; top: 0; width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: var(--kb-star) 0 0 / 100% 100%; image-rendering: pixelated; animation: kb-wink 1.4s steps(2) infinite; }
 .kb-catname { position: absolute; left: 0; top: 0; font-size: var(--tb); color: var(--gold); }
 .kb-catname.pop { animation: kb-pop .5s var(--spring); }
 
 /* ------------------------------------------------------------------ the tape measure: the camera */
-.kb-tape { position: absolute; }
+.kb-tape { position: absolute; transform-origin: 50% 100%; }
 .kb-tape-strip { position: absolute; background: var(--kb-tape) 0 0 / 100% calc(var(--u) * 64) repeat-y; }
-.kb-tape-case { position: absolute; left: 0; }
+.kb-tape-case { position: absolute; left: 0; background: var(--kb-tapecase) 0 0 / 100% 100% no-repeat; }
 .kb-tape-hook { position: absolute; left: 0; top: 0; width: calc(var(--u) * 12); height: calc(var(--u) * 8); background: var(--kb-hook) 0 0 / 100% 100%; }
 .kb-marks button { position: absolute; pointer-events: auto; font-size: var(--ta); color: var(--cream2); display: flex; align-items: center; }
 .kb-marks button.on { color: var(--gold); }
 .kb-marks button:hover { color: var(--cream); }
 
 /* ------------------------------------------------------------------ the bell and the purse */
-.kb-bell { position: absolute; pointer-events: auto; }
-.kb-purse { position: absolute; display: flex; align-items: flex-end; justify-content: center; }
+.kb-bell { position: absolute; pointer-events: auto; transform-origin: 50% 100%; background: var(--kb-bell) 0 0 / 100% 100% no-repeat; }
+.kb-purse { position: absolute; display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 100%; }
 .kb-purse.pop { animation: kb-pop .35s var(--spring); }
 .kb-yen { position: absolute; font-size: var(--ta); color: var(--gold); text-align: right; }
 .kb-yen.pop { animation: kb-pop .4s var(--spring); }
@@ -136,6 +151,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-puff { position: absolute; left: 0; top: 0; width: calc(var(--u) * 32 * var(--s, 1)); height: calc(var(--u) * 32 * var(--s, 1)); background: var(--kb-puff) calc(var(--u) * -32 * var(--s, 1) * var(--f, 0)) 0 / calc(var(--u) * 192 * var(--s, 1)) 100% no-repeat; }
 .kb-drop { position: absolute; left: 0; top: 0; width: calc(var(--u) * 5); height: calc(var(--u) * 7); background: 0 0 / 100% 100% no-repeat; }
 .kb-coin { position: absolute !important; left: 0; top: 0; }
+.kb-glint { position: absolute; left: 0; top: 0; width: calc(var(--u) * 11); height: calc(var(--u) * 11); background: var(--kb-glint) calc(var(--u) * -11 * var(--f, 0)) 0 / calc(var(--u) * 44) 100% no-repeat; }
 
 /* ------------------------------------------------------------------ Haiko's lines, her name card, the hint, the toast */
 .sl-say { position: absolute; left: 0; top: 0; z-index: 4; max-width: min(calc(var(--tb) * 14), 40vw); display: flex; flex-direction: column; gap: 2px; visibility: hidden; will-change: transform; }

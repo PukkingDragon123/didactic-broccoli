@@ -2,8 +2,7 @@
 // small renderer on a transparent canvas over the whole room (under the floating text): the category objects on the
 // trolley tray (scissors, a dye bottle, a hand mirror, a tonic bottle, a bathroom scale, a hat on its stand, specs on a
 // nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a bag), the dye bottles (their dye tinted to the
-// colour), the brass service bell, the tin price tags, the towel steamer (its needle on the collection), the OPEN sign,
-// the tape measure, and the pieces themselves in their die-cut cards (hats, glasses and masks are their own models,
+// colour), the wig busts, and the pieces themselves in their die-cut cards (hats, glasses and masks are their own models,
 // src/cosmetics/wear.js through cosmeticPreview; clothes, shoes, bags and the base look are you wearing it, framed on
 // the part that changes). Pieces you don't own yet turn as an ink silhouette (people: in dim light).
 // A slot is drawn in its element's box (or a box the UI moves itself), clipped to a box if it has one, in z order;
@@ -15,7 +14,9 @@
 //   bottom edge) / over (a look over yours: the wig busts wear a plain white top) / crop (your framing by name: 'bust')
 //   pv.remove(s);  pv.frame(dt);  pv.dispose()
 //   pv.project(s, [[x, y, z], ...]) -> [{ x, y, d }]: where points on a model slot's model land on screen (CSS px) as it's
-//   posed now, d their distance from its camera (the heads stand on the wig turntable's sockets this way); null until loaded
+//   posed now, d their distance from its camera; null until loaded
+// (The salon's furniture round them, the sign, the steamer, the bell, the tags, the tape and the wig turntable, is 2D:
+// src/dressing/pixui.js.)
 import * as THREE from 'three';
 import { cosmeticPreview } from '../people/cosmetics.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
@@ -222,6 +223,9 @@ export class Previews {
     if (!this.sorted) { this.slots.sort((a, b) => a.z - b.z); this.sorted = true; }
     const t0 = performance.now();
     let built = 0;
+    // (a slot drawn late in the order mustn't starve: one skipped for time last frame gets built this frame whatever)
+    let owed = this.owed;
+    this.owed = false;
     const clipCache = new Map();
     r.setScissorTest(true);
     for (const s of this.slots) {
@@ -253,12 +257,13 @@ export class Previews {
         if (e?.failed && now >= e.retry && e.tries < 3) { this.entries.delete(key); e = null; }
         if (!e) {
           const person = isPerson(s.item);
-          if (person && (built >= 1 || performance.now() - t0 > 6)) continue;
-          if (performance.now() - t0 > 12) continue;
+          const late = !owed && performance.now() - t0 > (person ? 6 : 12);
+          if ((person && built >= 1) || late) { this.owed = true; continue; }
           const tries = (this.tries ||= new Map()).get(key) || 0;
           let made = null;
           try { made = tries >= 1 && s.item.kind === 'cos' ? this.humanEntry({ ...this.look, ...s.over, [s.item.c.slot]: s.item.c.id }, CROP_OF[s.item.c.slot], s.item.c) : this.build(s.item, s.over, s.crop); }
           catch (err) { console.warn('dressing preview', s.item.uid, err); made = { obj: null, failed: true, retry: now + 1.5, tries: tries + 1 }; this.tries.set(key, tries + 1); }
+          owed = false;
           if (!made) continue;
           if (person) built++;
           e = made;

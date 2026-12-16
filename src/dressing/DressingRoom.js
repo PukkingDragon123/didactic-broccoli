@@ -9,9 +9,11 @@
 // objects on the glass shelf are the categories, the pieces hang on a clothesline (hair and faces turn on a wig stand),
 // the colours are dye bottles on the trolley, the Stand's hand snatches what you pick and flings it on you, the brass
 // bell buys (slap it once for the price, again to pay), the OPEN sign takes you out, the tape measure picks the camera
-// and the towel steamer's gauge counts your collection. Every icon is a real 3D model turning live
-// (src/dressing/previews.js); every word floats. Point at a piece and you try it on at once; click and Haiko's Stand
-// puts it on you (saved: state.avatar, the 'avatar' event).
+// and the towel steamer's gauge counts your collection. Those pieces are hand-pixelled 2D (src/dressing/pixui.js) and
+// bounce in and out; the items on them are real 3D models turning live (src/dressing/previews.js); every word floats.
+// Point at a piece (or focus it with the keys / pad) and it is on you at once, with a pixel shimmer, and off again when
+// you move away; click and Haiko's Stand puts it on you for keeps (saved: state.avatar, the 'avatar' event). Free
+// pieces are yours for the click; the rest the bell buys.
 // Everything (the stage and its GL context, the previews and theirs, the kana overlay, the page) is made on open and
 // freed on close.
 //   const room = new DressingRoom(game);  room.open({ from: 'menu' | 'mirror' | 'walkin' }) -> Promise (resolves on close)
@@ -61,6 +63,7 @@ const LINES = {
   trying: ['Try it. Trying\'s free.', 'Go on, have a look.'],
   pick: ['Pick something first. Then ring.', 'Ring for what? Choose a piece.'],
   mine: ['That one\'s already yours.', 'You own that. Just wear it.'],
+  free: ['That one\'s on the house.', 'No charge. It was going spare.', 'Keep it. Somebody left it years ago.'],
   bye: ['Off you go. Good luck today.', 'Your luck looks better already.', 'Come back when it grows out.'],
 };
 
@@ -166,7 +169,7 @@ export class DressingRoom {
     if (at(1.15)) { this.caption(false); st.stand?.show(); this.moment?.reveal({ at: [0.3, 0.8], dur: 1.6 }); }
     if (at(1.1)) s.goTo('work');
     if (at(1.75)) { s.move('push'); this.sfx('drSpin', 0.6); st.spinChair(1, 1.25); st.release(2.6); st.zoomTo(TAB_BY_ID[this.tab].focus); }
-    if (at(2.55)) this.root.classList.add('ui-on');
+    if (at(2.55)) { this.root.classList.add('ui-on'); this.ui?.arrive(); }
     if (at(3.2)) this.endIntro();
   }
   endIntro() {
@@ -175,6 +178,7 @@ export class DressingRoom {
     const st = this.stage;
     this.caption(false);
     this.root.classList.add('ui-on');
+    this.ui?.arrive();
     if (st.chairSpin) { st.chairSpin.t = st.chairSpin.dur; }
     st.turnChair(0, !st.chairSpin);
     st.stylist.goTo('work');
@@ -193,6 +197,7 @@ export class DressingRoom {
     this.moment?.stop();
     if (this.ready) this.say(pick(LINES.bye));
     this.sfx('drHover', 0.5);
+    this.ui?.depart();
     this.root.classList.add('closing');
     this.root.classList.remove('on');
     setTimeout(() => this.finish(), 520);
@@ -283,7 +288,7 @@ export class DressingRoom {
 
   // ------------------------------------------------------------------------------------------ actions
   /** Put a piece on for real (or keep a base option): saved at once; Haiko's move, then the change lands with a beat. */
-  commit(change, { at: _at, rarity = 'common', item = null, sound = true, bought = false } = {}) {
+  commit(change, { at: _at, rarity = 'common', item = null, sound = true, bought = false, free = false } = {}) {
     const g = this.game;
     const A = g.state.avatar = normalizeAvatar({ ...this.saved, ...change });
     for (const k of Object.keys(change)) { delete this.sticky[k]; delete this.hover[k]; }
@@ -299,7 +304,7 @@ export class DressingRoom {
     const work = WORK[tab.id] || ['swap', 'full'];
     const W = this.introDone && sd ? sd.work(work[0], { part: work[1], big }) : { apply: 0, beat: 0 };
     if (W.apply || W.beat) this.sfx(work[0] === 'comb' ? 'drSnip' : work[0] === 'dab' ? 'drBrush' : 'drHover', 0.6);
-    this.pending = { t: this.time + W.apply, beatIn: Math.max(0, W.beat - W.apply), rarity, sound, big, bought, tab: tab.id, item };
+    this.pending = { t: this.time + W.apply, beatIn: Math.max(0, W.beat - W.apply), rarity, sound, big, bought, free, tab: tab.id, item };
     this.render();
   }
 
@@ -316,8 +321,8 @@ export class DressingRoom {
     if (!st) return;
     if (st.mode === 'stand' && (P.tab === 'tops' || P.tab === 'bottoms' || P.tab === 'body')) st.yawVel = 9; // a twirl
     this.moment.play({ kind: P.bought ? 'don' : P.big ? 'do' : 'go', big: P.big });
-    const L = P.bought ? LINES.bought : LINES[P.tab];
-    if (L && (P.bought || Math.random() < 0.7)) this.sayAt = { t: this.time + 0.65, text: pick(L) };
+    const L = P.bought ? LINES.bought : P.free ? LINES.free : LINES[P.tab];
+    if (L && (P.bought || P.free || Math.random() < 0.7)) this.sayAt = { t: this.time + 0.65, text: pick(L) };
   }
 
   /** Click / Enter on an item. */
@@ -344,6 +349,7 @@ export class DressingRoom {
       return;
     }
     const c = it.c;
+    if (st === 'free') { this.take(it); return; }
     if (st === 'owned') {
       if (look[it.key] === it.value && !this.sticky[it.key]) { this.stage.react('pose'); this.sfx('drHover', 0.6); this.renderDetail(); this.markCards(); return; }
       this.commit({ [it.key]: it.value }, { rarity: c.rarity, item: it });
@@ -364,6 +370,7 @@ export class DressingRoom {
   bell() {
     const it = this.sel ? this.items?.get(this.sel) : null, g = this.game;
     this.hintDone();
+    if (it?.c && status(g, it, this.owned) === 'free') { this.ui?.ring('ding'); this.sfx('uiClick', 0.5); this.take(it); return; }
     if (!it?.c || status(g, it, this.owned) !== 'shop') {
       this.ui?.ring('ding'); this.sfx('uiClick', 0.5);
       this.say(pick(it?.c && status(g, it, this.owned) === 'owned' ? LINES.mine : LINES.pick));
@@ -399,6 +406,15 @@ export class DressingRoom {
     this.toast(`Bought ${c.name}`, `−${yen(c.price)}`);
   }
 
+  /** A free piece from the closet: yours with the click, no bell, no yen. */
+  take(it) {
+    const c = it.c;
+    if (this.confirm) { this.confirm = false; this.hush(); }
+    this.markSeen(c.id);
+    this.commit({ owned: [...new Set([...this.saved.owned, c.id])], [c.slot]: c.id }, { rarity: c.rarity, item: it, free: true });
+    this.toast(`Took ${c.name}`, 'Free');
+  }
+
   /** The Duck Head: yours, a free gift. */
   followItch() {
     const got = claimItch(this.game);
@@ -429,6 +445,7 @@ export class DressingRoom {
   /** Hover / keyboard focus: try it on for a moment. */
   preview(it) {
     if (this.hoverUid === (it?.uid || null)) return;
+    const was = this.hoverUid;
     this.hoverUid = it?.uid || null;
     clearTimeout(this.hoverTimer);
     this.hoverTimer = setTimeout(() => {
@@ -440,7 +457,7 @@ export class DressingRoom {
       if (it) { this.refreshModel('hover'); this.tryPose(it); } else this.refreshModel();
       this.markCards();
       if (it && this.sel !== it.uid && !this.confirm) { this.sel = it.uid; this.renderDetail(); }
-    }, it ? 70 : 160);
+    }, !it ? 175 : was ? 110 : 90); // (a fast sweep across the line settles before it rebuilds you)
   }
 
   /** Rebuild you if what you'd see changed; kind: 'equip' | 'hover' | 'try' | 'denied' | null. */
@@ -455,7 +472,7 @@ export class DressingRoom {
       st.setLook(look, { pop: kind === 'equip' ? (rarity === 'ultra' || rarity === 'secret' ? 'big' : true) : false });
     }
     if (kind === 'equip') { if (!changed) st.squash(0.55); st.hop(1); }
-    else if (kind === 'hover' && changed) { if (audio.canPlay?.('dr-hover', 0.12) ?? true) this.sfx('drHover', 0.45); }
+    else if (kind === 'hover' && changed) { this.ui?.shimmer(); if (audio.canPlay?.('dr-hover', 0.12) ?? true) this.sfx('drHover', 0.45); }
     else if (kind === 'denied') { st.squash(0.3); st.me?.setExpression?.('sad', 1.2); }
     const own = this.owned;
     this.tryEl?.classList.toggle('on', SLOTS.some((s) => look[s.id] && !own.has(look[s.id])));

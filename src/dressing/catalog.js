@@ -3,7 +3,7 @@
 //   TABS                          [{ id, name, short, group: 'style' | 'wear', focus, stand, slot, pose, move }]
 //   sections(tabId, look, game)   [{ title, kind: 'cards' | 'chips', items: [item] }]
 //   item = { uid, kind: 'base' | 'swatch' | 'cos' | 'none', key, value, name, c?, col? }
-//   status(game, item, all)       'owned' | 'shop' | 'locked'
+//   status(game, item, all)       'owned' | 'free' | 'shop' | 'locked'   (free: yours to take, no yen)
 //   howTo(game, c)                { kind, label, text, sub, prog: { n, max } | null, price }
 //   counts(game, all)             { [tabId]: { own, total } , all: { own, total } }
 import { COSMETICS } from '../people/cosmetics.js';
@@ -47,6 +47,7 @@ const cos = (c) => ({ uid: `cos:${c.id}`, kind: 'cos', key: c.slot, value: c.id,
 
 /** The order cosmetics sit in on a page (stable, so buying something doesn't shuffle the page). */
 const GROUPS = [
+  { id: 'free', title: 'Free to take', test: (c) => sourceOf(c).kind === 'free' },
   { id: 'shop', title: 'In the closet', test: (c) => sourceOf(c).kind === 'shop' },
   { id: 'web', title: 'Kirakira Closet (mail order)', test: (c) => sourceOf(c).kind === 'web' },
   { id: 'reward', title: 'Earned, found, given', test: (c) => ['ach', 'quest', 'capsule', 'itch'].includes(sourceOf(c).kind) },
@@ -112,6 +113,7 @@ export function inShop(game, c) {
 export function status(game, item, owned) {
   if (item.kind !== 'cos') return 'owned';
   if (owned.has(item.value)) return 'owned';
+  if (item.c?.free) return 'free';
   return inShop(game, item.c) ? 'shop' : 'locked';
 }
 
@@ -152,6 +154,7 @@ export function howTo(game, c) {
     return { kind: 'web', label: 'Web shop', text: `kirakira-closet.jp ${yen(c.price)}`, sub: o ? 'Ordered! Gen-san brings the parcel.' : "Order it on Grandpa's computer. Gen-san delivers.", prog: null, price: c.price, ordered: !!o };
   }
   if (s.kind === 'thrift') return { kind: 'thrift', label: 'Thrift find', text: c.secondhand ? 'Off-Hobby, second-hand' : 'Off-Hobby', sub: c.secondhand ? 'Nobody sells these new any more. Keep an eye on the junk market.' : 'Second-hand, one of a kind.', prog: null };
+  if (s.kind === 'free') return { kind: 'free', label: 'Free', text: 'Free in the closet', sub: 'No charge. Click to keep it.', prog: null, price: 0 };
   if (s.kind === 'itch') return { kind: 'itch', label: 'A gift from us', text: 'Free, with our thanks', sub: "Take it, it's yours.", prog: null };
   if (s.level && (g.progress?.level ?? 1) < s.level) {
     const now = g.progress?.level ?? 1;
