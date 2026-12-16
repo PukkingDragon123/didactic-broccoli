@@ -37,7 +37,7 @@ const GAME = [
   { id: 'pc', setup: `game.cutscene.finish(); setTimeout(() => dbg.pc(), 1200); setTimeout(() => { try { game.os.power = 'on'; game.os.open('messenger'); } catch (e) { console.log(e); } }, 2700)`, wait: 6200, teardown: `try { game.pc.exit?.(); } catch {}` },
   { id: 'salon', setup: `dbg.dressing.open(); window.__slt = setInterval(() => { if (dbg.dressing.skip()) { clearInterval(window.__slt); dbg.dressing.tab('hats'); } }, 400)`, wait: 14000 },
   { id: 'salon_state', setup: `dbg.dressing.state()`, wait: 200, noshot: true, log: true },
-  { id: 'salon_hover', setup: `(()=>{ const el = document.querySelectorAll('.tk-cell[data-uid]')[1]; if (el) dbg.dressing.hover(el.dataset.uid); return el?.dataset.uid || null; })()`, wait: 2500, log: true },
+  { id: 'salon_hover', setup: `(()=>{ const el = document.querySelectorAll('.kb-card[data-uid], .kb-head[data-uid]')[1]; if (el) dbg.dressing.hover(el.dataset.uid); return el?.dataset.uid || null; })()`, wait: 2500, log: true },
   { id: 'salon_clothes', setup: `dbg.dressing.tab('tops')`, wait: 3500 },
   { id: 'salon_detail', setup: `(()=>{ const r = dbg.dressing.self(); r.choose(r.items.get('base:top:tee')); return r.sel; })()`, wait: 2500, log: true },
   { id: 'salon_hair', setup: `dbg.dressing.tab('hair')`, wait: 3500 },

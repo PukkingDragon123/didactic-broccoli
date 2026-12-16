@@ -3,7 +3,7 @@
 //   game.dressing.open({ from: 'menu' | 'mirror' | 'walkin' }) -> Promise<avatar> (resolves when it closes)
 //   game.dressing.close(), game.dressing.isOpen
 // While it covers the screen the game's own frame isn't drawn (its canvas is hidden under the salon anyway).
-// Test helpers: window.dbg.dressing (open, tab, hover, choose, equip, buy, pay, unlockAll, zoom, shot, spin, moment, skip,
+// Test helpers: window.dbg.dressing (open, tab, hover, choose, equip, bell, pay, unlockAll, zoom, shot, spin, moment, skip,
 // stand, sit, face, recline, work, reveal, state, step...).
 import { DressingRoom } from './DressingRoom.js';
 import { TABS } from './catalog.js';
@@ -40,8 +40,11 @@ export function installDressing(game) {
     choose: (uid) => { const r = get(); const it = item(r, uid); if (it) r.choose(it); return r.sel; },
     /** Put a cosmetic on (owned or not: owns it first). */
     equip: (id) => { const c = COSMETIC_BY_ID[id]; const r = get(); if (!c) return false; const A = g.state.avatar; if (!A.owned.includes(id)) A.owned.push(id); r.setTab({ hat: 'hats', outfit: 'tops', face: 'glasses', bag: 'bags', shoes: 'shoes' }[c.slot]); r.choose(item(r, `cos:${id}`)); return true; },
-    /** The Buy button (first press asks), then Pay. */
-    buy: () => { get().buy(); return get().confirm; },
+    /** Slap the brass bell (the first slap for a piece for sale asks, the second pays). */
+    buy: () => { get().bell(); return get().confirm; },
+    bell: () => { get().bell(); return get().confirm; },
+    /** Is the Stand's hand mid-fling? */
+    flying: () => !!get().ui?.fly,
     pay: () => { get().pay(); return true; },
     /** Show everything as owned (for screenshots; nothing is saved). */
     unlockAll: (on = true) => { const r = get(); r.allOwned = on; if (r.isOpen) r.render(); return on; },
@@ -60,10 +63,10 @@ export function installDressing(game) {
     /** Lock someone out of a piece again (for screenshots of a locked piece). */
     lose: (id) => { const A = g.state.avatar; A.owned = A.owned.filter((x) => x !== id); for (const s of ['hat', 'outfit', 'face', 'bag', 'shoes']) if (A[s] === id) A[s] = null; if (g.state.itch && id === 'cx_duck') g.state.itch.followed = false; const r = get(); if (r.isOpen) { r.lastLook = null; r.render(); r.refreshModel(); } return true; },
     /** Press the Duck Head's "Take it" button (grants the duck once). */
-    itch: () => { const r = get(); r.setTab('hats'); r.choose(item(r, 'cos:cx_duck')); r.detailEl?.querySelector('[data-act="itch"]')?.click(); return g.state.avatar.owned.includes('cx_duck'); },
+    itch: () => { const r = get(); r.setTab('hats'); r.choose(item(r, 'cos:cx_duck')); return g.state.avatar.owned.includes('cx_duck'); },
     /** Turn to a yaw (0 = facing you): standing you turn, seated the chair turns. */
     face: (yaw = 0) => { const st = get().stage; if (st) { if (st.mode === 'stand') { st.yaw = yaw; st.yawVel = 0; } else if (st.chair) { st.chair.rotation.y = yaw; st.chairGoal = yaw; st.chairVel = 0; } st.poseYaw = null; st.idleT = 0; } return true; },
-    focus: (uid) => { const r = get(); const el = r.scroll?.querySelector(`[data-uid="${CSS.escape(uid)}"]`); el?.focus({ preventScroll: true }); if (el) r.reveal(el); return !!el; },
+    focus: (uid) => { const r = get(); const el = r.ui?.reveal(uid); el?.focus({ preventScroll: true }); return !!el; },
     key: (key) => { dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); return true; },
     /** Mark a cosmetic as newly arrived (owned, not seen yet). */
     makeNew: (id) => { const A = g.state.avatar; if (!A.owned.includes(id)) A.owned.push(id); const r = get(); r.S.seen = r.S.seen.filter((x) => x !== id); if (r.isOpen) r.render(); return true; },
@@ -83,7 +86,7 @@ export function installDressing(game) {
     work: (kind = 'swap', part = 'torso') => get().stage?.stand?.work(kind, { part }) ?? null,
     /** Its entrance again (the aura, the plate, the kana). */
     reveal: () => { const r = get(); r.stage?.stand?.show(true); r.moment?.reveal({ at: [r.freeCentre(0.5), 0.17] }); return true; },
-    scrollTo: (uid) => { const r = get(), el = r.scroll?.querySelector(`[data-uid="${CSS.escape(uid)}"]`); if (el) r.reveal(el, true); return !!el; },
+    scrollTo: (uid) => !!get().ui?.reveal(uid),
   };
   // (window.dbg is made by src/debug.js, which may come after the plugins: hook in whenever it's there)
   const hook = () => { if (window.dbg && window.dbg.dressing !== D) window.dbg.dressing = D; };

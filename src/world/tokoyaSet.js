@@ -86,7 +86,12 @@ function prep(inst) {
     mat.userData.tk = true;
     if (n.startsWith('hd:')) {
       const key = n.slice(3);
-      if (inHD(key)) { mat.map = hdMap(key); mat.color.set(0xffffff); mat.needsUpdate = true; }
+      if (inHD(key)) {
+        mat.map = hdMap(key); mat.color.set(0xffffff); mat.needsUpdate = true;
+        // the ceiling boards and the floor are seen edge-on from the chair: full anisotropic filtering keeps their
+        // grain and joints at the standard's 256 px/m instead of a smeared low mip (three clamps it to the GPU's max)
+        if (key === 'ceilingBoards' || key === 'pTile') mat.map.anisotropy = 16;
+      }
     } else if (n === 'tube') { mat.emissive.set(0xf4fbff); mat.emissiveMap = mat.map; mat.emissiveIntensity = 1.3; }
     else if (n === 'frost') { mat.transparent = true; mat.opacity = 0.92; mat.roughness = 0.2; }
     else if (n === 'pole' && mat.map) { mat.map.wrapS = THREE.RepeatWrapping; mat.map.needsUpdate = true; mat.emissive.set(0xffffff); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.12; POLE = mat; }

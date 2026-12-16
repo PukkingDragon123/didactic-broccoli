@@ -8,12 +8,12 @@
   "url": "",
   "site": "Original"
  },
- "tris": 248,
- "tex": 256,
+ "tris": 276,
+ "tex": 512,
  "size": [
-  0.05,
+  0.051,
   0.222,
-  0.049
+  0.05
  ],
  "colours": 0,
  "palette": {},

@@ -10564,6 +10564,78 @@
   ],
   "bytes": 36564
  },
+ "tokoya_bag": {
+  "id": "tokoya_bag",
+  "name": "Tan leather doctor's bag (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_bag.glb",
+  "title": "Tan leather doctor's bag (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_bag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 812,
+  "tex": 128,
+  "size": [
+   0.28,
+   0.298,
+   0.125
+  ],
+  "bytes": 22140
+ },
+ "tokoya_dye": {
+  "id": "tokoya_dye",
+  "name": "Hair-dye applicator bottle (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_dye.glb",
+  "title": "Hair-dye applicator bottle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_dye.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 672,
+  "tex": 256,
+  "size": [
+   0.064,
+   0.181,
+   0.063
+  ],
+  "bytes": 14516
+ },
+ "tokoya_handmirror": {
+  "id": "tokoya_handmirror",
+  "name": "Tortoiseshell hand mirror (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_handmirror.glb",
+  "title": "Tortoiseshell hand mirror (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_handmirror.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 922,
+  "tex": 128,
+  "size": [
+   0.155,
+   0.264,
+   0.03
+  ],
+  "bytes": 24236
+ },
+ "tokoya_hatstand": {
+  "id": "tokoya_hatstand",
+  "name": "Shop hat stand, chrome and beech (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_hatstand.glb",
+  "title": "Shop hat stand, chrome and beech (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_hatstand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 702,
+  "tex": 128,
+  "size": [
+   0.148,
+   0.374,
+   0.148
+  ],
+  "bytes": 15664
+ },
  "tokoya_jar": {
   "id": "tokoya_jar",
   "name": "Barber's disinfectant jar (our own model, hand-painted)",
@@ -10573,14 +10645,14 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 260,
-  "tex": 128,
+  "tris": 292,
+  "tex": 512,
   "size": [
    0.112,
    0.25,
    0.112
   ],
-  "bytes": 9036
+  "bytes": 22312
  },
  "tokoya_mag0": {
   "id": "tokoya_mag0",
@@ -10654,6 +10726,24 @@
   ],
   "bytes": 34332
  },
+ "tokoya_nosestand": {
+  "id": "tokoya_nosestand",
+  "name": "Optician's walnut glasses stand (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_nosestand.glb",
+  "title": "Optician's walnut glasses stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_nosestand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 472,
+  "tex": 128,
+  "size": [
+   0.152,
+   0.132,
+   0.146
+  ],
+  "bytes": 13848
+ },
  "tokoya_oil": {
   "id": "tokoya_oil",
   "name": "Green hair-oil bottle (our own model, hand-painted)",
@@ -10663,14 +10753,86 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 248,
+  "tris": 276,
+  "tex": 512,
+  "size": [
+   0.051,
+   0.222,
+   0.05
+  ],
+  "bytes": 16408
+ },
+ "tokoya_scale": {
+  "id": "tokoya_scale",
+  "name": "Shōwa bathroom scale, navy and cream enamel (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_scale.glb",
+  "title": "Shōwa bathroom scale, navy and cream enamel (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_scale.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 476,
+  "tex": 128,
+  "size": [
+   0.3,
+   0.06,
+   0.32
+  ],
+  "bytes": 14720
+ },
+ "tokoya_sign": {
+  "id": "tokoya_sign",
+  "name": "OPEN / CLOSED enamel shop sign (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_sign.glb",
+  "title": "OPEN / CLOSED enamel shop sign (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_sign.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 272,
   "tex": 256,
   "size": [
-   0.05,
-   0.222,
-   0.049
+   0.28,
+   0.31,
+   0.019
   ],
-  "bytes": 5456
+  "bytes": 12420
+ },
+ "tokoya_steamer": {
+  "id": "tokoya_steamer",
+  "name": "Jade enamel towel steamer with a gauge (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_steamer.glb",
+  "title": "Jade enamel towel steamer with a gauge (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_steamer.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1482,
+  "tex": 256,
+  "size": [
+   0.348,
+   0.356,
+   0.299
+  ],
+  "bytes": 44924
+ },
+ "tokoya_tag": {
+  "id": "tokoya_tag",
+  "name": "Tin price tag on a string (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_tag.glb",
+  "title": "Tin price tag on a string (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_tag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 100,
+  "tex": 128,
+  "size": [
+   0.078,
+   0.1,
+   0.005
+  ],
+  "bytes": 6560
  },
  "tokoya_talc": {
   "id": "tokoya_talc",
@@ -10681,14 +10843,32 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 164,
-  "tex": 256,
+  "tris": 192,
+  "tex": 512,
   "size": [
    0.07,
    0.146,
    0.068
   ],
-  "bytes": 4780
+  "bytes": 15796
+ },
+ "tokoya_tape": {
+  "id": "tokoya_tape",
+  "name": "Tailor's tape measure (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_tape.glb",
+  "title": "Tailor's tape measure (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_tape.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 556,
+  "tex": 128,
+  "size": [
+   0.15,
+   0.076,
+   0.037
+  ],
+  "bytes": 17544
  },
  "tokoya_tonic": {
   "id": "tokoya_tonic",
@@ -10699,14 +10879,14 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 276,
-  "tex": 256,
+  "tris": 304,
+  "tex": 512,
   "size": [
-   0.064,
+   0.065,
    0.198,
-   0.062
+   0.063
   ],
-  "bytes": 6100
+  "bytes": 17132
  },
  "tokoya_towel": {
   "id": "tokoya_towel",
@@ -10743,6 +10923,24 @@
    0.415
   ],
   "bytes": 31732
+ },
+ "tokoya_trousers": {
+  "id": "tokoya_trousers",
+  "name": "Denim trousers on a chrome clip hanger (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_trousers.glb",
+  "title": "Denim trousers on a chrome clip hanger (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_trousers.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 972,
+  "tex": 128,
+  "size": [
+   0.47,
+   1.084,
+   0.064
+  ],
+  "bytes": 32588
  },
  "tomare": {
   "id": "tomare",

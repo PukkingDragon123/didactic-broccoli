@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_nosestand",
+ "src": "art/lowpix/world/made/tokoya_nosestand.glb",
+ "credit": {
+  "title": "Optician's walnut glasses stand (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_nosestand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 472,
+ "tex": 128,
+ "size": [
+  0.152,
+  0.132,
+  0.146
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

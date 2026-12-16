@@ -4,6 +4,8 @@
           pudding, puff stick, sweets)                                         -> public/img/print/goods.webp / .json
   shop    the packs, tins, model-kit boxes, posters, calendar and price board in Mikawa-ya's atlas
           (src/world/mikawayaArt.js cells, keys 'mk:<cell>')                    -> public/img/print/shop.webp / .json
+  tokoya  the barbershop's bottle labels (tonic, hair oil, talc, the steriliser), baked into the props' own atlas by
+          art/lowpix/world/made/tokoya_tex.py (keys 'tk:label<i>')   -> art/lowpix/world/made/tokoya_tex/labels.png / .json
 Each panel has exactly the size and layout of the region it replaces (UVs and models are untouched). The pictures are
 Google Open Images photos (CC BY 2.0), credited in CREDITS.md; the names and makers are the game's own.
   python3 -I tools/bake-print.py [goods|shop ...] [--sheet out.png]
@@ -666,7 +668,36 @@ for i, (src, cap) in enumerate([('local:sakura.jpg', 'APRIL 1987'), (lp('fuji_mo
     L['print:%d' % i] = (224, 176, print_(src, cap))
 
 
-SHEETS = {'goods': (G, 'goods:'), 'shop': (S, 'mk:'), 'street': (L, 'lane:')}
+# ------------------------------------------------------------------ Kaburagi's bottle labels (tokoya)
+# Each wraps right round its bottle (128 x 110 px: a column of the props' 512 px bottles atlas, ~700 px/m): the front
+# (the middle 64 px) carries the maker, the name in Alagard and a real photo; the back the kana name (DotGothic16,
+# vertical) and the contents in PixelSans.
+T = {}
+LABELS = [  # name, over, kana, contents, photo, focus, paper, ink, band
+    ('TONIC', 'BAMBOO', 'ヘアトニック', '180ML', 'local:prints/bamboo_forest.jpg', (0.5, 0.45, 1.4), 0xf2e6cc, 0x1e3a6a, 0xb8862e),
+    ('OIL', 'LEMON', 'ヘアオイル', '150ML', ph('lemons'), (0.5, 0.5, 1.5), 0xf4ecd6, 0x1a4a30, 0xc89a2a),
+    ('TALC', 'JASMINE', 'てんかふん', '120G', ph('jasmine'), (0.5, 0.5, 1.6), 0x1e3a6a, 0xf4ecd6, 0xc9a24a),
+    ('STERI', 'FOR COMBS', 'しょうどく', '500ML', ph('bubbles'), (0.5, 0.5, 1.3), 0xf4f0e2, 0x0a2a3a, 0x3494b0),
+]
+def label(i):
+    name, over, kana, amount, ref, f, paper, ink, band = LABELS[i]
+    @pixpanel
+    def fn(Q):
+        Q.rect(0, 0, 128, 110, paper)
+        Q.rect(0, 2, 128, 3, ink); Q.rect(0, 105, 128, 3, ink); Q.rect(0, 7, 128, 1, band); Q.rect(0, 102, 128, 1, band)
+        Q.text('KABURAGI', 64, 11, 'pxs', 1, band, anchor='mt')
+        Q.text(over, 64, 22, 'pxs', 1, ink, anchor='mt')
+        Q.text(name, 64, 33, 'ala', 1, ink, anchor='mt')
+        Q.photo(ref, 36, 48, 56, 42, f=f, sat=0.95); Q.frame(35, 47, 58, 44, ink, 1)
+        Q.text(amount, 64, 93, 'pxs', 1, ink, anchor='mt')
+        vtext(Q, kana, 16, 11, 'dot', 1, ink, 14)
+        for j, row in enumerate(['FOR', 'SHOP', 'USE', 'ONLY']): Q.text(row, 112, 22 + j * 14, 'pxs', 1, ink, anchor='mt')
+    return fn
+for i in range(len(LABELS)): T['label%d' % i] = (128, 110, label(i))
+
+
+SHEETS = {'goods': (G, 'goods:'), 'shop': (S, 'mk:'), 'street': (L, 'lane:'), 'tokoya': (T, 'tk:')}
+TOKOYA_TEX = os.path.join(ROOT, 'art', 'lowpix', 'world', 'made', 'tokoya_tex')
 
 
 REGIONS = os.path.join(ROOT, 'src', 'gfx', 'print')  # region maps, imported by src/gfx/printAtlas.js
@@ -722,6 +753,11 @@ def bake_sheet(name, width=1024):
         o2, i2 = pack(rm, width); save_sheet('ramen', o2, i2)
         ims = {k: v for k, v in ims.items() if not k.startswith('rm:')}
     alpha = any(im.mode == 'RGBA' for im in ims.values())
+    if name == 'tokoya':  # baked into the props (tokoya_tex.py), not loaded by the game: lossless, kept with the art
+        out, idx = pack(ims, 256, alpha=alpha)
+        out.save(os.path.join(TOKOYA_TEX, 'labels.png')); json.dump(idx, open(os.path.join(TOKOYA_TEX, 'labels.json'), 'w'), separators=(',', ':'))
+        print(name, out.size, 'art/lowpix/world/made/tokoya_tex/labels.png')
+        return out
     out, idx = pack(ims, width, alpha=alpha)
     save_sheet(name, out, idx, near=name == 'shop')
     return out

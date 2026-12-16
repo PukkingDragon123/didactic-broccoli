@@ -6978,7 +6978,7 @@
    "src": "art/lowpix/world/made/tokoya_tonic.glb",
    "h": 0.198,
    "name": "Amber hair-tonic bottle with a brass cap (our own model, hand-painted)",
-   "cap": 256,
+   "cap": 512,
    "direct": true
   },
   {
@@ -6986,7 +6986,7 @@
    "src": "art/lowpix/world/made/tokoya_oil.glb",
    "h": 0.222,
    "name": "Green hair-oil bottle (our own model, hand-painted)",
-   "cap": 256,
+   "cap": 512,
    "direct": true
   },
   {
@@ -6994,7 +6994,7 @@
    "src": "art/lowpix/world/made/tokoya_talc.glb",
    "h": 0.146,
    "name": "Talc tin with a sifter top (our own model, hand-painted)",
-   "cap": 256,
+   "cap": 512,
    "direct": true
   },
   {
@@ -7002,7 +7002,7 @@
    "src": "art/lowpix/world/made/tokoya_jar.glb",
    "h": 0.25,
    "name": "Barber's disinfectant jar (our own model, hand-painted)",
-   "cap": 256,
+   "cap": 512,
    "direct": true
   },
   {
@@ -7043,6 +7043,94 @@
    "h": 0.006,
    "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
    "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "tokoya_dye",
+   "src": "art/lowpix/world/made/tokoya_dye.glb",
+   "h": 0.181,
+   "name": "Hair-dye applicator bottle (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_handmirror",
+   "src": "art/lowpix/world/made/tokoya_handmirror.glb",
+   "h": 0.2635,
+   "name": "Tortoiseshell hand mirror (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_scale",
+   "src": "art/lowpix/world/made/tokoya_scale.glb",
+   "h": 0.06,
+   "name": "Shōwa bathroom scale, navy and cream enamel (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_hatstand",
+   "src": "art/lowpix/world/made/tokoya_hatstand.glb",
+   "h": 0.374,
+   "name": "Shop hat stand, chrome and beech (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_nosestand",
+   "src": "art/lowpix/world/made/tokoya_nosestand.glb",
+   "h": 0.132,
+   "name": "Optician's walnut glasses stand (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_trousers",
+   "src": "art/lowpix/world/made/tokoya_trousers.glb",
+   "h": 1.0839,
+   "name": "Denim trousers on a chrome clip hanger (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_bag",
+   "src": "art/lowpix/world/made/tokoya_bag.glb",
+   "h": 0.2976,
+   "name": "Tan leather doctor's bag (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_tag",
+   "src": "art/lowpix/world/made/tokoya_tag.glb",
+   "h": 0.0998,
+   "name": "Tin price tag on a string (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_steamer",
+   "src": "art/lowpix/world/made/tokoya_steamer.glb",
+   "h": 0.356,
+   "name": "Jade enamel towel steamer with a gauge (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_sign",
+   "src": "art/lowpix/world/made/tokoya_sign.glb",
+   "h": 0.3103,
+   "name": "OPEN / CLOSED enamel shop sign (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_tape",
+   "src": "art/lowpix/world/made/tokoya_tape.glb",
+   "h": 0.076,
+   "name": "Tailor's tape measure (our own model, hand-painted)",
+   "cap": 256,
    "direct": true
   }
  ]

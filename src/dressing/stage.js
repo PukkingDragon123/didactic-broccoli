@@ -42,8 +42,9 @@ export const FOCUS = {
   back: { part: 'upper', pad: 1.2, orbit: 0.2, pitch: 0.1 },
 };
 export const SHOTS = {
-  // the way in: from the front corner by the door, the whole shop, the mirrors at the back
-  wide: { pos: [1.95, 1.62, 2.55], look: [-0.55, 1.05, -1.4], fov: 54, free: true },
+  // the way in: from just inside the door, the whole shop, the mirrors at the back (the hood dryers stay back along
+  // the right wall, off the lens)
+  wide: { pos: [0.5, 1.68, 2.7], look: [-0.4, 1.0, -1.45], fov: 56, free: true },
   // over the stylist's shoulder, into the mirror
   mirror: { pos: [0.62, 1.38, 0.55], look: [-0.05, 1.22, -2.3], fov: 40, free: true },
   // in through the door: the shop as you step in off the lane
@@ -110,13 +111,18 @@ export class Stage {
     host.appendChild(cv);
     const q = game.renderer?.qualityName || 'medium';
     this.cheap = q === 'verylow' || q === 'low';
+    // the mirrors: live on High and up; on Medium baked (re-rendered only once the view settles somewhere new, when your
+    // look changes, and every few seconds while it's still: live they cost about a third of a Medium frame)
+    this.mirrorLive = !this.cheap && q !== 'medium';
+    this.bake = { first: true, dirty: true, still: 0, age: 0, prev: new Float32Array(16), pose: new Float32Array(16) };
+    this.bakeNow = false;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NoToneMapping; // (the output pass does it)
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x2a1828);
+    this.scene.background = new THREE.Color(0x141c24);
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30);
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.cheap ? 0 : 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
     this.out = new THREE.ShaderMaterial({
@@ -172,6 +178,9 @@ export class Stage {
       const pr = Math.min(devicePixelRatio || 1, 2) * (m.minor ? 0.5 : 1);
       const rf = new Reflector(new THREE.ShapeGeometry(s, 4), { textureWidth: Math.round(900 * pr), textureHeight: Math.round(880 * pr), color: 0xc4cacc, clipBias: 0.002, multisample: 0 });
       rf.position.set(0, G.y, G.z + 0.0015);
+      // baked (Medium): the reflection is only re-rendered on a bake frame; in between the glass keeps the last one
+      // (its projection is fixed to the camera it was baked from, so it stays put on the glass)
+      if (!this.mirrorLive) { const live = rf.onBeforeRender; rf.onBeforeRender = (...a) => { if (this.bakeNow) live.apply(rf, a); }; }
       m.group.add(rf);
       this.reflectors.push(rf);
     }
@@ -209,6 +218,7 @@ export class Stage {
     for (let i = 0; i < 3; i++) h.update(1 / 30, {});
     this.measureSole();
     if (opts.pop) this.squash(opts.pop === 'big' ? 0.8 : 0.55);
+    if (this.bake) this.bake.dirty = true; // (the baked mirrors show the new you)
     return h;
   }
 
@@ -494,7 +504,23 @@ export class Stage {
     // the duotone eases toward its goal (a flash in, a slower fade out)
     this.biz = lerp(this.biz, this.bizGoal, 1 - Math.exp(-dt * (this.bizGoal > this.biz ? 30 : 5)));
     this.updateCamera(dt);
+    if (this.reflectors?.length && !this.mirrorLive) this.stepBake(dt);
     if (!this.noRender) this.render();
+  }
+
+  /** Medium's baked mirrors: a bake once the camera has held still for a moment somewhere new (or your look changed, or a
+   *  few seconds went by), never more than twice a second; the very first frame always bakes. */
+  stepBake(dt) {
+    const B = this.bake, cam = this.camera;
+    cam.updateMatrixWorld();
+    const m = cam.matrixWorld.elements;
+    const off = (A) => Math.abs(m[12] - A[12]) + Math.abs(m[13] - A[13]) + Math.abs(m[14] - A[14]) + 2 * (Math.abs(m[8] - A[8]) + Math.abs(m[9] - A[9]) + Math.abs(m[10] - A[10]));
+    B.still = off(B.prev) > 1e-4 ? 0 : B.still + dt;
+    B.prev.set(m);
+    B.age += dt;
+    const want = B.first || ((B.dirty || off(B.pose) > 0.02 || B.age > 4) && B.still > 0.25 && B.age > 0.5);
+    if (!want) return;
+    this.bakeNow = true; B.first = false; B.dirty = false; B.age = 0; B.pose.set(m);
   }
 
   /** Lying back with the chair (after the pose is made: the rig untouched): your back along its back, your arms on the
@@ -521,7 +547,7 @@ export class Stage {
 
   render() {
     const r = this.renderer;
-    if (!this.set) { r.setRenderTarget(null); r.setClearColor(0x2a1828, 1); r.clear(); return; }
+    if (!this.set) { r.setRenderTarget(null); r.setClearColor(0x141c24, 1); r.clear(); return; }
     this.out.uniforms.uFade.value = this.fade;
     this.out.uniforms.uBiz.value = this.biz;
     // (the game's room light uniforms are shared by every lit material: none of the game's rooms, its probe volume or its
@@ -532,7 +558,10 @@ export class Stage {
     try {
       r.setRenderTarget(this.rt);
       r.render(this.scene, this.camera);
-    } finally { [GI.ggPVOn.value, GI.ggPVTex.value, GI.ggEnvBox.value] = sv; tint.set(tv[0], tv[1], tv[2]); }
+    } finally {
+      this.bakeNow = false;
+      [GI.ggPVOn.value, GI.ggPVTex.value, GI.ggEnvBox.value] = sv; tint.set(tv[0], tv[1], tv[2]);
+    }
     r.setRenderTarget(null);
     r.render(this.quadScene, this.quadCam);
   }

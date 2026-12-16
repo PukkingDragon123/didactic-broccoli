@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_bag",
+ "src": "art/lowpix/world/made/tokoya_bag.glb",
+ "credit": {
+  "title": "Tan leather doctor's bag (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_bag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 812,
+ "tex": 128,
+ "size": [
+  0.28,
+  0.298,
+  0.125
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

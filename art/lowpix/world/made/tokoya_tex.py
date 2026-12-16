@@ -10,7 +10,7 @@
 #   chrome, chrome_v, steel   stepped reflections for tube, trim and trays
 #   porcelain   the basins' white glaze;  vinyl_brown  the bench and the second chair's seats;  terry  white towels
 #   pole        the barber pole's red, white and blue spiral;  tube  a fluorescent tube's lit glass
-#   bottles     the tonic / pomade / talc / disinfectant labels, a column each, set in PixelSans at native size
+#   bottles     the tonic / hair oil / talc / steriliser bottles, a column each, with tools/bake-print.py's real-photo labels
 # Run: python3 art/lowpix/world/made/tokoya_tex.py [names]   (writes art/lowpix/world/made/tokoya_tex/*.png)
 import os, sys, math, random
 from PIL import Image, ImageDraw, ImageFont
@@ -222,35 +222,36 @@ for y in range(256):
 save(im, 'pole')
 
 # ------------------------------------------------------------------ a fluorescent tube's lit glass, a mirror's backing
-im = Image.new('RGB', (32, 32), rgb('#f4fbff')); d = ImageDraw.Draw(im)
-d.rectangle([0, 0, 31, 3], fill=rgb('#d8e4ea')); d.rectangle([0, 28, 31, 31], fill=rgb('#d8e4ea'))
+im = Image.new('RGB', (128, 128), rgb('#f4fbff')); d = ImageDraw.Draw(im)  # (128 px: the close-surface 256 px/m)
+d.rectangle([0, 0, 127, 15], fill=rgb('#d8e4ea')); d.rectangle([0, 112, 127, 127], fill=rgb('#d8e4ea'))
 save(im, 'tube')
 
-# ------------------------------------------------------------------ bottle labels (512 px/m: a 64 x 256 column each)
-# amber tonic, green hair oil, a white talc tin, the jade disinfectant jar's tag; PixelSans at its native 16 px
-FONT = os.path.join(ROOT, 'src/assets/fonts/PixelSans.ttf')
-font = ImageFont.truetype(FONT, 16)
-bt = Image.new('RGB', (256, 256), (0, 0, 0)); d = ImageDraw.Draw(bt); d.fontmode = '1'
-cols = [
-    (ramp('#2a1406', '#5a2c0c', '#8a4a14', '#b87028', '#e09c48', '#fbd08a'), rgb('#f2e6cc'), rgb('#1e3a6a'), 'TONIC'),
-    (ramp('#0c2a1a', '#1a4a30', '#2a6e48', '#3e9464', '#6cbc8a', '#b8e6c4'), rgb('#f4ecd6'), rgb('#1a4a30'), 'OIL'),
-    (ramp('#8a8a84', '#b4b4ac', '#d8d8ce', '#ecece2', '#f8f8f0', '#ffffff'), rgb('#1e3a6a'), rgb('#f4ecd6'), 'TALC'),
-    (ramp('#0a2a3a', '#124a62', '#1e6e8a', '#3494b0', '#6cc0d4', '#bfeaf2'), rgb('#f4f0e2'), rgb('#0a2a3a'), 'STERI'),
+# ------------------------------------------------------------------ bottles (a 128 x 512 column each: ~700 px/m round)
+# amber tonic, green hair oil, a white talc tin, the steriliser: the glass in vertical shading bands with a stepped
+# highlight, the label band (rows 192-301) the real-photo labels baked by tools/bake-print.py (tokoya: labels.png /
+# .json, keys 'tk:label<i>'), the caps below (rows 400-511): brass, black, chrome, navy
+import json
+LB = Image.open(os.path.join(OUT, 'labels.png')).convert('RGB'); LJ = json.load(open(os.path.join(OUT, 'labels.json')))
+bt = Image.new('RGB', (512, 512), (0, 0, 0))
+ramps = [
+    ramp('#2a1406', '#5a2c0c', '#8a4a14', '#b87028', '#e09c48', '#fbd08a'),
+    ramp('#0c2a1a', '#1a4a30', '#2a6e48', '#3e9464', '#6cbc8a', '#b8e6c4'),
+    ramp('#8a8a84', '#b4b4ac', '#d8d8ce', '#ecece2', '#f8f8f0', '#ffffff'),
+    ramp('#0a2a3a', '#124a62', '#1e6e8a', '#3494b0', '#6cc0d4', '#bfeaf2'),
 ]
-for i, (R, lab, ink, word) in enumerate(cols):
-    x0 = i * 64
-    for y in range(200):
-        for x in range(64):
-            t = [1, 2, 3, 4, 3, 3, 2, 2][(x * 8) // 64]
-            if (x * 8) // 64 == 3 and (y // 6) % 3 == 0: t = 5
+for i, R in enumerate(ramps):
+    x0 = i * 128
+    for y in range(400):
+        for x in range(128):
+            t = [1, 2, 3, 4, 3, 3, 2, 2][(x * 8) // 128]
+            if (x * 8) // 128 == 3 and (y // 12) % 3 == 0: t = 5
             bt.putpixel((x0 + x, y), R[t])
-    d.rectangle([x0, 96, x0 + 63, 150], fill=lab)
-    d.rectangle([x0, 99, x0 + 63, 100], fill=ink); d.rectangle([x0, 146, x0 + 63, 147], fill=ink)
-    w = d.textlength(word, font=font); d.text((x0 + 32 - int(w) // 2, 113), word, font=font, fill=ink)
+    lx, ly, lw, lh = LJ['tk:label%d' % i]
+    bt.paste(LB.crop((lx, ly, lx + lw, ly + lh)), (x0, 192))
 for i, R in enumerate([RAMPS['brass'], RAMPS['ink'], RAMPS['chrome'], RAMPS['navy']]):  # caps: brass, black, chrome, navy
-    for y in range(200, 256):
-        for x in range(i * 64, i * 64 + 64):
-            bt.putpixel((x, y), R[[1, 2, 3, 4, 5, 4, 3, 2][((x - i * 64) * 8) // 64]])
+    for y in range(400, 512):
+        for x in range(i * 128, i * 128 + 128):
+            bt.putpixel((x, y), R[[1, 2, 3, 4, 5, 4, 3, 2][((x - i * 128) * 8) // 128]])
 save(bt, 'bottles')
 
 # ------------------------------------------------------------------ the disinfectant's blue (jar liquid), the jar glass
@@ -289,3 +290,132 @@ if not ONLY or 'mags' in ONLY:
         for y in range(171, 256):  # the page block
             S.rect(x0, y, 128, 1, 0xf0ece0 if y % 3 else 0xd8d2c2)
     save(S.im.convert('RGB'), 'mags')
+
+# ------------------------------------------------------------------ the salon's small things (the dressing room's 3D
+# icons and the shop's own: tokoya.py dye / handmirror / scale / hatstand / nosestand / trousers / bag / tag / steamer
+# / sign / tape), 512 px/m
+def grain(name, R, size=128, seed=0, ring=9, knots=2):
+    """Wood along u: long wavy grain lines a tone down, a few lit flecks, a knot or two (stepped, wraps)."""
+    rnd = random.Random(seed)
+    im = Image.new('RGB', (size, size), R[3]); px = im.load()
+    lines = [(rnd.randrange(size), rnd.choice([1, 1, 2]), rnd.choice([size // 2, size]), rnd.choice([1, 2, 3])) for _ in range(ring)]
+    for y0, th, per, amp in lines:
+        for x in range(size):
+            dy = round(amp * math.sin(2 * math.pi * x / per))
+            for k in range(th): px[x, (y0 + dy + k) % size] = R[2]
+    for _ in range(size // 6):
+        x, y = rnd.randrange(size), rnd.randrange(size)
+        for i in range(rnd.randrange(3, 9)): px[(x + i) % size, y] = R[4]
+    for _ in range(knots):
+        cx, cy = rnd.randrange(size), rnd.randrange(size)
+        for j in range(-3, 4):
+            for i in range(-5, 6):
+                d = (i / 5) ** 2 + (j / 3) ** 2
+                if d <= 1: px[(cx + i) % size, (cy + j) % size] = R[1] if d < 0.35 else R[2]
+    save(im, name); return im
+grain('walnut', ramp('#1e0e06', '#3a1e0e', '#5a3218', '#7a4a26', '#9c6838', '#c08a52'), seed=301)
+grain('beech', ramp('#5a3a1a', '#8a5e30', '#b08048', '#cca064', '#e0bc84', '#f2d8a8'), seed=302, ring=7, knots=1)
+
+# tan leather: a pebbled grain (a regular stepped pattern, never noise), a stitched seam row every 64 px
+LE = ramp('#2a1408', '#4e2a12', '#76421e', '#9a5e2e', '#bc8048', '#dcaa72')
+im = Image.new('RGB', (128, 128), LE[3]); px = im.load()
+for y in range(128):
+    for x in range(128):
+        t = 3
+        if ((x // 3) + (y // 3) * 2) % 5 == 0: t = 2
+        if (x % 6 == 0 and y % 5 == 1): t = 4
+        if y % 64 in (60, 61): t = 1
+        if y % 64 == 62 and x % 6 < 3: t = 5  # the stitches
+        px[x, y] = LE[t]
+save(im, 'leather')
+
+# denim: a 3/1 twill (diagonal wales), the weft showing pale in every fourth step, a faded crease band
+DN = ramp('#0c1426', '#16264a', '#22386a', '#30508c', '#5274aa', '#9cb0d0')
+im = Image.new('RGB', (128, 128), DN[3]); px = im.load()
+for y in range(128):
+    for x in range(128):
+        t = 3 if (x + y) % 4 else 2
+        if (x - y) % 8 == 0: t = 4
+        if 56 <= x < 66 and (x + y) % 3 == 0: t = min(5, t + 1)
+        px[x, y] = DN[t]
+save(im, 'denim')
+
+# tortoiseshell: amber clouds in dark brown, banded and stepped
+TO = ramp('#120804', '#2e1408', '#4e260e', '#7a4216', '#a8661e', '#d89634')
+im = Image.new('RGB', (128, 128)); px = im.load()
+for y in range(128):
+    for x in range(128):
+        v = math.sin(x * 0.11 + y * 0.05) + 0.9 * math.sin(x * 0.04 - y * 0.13 + 1.7) + 0.6 * math.sin((x + y) * 0.07 + 0.6)
+        v = v + 0.35 * math.sin(2 * math.pi * x / 128 * 3) * math.sin(2 * math.pi * y / 128 * 2)
+        px[x, y] = TO[1 if v < -1.2 else 2 if v < -0.2 else 3 if v < 0.7 else 4 if v < 1.4 else 5]
+save(im, 'tort')
+
+# a hand mirror's silvered glass: stepped blue-grey reflections at a slant, two bright streaks
+MG = ramp('#2e3c46', '#4e6472', '#7a94a2', '#a8c0cc', '#d6e8ee', '#ffffff')
+im = Image.new('RGB', (64, 64)); px = im.load()
+for y in range(64):
+    for x in range(64):
+        d = x + y
+        t = 2 if y > 34 else 3
+        if 22 <= d < 28: t = 5
+        elif 31 <= d < 34: t = 4
+        elif d > 100: t = 1
+        px[x, y] = MG[t]
+save(im, 'mirrorglass')
+
+# black rubber: a ribbed mat (bathroom scale, bell foot)
+RB = ramp('#0c0c10', '#16161c', '#22222a', '#30303a', '#44444e', '#5e5e6a')
+im = Image.new('RGB', (64, 64), RB[2]); px = im.load()
+for y in range(64):
+    for x in range(64): px[x, y] = RB[[1, 3, 4, 2][y % 4]]
+save(im, 'rubber')
+
+# dye liquid: near white bands (the game tints it to the colour)
+im = Image.new('RGB', (32, 32), rgb('#e8e8e8')); px = im.load()
+for y in range(32):
+    for x in range(32): px[x, y] = rgb(['#ffffff', '#f0f0f0', '#e0e0e0', '#c8c8c8', '#e0e0e0', '#f4f4f4', '#ffffff', '#ececec'][(x * 8) // 32])
+save(im, 'liquid')
+lacquer('enamel_red', ramp('#2a0808', '#5e1210', '#8e1e18', '#b42c22', '#d8503c', '#f08868'), size=128, streaks=12, chips=5, seed=311)
+
+# the sign, the gauge, the scale's top, the tape, the price tag: printed on the pixel grid (Alagard / PixelSans)
+if not ONLY or ONLY & {'tksign', 'gauge', 'scaletop', 'tape', 'tintag'}:
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import pixprint as PX
+    # the OPEN / CLOSED sign: 256 x 128, the two faces side by side (each 128 x 96 enamel on its top 3 / 4, the cord
+    # loop's eyelets), navy and red enamel, cream lettering
+    S = PX.Sheet(256, 128, 0x14223e)
+    for i, (word, kana, band, ink) in enumerate([('OPEN', '営業中', 0x223a62, 0xf8f0dc), ('CLOSED', '準備中', 0x8e1e18, 0xf8f0dc)]):
+        x0 = i * 128
+        S.rect(x0, 0, 128, 96, 0xece0c4); S.rect(x0 + 4, 4, 120, 88, 0x100c10); S.rect(x0 + 6, 6, 116, 84, band)
+        S.rect(x0 + 6, 6, 116, 2, 0x34558a if i == 0 else 0xb42c22)
+        S.text(word, x0 + 64, 38, face='ala2', fill=ink, anchor='mm', maxw=112)
+        S.text(kana, x0 + 64, 72, face='dot', fill=0xf2d070, anchor='mm', maxw=110)
+        for ex in (x0 + 14, x0 + 114): S.ellipse(ex - 3, 9, 7, 7, 0xd6a63e, line=0x100c10)
+        S.rect(x0, 96, 128, 32, 0x8c94a4)
+    save(S.im.convert('RGB'), 'tksign')
+    # the steamer's pressure gauge (64 x 64): a cream face, ink ticks, a red sector at the top end
+    S = PX.Sheet(64, 64, 0x100c10)
+    S.ellipse(2, 2, 60, 60, 0xf8f0dc, line=0x8a909c, t=3)
+    for k in range(9):
+        a = math.pi * (0.75 + 1.5 * k / 8); r0, r1 = 20, 26
+        for s in range(r0, r1):
+            S.rect(32 + math.cos(a) * s, 32 + math.sin(a) * s, 2, 2, 0xb42c22 if k == 8 else 0x100c10)
+    S.text('TOWEL', 32, 44, face='pxs', fill=0x223a62, anchor='mm')
+    save(S.im.convert('RGB'), 'gauge')
+    # the scale's top (128 x 128): cream enamel, the ribbed mat, the dial window with its numbers
+    S = PX.Sheet(128, 128, 0xece0c4)
+    for y in range(4, 124, 4): S.rect(8, y, 112, 2, 0x22222a)
+    S.rect(36, 6, 56, 30, 0x100c10); S.rect(38, 8, 52, 26, 0xf8f0dc)
+    for k, n in enumerate(['50', '60', '70']): S.text(n, 46 + k * 18, 20, face='pxs', fill=0x100c10, anchor='mm')
+    S.rect(63, 9, 2, 22, 0xb42c22)
+    save(S.im.convert('RGB'), 'scaletop')
+    # the tape (64 x 16): yellow steel tape, ticks every 2 px, a long one and a number every 16
+    S = PX.Sheet(64, 16, 0xe8c440)
+    for x in range(0, 64, 2): S.rect(x, 0, 1, 4 if x % 16 else 9, 0x100c10)
+    for k in range(4): S.text(str(k + 1), k * 16 + 4, 10, face='pxs', fill=0xb42c22)
+    save(S.im.convert('RGB'), 'tape')
+    # the tin price tag (64 x 32): cream enamel, a red border line, its brass eyelet (the price floats beside it)
+    S = PX.Sheet(64, 32, 0xece0c4)
+    S.frame(2, 2, 60, 28, 0xb42c22, t=2); S.rect(0, 0, 64, 1, 0xfffbf0)
+    S.ellipse(6, 12, 8, 8, 0xd6a63e, line=0x5e4a40)
+    save(S.im.convert('RGB'), 'tintag')

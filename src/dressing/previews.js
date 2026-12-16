@@ -1,21 +1,26 @@
-// Spinning 3D previews for the dressing room's pieces: every compartment of the open drawer shows the real thing turning
-// slowly on the spot (the hovered one turns faster), drawn live by one small renderer on a transparent canvas laid over
-// the list; the piece you're looking at turns big in the hand mirror too (setBig: drawn by the same renderer, copied
-// into the mirror's own 2D canvas). Hats,
-// glasses and masks are their own models (src/cosmetics/wear.js through cosmeticPreview); clothes, shoes, bags and the
-// base look (hair, face, tops, bottoms, build) are you wearing it, framed on the part that changes. Pieces you don't own
-// yet turn as a dark ink silhouette. Models are built lazily for the cards in view (people at most one per frame), kept
-// while they're used and dropped when the list moves on; dispose() frees everything, the context included.
-//   const pv = new Previews(game, panelEl, scrollEl);  pv.setCards([{ uid, item, pic, locked }], look);
-//   pv.setBig(canvas2d, item | null, locked);  pv.hover(uid);  pv.frame(dt);  pv.layout();  pv.dispose()
+// The salon's live 3D icons: every icon in the dressing room is a real model turning on the spot, drawn each frame by one
+// small renderer on a transparent canvas over the whole room (under the floating text): the category objects on the
+// glass shelf (scissors, a dye bottle, a hand mirror, a tonic bottle, a bathroom scale, a hat on its stand, specs on a
+// nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a bag), the dye bottles (their dye tinted to the
+// colour), the brass service bell, the tin price tags, the towel steamer (its needle on the collection), the OPEN sign,
+// the tape measure, and the pieces themselves in their die-cut cards (hats, glasses and masks are their own models,
+// src/cosmetics/wear.js through cosmeticPreview; clothes, shoes, bags and the base look are you wearing it, framed on
+// the part that changes). Pieces you don't own yet turn as an ink silhouette (people: in dim light).
+// A slot is drawn in its element's box (or a box the UI moves itself), clipped to a box if it has one, in z order;
+// models load lazily, people are built at most one a frame and dropped when not drawn for a while; dispose() frees
+// everything, the GL context included.
+//   const pv = new Previews(game, hostEl);  pv.setLook(look);
+//   const s = pv.add({ el | rect, clip, z, item, locked } | { ids: [lowpix world ids], arrange(parts), tint: { liquid: hex } })
+//   s.ang / spin / turn / up / roll / tip / sx / sy / dx / dy / zoom / hide / needle;  pv.remove(s);  pv.frame(dt);  pv.dispose()
 import * as THREE from 'three';
 import { cosmeticPreview } from '../people/cosmetics.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
 import { hasPrint, printOf, loadPrint } from '../cosmetics/prints.js';
-import { assetReady, preloadAssets } from '../kit/assets.js';
+import { assetReady, assetNow, preloadAssets } from '../kit/assets.js';
+import { lpAsset } from '../kit/lowpixWorld.js';
 
 const BASE = ['body', 'shape', 'wt', 'ht', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol'];
-const KEEP = 32; // people kept built (the cards in view and the ones just scrolled past)
+const KEEP = 36; // people kept built
 const FOV = 26;
 // how a piece worn by you is framed: [y0, y1] as fractions of your height, half width, a turn to start from
 const CROP = {
@@ -30,17 +35,18 @@ const CROP = {
 const CROP_OF = { hair: 'head', hairCol: 'head', eyes: 'face', brows: 'face', cheeks: 'face', eyeCol: 'face', top: 'torso', topCol: 'torso', bottom: 'legs', botCol: 'legs', body: 'full', shape: 'full', skin: 'full', hat: 'head', face: 'head', outfit: 'full', bag: 'back', shoes: 'feet' };
 /** A hat / glasses piece painted onto you (no model of its own): shown on you. */
 const painted = (c) => typeof c.spec === 'function' && !c.preview && !c.wear;
-/** Is this card's picture you (slow to build) rather than a model on its own? */
-const isPerson = (it) => !(it.kind === 'cos' && (it.c.slot === 'hat' || it.c.slot === 'face') && !painted(it.c));
+/** Is this piece's picture you (slow to build) rather than a model on its own? */
+const isPerson = (it) => !(it.kind === 'cos' && (it.c.slot === 'hat' || it.c.slot === 'face') && !painted(it.c)) && !(it.kind === 'none' && it.key !== 'shoes');
+/** What stands in a card for "none": an empty hat stand, an empty nose stand, an empty hanger. */
+const NONE_MODEL = { hat: ['tokoya_hatstand'], face: ['tokoya_nosestand'], bag: ['hanger_wood'], outfit: ['hanger_wood'] };
 
 export class Previews {
-  constructor(game, panel, scroll) {
+  constructor(game, host) {
     this.game = game;
-    this.scroll = scroll;
     const cv = this.canvas = document.createElement('canvas');
-    cv.className = 'sl-pv-layer';
+    cv.className = 'sl-icons';
     cv.setAttribute('aria-hidden', 'true');
-    panel.appendChild(cv);
+    host.appendChild(cv);
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, stencil: false, premultipliedAlpha: true });
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NeutralToneMapping;
@@ -52,27 +58,34 @@ export class Previews {
     const key = new THREE.DirectionalLight(0xfff0dc, 2.2); key.position.set(-1.5, 2.2, 2.5);
     const fill = new THREE.DirectionalLight(0xd8e4f0, 0.6); fill.position.set(2, 0.6, 1);
     this.scene.add(key, fill);
-    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 20);
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 30);
     this.ink = new THREE.MeshBasicMaterial({ color: 0x24303c });
     this.lights = this.scene.children.filter((o) => o.isLight).map((l) => [l, l.intensity]);
-    this.entries = new Map(); // key -> { obj, pivot, c (centre), dist, human, ready, used }
-    this.cards = [];
-    this.hovered = null;
+    this.entries = new Map(); // item key -> { obj, pivot, c, dist, human, used }
+    this.slots = [];
     this.t = 0;
+    this.look = normalizeAvatar({});
+    this.low = /low/.test(game.renderer?.qualityName || game.renderer?.quality || '');
   }
 
-  /** The cards on the page now (the elements their pictures go in) and the look they're shown against. */
-  setCards(cards, look) {
-    this.cards = cards;
-    this.look = normalizeAvatar(look);
-    this.order = null;
+  setLook(look) { this.look = normalizeAvatar(look); }
+
+  /** A new icon slot (see the header). */
+  add(spec) {
+    const s = { ang: null, spin: 0.55, turn: 0.4, up: null, roll: 0, tip: 0, sx: 1, sy: 1, dx: 0, dy: 0, zoom: 1, z: 0, hide: false, ...spec };
+    if (s.ids) preloadAssets(s.ids.map(lpAsset));
+    this.slots.push(s);
+    this.sorted = false;
+    return s;
   }
-  hover(uid) { this.hovered = uid || null; }
-  /** The piece shown big (in the hand mirror's 2D canvas), or none. */
-  setBig(canvas, item, locked = false) {
-    this.big = canvas && item ? { canvas, item, locked, uid: item.uid } : null;
-    if (!this.big && canvas?.width) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  remove(s) {
+    if (!s) return;
+    const i = this.slots.indexOf(s);
+    if (i >= 0) this.slots.splice(i, 1);
+    if (s.own) disposeOwn(s.own);
   }
+  /** Drop every slot made with this tag (a page of pieces). */
+  removeTag(tag) { for (const s of this.slots.filter((x) => x.tag === tag)) this.remove(s); }
 
   keyOf(item) {
     const L = this.look;
@@ -81,10 +94,11 @@ export class Previews {
       if ((c.slot === 'hat' || c.slot === 'face') && !painted(c)) return item.uid;
       return `${item.uid}|${['body', 'shape', 'wt', 'ht', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol'].map((k) => L[k]).join(',')}`;
     }
+    if (item.kind === 'none' && item.key !== 'shoes') return item.uid;
     return `${item.uid}|${BASE.map((k) => (k === item.key ? '' : L[k] ?? '')).join(',')}`;
   }
 
-  /** Build a card's model (null: not possible yet, try again later). */
+  /** Build a piece's model (null: not possible yet, try again later). */
   build(item) {
     if (item.kind === 'cos') {
       const c = item.c;
@@ -94,6 +108,12 @@ export class Previews {
       return this.humanEntry({ ...this.look, [c.slot]: c.id }, CROP_OF[c.slot], c);
     }
     if (item.kind === 'base') return this.humanEntry({ ...this.look, [item.key]: item.value, hat: null, face: null, bag: null, outfit: null }, CROP_OF[item.key], null, item.key);
+    if (item.kind === 'none') {
+      if (item.key === 'shoes') return this.humanEntry({ ...this.look, shoes: null }, 'feet');
+      const ids = NONE_MODEL[item.key] || ['hanger_wood'];
+      const own = this.compose(ids);
+      return own ? this.framed(own.root, { up: 0.25, turn: 0.5 }) : null;
+    }
     return null;
   }
 
@@ -102,6 +122,11 @@ export class Previews {
     const root = cosmeticPreview(c.id);
     const g = root.children[0];
     if (g?.children[0]?.isMesh) g.children[0].visible = false; // the mannequin head
+    return this.framed(root, { up: 0.28, turn: 0.5 });
+  }
+
+  /** Centre an object on a pivot and work out how far back the camera sits to fit it. */
+  framed(root, { up = 0.25, turn = 0.4, pad = 1.06 } = {}) {
     root.updateMatrixWorld(true);
     const box = new THREE.Box3();
     root.traverse((o) => { if (o.isMesh && o.visible && o.geometry) { o.geometry.computeBoundingBox?.(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
@@ -111,7 +136,7 @@ export class Previews {
     root.position.sub(ctr);
     pivot.add(root);
     const rxz = Math.hypot(size.x, size.z) / 2;
-    return { obj: pivot, pivot, c: new THREE.Vector3(), dist: this.distFor(size.y / 2, rxz), up: 0.28, turn: 0.5 };
+    return { obj: pivot, pivot, c: new THREE.Vector3(), dist: this.distFor(size.y / 2, rxz) * pad, up, turn };
   }
 
   /** You, wearing it, framed on the part that changes. */
@@ -125,152 +150,133 @@ export class Previews {
     return { obj: h.root, pivot: h.root, human: h, c: new THREE.Vector3(0, (y0 + y1) / 2, 0), dist: this.distFor((y1 - y0) / 2, F.w), up: F.up ?? 0.2, turn: (F.turn ?? 0) + 0.4 };
   }
 
+  /** Our own models put together (a hat on its stand): null until they've all loaded. */
+  compose(ids, arrange) {
+    const all = ids.map(lpAsset);
+    if (!all.every(assetReady)) { preloadAssets(all); return null; }
+    const root = new THREE.Group(), parts = all.map((id) => assetNow(id, { cast: false, receive: false }));
+    for (const p of parts) root.add(p);
+    arrange?.(parts, root);
+    return { root, parts, mats: [] };
+  }
+
   distFor(halfH, rxz) {
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     return (Math.max(halfH, rxz) * 1.06) / t + rxz * 0.55;
   }
 
+  /** A model slot's own entry: built once its models load (tinted, the needle found and centred on its pivot). */
+  ownEntry(s) {
+    const own = this.compose(s.ids, s.arrange);
+    if (!own) return null;
+    own.root.traverse((o) => {
+      if (!o.isMesh) return;
+      const n = o.name.split(':').pop();
+      if (s.tint && s.tint[n] != null) { o.material = o.material.clone(); o.material.color.setHex(s.tint[n]); own.mats.push(o.material); }
+      if (n === 'needle') {
+        const g = o.geometry.clone(); g.computeBoundingBox();
+        const c = g.boundingBox.getCenter(new THREE.Vector3());
+        g.translate(-c.x, -c.y, -c.z); o.geometry = g; o.position.add(c); own.geos = [...(own.geos || []), g];
+        s.needleMesh = o;
+      }
+    });
+    const e = this.framed(own.root, { up: s.up ?? 0.22, turn: s.turn ?? 0.4, pad: s.pad ?? 1.06 });
+    if (!e) return null;
+    s.own = own;
+    return e;
+  }
+
   layout() {
-    const s = this.scroll, w = s.clientWidth, h = s.clientHeight;
-    const pr = Math.min(devicePixelRatio || 1, 2);
+    const w = innerWidth, h = innerHeight;
+    const pr = Math.min(devicePixelRatio || 1, this.low ? 1 : 2);
     if (w === this.w && h === this.h && pr === this.pr) return;
     this.w = w; this.h = h; this.pr = pr;
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(Math.max(1, w), Math.max(1, h));
-    this.canvas.style.left = `${s.offsetLeft}px`; this.canvas.style.top = `${s.offsetTop}px`;
   }
 
   frame(dt) {
     this.t += dt;
-    const r = this.renderer;
+    const r = this.renderer, now = this.t;
     this.layout();
-    this.canvas.style.left = `${this.scroll.offsetLeft}px`; this.canvas.style.top = `${this.scroll.offsetTop}px`;
     r.setRenderTarget(null);
     r.setScissorTest(false);
+    r.setViewport(0, 0, this.w, this.h);
     r.clear(true, true, true);
-    if (this.big) this.drawBig(dt);
-    if (!this.cards.length || !this.w) return;
-    const base = this.scroll.getBoundingClientRect();
-    const now = this.t;
-    let built = 0;
+    if (!this.sorted) { this.slots.sort((a, b) => a.z - b.z); this.sorted = true; }
     const t0 = performance.now();
-    const visible = [];
-    for (const card of this.cards) {
-      if (!card.pic.isConnected) continue;
-      const b = card.pic.getBoundingClientRect();
-      if (b.bottom < base.top - 40 || b.top > base.bottom + 40 || b.width < 4) continue;
-      visible.push([card, b]);
-    }
-    for (const [card, b] of visible) {
-      const k = this.keyOf(card.item);
-      let e = this.entries.get(k);
-      // (a picture that failed to build is tried again a little later, and then shown on you: never an empty card)
-      if (e?.failed && now >= e.retry && e.tries < 3) { this.entries.delete(k); e = null; }
-      if (!e) {
-        // (people are slow to build: one per frame, and none once this frame has spent its share)
-        const person = isPerson(card.item);
-        if (person && (built >= 1 || performance.now() - t0 > 6)) continue;
-        if (performance.now() - t0 > 12) continue;
-        let made = null;
-        const tries = (this.tries ||= new Map()).get(k) || 0;
-        try { made = tries >= 1 && card.item.kind === 'cos' ? this.humanEntry({ ...this.look, [card.item.c.slot]: card.item.c.id }, CROP_OF[card.item.c.slot], card.item.c) : this.build(card.item); }
-        catch (err) { console.warn('dressing preview', card.item.uid, err); made = { obj: null, failed: true, retry: now + 1.5, tries: tries + 1 }; this.tries.set(k, tries + 1); }
-        if (!made) continue;
-        if (person) built++;
-        e = made;
-        this.entries.set(k, e);
-        card.pic.classList.add('ready');
+    let built = 0;
+    const clipCache = new Map();
+    r.setScissorTest(true);
+    for (const s of this.slots) {
+      if (s.hide) continue;
+      let b = s.rect;
+      if (!b) {
+        if (!s.el?.isConnected) continue;
+        const q = s.el.getBoundingClientRect();
+        b = { x: q.left, y: q.top, w: q.width, h: q.height };
       }
-      e.used = now;
-      if (!e.obj) continue;
-      if (!card.pic.classList.contains('ready')) card.pic.classList.add('ready');
-      // where the picture is, in the canvas (CSS px, bottom-up for the viewport)
-      const x = b.left - base.left, y = b.top - base.top, w = b.width, h = b.height;
-      const spin = this.hovered === card.uid ? 1.9 : 0.55;
-      e.ang = (e.ang ?? e.turn + (hash(card.uid) - 0.5) * 1.2) + dt * spin;
-      e.pivot.rotation.y = e.ang;
-      const cam = this.camera;
+      if (!(b.w > 2 && b.h > 2)) continue;
+      // the box, moved and scaled about its centre
+      const k = s.zoom, cx = b.x + b.w / 2 + s.dx, cy = b.y + b.h / 2 + s.dy, w = b.w * k, h = b.h * k, x = cx - w / 2, y = cy - h / 2;
+      let sx0 = Math.max(0, x), sy0 = Math.max(0, y), sx1 = Math.min(this.w, x + w), sy1 = Math.min(this.h, y + h);
+      if (s.clip) {
+        let c = clipCache.get(s.clip);
+        if (!c) { c = s.clip.getBoundingClientRect ? s.clip.getBoundingClientRect() : { left: s.clip.x, top: s.clip.y, right: s.clip.x + s.clip.w, bottom: s.clip.y + s.clip.h }; clipCache.set(s.clip, c); }
+        sx0 = Math.max(sx0, c.left); sy0 = Math.max(sy0, c.top); sx1 = Math.min(sx1, c.right); sy1 = Math.min(sy1, c.bottom);
+      }
+      if (sx1 - sx0 < 1 || sy1 - sy0 < 1) continue;
+      // its model
+      let e;
+      if (s.ids) {
+        e = s.entry || (s.entry = this.ownEntry(s));
+        if (!e) continue;
+      } else if (s.item) {
+        const key = this.keyOf(s.item);
+        e = this.entries.get(key);
+        if (e?.failed && now >= e.retry && e.tries < 3) { this.entries.delete(key); e = null; }
+        if (!e) {
+          const person = isPerson(s.item);
+          if (person && (built >= 1 || performance.now() - t0 > 6)) continue;
+          if (performance.now() - t0 > 12) continue;
+          const tries = (this.tries ||= new Map()).get(key) || 0;
+          let made = null;
+          try { made = tries >= 1 && s.item.kind === 'cos' ? this.humanEntry({ ...this.look, [s.item.c.slot]: s.item.c.id }, CROP_OF[s.item.c.slot], s.item.c) : this.build(s.item); }
+          catch (err) { console.warn('dressing preview', s.item.uid, err); made = { obj: null, failed: true, retry: now + 1.5, tries: tries + 1 }; this.tries.set(key, tries + 1); }
+          if (!made) continue;
+          if (person) built++;
+          e = made;
+          this.entries.set(key, e);
+        }
+        e.used = now;
+        if (!e.obj) continue;
+      } else continue;
+      // turn it, pose it
+      s.ang = (s.ang ?? (s.turn ?? e.turn ?? 0.4) + (s.item ? (hash(s.item.uid) - 0.5) * 1.2 : 0)) + dt * s.spin;
+      e.pivot.rotation.set(s.tilt || 0, s.ang, s.tip || 0);
+      e.pivot.scale.set(s.sx, s.sy, s.sx);
+      if (s.needleMesh && s.needle != null) s.needleMesh.rotation.z = (0.5 - Math.max(0, Math.min(1, s.needle))) * Math.PI * 1.5;
+      const cam = this.camera, up = s.up ?? e.up ?? 0.2;
       cam.aspect = w / h;
       cam.fov = FOV * (w < h ? h / w : 1);
       cam.updateProjectionMatrix();
-      cam.position.set(e.c.x, e.c.y + Math.sin(e.up) * e.dist, e.c.z + Math.cos(e.up) * e.dist);
+      cam.position.set(e.c.x, e.c.y + Math.sin(up) * e.dist, e.c.z + Math.cos(up) * e.dist);
       cam.lookAt(e.c);
+      if (s.roll) cam.rotateZ(s.roll);
       this.scene.add(e.obj);
-      // not yours yet: a model on its own turns as an ink silhouette; you wearing it, in dim light (the shape still reads)
-      this.scene.overrideMaterial = card.locked && !e.human ? this.ink : null;
-      this.dim(card.locked && e.human);
+      this.scene.overrideMaterial = s.locked && !e.human ? this.ink : null;
+      this.dim(!!(s.locked && e.human));
       r.setViewport(x, this.h - y - h, w, h);
+      r.setScissor(sx0, this.h - sy1, sx1 - sx0, sy1 - sy0);
+      r.clearDepth();
       r.render(this.scene, cam);
       this.scene.remove(e.obj);
     }
+    r.setScissorTest(false);
     this.scene.overrideMaterial = null;
     this.dim(false);
     r.setViewport(0, 0, this.w, this.h);
     this.evict(now);
-  }
-
-  /** The big one: rendered in the corner of the layer, copied into the mirror's canvas, the layer cleared again. */
-  drawBig(dt) {
-    const B = this.big, cv = B.canvas, r = this.renderer;
-    const cw = cv.clientWidth, ch = cv.clientHeight;
-    if (!cw || !ch || !this.w || !this.h) return;
-    const k = Math.min(1, this.w / cw, this.h / ch), w = Math.max(1, Math.floor(cw * k)), h = Math.max(1, Math.floor(ch * k));
-    const pr = this.pr || 1, W = Math.round(w * pr), H = Math.round(h * pr);
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const g = cv.getContext('2d');
-    g.clearRect(0, 0, W, H);
-    const key = this.keyOf(B.item);
-    let e = this.entries.get(key);
-    if (!e) { try { e = this.build(B.item); } catch (err) { console.warn('dressing preview (big)', err); e = null; } if (!e) return; this.entries.set(key, e); }
-    e.used = this.t;
-    if (!e.obj) return;
-    e.bigAng = (e.bigAng ?? e.turn ?? 0) + dt * 0.8;
-    e.pivot.rotation.y = e.bigAng;
-    const cam = this.camera;
-    cam.aspect = w / h; cam.fov = FOV * (w < h ? h / w : 1) * 0.92; cam.updateProjectionMatrix();
-    cam.position.set(e.c.x, e.c.y + Math.sin(e.up) * e.dist, e.c.z + Math.cos(e.up) * e.dist);
-    cam.lookAt(e.c);
-    this.scene.add(e.obj);
-    this.scene.overrideMaterial = B.locked && !e.human ? this.ink : null;
-    this.dim(B.locked && e.human);
-    r.setViewport(0, this.h - h, w, h);
-    r.render(this.scene, cam);
-    this.scene.remove(e.obj);
-    this.scene.overrideMaterial = null; this.dim(false);
-    g.drawImage(r.domElement, 0, 0, W, H, 0, 0, W, H);
-    r.setViewport(0, 0, this.w, this.h);
-    r.clear(true, true, true);
-  }
-
-  /** Render one object on its own (transparent background) into a new canvas: a portrait for the salon's posters. */
-  snapshot(obj, { w = 160, h = 200, look = new THREE.Vector3(), span = 0.7, up = 0.1 } = {}) {
-    this.layout();
-    const r = this.renderer, pr = r.getPixelRatio();
-    // (the card layer is only as big as the list, and hidden in the 3D rooms: grow its buffer for the shot, then back)
-    const grow = Math.floor(this.canvas.width / pr) < w || Math.floor(this.canvas.height / pr) < h;
-    if (grow) r.setSize(Math.max(w, Math.floor(this.canvas.width / pr)), Math.max(h, Math.floor(this.canvas.height / pr)), false);
-    const cw = this.canvas.width, ch = this.canvas.height;
-    const W = Math.min(w, Math.floor(cw / pr)), H = Math.min(h, Math.floor(ch / pr));
-    if (W < 16 || H < 16) return null;
-    const cam = this.camera;
-    cam.aspect = W / H; cam.fov = FOV; cam.updateProjectionMatrix();
-    const dist = (span / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    cam.position.set(look.x, look.y + Math.sin(up) * dist, look.z + Math.cos(up) * dist);
-    cam.lookAt(look);
-    this.scene.overrideMaterial = null; this.dim(false);
-    this.scene.add(obj);
-    r.setRenderTarget(null); r.setScissorTest(false);
-    r.setViewport(0, 0, W, H);
-    r.clear(true, true, true);
-    r.render(this.scene, cam);
-    this.scene.remove(obj);
-    const out = document.createElement('canvas');
-    out.width = W; out.height = H;
-    out.getContext('2d').drawImage(this.canvas, 0, ch - H * pr, W * pr, H * pr, 0, 0, W, H);
-    if (grow) r.setSize(Math.max(1, this.w), Math.max(1, this.h), false);
-    r.setViewport(0, 0, this.w, this.h);
-    r.clear(true, true, true);
-    return out;
   }
 
   dim(on) {
@@ -301,6 +307,8 @@ export class Previews {
 
   dispose() {
     this.clear();
+    for (const s of this.slots) if (s.own) disposeOwn(s.own);
+    this.slots = [];
     this.ink.dispose();
     this.scene.clear();
     const r = this.renderer;
@@ -308,6 +316,12 @@ export class Previews {
     r.forceContextLoss();
     this.canvas.remove();
   }
+}
+
+function disposeOwn(own) {
+  for (const m of own.mats || []) m.dispose();
+  for (const g of own.geos || []) g.dispose();
+  own.mats = []; own.geos = [];
 }
 
 function hash(s) {

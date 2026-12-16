@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_tag",
+ "src": "art/lowpix/world/made/tokoya_tag.glb",
+ "credit": {
+  "title": "Tin price tag on a string (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_tag.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 100,
+ "tex": 128,
+ "size": [
+  0.078,
+  0.1,
+  0.005
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

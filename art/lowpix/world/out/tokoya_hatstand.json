@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_hatstand",
+ "src": "art/lowpix/world/made/tokoya_hatstand.glb",
+ "credit": {
+  "title": "Shop hat stand, chrome and beech (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_hatstand.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 702,
+ "tex": 128,
+ "size": [
+  0.148,
+  0.374,
+  0.148
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

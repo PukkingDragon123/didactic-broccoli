@@ -1643,7 +1643,7 @@ export class Town {
   // ---------------------------------------------------------------- utility poles, wires, lamps
   // arch-begin: utility poles and overhead cables
   buildPoles() {
-    const zP = 14.32, xs = [-22.4, -16.3, -6.3, 2.6, 10.0, 17.6, 24.6];
+    const zP = 14.32, xs = [-22.4, -16.3, -6.3, 2.6, 10.0, 21.3, 24.6]; // (21.3: clear of the tokoya door and sign)
     for (const x of xs) {
       this.pole(x, zP, Math.PI / 2);
       this.game.player.addObstacle(x - 0.2, x + 0.2, zP - 0.2, zP + 0.2);
@@ -1859,7 +1859,7 @@ export class Town {
     for (const [a, b] of [[-XT, -15.45], [-7.4, XT]]) B.plane(grit, b - a, 0.3, (a + b) / 2, 0.005, ZF - 0.15, { ry: Math.PI, tint: 0xb8b4ac });
 
     // ---- utility poles: address plates, a guy wire with its yellow guard at each end of the line, cable closures
-    const zP = 14.32, poles = [-22.4, -16.3, -6.3, 2.6, 10.0, 17.6, 24.6];
+    const zP = 14.32, poles = [-22.4, -16.3, -6.3, 2.6, 10.0, 21.3, 24.6];
     poles.forEach((x, i) => {
       if (x === -6.3) return; // the promo posters are on the wall right behind this one
       B.box(m.pv, 0.2, 0.32, 0.015, x, 2.3, zP - 0.175, { tint: 0x2a3a6a }); // arch: the pole's number plate (part of the utility pole)

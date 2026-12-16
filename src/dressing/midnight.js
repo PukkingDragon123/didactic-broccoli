@@ -1,6 +1,6 @@
 // STROKE OF MIDNIGHT, Haiko Kaburagi's Stand (an affectionate homage to a certain bizarre manga's beautician and her
 // make-over Stand; the design, name and moves are our own): a tall, slender figure in the people style (a Human through
-// its public API, the rig untouched) with porcelain blue-white skin, a navy chignon lit teal, gold eyes, a midnight-navy gown
+// its public API, the rig untouched) with warm porcelain skin, a calm face, a navy chignon lit teal, slate-teal eyes, a midnight-navy gown
 // scattered with gold stars and glass slippers. It floats a hand's breadth off the floor, toes pointed, drawn with the
 // player Stand's ordered dither (src/jojo/assets.js ditherStand: its rim dissolves, never a glow) and casts no shadow.
 // It appears beside Haiko as the salon opens, then hovers at your left while you choose; every change is its work,
@@ -70,7 +70,7 @@ export function midnightSpec() {
   const s = makeSpec('office_lady', 91);
   Object.assign(s, {
     id: 'midnight', name: MIDNIGHT.name, body: 'slim', sex: 'f', age: 'adult', H: 1.76, build: 0.9, bust: 0.7, belly: 0,
-    skin: [224, 232, 238],
+    skin: [234, 214, 198], // warm porcelain (a calm face, not a chalk mask)
     hair: { style: 'bun', col: [22, 34, 70], hi: [92, 192, 202], part: 0, volume: 1.1 },
     top: { kind: 'blouse', col: [24, 40, 82], col2: [240, 204, 108], print: 'star', sleeve: 'long', cardigan: null },
     bottom: { kind: 'skirt', cut: 'long', col: [16, 28, 60] },
@@ -78,9 +78,9 @@ export function midnightSpec() {
     shoes: { kind: 'pumps', col: [192, 224, 240] },
     acc: [], glasses: null, hat: null, walk: { style: 'dainty' },
   });
-  s.face = { ...s.face, eyeShape: 'almond', browShape: 'arched', tilt: 1.25, lid: 'double', eyeW: 1.02, eyeH: 0.92, browW: 0.85, browArch: 2.4,
-    makeup: { liner: 1, lash: 1, shadow: [64, 146, 168], blush: [214, 156, 124] }, lipstick: [146, 40, 34], blush: 0.3,
-    iris: [226, 178, 64], nose: 'small', mouthShape: 'bow', jaw: 'heart', bags: 0, moles: [], freckles: 0, wrinkles: 0, stubble: 0, mustache: false };
+  s.face = { ...s.face, eyeShape: 'almond', browShape: 'soft', tilt: 0.35, lid: 'double', eyeW: 1.0, eyeH: 0.95, browW: 0.9, browArch: 1.1,
+    makeup: { liner: 0.45, lash: 0.6, shadow: [150, 158, 160], blush: [212, 164, 142] }, lipstick: [170, 104, 92], blush: 0.18,
+    iris: [70, 104, 112], nose: 'small', mouthShape: 'bow', jaw: 'heart', bags: 0, moles: [], freckles: 0, wrinkles: 0, stubble: 0, mustache: false };
   return s;
 }
 

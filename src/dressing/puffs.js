@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { PixFX } from '../gfx/pixfx.js';
 import { RARITIES } from '../data/rarity.js';
 
-const CLOUD = [0xfff3e2, 0xfff3e2, 0xfff3e2, 0xffd9e4, 0xeee2ff];
+const CLOUD = [0xfff3e2, 0xfff3e2, 0xfff3e2, 0xe2eef0, 0xf4ecd4];
 const _d = new THREE.Vector3();
 
 export class Puffs {

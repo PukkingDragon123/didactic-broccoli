@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_tape",
+ "src": "art/lowpix/world/made/tokoya_tape.glb",
+ "credit": {
+  "title": "Tailor's tape measure (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_tape.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 556,
+ "tex": 128,
+ "size": [
+  0.15,
+  0.076,
+  0.037
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

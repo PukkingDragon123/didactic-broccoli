@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_handmirror",
+ "src": "art/lowpix/world/made/tokoya_handmirror.glb",
+ "credit": {
+  "title": "Tortoiseshell hand mirror (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_handmirror.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 922,
+ "tex": 128,
+ "size": [
+  0.155,
+  0.264,
+  0.03
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

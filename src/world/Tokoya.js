@@ -15,6 +15,10 @@ import { TK, TK_DECOR, TK_LOOSE, toWorld, loadTokoya, tokoyaShell, tokoyaPiece, 
 import { assetNow } from '../kit/assets.js';
 import { lpAsset } from '../kit/lowpixWorld.js';
 import { printRegionTexture } from '../gfx/printAtlas.js';
+import { Human } from '../people/Human.js';
+import { talk } from '../people/voice.js';
+import { stylistSpec } from '../dressing/stylist.js';
+import { SPOTS } from '../dressing/salon.js';
 
 try { await loadTokoya(); } catch (e) { console.warn('tokoya: models failed to load', e); }
 
@@ -106,6 +110,27 @@ export function buildTokoya(t) {
     hint: () => (g.dressing ? { key: 'LMB', text: 'Sit in the chair', sub: 'Haiko does you over: hair, face, clothes' } : null),
     use: () => { if (!g.uiOpen && g.dressing) g.dressing.open({ from: 'walkin' }); return false; },
   });
+  // ---- Haiko herself, waiting by her chair (the dressing room's 'greet' mark): hands folded, an eye on the door; she
+  // watches you once you're in, says hello the first time you step in each visit and a word when you click her
+  const HELLO = ['Come in. Chair\'s free.', 'Mind the step. Sit when you\'re ready.', 'You again. Good. Sit.'];
+  const CHAT = ['Hair, face, clothes. Sit down and I\'ll see to all of it.', 'Your fringe is in your eyes. Sit.', 'Quiet today. The chair\'s all yours.', 'I read faces. Yours says you need a trim.'];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const hk = new Human(stylistSpec(), { lazy: true });
+  hk.tts = { gender: 'f', pitch: 1.08, rate: 1.0, seed: 58 };
+  hk.root.position.set(SPOTS.greet.x, TK.floor, SPOTS.greet.z); hk.root.rotation.y = SPOTS.greet.ry;
+  hk.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  G.add(hk.root);
+  const hkSay = (text) => { if (g.bubbles && !g.bubbles.isTalking(hk)) g.bubbles.say(hk, text, { dur: Math.max(2.4, 1.2 + text.length * 0.055), onChar: talk(hk) }); };
+  const hkHit = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.65, 0.45), new THREE.MeshBasicMaterial({ visible: false }));
+  hkHit.position.y = 0.82; hk.root.add(hkHit);
+  g.interaction?.add(hkHit, {
+    reach: 2.6,
+    hint: () => (g.talk?.active ? null : { key: 'LMB', text: 'Haiko Kaburagi', sub: 'The barber. Sit in the chair and she does you over' }),
+    use: () => { hkSay(pick(CHAT)); return false; },
+  });
+  block(SPOTS.greet.x - 0.22, SPOTS.greet.x + 0.22, SPOTS.greet.z - 0.2, SPOTS.greet.z + 0.2);
+  let hkIn = false, hkHello = -1e9;
+
   // back on your feet beside the chair, facing the mirror, when she's done
   g.events?.on('dressing', (e) => {
     if (e?.open || e?.from !== 'walkin' || !g.player) return;
@@ -119,17 +144,24 @@ export function buildTokoya(t) {
   // ---- the pole turns, the noren sways (only while you're near)
   let time = 0;
   const near = new THREE.Vector3(TK.x, 1.5, TK.z - 2);
+  const [ax, az] = toWorld(TK.XI, TK.ZF), [bx, bz] = toWorld(-TK.XI, TK.ZB);
+  const inner = new THREE.Box3(new THREE.Vector3(Math.min(ax, bx), 0, Math.min(az, bz)), new THREE.Vector3(Math.max(ax, bx), TK.H, Math.max(az, bz)));
   t.game.constructor.updaters?.push((game, dt) => {
     if (!game.player || game.player.pos.distanceToSquared(near) > 40 * 40) return;
     time += dt;
     tokoyaSpin(dt);
     noren.forEach((p, i) => { p.rotation.x = 0.05 * Math.sin(time * 1.3 + i * 0.9) + 0.03 * Math.sin(time * 3.1 + i); });
+    // Haiko (only while you're close enough to see her)
+    if (game.player.pos.distanceToSquared(near) > 18 * 18 || game.dressing?.isOpen) return;
+    const inside = inner.containsPoint(game.player.pos);
+    if (inside && !hkIn && !game.talk?.active && time - hkHello > 90) { hkHello = time; hkSay(pick(HELLO)); }
+    hkIn = inside;
+    hk.update(dt, { speed: 0, lookAt: inside ? game.camera.position : null, talking: !!game.bubbles?.isTalking(hk) });
   });
 
-  const [ax, az] = toWorld(TK.XI, TK.ZF), [bx, bz] = toWorld(-TK.XI, TK.ZB);
   t.tokoya = {
     group: G,
-    inner: new THREE.Box3(new THREE.Vector3(Math.min(ax, bx), 0, Math.min(az, bz)), new THREE.Vector3(Math.max(ax, bx), TK.H, Math.max(az, bz))),
+    inner,
     lamps: [1.5, -0.6].map((z) => { const [x, wz] = toWorld(0, z); return [x, TK.H - 0.12, wz]; }),
     chair: new THREE.Vector3(...(() => { const [x, z] = toWorld(0, TK.chairZ); return [x, 0, z]; })()),
   };
