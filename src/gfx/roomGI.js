@@ -18,6 +18,7 @@
 //                      They always exist (intensity 0, parked under the map), so no shader ever recompiles for them.
 //
 //   gi.add({ id, box: Box3, sky, global, group, active(), lights() -> [{ p, t, color, i, angle, pen, range }], key() })
+//          (mirrors: true keeps the room's reflection probe on every preset: a wall of mirrors has to show this room)
 //   gi.frame(dt) before the frame (pick the room, uniforms, rig, environment); gi.bake() after it; gi.finish() bakes
 //   everything pending now (tools, boot).
 import * as THREE from 'three';
@@ -164,7 +165,7 @@ export class RoomGI {
       U.ggPVOn.value = this.on; U.ggPVK.value = this.K * (r.k ?? 1);
     } else { U.ggPVOn.value = 0; U.ggPVTex.value = null; }
     // the room's reflection probe, box-projected, while you're inside it
-    const inside = r && (r.active ? true : r.box.distanceToPoint(_v) < 0.3), envOn = this.q.env !== false; // (a probe baked on another preset stays unused)
+    const inside = r && (r.active ? true : r.box.distanceToPoint(_v) < 0.3), envOn = this.q.env !== false || !!r?.mirrors; // (a probe baked on another preset stays unused)
     this.inside = !!inside; // (src/core/renderer.js: Medium's ambient occlusion steps aside in here)
     if (r?.global && r.env && envOn) this.baseEnv = r.env;
     if (this.baseEnv === null && scene.environment && !this.isRoomEnv(scene.environment)) this.baseEnv = scene.environment;
@@ -272,7 +273,7 @@ export class RoomGI {
     const v = r.vol;
     if (v.i < 0 && !r.envJob) {
       if (v.pass >= 2 && key === r.volKey) {
-        if (q.env === false || r.envKey === key) return false;
+        if ((q.env === false && !r.mirrors) || r.envKey === key) return false;
         r.envJob = { face: 0, key };
       } else {
         if (key !== r.volKey) v.pass = v.has && r.volKey?.split('|')[0] === major ? 1 : 0;

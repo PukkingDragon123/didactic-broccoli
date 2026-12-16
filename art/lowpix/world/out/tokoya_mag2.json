@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_mag2",
+ "src": "art/lowpix/world/made/tokoya_mag2.glb",
+ "credit": {
+  "title": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_mag2.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 12,
+ "tex": 512,
+ "size": [
+  0.21,
+  0.006,
+  0.28
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -35,12 +35,12 @@ const GAME = [
   { id: 'reveal_late', setup: ``, wait: 2500 },
   { id: 'cutscene', setup: `game.cutscene.play(function* (c) { yield c.say('Grandpa... the garage is open again.', 6); yield c.wait(6); }, { skippable: true }); const I = game.input; window.__key = I.key; I.key = function (c) { return c === 'Space' ? game.cutscene.skipT < 0.45 : window.__key.call(this, c); };`, wait: 4000, teardown: `game.input.key = window.__key;` },
   { id: 'pc', setup: `game.cutscene.finish(); setTimeout(() => dbg.pc(), 1200); setTimeout(() => { try { game.os.power = 'on'; game.os.open('messenger'); } catch (e) { console.log(e); } }, 2700)`, wait: 6200, teardown: `try { game.pc.exit?.(); } catch {}` },
-  { id: 'salon', setup: `dbg.dressing.open(); window.__slt = setInterval(() => { if (dbg.dressing.skip()) { clearInterval(window.__slt); dbg.dressing.room('hats', true); } }, 400)`, wait: 14000 },
-  { id: 'salon_look', setup: `(async ()=>{ const S = (await import('/src/ui/spinIcons.js')).spinIcons(game); const r = dbg.dressing.self(), el = r.lookPic; const c = S.cache.get(el?.dataset.spin); return { cache: typeof c === 'object' ? 'ok' : c, q: S.queue.map((j) => j.key), busy: S.busy, b: JSON.stringify(r.builtLook), sv: JSON.stringify(r.saved), spin: el?.dataset.spin, cls: el?.className, bg: (el?.style.backgroundImage || '').slice(0, 30), mode: r.stage?.mode, built: !!r.builtLook, state: dbg.dressing.state() }; })()`, wait: 200, noshot: true, log: true },
-  { id: 'salon_hover', setup: `(()=>{ const r = dbg.dressing.self(); dbg.dressing.build(); const D = r.displays, sp = D?.inRoom(r.roomId).flatMap((d) => d.spots).filter((s) => s.item && s.entry); const s = sp?.[2] || sp?.[0]; if (s) r.hover3d({ spot: s }); return { n: sp?.length || 0, on: r.l3El?.className, html: r.l3El?.innerHTML.slice(0, 200) }; })()`, wait: 2500, log: true },
-  { id: 'salon_clothes', setup: `dbg.dressing.room('clothes', true)`, wait: 3500 },
-  { id: 'salon_detail', setup: `(()=>{ const r = dbg.dressing.self(); r.choose(r.items.get('base:top:tee')); return !!r.plateEl && r.plateEl.className; })()`, wait: 2500, log: true },
-  { id: 'salon_hair', setup: `dbg.dressing.room('hair', true)`, wait: 3500 },
+  { id: 'salon', setup: `dbg.dressing.open(); window.__slt = setInterval(() => { if (dbg.dressing.skip()) { clearInterval(window.__slt); dbg.dressing.tab('hats'); } }, 400)`, wait: 14000 },
+  { id: 'salon_state', setup: `dbg.dressing.state()`, wait: 200, noshot: true, log: true },
+  { id: 'salon_hover', setup: `(()=>{ const el = document.querySelectorAll('.tk-cell[data-uid]')[1]; if (el) dbg.dressing.hover(el.dataset.uid); return el?.dataset.uid || null; })()`, wait: 2500, log: true },
+  { id: 'salon_clothes', setup: `dbg.dressing.tab('tops')`, wait: 3500 },
+  { id: 'salon_detail', setup: `(()=>{ const r = dbg.dressing.self(); r.choose(r.items.get('base:top:tee')); return r.sel; })()`, wait: 2500, log: true },
+  { id: 'salon_hair', setup: `dbg.dressing.tab('hair')`, wait: 3500 },
 ];
 const TITLE = [{ id: 'title', setup: ``, wait: 6000 }];
 

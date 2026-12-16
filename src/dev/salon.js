@@ -1,4 +1,4 @@
-// Dev page for the Wardrobe salon (src/dressing): the Glass Slipper alone, without the game world, for fast headless
+// Dev page for the Wardrobe salon (src/dressing): Kaburagi, the barbershop set, alone, without the game world, for fast headless
 // shots and checks. A small stand-in game (state, events, wallet, save) is enough for the salon; window.dbg.dressing is
 // the same debug API as in the game.
 //   salon.html?q=medium&money=6000&level=6&own=cx_beret,cx_aviator&tab=hats&from=menu

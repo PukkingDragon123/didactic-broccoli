@@ -34,7 +34,7 @@ export class AuraMantle {
     const pts = [];
     cam.updateMatrixWorld();
     obj.updateWorldMatrix(true, true);
-    let dsum = 0, n = 0;
+    let dsum = 0, n = 0, behind = 0;
     for (const [m, idx] of this.samp) {
       if (!m.visible) continue;
       let vis = true;
@@ -43,12 +43,14 @@ export class AuraMantle {
       for (const i of idx) {
         m.getVertexPosition(i, _v);
         _v.applyMatrix4(m.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
-        if (_v.z > -0.05) continue;
+        if (_v.z > -0.05) { behind++; continue; }
         dsum += -_v.z; n++;
         _v.applyMatrix4(cam.projectionMatrix);
         pts.push([(_v.x * 0.5 + 0.5) * W, (0.5 - _v.y * 0.5) * H]);
       }
     }
+    // (a figure partly behind the camera has lost part of its outline: no mantle rather than a wrong one)
+    if (behind > (n + behind) * 0.2) return null;
     if (n < 8) {
       _b.setFromObject(obj, false);
       if (_b.isEmpty()) return null;
@@ -74,6 +76,8 @@ export class AuraMantle {
     for (const [x, y] of P.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const figH = y1 - y0;
     if (figH < 12 || x1 < -W * 0.5 || x0 > W * 1.5) return this.hide();
+    // (a figure filling the screen, or mostly off its edge, would show the mantle as a slab down the frame: none then)
+    if (figH > H * 1.25 || x0 < -W * 0.25 || x1 > W * 1.25 || y0 < -H * 0.35) return this.hide();
     const p = figH / ART; // screen px per art px
     const FW = this.FW, FH = this.FH;
     const pad = 2; // (art px round the surface)
@@ -137,7 +141,10 @@ export class AuraMantle {
       for (let y = y00; y < ART + 2; y++) {
         const k = Math.min(NB - 1, Math.floor(y / bh)), a = Math.round(Lw[k]), b = Math.round(Rw[k]);
         const la = Math.max(a + 4, Math.round(L[k]) + 2), rb = Math.min(b - 4, Math.round(R[k]) - 2);
-        if (y < 3 || la >= rb) span(a, b, y, 0); // (over the head, and a row too narrow for two bands: one span)
+        // (over the head, and a row too narrow for two bands: one span; a wide row whose silhouette came out narrow
+        // keeps two slim bands, never a filled slab)
+        if (y < 3 || (la >= rb && b - a <= 12)) span(a, b, y, 0);
+        else if (la >= rb) { span(a, a + 4, y, -1); span(b - 4, b, y, 1); }
         else { span(a, la, y, -1); span(rb, b, y, 1); }
       }
     }

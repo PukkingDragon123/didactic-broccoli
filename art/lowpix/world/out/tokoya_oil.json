@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_oil",
+ "src": "art/lowpix/world/made/tokoya_oil.glb",
+ "credit": {
+  "title": "Green hair-oil bottle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_oil.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 248,
+ "tex": 256,
+ "size": [
+  0.05,
+  0.222,
+  0.049
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -5876,18 +5876,10 @@
    "name": "Terracotta flower pot (our own model, hand-painted)"
   },
   {
-   "id": "salon_mirror",
-   "src": "art/lowpix/world/made/salon_mirror.glb",
-   "h": 1.04,
-   "name": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_dresser",
-   "src": "art/lowpix/world/made/salon_dresser.glb",
-   "h": 0.8,
-   "name": "Rosewood styling-station dresser (our own model, hand-painted)",
+   "id": "salon_opchair",
+   "src": "art/lowpix/world/made/salon_opchair.glb",
+   "h": 1.682,
+   "name": "1960s hydraulic operating chair with its lamp and instrument tray (our own model, hand-painted)",
    "cap": 512,
    "direct": true
   },
@@ -5896,14 +5888,6 @@
    "src": "art/lowpix/world/made/salon_dryer.glb",
    "h": 1.4118,
    "name": "Hood hair dryer on a stand (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_rug",
-   "src": "art/lowpix/world/made/salon_rug.glb",
-   "h": 0.012,
-   "name": "Round wool salon rug (our own model, hand-painted)",
    "cap": 512,
    "direct": true
   },
@@ -5937,54 +5921,6 @@
    "h": 0.192,
    "name": "Salon bottles (tonic, shampoo, oil, scent) (our own model, hand-painted)",
    "cap": 256,
-   "direct": true
-  },
-  {
-   "id": "salon_sign",
-   "src": "art/lowpix/world/made/salon_sign.glb",
-   "h": 0.34,
-   "name": "Salon signboard (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_headform",
-   "src": "art/lowpix/world/made/salon_headform.glb",
-   "h": 0.344,
-   "name": "Milliner's head form on a turned stand (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_hatshelf",
-   "src": "art/lowpix/world/made/salon_hatshelf.glb",
-   "h": 0.282,
-   "name": "Rosewood hat shelf on brass brackets (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_rail",
-   "src": "art/lowpix/world/made/salon_rail.glb",
-   "h": 1.696,
-   "name": "Brass garment rail on rosewood feet (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_pegrail",
-   "src": "art/lowpix/world/made/salon_pegrail.glb",
-   "h": 0.11,
-   "name": "Rosewood peg rail (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_shoeshelf",
-   "src": "art/lowpix/world/made/salon_shoeshelf.glb",
-   "h": 1.05,
-   "name": "Stepped rosewood shoe shelf (our own model, hand-painted)",
-   "cap": 512,
    "direct": true
   },
   {
@@ -6797,171 +6733,6 @@
    "name": "Gumboot out of the river (our own model, hand-painted)"
   },
   {
-   "id": "table_side_tall",
-   "src": "polyhaven:side_table_tall_01",
-   "ppm": 300,
-   "tris": 1600,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "drawer_vintage",
-   "src": "polyhaven:vintage_wooden_drawer_01",
-   "ppm": 300,
-   "tris": 2500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "frame_fancy2",
-   "src": "polyhaven:fancy_picture_frame_02",
-   "ppm": 400,
-   "tris": 800,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "stool_bar_round",
-   "src": "polyhaven:bar_chair_round_01",
-   "ppm": 300,
-   "tris": 2000,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "stool_wood2",
-   "src": "polyhaven:wooden_stool_02",
-   "ppm": 300,
-   "tris": 1500,
-   "style": "realistic",
-   "atlas": 1024,
-   "cap": 512
-  },
-  {
-   "id": "salon_lectern",
-   "src": "art/lowpix/world/made/salon_lectern.glb",
-   "h": 1.0799,
-   "name": "Rosewood lectern (book stand) for the salon look books (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_book",
-   "src": "art/lowpix/world/made/salon_book.glb",
-   "h": 0.0314,
-   "name": "Open look book in plum book cloth (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_dyerack",
-   "src": "art/lowpix/world/made/salon_dyerack.glb",
-   "h": 0.56,
-   "name": "Rosewood wall rack with brass gallery rails, for hair dye (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_dye",
-   "src": "art/lowpix/world/made/salon_dye.glb",
-   "h": 0.141,
-   "name": "Hair-dye apothecary bottle (tinted in the game) (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_vial",
-   "src": "art/lowpix/world/made/salon_vial.glb",
-   "h": 0.09,
-   "name": "Eye-colour dropper vial (tinted in the game) (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_compact",
-   "src": "art/lowpix/world/made/salon_compact.glb",
-   "h": 0.0904,
-   "name": "Open powder compact with a mirror (powder tinted in the game) (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_scale",
-   "src": "art/lowpix/world/made/salon_scale.glb",
-   "h": 1.446,
-   "name": "1960s column scale with a round dial (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_needle",
-   "src": "art/lowpix/world/made/salon_needle.glb",
-   "h": 0.152,
-   "name": "The column scale's needle (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_stadiometer",
-   "src": "art/lowpix/world/made/salon_stadiometer.glb",
-   "h": 2.13,
-   "name": "Wall height rule with an enamel scale (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_stadhead",
-   "src": "art/lowpix/world/made/salon_stadhead.glb",
-   "h": 0.06,
-   "name": "The height rule's sliding headpiece (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_coatstand",
-   "src": "art/lowpix/world/made/salon_coatstand.glb",
-   "h": 1.8302,
-   "name": "Bentwood hat and coat stand (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_garmentbag",
-   "src": "art/lowpix/world/made/salon_garmentbag.glb",
-   "h": 1.0476,
-   "name": "Garment bag on a hanger (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_shoebox",
-   "src": "art/lowpix/world/made/salon_shoebox.glb",
-   "h": 0.122,
-   "name": "Shoe box with its lid (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_cheval",
-   "src": "art/lowpix/world/made/salon_cheval.glb",
-   "h": 1.7178,
-   "name": "Cheval glass (full-length mirror) (our own model, hand-painted)",
-   "cap": 512,
-   "direct": true
-  },
-  {
-   "id": "salon_sconce",
-   "src": "art/lowpix/world/made/salon_sconce.glb",
-   "h": 0.326,
-   "name": "Brass wall sconce with a pleated linen shade (our own model, hand-painted)",
-   "cap": 256,
-   "direct": true
-  },
-  {
    "id": "fish_rod_reel",
    "src": "art/lowpix/world/made/fish_rod_reel.glb",
    "h": 0.1206,
@@ -7192,6 +6963,86 @@
    "cap": 512,
    "rough": 0.8,
    "name": "Small aluminium kitchen window with patterned glass (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "tokoya_trolley",
+   "src": "art/lowpix/world/made/tokoya_trolley.glb",
+   "h": 0.87,
+   "name": "Chrome two-tier barber's trolley with a drawer, on casters (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "tokoya_tonic",
+   "src": "art/lowpix/world/made/tokoya_tonic.glb",
+   "h": 0.198,
+   "name": "Amber hair-tonic bottle with a brass cap (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_oil",
+   "src": "art/lowpix/world/made/tokoya_oil.glb",
+   "h": 0.222,
+   "name": "Green hair-oil bottle (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_talc",
+   "src": "art/lowpix/world/made/tokoya_talc.glb",
+   "h": 0.146,
+   "name": "Talc tin with a sifter top (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_jar",
+   "src": "art/lowpix/world/made/tokoya_jar.glb",
+   "h": 0.25,
+   "name": "Barber's disinfectant jar (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_towel",
+   "src": "art/lowpix/world/made/tokoya_towel.glb",
+   "h": 0.076,
+   "name": "Rolled hot towel (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
+   "id": "tokoya_mag0",
+   "src": "art/lowpix/world/made/tokoya_mag0.glb",
+   "h": 0.006,
+   "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "tokoya_mag1",
+   "src": "art/lowpix/world/made/tokoya_mag1.glb",
+   "h": 0.006,
+   "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "tokoya_mag2",
+   "src": "art/lowpix/world/made/tokoya_mag2.glb",
+   "h": 0.006,
+   "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+   "cap": 512,
+   "direct": true
+  },
+  {
+   "id": "tokoya_mag3",
+   "src": "art/lowpix/world/made/tokoya_mag3.glb",
+   "h": 0.006,
+   "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+   "cap": 512,
    "direct": true
   }
  ]

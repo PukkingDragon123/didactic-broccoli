@@ -78,7 +78,6 @@ export const HOUSES = [
   { id: 'josuke', family: 'Josuke\'s house', bell: [1.6, FAR], door: [1.5, 16.4], npc: 'josuke', out: 'Josuke? He\'s out with that Okuyasu boy. Try the vending machines.' },
   { id: 'okuyasu', family: 'Okuyasu\'s house', bell: [6.85, FAR], door: [6.85, 15.8], npc: 'okuyasu', out: null },
   { id: 'yamada', family: 'Yamada', bell: [11.5, FAR], door: [11.5, 18.2], npc: 'kuromaru', res: 'yamada', out: 'Hiroshi? Out "communing with the darkness". He\'ll be back for dinner.' },
-  { id: 'forrent', family: 'For rent', bell: [16.85, FAR], door: null, empty: 'A sign: FOR RENT. Nobody lives here.' },
   { id: 'garage6', family: 'Rental garage', bell: [22.25, FAR], door: [22.25, 15.4], npc: 'gomuzo', out: null, knockOnly: true },
   { id: 'rohan', family: 'Kishibe', bell: [10.55, -2.85], door: [10.55, -2.6], npc: 'rohan', note: 'A sign on the gate: NO VISITORS. THIS MEANS YOU.', grumpy: true },
 ];

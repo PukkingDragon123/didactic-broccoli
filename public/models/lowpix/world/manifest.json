@@ -3056,24 +3056,6 @@
   ],
   "bytes": 75160
  },
- "drawer_vintage": {
-  "id": "drawer_vintage",
-  "name": "Vintage Wooden Drawer 01",
-  "src": "polyhaven:vintage_wooden_drawer_01",
-  "title": "Vintage Wooden Drawer 01",
-  "author": "James Ray Cock",
-  "license": "CC0 1.0",
-  "url": "https://polyhaven.com/a/vintage_wooden_drawer_01",
-  "site": "Poly Haven",
-  "tris": 2499,
-  "tex": 512,
-  "size": [
-   1.715,
-   1.091,
-   1.008
-  ],
-  "bytes": 160188
- },
  "drawing_board": {
   "id": "drawing_board",
   "name": "Drawing board (our own model, hand-painted)",
@@ -3594,24 +3576,6 @@
    0.109
   ],
   "bytes": 72208
- },
- "frame_fancy2": {
-  "id": "frame_fancy2",
-  "name": "Fancy Picture Frame 02",
-  "src": "polyhaven:fancy_picture_frame_02",
-  "title": "Fancy Picture Frame 02",
-  "author": "Rob Tuytel, Rico Cilliers",
-  "license": "CC0 1.0",
-  "url": "https://polyhaven.com/a/fancy_picture_frame_02",
-  "site": "Poly Haven",
-  "tris": 800,
-  "tex": 512,
-  "size": [
-   0.655,
-   0.771,
-   0.088
-  ],
-  "bytes": 139840
  },
  "fridge_old": {
   "id": "fridge_old",
@@ -8851,24 +8815,6 @@
   ],
   "bytes": 39928
  },
- "salon_book": {
-  "id": "salon_book",
-  "name": "Open look book in plum book cloth (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_book.glb",
-  "title": "Open look book in plum book cloth (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_book.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 172,
-  "tex": 256,
-  "size": [
-   0.54,
-   0.031,
-   0.36
-  ],
-  "bytes": 9064
- },
  "salon_bottles": {
   "id": "salon_bottles",
   "name": "Salon bottles (tonic, shampoo, oil, scent) (our own model, hand-painted)",
@@ -8885,7 +8831,7 @@
    0.192,
    0.07
   ],
-  "bytes": 11592
+  "bytes": 11608
  },
  "salon_brush": {
   "id": "salon_brush",
@@ -8905,42 +8851,6 @@
   ],
   "bytes": 10152
  },
- "salon_cheval": {
-  "id": "salon_cheval",
-  "name": "Cheval glass (full-length mirror) (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_cheval.glb",
-  "title": "Cheval glass (full-length mirror) (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_cheval.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 770,
-  "tex": 512,
-  "size": [
-   0.78,
-   1.718,
-   0.48
-  ],
-  "bytes": 80032
- },
- "salon_coatstand": {
-  "id": "salon_coatstand",
-  "name": "Bentwood hat and coat stand (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_coatstand.glb",
-  "title": "Bentwood hat and coat stand (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_coatstand.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 754,
-  "tex": 512,
-  "size": [
-   0.492,
-   1.83,
-   0.441
-  ],
-  "bytes": 77696
- },
  "salon_comb": {
   "id": "salon_comb",
   "name": "Tortoiseshell cutting comb (our own model, hand-painted)",
@@ -8958,42 +8868,6 @@
    0.003
   ],
   "bytes": 16404
- },
- "salon_compact": {
-  "id": "salon_compact",
-  "name": "Open powder compact with a mirror (powder tinted in the game) (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_compact.glb",
-  "title": "Open powder compact with a mirror (powder tinted in the game) (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_compact.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 396,
-  "tex": 256,
-  "size": [
-   0.08,
-   0.09,
-   0.101
-  ],
-  "bytes": 10536
- },
- "salon_dresser": {
-  "id": "salon_dresser",
-  "name": "Rosewood styling-station dresser (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_dresser.glb",
-  "title": "Rosewood styling-station dresser (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_dresser.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 1640,
-  "tex": 512,
-  "size": [
-   1.48,
-   0.8,
-   0.54
-  ],
-  "bytes": 101528
  },
  "salon_dryer": {
   "id": "salon_dryer",
@@ -9013,221 +8887,23 @@
   ],
   "bytes": 38636
  },
- "salon_dye": {
-  "id": "salon_dye",
-  "name": "Hair-dye apothecary bottle (tinted in the game) (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_dye.glb",
-  "title": "Hair-dye apothecary bottle (tinted in the game) (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_dye.glb)",
+ "salon_opchair": {
+  "id": "salon_opchair",
+  "name": "1960s hydraulic operating chair with its lamp and instrument tray (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/salon_opchair.glb",
+  "title": "1960s hydraulic operating chair with its lamp and instrument tray (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_opchair.glb)",
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 396,
-  "tex": 128,
-  "size": [
-   0.057,
-   0.141,
-   0.057
-  ],
-  "bytes": 10548
- },
- "salon_dyerack": {
-  "id": "salon_dyerack",
-  "name": "Rosewood wall rack with brass gallery rails, for hair dye (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_dyerack.glb",
-  "title": "Rosewood wall rack with brass gallery rails, for hair dye (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_dyerack.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 508,
-  "tex": 512,
-  "size": [
-   0.96,
-   0.56,
-   0.13
-  ],
-  "bytes": 74432
- },
- "salon_garmentbag": {
-  "id": "salon_garmentbag",
-  "name": "Garment bag on a hanger (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_garmentbag.glb",
-  "title": "Garment bag on a hanger (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_garmentbag.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 244,
+  "tris": 6626,
   "tex": 256,
   "size": [
-   0.53,
-   1.048,
-   0.085
+   1.214,
+   1.682,
+   1.073
   ],
-  "bytes": 8928
- },
- "salon_hatshelf": {
-  "id": "salon_hatshelf",
-  "name": "Rosewood hat shelf on brass brackets (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_hatshelf.glb",
-  "title": "Rosewood hat shelf on brass brackets (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_hatshelf.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 236,
-  "tex": 512,
-  "size": [
-   1.911,
-   0.282,
-   0.306
-  ],
-  "bytes": 70188
- },
- "salon_headform": {
-  "id": "salon_headform",
-  "name": "Milliner's head form on a turned stand (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_headform.glb",
-  "title": "Milliner's head form on a turned stand (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_headform.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 916,
-  "tex": 512,
-  "size": [
-   0.152,
-   0.344,
-   0.201
-  ],
-  "bytes": 75792
- },
- "salon_lectern": {
-  "id": "salon_lectern",
-  "name": "Rosewood lectern (book stand) for the salon look books (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_lectern.glb",
-  "title": "Rosewood lectern (book stand) for the salon look books (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_lectern.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 782,
-  "tex": 512,
-  "size": [
-   0.6,
-   1.08,
-   0.427
-  ],
-  "bytes": 77052
- },
- "salon_mirror": {
-  "id": "salon_mirror",
-  "name": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_mirror.glb",
-  "title": "Hollywood vanity mirror with bulbs (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_mirror.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 3694,
-  "tex": 256,
-  "size": [
-   1.3,
-   1.04,
-   0.172
-  ],
-  "bytes": 76048
- },
- "salon_needle": {
-  "id": "salon_needle",
-  "name": "The column scale's needle (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_needle.glb",
-  "title": "The column scale's needle (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_needle.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 96,
-  "tex": 128,
-  "size": [
-   0.024,
-   0.152,
-   0.01
-  ],
-  "bytes": 6792
- },
- "salon_pegrail": {
-  "id": "salon_pegrail",
-  "name": "Rosewood peg rail (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_pegrail.glb",
-  "title": "Rosewood peg rail (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_pegrail.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 808,
-  "tex": 512,
-  "size": [
-   1.8,
-   0.11,
-   0.125
-  ],
-  "bytes": 75356
- },
- "salon_rail": {
-  "id": "salon_rail",
-  "name": "Brass garment rail on rosewood feet (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_rail.glb",
-  "title": "Brass garment rail on rosewood feet (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_rail.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 816,
-  "tex": 512,
-  "size": [
-   1.84,
-   1.696,
-   0.507
-  ],
-  "bytes": 77140
- },
- "salon_rug": {
-  "id": "salon_rug",
-  "name": "Round wool salon rug (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_rug.glb",
-  "title": "Round wool salon rug (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_rug.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 320,
-  "tex": 512,
-  "size": [
-   1.9,
-   0.012,
-   1.9
-  ],
-  "bytes": 20896
- },
- "salon_scale": {
-  "id": "salon_scale",
-  "name": "1960s column scale with a round dial (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_scale.glb",
-  "title": "1960s column scale with a round dial (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_scale.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 716,
-  "tex": 256,
-  "size": [
-   0.706,
-   1.446,
-   0.36
-  ],
-  "bytes": 25524
+  "bytes": 155760
  },
  "salon_scissors": {
   "id": "salon_scissors",
@@ -9246,132 +8922,6 @@
    0.071
   ],
   "bytes": 21184
- },
- "salon_sconce": {
-  "id": "salon_sconce",
-  "name": "Brass wall sconce with a pleated linen shade (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_sconce.glb",
-  "title": "Brass wall sconce with a pleated linen shade (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_sconce.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 570,
-  "tex": 256,
-  "size": [
-   0.2,
-   0.326,
-   0.255
-  ],
-  "bytes": 15416
- },
- "salon_shoebox": {
-  "id": "salon_shoebox",
-  "name": "Shoe box with its lid (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_shoebox.glb",
-  "title": "Shoe box with its lid (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_shoebox.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 88,
-  "tex": 256,
-  "size": [
-   0.32,
-   0.122,
-   0.2
-  ],
-  "bytes": 7140
- },
- "salon_shoeshelf": {
-  "id": "salon_shoeshelf",
-  "name": "Stepped rosewood shoe shelf (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_shoeshelf.glb",
-  "title": "Stepped rosewood shoe shelf (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_shoeshelf.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 452,
-  "tex": 512,
-  "size": [
-   1.5,
-   1.05,
-   0.472
-  ],
-  "bytes": 75724
- },
- "salon_sign": {
-  "id": "salon_sign",
-  "name": "Salon signboard (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_sign.glb",
-  "title": "Salon signboard (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_sign.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 178,
-  "tex": 256,
-  "size": [
-   1.2,
-   0.34,
-   0.04
-  ],
-  "bytes": 8940
- },
- "salon_stadhead": {
-  "id": "salon_stadhead",
-  "name": "The height rule's sliding headpiece (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_stadhead.glb",
-  "title": "The height rule's sliding headpiece (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_stadhead.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 128,
-  "tex": 512,
-  "size": [
-   0.18,
-   0.06,
-   0.347
-  ],
-  "bytes": 66804
- },
- "salon_stadiometer": {
-  "id": "salon_stadiometer",
-  "name": "Wall height rule with an enamel scale (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_stadiometer.glb",
-  "title": "Wall height rule with an enamel scale (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_stadiometer.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 178,
-  "tex": 512,
-  "size": [
-   0.48,
-   2.13,
-   0.348
-  ],
-  "bytes": 75244
- },
- "salon_vial": {
-  "id": "salon_vial",
-  "name": "Eye-colour dropper vial (tinted in the game) (our own model, hand-painted)",
-  "src": "art/lowpix/world/made/salon_vial.glb",
-  "title": "Eye-colour dropper vial (tinted in the game) (our own model, hand-painted)",
-  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_vial.glb)",
-  "license": "CC0 1.0",
-  "url": "",
-  "site": "Original",
-  "tris": 338,
-  "tex": 128,
-  "size": [
-   0.032,
-   0.09,
-   0.031
-  ],
-  "bytes": 10148
  },
  "sanbo": {
   "id": "sanbo",
@@ -10423,24 +9973,6 @@
   ],
   "bytes": 215036
  },
- "stool_bar_round": {
-  "id": "stool_bar_round",
-  "name": "Bar Chair Round 01",
-  "src": "polyhaven:bar_chair_round_01",
-  "title": "Bar Chair Round 01",
-  "author": "Dairon Sanchez",
-  "license": "CC0 1.0",
-  "url": "https://polyhaven.com/a/bar_chair_round_01",
-  "site": "Poly Haven",
-  "tris": 1966,
-  "tex": 512,
-  "size": [
-   0.484,
-   0.751,
-   0.484
-  ],
-  "bytes": 175952
- },
  "stool_retro": {
   "id": "stool_retro",
   "name": "Retro bar stool",
@@ -10477,24 +10009,6 @@
    0.432
   ],
   "bytes": 184288
- },
- "stool_wood2": {
-  "id": "stool_wood2",
-  "name": "Wooden Stool 02",
-  "src": "polyhaven:wooden_stool_02",
-  "title": "Wooden Stool 02",
-  "author": "Kuutti Siitonen",
-  "license": "CC0 1.0",
-  "url": "https://polyhaven.com/a/wooden_stool_02",
-  "site": "Poly Haven",
-  "tris": 1500,
-  "tex": 512,
-  "size": [
-   0.266,
-   0.182,
-   0.182
-  ],
-  "bytes": 165912
  },
  "stove_kettle": {
   "id": "stove_kettle",
@@ -10679,24 +10193,6 @@
    0.45
   ],
   "bytes": 161596
- },
- "table_side_tall": {
-  "id": "table_side_tall",
-  "name": "Side Table Tall 01",
-  "src": "polyhaven:side_table_tall_01",
-  "title": "Side Table Tall 01",
-  "author": "James Ray Cock",
-  "license": "CC0 1.0",
-  "url": "https://polyhaven.com/a/side_table_tall_01",
-  "site": "Poly Haven",
-  "tris": 1529,
-  "tex": 512,
-  "size": [
-   0.386,
-   0.761,
-   0.386
-  ],
-  "bytes": 154644
  },
  "table_tea_cn": {
   "id": "table_tea_cn",
@@ -11067,6 +10563,186 @@
    0.065
   ],
   "bytes": 36564
+ },
+ "tokoya_jar": {
+  "id": "tokoya_jar",
+  "name": "Barber's disinfectant jar (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_jar.glb",
+  "title": "Barber's disinfectant jar (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_jar.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 260,
+  "tex": 128,
+  "size": [
+   0.112,
+   0.25,
+   0.112
+  ],
+  "bytes": 9036
+ },
+ "tokoya_mag0": {
+  "id": "tokoya_mag0",
+  "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_mag0.glb",
+  "title": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_mag0.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 12,
+  "tex": 512,
+  "size": [
+   0.21,
+   0.006,
+   0.28
+  ],
+  "bytes": 34332
+ },
+ "tokoya_mag1": {
+  "id": "tokoya_mag1",
+  "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_mag1.glb",
+  "title": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_mag1.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 12,
+  "tex": 512,
+  "size": [
+   0.21,
+   0.006,
+   0.28
+  ],
+  "bytes": 34332
+ },
+ "tokoya_mag2": {
+  "id": "tokoya_mag2",
+  "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_mag2.glb",
+  "title": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_mag2.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 12,
+  "tex": 512,
+  "size": [
+   0.21,
+   0.006,
+   0.28
+  ],
+  "bytes": 34332
+ },
+ "tokoya_mag3": {
+  "id": "tokoya_mag3",
+  "name": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_mag3.glb",
+  "title": "Weekly magazine, real-photo cover (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_mag3.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 12,
+  "tex": 512,
+  "size": [
+   0.21,
+   0.006,
+   0.28
+  ],
+  "bytes": 34332
+ },
+ "tokoya_oil": {
+  "id": "tokoya_oil",
+  "name": "Green hair-oil bottle (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_oil.glb",
+  "title": "Green hair-oil bottle (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_oil.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 248,
+  "tex": 256,
+  "size": [
+   0.05,
+   0.222,
+   0.049
+  ],
+  "bytes": 5456
+ },
+ "tokoya_talc": {
+  "id": "tokoya_talc",
+  "name": "Talc tin with a sifter top (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_talc.glb",
+  "title": "Talc tin with a sifter top (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_talc.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 164,
+  "tex": 256,
+  "size": [
+   0.07,
+   0.146,
+   0.068
+  ],
+  "bytes": 4780
+ },
+ "tokoya_tonic": {
+  "id": "tokoya_tonic",
+  "name": "Amber hair-tonic bottle with a brass cap (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_tonic.glb",
+  "title": "Amber hair-tonic bottle with a brass cap (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_tonic.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 276,
+  "tex": 256,
+  "size": [
+   0.064,
+   0.198,
+   0.062
+  ],
+  "bytes": 6100
+ },
+ "tokoya_towel": {
+  "id": "tokoya_towel",
+  "name": "Rolled hot towel (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_towel.glb",
+  "title": "Rolled hot towel (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_towel.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 80,
+  "tex": 128,
+  "size": [
+   0.08,
+   0.076,
+   0.315
+  ],
+  "bytes": 4128
+ },
+ "tokoya_trolley": {
+  "id": "tokoya_trolley",
+  "name": "Chrome two-tier barber's trolley with a drawer, on casters (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_trolley.glb",
+  "title": "Chrome two-tier barber's trolley with a drawer, on casters (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_trolley.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1016,
+  "tex": 128,
+  "size": [
+   0.477,
+   0.87,
+   0.415
+  ],
+  "bytes": 31732
  },
  "tomare": {
   "id": "tomare",

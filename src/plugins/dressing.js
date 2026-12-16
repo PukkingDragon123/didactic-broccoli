@@ -1,9 +1,9 @@
-// The Wardrobe (src/dressing/): the Glass Slipper, a beauty salon on the lane (an homage to a certain bizarre manga's
-// little salon of fortunes; names, models and lines are original). You sit in the barber chair before the big bulb
-// mirror; Haiko, the stylist, works on you (snips, brushes, sets a hat straight, spins the chair) and every change lands
-// with a dramatic beat. The full collection is a pixel-art panel of gilt-framed cards, each a spinning 3D render of the
-// real model, with owned, locked and price states: try on, buy, wear.
-// game.dressing.open({ from: 'menu' | 'mirror' }) -> Promise (resolves on close). Debug: window.dbg.dressing.
+// The Wardrobe (src/dressing/): Kaburagi, the Shōwa barbershop on the lane (src/world/Tokoya.js; an homage to a certain
+// bizarre manga's little salon of fortunes; names, models and lines are original). You sit in the operating chair before
+// the big mirrors; Haiko, the barber, works on you (snips, brushes, sets a hat straight, spins the chair) and her Stand
+// makes every change live, each landing with a dramatic beat. The UI is the shop's own things in pixel art: the trolley's
+// drawers, baize compartments with the real models turning in them, the hand mirror, hairspray-can buttons.
+// game.dressing.open({ from: 'menu' | 'mirror' | 'walkin' }) -> Promise (resolves on close). Debug: window.dbg.dressing.
 import { installDressing } from '../dressing/index.js';
 
 export function install(game) {

@@ -12,6 +12,9 @@ those texels.
   sign:warehouse  the warehouse lettering by the park (src/world/Park.js, 4.6 x 1.34 m; 2048 x 596)
   sign:apt        Sakura Heights' name plate (src/world/Neighbours.js, 0.9 x 0.36 m; 384 x 154)
   sign:ramen      Ramen Yamada's signboard (src/places/ramen/Ramen.js, 2.3 x 0.46 m; 1600 x 320)
+  sign:tokoya     Kaburagi's barbershop fascia (src/world/Tokoya.js, 4.64 x 0.58 m; 2320 x 290)
+  sign:tokoya_price  its price board in the display window (0.42 x 0.56 m; 336 x 448)
+  sign:tokoya_noren  its half-length noren over the door, three panels (1.62 x 0.5 m; 648 x 200)
 Output: public/img/print/signs.webp + src/gfx/print/signs.json (read by the painters in src/gfx/textures.js and by
 Ramen.js; main.js waits for the sheet before the world is built).
   python3 -I tools/bake-signs.py [--sheet out.png]
@@ -175,7 +178,58 @@ def ramen():
     return S.wear(k=0.1, seed=41, grime='SurfaceImperfections003')
 
 
-SIGNS = {'sign:mikawaya': mikawaya, 'sign:tobacco': tobacco, 'sign:warehouse': warehouse, 'sign:apt': apt, 'sign:ramen': ramen}
+# ------------------------------------------------------------------ Kaburagi barbershop (理容 カブラギ): navy enamel fascia
+def tokoya():
+    W, H = 1160, 145
+    S = Sign(W, H, 0x1c2c50, R=2)
+    S.surface('Metal009', None, k=0.25, scale=1.0)              # enamel over pressed steel
+    S.rect(7, 7, W - 14, H - 14, 0xf1e8d0, r=8, line=3)          # the cream keyline
+    S.rect(14, 14, W - 28, H - 28, 0x0f1a34, r=4, line=1.2)
+    # the crest: a red disc ringed in cream with 理容 (barbering) in it
+    S.circle(80, H / 2, 50, 0xb4222a); S.circle(80, H / 2, 43, 0xf1e8d0, line=3)
+    S.text('理容', 80, H // 2, 'dot', 3, 0xf6eedb, anchor='mm', bold=1)
+    S.text('KABURAGI', 545, 20, 'ala', 8, 0xf3ead2, shadow=(1, 1, 0x070d1c), track=1)
+    S.rect(160, 98, 770, 3, 0xd6a63e)
+    S.text('BARBER - HAIRCUTS - SHAVES - PERMS', 545, 107, 'ala', 4, 0xe2bd55, track=1)
+    S.rect(968, 24, 2, H - 48, 0xd6a63e)
+    S.text('かぶらぎ', 1062, 30, 'dot', 3, 0xf3ead2, shadow=(1, 1, 0x070d1c), bold=1)
+    S.text('TEL 2-0831', 1062, 96, 'ala', 3, 0xe2bd55)
+    return S.wear(k=0.12, seed=51, grime='SurfaceImperfections003')
+
+
+def tokoya_price():
+    W, H = 168, 224
+    S = Sign(W, H, 0xf2ead4, R=2)
+    S.surface('Paper004', None, k=0.15)
+    S.rect(4, 4, W - 8, H - 8, 0x1c2c50, r=4, line=4)
+    S.rect(11, 11, W - 22, H - 22, 0x1c2c50, r=2, line=1)
+    S.text('料金', W // 2, 18, 'dot', 2, 0xb4222a, bold=1)
+    S.text('PRICES', W // 2, 52, 'ala', 2, 0x1c2c50, track=1)
+    S.rect(24, 78, W - 48, 1.5, 0xb4222a)
+    rows = [('HAIRCUT', '1200'), ('SHAVE', '600'), ('SHAMPOO', '400'), ('PERM', '2500'), ('CHILD', '800')]
+    for i, (a, b) in enumerate(rows):
+        y = 88 + i * 24
+        S.text(a, 22, y, 'ala', 1, 0x1c1816, anchor='lt')
+        S.text(b + ' YEN', W - 22, y, 'ala', 1, 0x1c2c50, anchor='rt')
+    S.text('CLOSED MONDAYS', W // 2, 206, 'ala', 1, 0xb4222a, anchor='mt')
+    return S.wear(k=0.15, seed=53, fade=0.12, grime='SurfaceImperfections003')
+
+
+def tokoya_noren():
+    W, H = 648, 200
+    S = Sign(W, H, 0x1a2a4e)
+    S.surface('Paper006', None, k=0.35, scale=0.7)               # the weave of the indigo cotton
+    for i, ch in enumerate('とこや'):
+        cx = 108 + i * 216
+        S.circle(cx, 92, 62, 0xe8e2d0, line=5)
+        S.text(ch, cx, 92, 'dot', 5, 0xf2ecdc, anchor='mm', bold=1)
+    S.rect(0, 0, W, 10, 0x121c36)
+    S.text('KABURAGI', W // 2, 172, 'ala', 1, 0xd8d0bc, anchor='mt', track=2)
+    return S.wear(k=0.2, seed=55, fade=0.18, grime='SurfaceImperfections005')
+
+
+SIGNS = {'sign:mikawaya': mikawaya, 'sign:tobacco': tobacco, 'sign:warehouse': warehouse, 'sign:apt': apt, 'sign:ramen': ramen,
+         'sign:tokoya': tokoya, 'sign:tokoya_price': tokoya_price, 'sign:tokoya_noren': tokoya_noren}
 
 if __name__ == '__main__':
     ims = {k: fn() for k, fn in SIGNS.items()}

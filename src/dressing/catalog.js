@@ -13,9 +13,9 @@ import { SERIES_BY_ID } from '../data/series/index.js';
 import { CAPSULE_ODDS } from '../cosmetics/rewards.js';
 
 export const TABS = [
-  { id: 'hair', name: 'Hair', group: 'style', focus: 'head', move: 'snip' },
-  { id: 'hairCol', name: 'Hair colour', short: 'Colour', group: 'style', focus: 'head', move: 'brush' },
-  { id: 'face', name: 'Face', group: 'style', focus: 'head', move: 'brush' },
+  { id: 'hair', name: 'Hair', group: 'style', focus: 'head', move: 'snip', recline: true },
+  { id: 'hairCol', name: 'Hair colour', short: 'Colour', group: 'style', focus: 'head', move: 'brush', recline: true },
+  { id: 'face', name: 'Face', group: 'style', focus: 'head', move: 'brush', recline: true },
   { id: 'skin', name: 'Skin', group: 'style', focus: 'upper', move: 'brush' },
   { id: 'body', name: 'Build', group: 'style', focus: 'full', stand: true, move: 'present' },
   { id: 'hats', name: 'Hats', group: 'wear', focus: 'head', slot: 'hat', move: 'place' },

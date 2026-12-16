@@ -1,18 +1,20 @@
-// Spinning 3D previews for the salon's collection cards: every card shows the real thing turning slowly on the spot (the
-// hovered one turns faster), drawn live by one small renderer on a transparent canvas laid over the card list. Hats,
+// Spinning 3D previews for the dressing room's pieces: every compartment of the open drawer shows the real thing turning
+// slowly on the spot (the hovered one turns faster), drawn live by one small renderer on a transparent canvas laid over
+// the list; the piece you're looking at turns big in the hand mirror too (setBig: drawn by the same renderer, copied
+// into the mirror's own 2D canvas). Hats,
 // glasses and masks are their own models (src/cosmetics/wear.js through cosmeticPreview); clothes, shoes, bags and the
 // base look (hair, face, tops, bottoms, build) are you wearing it, framed on the part that changes. Pieces you don't own
 // yet turn as a dark ink silhouette. Models are built lazily for the cards in view (people at most one per frame), kept
 // while they're used and dropped when the list moves on; dispose() frees everything, the context included.
 //   const pv = new Previews(game, panelEl, scrollEl);  pv.setCards([{ uid, item, pic, locked }], look);
-//   pv.hover(uid);  pv.frame(dt);  pv.layout();  pv.dispose()
+//   pv.setBig(canvas2d, item | null, locked);  pv.hover(uid);  pv.frame(dt);  pv.layout();  pv.dispose()
 import * as THREE from 'three';
 import { cosmeticPreview } from '../people/cosmetics.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
 import { hasPrint, printOf, loadPrint } from '../cosmetics/prints.js';
 import { assetReady, preloadAssets } from '../kit/assets.js';
 
-const BASE = ['body', 'shape', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol'];
+const BASE = ['body', 'shape', 'wt', 'ht', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol'];
 const KEEP = 32; // people kept built (the cards in view and the ones just scrolled past)
 const FOV = 26;
 // how a piece worn by you is framed: [y0, y1] as fractions of your height, half width, a turn to start from
@@ -46,12 +48,12 @@ export class Previews {
     r.setClearColor(0x000000, 0);
     r.autoClear = false;
     this.scene = new THREE.Scene();
-    this.scene.add(new THREE.HemisphereLight(0xeeeaff, 0xb89c88, 1.7));
+    this.scene.add(new THREE.HemisphereLight(0xeef2f4, 0xa8a088, 1.7));
     const key = new THREE.DirectionalLight(0xfff0dc, 2.2); key.position.set(-1.5, 2.2, 2.5);
-    const fill = new THREE.DirectionalLight(0xd8dcff, 0.6); fill.position.set(2, 0.6, 1);
+    const fill = new THREE.DirectionalLight(0xd8e4f0, 0.6); fill.position.set(2, 0.6, 1);
     this.scene.add(key, fill);
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 20);
-    this.ink = new THREE.MeshBasicMaterial({ color: 0x5c3c6a });
+    this.ink = new THREE.MeshBasicMaterial({ color: 0x24303c });
     this.lights = this.scene.children.filter((o) => o.isLight).map((l) => [l, l.intensity]);
     this.entries = new Map(); // key -> { obj, pivot, c (centre), dist, human, ready, used }
     this.cards = [];
@@ -66,13 +68,18 @@ export class Previews {
     this.order = null;
   }
   hover(uid) { this.hovered = uid || null; }
+  /** The piece shown big (in the hand mirror's 2D canvas), or none. */
+  setBig(canvas, item, locked = false) {
+    this.big = canvas && item ? { canvas, item, locked, uid: item.uid } : null;
+    if (!this.big && canvas?.width) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  }
 
   keyOf(item) {
     const L = this.look;
     if (item.kind === 'cos') {
       const c = item.c;
       if ((c.slot === 'hat' || c.slot === 'face') && !painted(c)) return item.uid;
-      return `${item.uid}|${['body', 'shape', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol'].map((k) => L[k]).join(',')}`;
+      return `${item.uid}|${['body', 'shape', 'wt', 'ht', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol'].map((k) => L[k]).join(',')}`;
     }
     return `${item.uid}|${BASE.map((k) => (k === item.key ? '' : L[k] ?? '')).join(',')}`;
   }
@@ -141,6 +148,7 @@ export class Previews {
     r.setRenderTarget(null);
     r.setScissorTest(false);
     r.clear(true, true, true);
+    if (this.big) this.drawBig(dt);
     if (!this.cards.length || !this.w) return;
     const base = this.scroll.getBoundingClientRect();
     const now = this.t;
@@ -156,13 +164,17 @@ export class Previews {
     for (const [card, b] of visible) {
       const k = this.keyOf(card.item);
       let e = this.entries.get(k);
+      // (a picture that failed to build is tried again a little later, and then shown on you: never an empty card)
+      if (e?.failed && now >= e.retry && e.tries < 3) { this.entries.delete(k); e = null; }
       if (!e) {
         // (people are slow to build: one per frame, and none once this frame has spent its share)
         const person = isPerson(card.item);
         if (person && (built >= 1 || performance.now() - t0 > 6)) continue;
         if (performance.now() - t0 > 12) continue;
         let made = null;
-        try { made = this.build(card.item); } catch (err) { console.warn('dressing preview', card.item.uid, err); made = { obj: null, failed: true }; }
+        const tries = (this.tries ||= new Map()).get(k) || 0;
+        try { made = tries >= 1 && card.item.kind === 'cos' ? this.humanEntry({ ...this.look, [card.item.c.slot]: card.item.c.id }, CROP_OF[card.item.c.slot], card.item.c) : this.build(card.item); }
+        catch (err) { console.warn('dressing preview', card.item.uid, err); made = { obj: null, failed: true, retry: now + 1.5, tries: tries + 1 }; this.tries.set(k, tries + 1); }
         if (!made) continue;
         if (person) built++;
         e = made;
@@ -195,6 +207,39 @@ export class Previews {
     this.dim(false);
     r.setViewport(0, 0, this.w, this.h);
     this.evict(now);
+  }
+
+  /** The big one: rendered in the corner of the layer, copied into the mirror's canvas, the layer cleared again. */
+  drawBig(dt) {
+    const B = this.big, cv = B.canvas, r = this.renderer;
+    const cw = cv.clientWidth, ch = cv.clientHeight;
+    if (!cw || !ch || !this.w || !this.h) return;
+    const k = Math.min(1, this.w / cw, this.h / ch), w = Math.max(1, Math.floor(cw * k)), h = Math.max(1, Math.floor(ch * k));
+    const pr = this.pr || 1, W = Math.round(w * pr), H = Math.round(h * pr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, W, H);
+    const key = this.keyOf(B.item);
+    let e = this.entries.get(key);
+    if (!e) { try { e = this.build(B.item); } catch (err) { console.warn('dressing preview (big)', err); e = null; } if (!e) return; this.entries.set(key, e); }
+    e.used = this.t;
+    if (!e.obj) return;
+    e.bigAng = (e.bigAng ?? e.turn ?? 0) + dt * 0.8;
+    e.pivot.rotation.y = e.bigAng;
+    const cam = this.camera;
+    cam.aspect = w / h; cam.fov = FOV * (w < h ? h / w : 1) * 0.92; cam.updateProjectionMatrix();
+    cam.position.set(e.c.x, e.c.y + Math.sin(e.up) * e.dist, e.c.z + Math.cos(e.up) * e.dist);
+    cam.lookAt(e.c);
+    this.scene.add(e.obj);
+    this.scene.overrideMaterial = B.locked && !e.human ? this.ink : null;
+    this.dim(B.locked && e.human);
+    r.setViewport(0, this.h - h, w, h);
+    r.render(this.scene, cam);
+    this.scene.remove(e.obj);
+    this.scene.overrideMaterial = null; this.dim(false);
+    g.drawImage(r.domElement, 0, 0, W, H, 0, 0, W, H);
+    r.setViewport(0, 0, this.w, this.h);
+    r.clear(true, true, true);
   }
 
   /** Render one object on its own (transparent background) into a new canvas: a portrait for the salon's posters. */

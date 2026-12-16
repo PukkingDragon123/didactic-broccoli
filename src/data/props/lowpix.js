@@ -62,6 +62,17 @@ export default {
   furoshiki_bento: M('furoshiki_bento'), // Mr. Suzuki's lunch (src/plugins/lostfound.js)
   school_cap: M('school_cap'), // Gonta's yellow school hat
   lf_house_key: M('keychain_m'), // Mrs. Kimura's house key on its ring, at the model's own 8 cm (mk_trinket_keychain is a 3 cm charm)
+  // ---------------------------------------------------------------- the tokoya (src/world/Tokoya.js, src/world/tokoyaSet.js TK_LOOSE): loose things
+  lp_tonic_bottle: M('tokoya_tonic'),
+  lp_oil_bottle: M('tokoya_oil'),
+  lp_talc_tin: M('tokoya_talc'),
+  lp_steri_jar: M('tokoya_jar'),
+  lp_towel_roll: M('tokoya_towel'),
+  lp_spray_bottle: M('spray_bottle'),
+  lp_salon_comb: M('salon_comb'),
+  lp_salon_brush: M('salon_brush'),
+  lp_magazine_0: M('tokoya_mag0'),
+  lp_magazine_2: M('tokoya_mag2'),
   // ---------------------------------------------------------------- fishing (src/plugins/fishing.js; held tools and the float)
   fish_pole: M('rv_rod'), // the bamboo pole (nobezao)
   fish_rod_reel: M('fish_rod_reel'), // the spinning rod and reel (our own model, art/lowpix/world/made/fish_props.py)

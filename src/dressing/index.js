@@ -1,13 +1,12 @@
-// game.dressing: the Wardrobe, played out in the Glass Slipper salon (src/dressing/DressingRoom.js), opened from the main
-// menu (click yourself) and from the mirror in your room.
-//   game.dressing.open({ from: 'menu' | 'mirror' }) -> Promise<avatar> (resolves when it closes)
+// game.dressing: the Wardrobe, played out in Kaburagi, the barbershop on the lane (src/dressing/DressingRoom.js), opened
+// from the main menu (click yourself), from the mirror in your room, and by sitting in its chair on the lane.
+//   game.dressing.open({ from: 'menu' | 'mirror' | 'walkin' }) -> Promise<avatar> (resolves when it closes)
 //   game.dressing.close(), game.dressing.isOpen
 // While it covers the screen the game's own frame isn't drawn (its canvas is hidden under the salon anyway).
 // Test helpers: window.dbg.dressing (open, tab, hover, choose, equip, buy, pay, unlockAll, zoom, shot, spin, moment, skip,
-// stand, sit, face, state, step, room, view, page, displays, build, where, hoverAt, tapAt...).
+// stand, sit, face, recline, work, reveal, state, step...).
 import { DressingRoom } from './DressingRoom.js';
 import { TABS } from './catalog.js';
-import { ROOMS } from './rooms.js';
 import { COSMETIC_BY_ID } from '../people/cosmetics.js';
 
 export function installDressing(game) {
@@ -26,7 +25,6 @@ export function installDressing(game) {
 
   const item = (r, uid) => { if (!uid || !r.items) return null; return r.items.get(uid) || r.items.get(`cos:${uid}`) || null; };
   const D = {
-    self: () => get(),
     open: (from = 'menu') => { api.open({ from }); return true; },
     close: () => { api.close(); return true; },
     /** Is the salon loaded and showing? */
@@ -49,7 +47,7 @@ export function installDressing(game) {
     unlockAll: (on = true) => { const r = get(); r.allOwned = on; if (r.isOpen) r.render(); return on; },
     zoom: (name) => { get().stage?.zoomTo(name); return true; },
     zoomNow: (name) => { get().stage?.zoomTo(name, true); return true; },
-    /** A fixed shot: 'wide' | 'mirror' | 'dryers' | { pos, look, fov, roll, free } (null: back to framing you). */
+    /** A fixed shot: 'wide' | 'door' | 'mirror' | 'dryers' | { pos, look, fov, roll, free } (null: back to framing you). */
     shot: (s, cut = true) => { const st = get().stage; if (!st) return false; if (s) st.shot(s, { cut }); else st.release(); return true; },
     /** The dramatic beat right now. */
     moment: (o = {}) => get().moment?.play(o) ?? 0,
@@ -71,36 +69,20 @@ export function installDressing(game) {
     makeNew: (id) => { const A = g.state.avatar; if (!A.owned.includes(id)) A.owned.push(id); const r = get(); r.S.seen = r.S.seen.filter((x) => x !== id); if (r.isOpen) r.render(); return true; },
     /** Where you are: the mode, the seat, your lowest point and the floor. */
     ground: () => { const st = get().stage; if (!st?.me) return null; const P = st.bodyPoints(); return { mode: st.mode, feet: +P.feet.y.toFixed(3), hips: +P.hips.y.toFixed(3), head: +P.head.y.toFixed(3) }; },
-    state: () => { const r = get(); const st = r.stage; return { open: r.isOpen, ready: !!r.ready, intro: !r.introDone, room: r.roomId, view: r.viewId, tab: r.tab, sel: r.sel, confirm: r.confirm, sticky: r.sticky, hover: r.hover, covering: r.covering, mode: st?.mode, focus: st?.focus, previews: r.previews?.entries.size ?? 0 }; },
+    state: () => { const r = get(); const st = r.stage; return { open: r.isOpen, ready: !!r.ready, intro: !r.introDone, tab: r.tab, sel: r.sel, confirm: r.confirm, sticky: r.sticky, hover: r.hover, covering: r.covering, mode: st?.mode, focus: st?.focus, recline: +(st?.reclineK ?? 0).toFixed(2), stand: st?.stand ? { fade: +st.stand.fade.toFixed(2), act: st.stand.act?.kind || null } : null, previews: r.previews?.entries.size ?? 0 }; },
     /** Run the salon for `sec` seconds of game time right now (drawing only the last frame): headless screenshots. */
     step: (sec = 1, dt = 1 / 30) => { const r = get(); if (!r.isOpen || !r.stage) return 0; const n = Math.max(1, Math.round(sec / dt)); for (let i = 0; i < n; i++) { r.stage.noRender = i < n - 1; r.frame(dt); } r.stage.noRender = false; return r.frames; },
     frames: () => get().frames || 0,
     /** Hold the salon's own loop (nothing redraws until step() or pause(false)): big headless screenshots. */
     pause: (on = true) => { get().paused = !!on; return !!on; },
-    /** Go to a room ('hair' | 'chair' | 'hats' | 'clothes' | 'build'); now = no walk, a cut. */
-    room: (id, now = false) => { const r = get(); r.goRoom(id, { instant: now }); return r.roomId; },
-    rooms: () => ROOMS.map((x) => x.id),
-    /** A 3D room's view ('room' or a display: hats, glasses, tops, bottoms, shoes). */
-    view: (id, now = false) => { const r = get(); r.setView(id, { instant: now }); return r.viewId; },
-    /** Turn a display's page (dir +1 / -1). */
-    page: (id, dir = 1) => { const r = get(); const p = r.displays?.page(id, dir); r.renderViews(); return p; },
-    /** What's out on the room's displays: [{ id, page, pages, spots: [{ uid, built, away }] }]. */
-    displays: () => { const D = get().displays; if (!D) return null; return D.inRoom().map((d) => ({ id: d.id, page: d.page, pages: D.pages(d), spots: d.spots.map((s) => ({ uid: s.item?.uid || null, built: !!s.entry, away: !!s.away, flying: !!s.flying })) })); },
-    /** Build every piece out on the room's displays now (headless shots). */
-    build: () => { const D = get().displays; if (!D) return 0; let n = 0; while (D.buildOne() && n < 64) n++; return n; },
-    /** The screen point (CSS px) of a piece on a display (by uid), or of a part of you ('head', 'top', 'legs', 'feet'). */
-    where: (what) => { const r = get(), st = r.stage, D = r.displays; if (!st) return null; const P = st.bodyPoints(); const part = { head: P.top.clone().setY(P.top.y - 0.04), face: P.head, top: P.chest, legs: P.hips.clone().lerp(P.feet, 0.4), feet: P.feet.clone().setY(P.feet.y + 0.04) }[what]; if (part) { const p = st.toScreen(part); return { x: Math.round(p.x), y: Math.round(p.y) }; } for (const d of D?.inRoom() || []) for (const s of d.spots) if (s.item?.uid === what || s.item?.value === what) { const t = D.spotTop(s).clone(); t.y -= s.item.key === 'hat' || s.item.key === 'face' ? 0.07 : s.item.key === 'shoes' ? 0.03 : s.item.key === 'bag' ? 0.12 : 0.16; const p = st.toScreen(t); return { x: Math.round(p.x), y: Math.round(p.y) }; } return null; },
-    /** Hover / tap a screen point as the pointer would. */
-    hoverAt: (x, y) => { const r = get(); r.hoverAt(x, y); return { piece: r.l3Spot?.item?.uid || null, part: r.phEl?.classList.contains('on') ? r.phEl.textContent : null }; },
-    tapAt: (x, y) => { const r = get(); r.tapAt(x, y); return { room: r.roomId, view: r.viewId, sel: r.sel }; },
-    /** Keyboard focus in a 3D room: step it (+1 / -1 Tab order, or [dx, dy]); what's focused. */
-    focus3d: (dir = 1) => { const r = get(); r.focusStep(dir); const f = r.focus3d; return f ? (f.gauge ? f.gauge.id : f.spot.item?.uid) : null; },
-    /** Press Enter on the focus. */
-    activate: () => { const r = get(); r.activateFocus(); return r.sel; },
-    /** An instrument's handle on the screen ('scale' | 'rule'). */
-    gauge: (id) => { const r = get(), G = r.gauges, g = G?.defs[id]; if (!g) return null; const p = r.stage.toScreen(g.kind === 'scale' ? g.group.localToWorld(g.centre.clone()) : g.head.getWorldPosition(new r.stage.camera.position.constructor()).setY(g.head.getWorldPosition(new r.stage.camera.position.constructor()).y + 0.02)); return { x: Math.round(p.x), y: Math.round(p.y) }; },
-    /** Drag an instrument's handle to a screen point (end: let go, saved). */
-    drag: (id, x, y, end = true) => { const r = get(), g = r.gauges?.defs[id]; if (!g) return null; if (!r.gdrag) r.startGauge(g, x, y); else r.moveGauge(x, y); if (end) r.endGauge(); return { wt: r.shown.wt, ht: r.shown.ht }; },
+    /** The room itself (for tests). */
+    self: () => get(),
+    /** Lie back in the chair (true) or sit up. */
+    recline: (on = true) => { get().stage?.lieBack(on); return true; },
+    /** The Stand's work on you, without a change: hat | glasses | swap | comb | dab (part: torso | legs | feet | full). */
+    work: (kind = 'swap', part = 'torso') => get().stage?.stand?.work(kind, { part }) ?? null,
+    /** Its entrance again (the aura, the plate, the kana). */
+    reveal: () => { const r = get(); r.stage?.stand?.show(true); r.moment?.reveal({ at: [r.freeCentre(0.5), 0.17] }); return true; },
     scrollTo: (uid) => { const r = get(), el = r.scroll?.querySelector(`[data-uid="${CSS.escape(uid)}"]`); if (el) r.reveal(el, true); return !!el; },
   };
   // (window.dbg is made by src/debug.js, which may come after the plugins: hook in whenever it's there)

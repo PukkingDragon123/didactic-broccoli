@@ -30,7 +30,7 @@
 //                building line / wall, bell = the intercom you ring (y = its height), rotY = facing out of the door,
 //                side = +1 house faces +z (near side, the villa) / -1 faces -z. ids: suzuki ota heights (=101)
 //                heights102..heights203 kusaka kimura tanaka tobacco hatoda yabuki mori watanabe josuke okuyasu
-//                yamada forrent garage6 rohan (the villa). src/npc/doors.js reads it.
+//                yamada garage6 rohan (the villa). src/npc/doors.js reads it.
 //   town.spots = { name: { pos: Vector3, rotY, seat?, note } }  the park, the villa and the A2 passage: a2Mouth, passage,
 //                rohan_sketch, rohan_gate, villaGate, villaDoor, josuke_hang, okuyasu_hang, park_bench, park_swings,
 //                park_entrance, park_sandbox, park_slide.
@@ -71,6 +71,7 @@ import { laneWeeds } from '../nature/lane.js';
 import { trainCars } from './trainModel.js';
 import { buildMachineModel } from './machineModels.js';
 import { bannerTexture } from '../gfx/banner.js';
+import { TK } from './tokoyaSet.js';
 
 // ------------------------------------------------------------------ layout
 const ZB = 5.3, ZG0 = 5.75, ZG1 = 6.1, ZR1 = 13.35, ZG3 = 13.7, ZF = 14.9;
@@ -2164,8 +2165,10 @@ export class Town {
     for (const [a, b] of [[-XT, -4.3], [4.3, 9.8]]) P.addObstacle(a, b, -60, ZB);
     P.addObstacle(9.65, 9.85, -60, ZB);
     if (!this.park) { P.addObstacle(11.3, XT, -60, ZB); P.addObstacle(9.6, 11.5, -60, -3.1); }
-    // far building line except the corner shop door and the A1 alley
-    for (const [a, b] of [[-XT, -15.45], [-7.45, XT]]) P.addObstacle(a, b, ZF, 60);
+    // far building line except the corner shop door, the A1 alley and the barbershop (its own walls: src/world/Tokoya.js)
+    const tk0 = TK.x - TK.XO, tk1 = TK.x + TK.XO;
+    for (const [a, b] of [[-XT, -15.45], [-7.45, tk0], [tk1, XT]]) P.addObstacle(a, b, ZF, 60);
+    P.addObstacle(tk0, tk1, TK.z - TK.ZBO, 60);
     P.addObstacle(-9.55, -9.3, ZF, 60); P.addObstacle(-7.5, -7.25, ZF, 60); P.addObstacle(-9.6, -7.2, 22.3, 60);
     P.addObstacle(-15.45, -9.4, 19.95, 60);
     // thrown things stay on the street

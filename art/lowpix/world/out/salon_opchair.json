@@ -1,0 +1,21 @@
+{
+ "id": "salon_opchair",
+ "src": "art/lowpix/world/made/salon_opchair.glb",
+ "credit": {
+  "title": "1960s hydraulic operating chair with its lamp and instrument tray (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/salon_opchair.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 6626,
+ "tex": 256,
+ "size": [
+  1.214,
+  1.682,
+  1.073
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

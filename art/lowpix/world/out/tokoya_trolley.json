@@ -1,0 +1,21 @@
+{
+ "id": "tokoya_trolley",
+ "src": "art/lowpix/world/made/tokoya_trolley.glb",
+ "credit": {
+  "title": "Chrome two-tier barber's trolley with a drawer, on casters (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_trolley.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1016,
+ "tex": 128,
+ "size": [
+  0.477,
+  0.87,
+  0.415
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

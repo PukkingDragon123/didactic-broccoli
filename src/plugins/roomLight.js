@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GARAGE } from '../world/Garage.js';
 import { MK } from '../world/CornerShop.js';
+import { TK } from '../world/tokoyaSet.js';
 import { ROOM } from '../room/build.js';
 import { ORIGINS } from '../growth/data.js';
 
@@ -61,6 +62,22 @@ export function install(game) {
   }
 
   // ---- the interiors off the map: their lamps (def.lamp / lamp2) become the rig's key and fill
+  // ---- the tokoya (on the lane): daylight through its glass front, the two tube fittings as shadowed lamps
+  const tk = G.town?.tokoya;
+  if (tk) {
+    gi.add({
+      id: 'tokoya', box: tk.inner.clone(), sky: true, k: 1.05, exp: 1.25, mirrors: true,
+      at: V(TK.x, 1.35, TK.z - 0.4),
+      lights: () => {
+        if (game.places?.where) return [];
+        const pw = game.bills?.powerOn !== false ? 1 : 0;
+        return tk.lamps.map(([x, y, z]) => lamp({ x, y, z, intensity: 2.2 * pw, color: 0xf6f8ff }, { angle: 1.4, pen: 0.65, range: 7 }));
+      },
+      key: () => [night(), game.bills?.powerOn !== false].join(),
+      minor: () => hour(1),
+    });
+  }
+
   const offMap = (id, b, o = {}) => gi.add({
     id, box: b, sky: false, k: o.k ?? 1, at: o.at, exp: o.exp,
     get group() { return def(id)?.group; },

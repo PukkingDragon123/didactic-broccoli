@@ -6,8 +6,8 @@
 //     wooden house behind the hedge, NW3 the old tobacco shop (shutter down for good), NW4 Mr. Hatoda's house with
 //     the pigeon loft on the roof;
 //   far side (facing -z): FW1 the Yabukis' overgrown house, FW2 Mr. Mori's, (Mikawa-ya), FE1 the Watanabes' (a new
-//     baby), FE2 the Higashikatas', FE3 the Nijimuras' run-down house, FE4 the Yamadas' modern box, FE5 an empty
-//     house for rent, FE6 the rental garages.
+//     baby), FE2 the Higashikatas', FE3 the Nijimuras' run-down house, FE4 the Yamadas' modern box, FE5 Kaburagi's
+//     barbershop (the old house for rent, now a tokoya: src/world/Tokoya.js), FE6 the rental garages.
 // Every house keeps its position, footprint and front door (other systems line up with them).
 //
 //   buildNeighbours(town) sets town.doors = [{ id, house, family, pos (front door, on the step), gate (where you pass
@@ -19,6 +19,7 @@ import { NAME_INDEX } from '../gfx/textures.js';
 import { ROOM } from './interiors.js';
 import { keiWagonMesh } from '../vehicles/keiWagon.js';
 import { parkedCar } from './carModels.js';
+import { buildTokoya } from './Tokoya.js';
 
 const ZB = 5.3, ZF = 14.9;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -522,18 +523,9 @@ function farSide(t) {
   pillarKit(t, 10.45, s, { name: N('山田'), y: 0.95, z: ZF + 0.28 });
   addDoor(t, 'yamada', 'FE4', 'Yamada', [11.5, 18.1], [11.2, ZF], [10.45, ZF + 0.2, 0.95], s);
 
-  // ---- FE5: an empty house for rent: shutters closed, no washing, weeds, the agency's board on the gate
-  t.house({ x: 18.2, z: 16.0, w: 5.2, d: 7, side: s, wallA: m.mortarP, wallB: m.wallCream, roofM: m.roofBrown, pent: true, solar: -0.6, balcony: { x0: -2.2, x1: 0.6, laundry: false },
-    win: [[0, -1.4, 1.6, 1.1, 'empty', { lit: 0, curtain: 0 }], [0, 1.6, 1.0, 1.0, 'dark', { grille: true, amado: true }], [1, -0.8, 2.4, 1.85, 'dark', { sill: 0.05, amado: true }], [1, 1.6, 1.0, 1.0, 'dark', { amado: true, tobukuro: 1 }],
-      [0, 2.6, 1.0, 1.0, 'empty', { face: 'r', lit: 0, curtain: 0 }], [1, 3.1, 1.0, 0.9, 'dark', { face: 'l' }]],
-    door: { x: 1.4, kind: 'genkan', w: 1.1, lamp: -1, name: N('伊藤'), milk: false, umbrella: false } });
-  t.yard(15.5, 20.9, ZF + 0.15, 16.0, m.strip);
-  t.blockWall(15.5, 20.9, ZF, s, { gaps: [[16.4, 17.3]] });
-  t.gate(16.4, 17.3, ZF, s, 0.0);
-  pillarKit(t, 17.42, s, { y: 0.95, plate: { key: 'forRent', w: 0.28, h: 0.36, y: 0.55 } });
-  t.potRow(19.6, 0, 14.53, Math.PI, 0.85, { n: 5 });
-  for (let i = 0; i < 4; i++) t.weeds(16.0 + i * 1.3, 0, 15.4 + hash2(i, 3) * 0.4, i, 1.1);
-  addDoor(t, 'forrent', 'FE5', 'For rent', [16.8, 15.7], [16.85, ZF], [17.42, ZF - 0.08, 0.95], s);
+  // ---- FE5: the empty house for rent is now Kaburagi's barbershop (理容 カブラギ), a real shop you walk into
+  // (src/world/Tokoya.js: the building, the inside, the chair that opens the dressing room)
+  buildTokoya(t);
 
   // ---- FE6: rental garages (貸しガレージ); the pirate's flag on the roof of the left one
   B.push(23.4, 0, 15.2, Math.PI);

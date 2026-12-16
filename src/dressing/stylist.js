@@ -1,6 +1,6 @@
-// Haiko Kaburagi, the Glass Slipper's stylist (an homage to a certain bizarre manga's beautician who reads your luck in
-// your face; her name, look and lines are our own): a Human (src/people, through its public API only) in a rose blouse,
-// a plum pencil skirt and the salon's black apron, long honey hair swept to one side, a careful face of make-up. She
+// Haiko Kaburagi, who keeps the barbershop on the lane (an homage to a certain bizarre manga's beautician who reads your
+// luck in your face; her name, look and lines are our own): a Human (src/people, through its public API only) in a
+// barber's white blouse, a navy pencil skirt and the shop's navy apron, long honey hair swept to one side. She
 // stands at your right hand and works on you: snips with her shears, combs, dabs colour on with a brush, sets a hat
 // straight, pushes the chair round, opens her hands for the reveal. Her moves are gestures registered into the shared
 // library (src/people/gestures.js EXTRA_POSES), aimed at points on you in the world (your head, your face, the chair's
@@ -16,7 +16,7 @@ import { assetNow, preloadAssets } from '../kit/assets.js';
 import { lpAsset } from '../kit/lowpixWorld.js';
 import { SPOTS } from './salon.js';
 
-export const STYLIST = { name: 'Haiko Kaburagi', short: 'Haiko', title: 'Stylist, Salon Glass Slipper' };
+export const STYLIST = { name: 'Haiko Kaburagi', short: 'Haiko', title: 'Barber, Kaburagi' };
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -36,7 +36,7 @@ function reach(sx, sy, side, p, L = 0.62) {
   const ox = side * sx, dx = p[0] - ox, dy = p[1] - sy, dz = p[2], d = Math.hypot(dx, dy, dz);
   return d <= L ? p : [ox + (dx / d) * L, sy + (dy / d) * L, (dz / d) * L];
 }
-function toward(h, world, side, reach) {
+export function toward(h, world, side, reach) {
   const [x, y, z, L, sx, sy] = chestPt(h, world, reach);
   const ox = side * sx, dx = x - ox, dy = y - sy, dz = z, d = Math.hypot(dx, dy, dz);
   if (d <= L) return [x, y, z];
@@ -144,15 +144,15 @@ export function stylistSpec() {
     id: 'haiko', name: STYLIST.name, body: 'average', sex: 'f', age: 'adult', H: 1.64, build: 0.95, bust: 0.85, belly: 0,
     skin: [242, 212, 192],
     hair: { style: 'long', col: [178, 120, 70], hi: [248, 214, 156], part: -1, volume: 1.2 },
-    top: { kind: 'blouse', col: [232, 150, 172], sleeve: 'long', cardigan: null },
-    bottom: { kind: 'skirt', cut: 'pencil', col: [78, 34, 72] },
-    legs: 'tights', tights: [88, 60, 74],
-    shoes: { kind: 'pumps', col: [130, 26, 46] },
-    acc: [{ kind: 'apron', col: [40, 26, 38], col2: [232, 226, 214] }],
+    top: { kind: 'blouse', col: [238, 240, 234], sleeve: 'long', cardigan: null },
+    bottom: { kind: 'skirt', cut: 'pencil', col: [30, 40, 66] },
+    legs: 'tights', tights: [62, 58, 56],
+    shoes: { kind: 'pumps', col: [34, 28, 26] },
+    acc: [{ kind: 'apron', col: [26, 38, 66], col2: [232, 226, 214] }],
     glasses: null, hat: null, walk: { style: 'dainty' },
   });
   s.face = { ...s.face, eyeShape: 'almond', browShape: 'arched', tilt: 1.1, lid: 'double', eyeW: 1.04, eyeH: 0.95, browW: 0.9, browArch: 2.2,
-    makeup: { liner: 0.7, lash: 1, shadow: [176, 120, 168], blush: [236, 136, 150] }, lipstick: [190, 50, 86], blush: 0.4,
+    makeup: { liner: 0.7, lash: 1, shadow: [148, 110, 86], blush: [226, 162, 132] }, lipstick: [176, 54, 44], blush: 0.4,
     iris: [92, 64, 40], nose: 'small', mouthShape: 'bow', jaw: 'heart', bags: 0, moles: [[0.46, 0.3]], freckles: 0, wrinkles: 0, stubble: 0, mustache: false };
   return s;
 }
@@ -210,21 +210,12 @@ export class Stylist {
   get human() { return this.h; }
   headPos() { return this.h.headTop(this._hp || (this._hp = new THREE.Vector3())).setY(this.h.root.position.y + this.h.P.eyeY); }
 
-  /** Walk to a mark (a name in SPOTS, or { x, z, ry } in the world), or appear there. Another room: out to the aisle,
-   *  along it and in, at a brisk pace (follow: she's keeping up with you). */
-  goTo(name, instant = false, { follow = false } = {}) {
-    const S = name && typeof name === 'object' ? name : SPOTS[name] || SPOTS.work;
-    this.spot = typeof name === 'string' ? name : 'room';
-    this.goalYaw = S.ry ?? 0;
-    this.path = [];
-    if (instant) { this.pos.set(S.x, 0, S.z); this.goal.copy(this.pos); this.yaw = this.goalYaw; return; }
-    if (Math.abs(S.x - this.pos.x) > 2.4) {
-      const lane = 1.25;
-      this.path.push(new THREE.Vector3(this.pos.x + Math.sign(S.x - this.pos.x) * 0.3, 0, lane), new THREE.Vector3(S.x - Math.sign(S.x - this.pos.x) * 0.3, 0, lane));
-    }
-    this.path.push(new THREE.Vector3(S.x, 0, S.z));
-    this.goal.copy(this.path.shift());
-    this.fast = follow || this.path.length > 0;
+  /** Walk to a mark (or appear there). */
+  goTo(name, instant = false) {
+    const S = SPOTS[name] || SPOTS.work;
+    this.spot = name;
+    this.goal.set(S.x, 0, S.z); this.goalYaw = S.ry;
+    if (instant) { this.pos.copy(this.goal); this.yaw = this.goalYaw; }
   }
 
   /** A move on you: kind in snip | comb | brush | spray | place | present | push. Returns its length (s). */
@@ -303,11 +294,8 @@ export class Stylist {
     d.subVectors(this.goal, this.pos);
     const dist = d.length();
     let speed = 0;
-    if (this.path?.length && dist < 0.15) { this.goal.copy(this.path.shift()); d.subVectors(this.goal, this.pos); }
-    else if (!this.path?.length && dist < 0.02) this.fast = false;
     if (dist > 0.02) {
-      const top = this.fast ? 2.4 : 1.2;
-      const v = Math.min(dist, top * dt * (this.path?.length ? 1 : Math.min(1, dist * 3 + 0.3)));
+      const v = Math.min(dist, 1.2 * dt * Math.min(1, dist * 3 + 0.3));
       this.pos.addScaledVector(d.normalize(), v); speed = v / Math.max(1e-4, dt);
       const walkYaw = Math.atan2(d.x, d.z);
       this.yaw += Math.atan2(Math.sin(walkYaw - this.yaw), Math.cos(walkYaw - this.yaw)) * Math.min(1, dt * 8);

@@ -2,13 +2,15 @@
 // you strike a pose, so does Haiko, and a few small menacing pixel kana rise beside you (src/jojo/kana.js, drawn on the
 // salon's own overlay against the salon's camera) while the camera snaps to a low dutch close-up and eases back. Kept
 // light (owner): a swap is an ordinary moment, so no colour-shifted freeze and no focus lines, just the kana accent;
-// a second change inside a beat also skips the camera snap, so browsing never turns into a slideshow. Haiko's own
-// entrance (M.reveal) is a Stand-style reveal: a slim pixel-flame aura behind her and her name on an enamel plate.
+// a second change inside a beat also skips the camera snap, so browsing never turns into a slideshow. Her Stand's
+// entrance (M.reveal, src/dressing/midnight.js): a slim pixel-flame aura behind it, its name on an enamel plate and a
+// couple of small kana; no freeze, no duotone.
 //   const M = new Moment(room);  M.play({ kind, big, word })  M.update(dt)  M.busy  M.dispose()
 //   kind: 'go' (ゴゴゴ) | 'do' (ドドド) | 'don' (ドン!, a purchase) | 'ban'; big: rare pieces (both sides, a longer hold)
 import * as THREE from 'three';
 import { Kana } from '../jojo/kana.js';
-import { Panel } from '../jojo/panel.js';
+import { Panel, plateArt } from '../jojo/panel.js';
+import { MIDNIGHT } from './midnight.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -42,6 +44,7 @@ export class Moment {
     // the poses: you (seated: arms only) and Haiko
     st.react('pose');
     sty?.strike(pick(['pose_point', 'pose_cross', 'pose_lean']));
+    st.stand?.strike();
     // the lettering beside you (and on her side too for a big one)
     const K = this.kana;
     if (kind === 'don') K.spawn({ kind: 'don', screen: [this.room.freeCentre(this.side > 0 ? 0.84 : 0.2), 0.2], dur: 1.2, size: 0.8, sound: true, text: word || undefined });
@@ -59,16 +62,36 @@ export class Moment {
     return big ? 1.2 : 0.9;
   }
 
-  /** Haiko's entrance: her aura flares up round her and her name slams in on a plum enamel plate. at: [x, y] (0..1). */
-  reveal({ at = [0.24, 0.78], dur = 2.2 } = {}) {
-    const sty = this.room.stage?.stylist;
+  /** Her Stand's entrance: its aura flares up round it, a couple of small kana and its name on a teal enamel plate.
+   *  at: [x, y] (0..1 of the screen). */
+  reveal({ at = [0.3, 0.2], dur = 2.2 } = {}) {
+    const sd = this.room.stage?.stand;
     this.unreveal();
+    // (the whole plate on the screen: it's wide at the size the plates are drawn)
+    const host = this.panel.canvas.parentNode, cw = host?.clientWidth || innerWidth;
+    const half = this.plateSize(cw ? host.clientHeight || innerHeight : innerHeight).w / 2 / cw;
+    at = [Math.min(Math.max(at[0], half + 0.01), Math.max(half + 0.01, 1 - half - 0.01)), at[1]];
+    if (sd) this.kana.spawn({ kind: 'go', at: sd.human, n: 2, dur: 1.5, side: 1, size: 0.7, sound: true });
     this.rv = [
-      sty ? this.panel.aura({ target: sty.human, pal: ['#200818', '#b82a66', '#ff86bc', '#fff0e4'], dur }) : null,
-      this.panel.plate({ name: 'Haiko Kaburagi', sub: 'Stylist, Salon Glass Slipper', kicker: 'STYLIST', pal: 'plum', at, dur: dur - 0.15, delay: 0.15 }),
+      sd ? this.panel.aura({ target: sd.human, pal: ['#0a1426', '#1e4a7a', '#4ac0c8', '#fff0dc'], dur: 1.5, delay: 0.1 }) : null,
+      this.panel.plate({ name: MIDNIGHT.name, sub: MIDNIGHT.title, kicker: 'STAND', pal: 'teal', at, dur: dur - 0.15, delay: 0.25 }),
     ];
   }
   unreveal() { for (const h of this.rv || []) h?.stop(); this.rv = null; }
+  /** The Stand's plate as drawn (CSS px), for a host height. */
+  plateSize(ch) {
+    const A = plateArt(MIDNIGHT.name, MIDNIGHT.title, 'teal', 'STAND'), dpr = Math.min(2, devicePixelRatio || 1), s = Math.max(1, Math.round((ch * dpr) / 300));
+    return { w: (A.w * s) / dpr, h: (A.h * s) / dpr };
+  }
+  /** Where the Stand's plate is on the screen now (CSS px), or null: the floating text keeps clear of it. */
+  plateRect() {
+    const it = this.rv?.[1]?.item;
+    if (!it || it.t < 0 || !this.panel.items.includes(it)) return null;
+    const host = this.panel.canvas.parentNode;
+    if (!host) return null;
+    const r = host.getBoundingClientRect(), S = this.plateSize(host.clientHeight), x = r.left + it.at[0] * host.clientWidth, y = r.top + it.at[1] * host.clientHeight;
+    return { left: x - S.w / 2, right: x + S.w / 2, top: y - S.h / 2, bottom: y + S.h / 2, width: S.w };
+  }
 
   at(sec, fn) { this.timers.push({ t: this.t + sec, fn }); }
   clearTimers() { for (const x of this.timers) if (x.release) x.fn(); this.timers.length = 0; }

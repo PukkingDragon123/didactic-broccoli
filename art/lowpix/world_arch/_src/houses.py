@@ -28,7 +28,7 @@ DUMP = os.path.join(HERE, '..', 'houses.json')
 # block id -> house ids (side + x, z in cm; see houseId in Town.js) and its texel density
 BLOCKS = {  # two shared atlases (near side, far side); the walls are not in them (WALLS_IN_GAME), so 48 px/m fits
     'lane_near': (['hn-705_340', 'hn-1255_370', 'hn-1800_528', 'hn-2325_200', 'hn705_140', 'hn1395_390', 'hn1935_220', 'hn2420_260'], 48),
-    'lane_far': (['hf-2325_1630', 'hf-1810_1590', 'hf-1242_1490', 'hf-450_1650', 'hf140_1660', 'hf725_1600', 'hf1270_1840', 'hf1820_1600'], 48),
+    'lane_far': (['hf-2325_1630', 'hf-1810_1590', 'hf-1242_1490', 'hf-450_1650', 'hf140_1660', 'hf725_1600', 'hf1270_1840'], 48),  # (FE5, hf1820_1600, is now the tokoya: src/world/Tokoya.js)
 }
 LITE_PPM = 24  # the second rows behind (background, seen over the roofs): one atlas for all of them
 # The wall faces (wallA, wallB, the tile skirt, the floor band, the foundation) are drawn by the game with the HD wall surfaces at 256 px/m

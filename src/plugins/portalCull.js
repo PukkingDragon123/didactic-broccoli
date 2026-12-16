@@ -3,6 +3,7 @@
 //     (once it opens); from the lane, the shop only through the same.
 //   - Mikawa-ya: the shop's glass front and the frosted alley window, both ways (it used to be drawn whole, fixtures
 //     and stock, from anywhere on the lane).
+//   - the tokoya (Kaburagi barbershop, src/world/Tokoya.js): its glass front (display window and door), both ways.
 //   - the riverside, from the lane: below the embankment's top, only through the underpass (both mouths); trees and
 //     roofs taller than it are never culled, and nothing is culled from the riverside itself.
 // Debug: window.dbg.portal (stats, off(), on()); `?noportal` in the URL leaves it out (before / after perf runs).
@@ -11,6 +12,7 @@ import { PortalCull, quadX, quadZ } from '../world/portalCull.js';
 import { GARAGE } from '../world/Garage.js';
 import { MK } from '../world/CornerShop.js';
 import { R } from '../world/River.js';
+import { TK } from '../world/tokoyaSet.js';
 
 const box = (x0, y0, z0, x1, y1, z1) => new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
 
@@ -44,6 +46,17 @@ export function install(game) {
         { quads: [quadZ(MK.z0, MK.x0, MK.x1, -0.05, MK.H1)] }, // the shop front: display windows, the door, the transom
         { quads: [quadX(MK.x1, 17.95, 18.85, 1.55, 2.25)] }, // the frosted window on the alley side
       ],
+    });
+  }
+
+  // ---- the tokoya (the shop frame turned half round onto the lane: x = TK.x - local x, z = TK.z - local z)
+  if (g.garage?.town?.tokoya) {
+    const X0 = TK.x - TK.XI, X1 = TK.x + TK.XI, ZF = TK.z - TK.ZF, ZB = TK.z - TK.ZB;
+    pc.room({
+      id: 'tokoya',
+      inner: box(X0 - 0.03, -0.05, ZF - 0.02, X1 + 0.03, TK.H + 0.06, ZB + 0.03),
+      outer: box(TK.x - TK.XO - 0.1, -0.6, TK.z - TK.ZO - 0.35, TK.x + TK.XO + 0.1, TK.H + 0.4, TK.z - TK.ZBO + 0.1),
+      portals: [{ quads: [quadZ(TK.z - TK.ZF - 0.1, TK.x - 2.3, TK.x + 2.36, -0.05, 2.25)] }], // the display window and the door
     });
   }
 
