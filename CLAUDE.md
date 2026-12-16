@@ -32,8 +32,9 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   **Never the 2D gacha capsule icon anywhere in the UI.**
   **Never a "block" UI of plain boxes with text** (owner, latest): every panel, button, list, card, tooltip and HUD
   piece is a super-polished, detailed pixel-art object (enamel plate, tin, ticket, drawer, tag, dial, a 3D model or an
-  object-shaped frame) with real depth, ornament and hand-pixelled detail. The salon keeps its 3D rooms but gets a
-  rich pixel-art UI layer on top (item tags, swatch objects, price tickets, room plaques).
+  object-shaped frame) with real depth, ornament and hand-pixelled detail. **Super creative, goofy and fun** (owner,
+  latest): playful, surprising, physical UI with bounce, wobble, squash, springy pops and silly object ideas (fun
+  comes from the objects and their motion, not from jokey text, which stays natural).
 - **Lighting (owner, latest; overrides the old "bright clean look" note):** super realistic, beautiful lighting
   everywhere, indoors and out, at every time of day: bounce light / GI, AO, soft contact shadows, real lamp and window
   sources, a sky and sun that change through the day, a real night. Interiors stay well exposed and inviting (fix with
