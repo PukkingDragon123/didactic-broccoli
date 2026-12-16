@@ -425,7 +425,8 @@ export class Town {
     const s = propSize(id);
     const hx = s.x * sc / 2, hz = s.z * sc / 2, c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
     const ex = hx * c + hz * sn + pad, ez = hx * sn + hz * c + pad;
-    this.game.player.addObstacle(x - ex, x + ex, z - ez, z + ez);
+    const o = this.game.player.addObstacle(x - ex, x + ex, z - ez, z + ez);
+    (this.propObstacles ||= []).push({ id, x, z, o }); // (a loose one moved off its spot stops blocking: src/game/PropPhysics.js unblock)
   }
   flushProps() {
     for (const { id, dim, indoor, zone, list } of this.inst.values()) {
@@ -1184,8 +1185,8 @@ export class Town {
 
   /** 傘立て: a little stand by the door with two or three umbrellas (local frame of the current batch). */
   umbrellaStand(x, y, z, seed = 0) {
-    // a real umbrella stand with its umbrellas (lowpix umbrella_stand), turned a little per house
-    this.lpi.add('umbrella_stand', x, y, z, { frame: this.B.top, ry: (hash2(seed, 11) - 0.5) * 1.2, s: 0.72 });
+    // the galvanised stand with its two umbrellas (mk_fixtures2.py mk_umbrella_stand_set), turned a little per house
+    this.lpi.add('mk_umbrella_stand_set', x, y, z, { frame: this.B.top, ry: (hash2(seed, 11) - 0.5) * 1.2, s: 0.96 + hash2(seed, 12) * 0.06 });
   }
 
   /** 2F balcony: slab, aluminium railing (or a panel), laundry pole with washing, maybe a futon airing over the rail

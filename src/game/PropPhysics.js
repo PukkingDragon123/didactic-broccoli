@@ -37,8 +37,8 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _box = new THREE.Box3
 const DOWN = new THREE.Vector3(0, -1, 0), _dir = new THREE.Vector3();
 
 // what counts as a loose thing (matched on the prop id and its model id)
-const INCLUDE = /(cup|mug|bottle|ramune|_can|can_|^can|tin|jar|box|carton|crate|toy|capsule|book|ledger|news|paper|magazine|manga|tool|wrench|hammer|cushion|pillow|zabuton|puff|bucket|pail|piggy|plush|teddy|bear|doll|ball|basket|bag|sack|kettle|thermos|teapot|radio|cassette|boombox|tape|phone|helmet|daruma|maneki|batter|spray|paint|jerry|milk|watering|robot|train|soroban|camera|cactus|planter|plant_small|pot\b|_pot|dustpan|stool|fan\b|_fan|noodle|bowl|glass|vase|rag|cone|figure|kokeshi|clock|comb|lunch|bento|snack|candy|drink|soda|juice|beer|sake|tea|coffee|tray|tub|cooler|pan\b|_pan\b|ladle|sponge|brush|shoe|sandal|geta|umbrella|hat|cap\b|_cap|glove|towel|cloth|scarf|plushie|keg|apple|melon|fruit|veg|lantern_s|frame_s)/;
-const EXCLUDE = /(shelf|rack|desk|table|bench|cabinet|machine|fridge|vend|door|window|sign|poster|calendar|mirror|dartboard|jacket|curtain|bicycle|bike|bulb|chochin|lantern(?!_s)|chest|ladder|hand_truck|truck|register|cointray|coin_tray|\btv|_tv|wastebin|_bin|bin_|broombin|cart\b|counter|stand|post|pole|board|tree|bush|hedge|wall|fence|^gk_|fire_alarm|heater|aircon|meter|mailbox|kamidana|shrine|altar|bed\b|sofa|tatami|futon|rug|_mat|mat_|car\b|_car|van\b|scooter|moto|light|wire|cable|pipe|vent|stair|step|crane|tyre|tire|workbench|gate|roof|awning|noren|banner|flag|kotatsu|chabudai|tansu|wardrobe|piano|cooker|microwave|stove|sink|toilet|bath|washer|dryer|safe\b|atm|phone_booth|booth|shutter|garage|house|building|tank|drum|pallet|cat\b|cat_|stray|dog|pigeon|bird|crow|fountain|fire_|spring|panda|rider|statue|jizo|bollard)/;
+const INCLUDE = /(cup|mug|bottle|ramune|_can|can_|^can|tin|jar|box|carton|crate|toy|capsule|book|ledger|news|paper|magazine|manga|tool|wrench|hammer|cushion|pillow|zabuton|puff|bucket|pail|piggy|plush|teddy|bear|doll|ball|basket|bag|sack|kettle|thermos|teapot|radio|cassette|boombox|tape|phone|helmet|daruma|maneki|batter|spray|paint|jerry|milk|watering|robot|train|soroban|camera|cactus|planter|plant_small|pot\b|_pot|dustpan|stool|fan\b|_fan|noodle|bowl|glass|vase|rag|cone|figure|kokeshi|clock|comb|lunch|bento|snack|candy|drink|soda|juice|beer|sake|tea|coffee|tray|tub|cooler|pan\b|_pan\b|ladle|sponge|brush|shoe|sandal|geta|umbrella|hat|cap\b|_cap|glove|towel|cloth|scarf|plushie|keg|apple|melon|fruit|veg|lantern_s|frame_s|cardboard|_cb|cb_|styro|rubbish|litter|bonsai|tomato|boots|bucket)/;
+const EXCLUDE = /(shelf|rack|desk|table|bench|cabinet|machine|fridge|vend|door|window|sign|poster|calendar|mirror|dartboard|jacket|curtain|bicycle|bike|bulb|chochin|lantern(?!_s)|chest|ladder|hand_truck|truck|register|cointray|coin_tray|\btv|_tv|wastebin|_bin|bin_|broombin|cart\b|counter|stand|post|pole|(?<!card)board|tree|bush|hedge|wall|fence|^gk_|fire_alarm|heater|aircon|meter|mailbox|kamidana|shrine|altar|bed\b|sofa|tatami|futon|rug|_mat|mat_|car\b|_car|van\b|scooter|moto|light|wire|cable|pipe|vent|stair|step|crane|tyre|tire|workbench|gate|roof|awning|noren|banner|flag|kotatsu|chabudai|tansu|wardrobe|piano|cooker|microwave|stove|sink|toilet|bath|washer|dryer|safe\b|atm|phone_booth|booth|shutter|garage|house|building|tank|drum|pallet|cat\b|cat_|stray|dog|pigeon|bird|crow|fountain|fire_|spring|panda|rider|statue|jizo|bollard)/;
 // material guesses: density of the bounds (kg/m^3), friction, bounce, impact sound
 const MATS = [
   [/stool/, { d: 55, f: 0.55, e: 0.1, s: 'wood' }],
@@ -51,6 +51,29 @@ const MATS = [
   [/box|carton|noodle|snack|candy|toy|capsule/, { d: 110, f: 0.6, e: 0.1, s: 'capsule' }],
 ];
 const DEF = { d: 260, f: 0.5, e: 0.12, s: 'wood' };
+// big loose things (the owner: bikes you can knock over, signs on stands, bins, standing ashtrays, brooms, chairs, a
+// standing fan, tall pots, long crates): past the small-thing size limit and over EXCLUDE, matched by id, each with its
+// own weight (kg) and material, so a bike is shoved and tips over instead of flying
+const HEAVY = [
+  [/bicycle|mamachari/, { kg: 16, f: 0.75, e: 0.04, s: 'metal', name: 'Bicycle' }],
+  [/sign_stand|easel/, { kg: 4.5, f: 0.6, e: 0.05, s: 'wood', name: 'Sign' }],
+  [/bin_metal|trash_jp|wastebin|gm_trash\b/, { kg: 3.5, f: 0.55, e: 0.08, s: 'metal', name: 'Bin' }],
+  [/room_trash/, { kg: 0.9, f: 0.55, e: 0.1, s: 'capsule', name: 'Bin' }],
+  [/ashtray_stand|stand_ashtray/, { kg: 5, f: 0.55, e: 0.06, s: 'metal', name: 'Ashtray' }],
+  [/broom(?!_?bin)/, { kg: 0.7, f: 0.6, e: 0.08, s: 'wood', name: 'Broom' }],
+  [/monobloc|chair_folding/, { kg: 2.8, f: 0.6, e: 0.08, s: 'wood', name: 'Chair' }],
+  [/gg_fan\b/, { kg: 4, f: 0.5, e: 0.08, s: 'metal', name: 'Fan' }],
+  [/plant_pot4|lp_plant_pot1/, { kg: 9, f: 0.7, e: 0.04, s: 'glass', name: 'Pot plant' }],
+  [/crate_wood\b/, { kg: 4, f: 0.6, e: 0.08, s: 'wood', name: 'Crate' }],
+  [/cone\b|_cone/, { kg: 2.2, f: 0.7, e: 0.1, s: 'soft', name: 'Traffic cone' }],
+];
+function heavyFor(id) {
+  const a = (PROPS[id]?.asset?.id || '') + ' ' + id;
+  for (const [re, h] of HEAVY) if (re.test(a)) return h;
+  return null;
+}
+/** Is it one of the big loose things (past the small-thing size limit)? */
+export const heavyPropId = (id) => !!heavyFor(id);
 const NAMES = [[/piggy/, 'Piggy bank'], [/plush|teddy|bear/, 'Plush'], [/bottle|ramune/, 'Bottle'], [/cup|mug/, 'Cup'], [/can/, 'Can'], [/jar/, 'Jar'],
   [/crate/, 'Crate'], [/basket/, 'Basket'], [/carton|box|noodle/, 'Box'], [/book|ledger|manga|magazine/, 'Book'], [/news|paper/, 'Papers'], [/bucket|pail/, 'Bucket'],
   [/tool|wrench|hammer/, 'Tools'], [/cushion|pillow|zabuton|puff/, 'Cushion'], [/kettle|thermos|teapot/, 'Kettle'], [/radio|cassette|boombox/, 'Radio'],
@@ -59,15 +82,20 @@ const NAMES = [[/piggy/, 'Piggy bank'], [/plush|teddy|bear/, 'Plush'], [/bottle|
 
 /** Is a prop id a loose physical thing? (size checked separately) */
 export function loosePropId(id) {
+  if (heavyFor(id)) return true;
   const a = (PROPS[id]?.asset?.id || '') + ' ' + id;
   return INCLUDE.test(a) && !EXCLUDE.test(id) && !EXCLUDE.test(PROPS[id]?.asset?.id || '-');
 }
 function matFor(id) {
+  const h = heavyFor(id);
+  if (h) return h;
   const a = (PROPS[id]?.asset?.id || '') + ' ' + id;
   for (const [re, m] of MATS) if (re.test(a)) return m;
   return DEF;
 }
 function nameFor(id) {
+  const h = heavyFor(id);
+  if (h) return h.name;
   const a = (PROPS[id]?.asset?.id || '') + ' ' + id;
   for (const [re, n] of NAMES) if (re.test(a)) return n;
   return 'Grab';
@@ -133,7 +161,7 @@ export class PropPhysics {
       this.seen.add(e);
       const im = e.im, nm = im.name || '';
       const loose = im.userData.loose || null; // a whole instancer of loose things (src/world/mikawayaGoods.js)
-      const id = loose ? loose.kind : nm.startsWith('props:') ? nm.slice(6) : nm.startsWith('garageMess:') ? nm.slice(11) : null;
+      const id = loose ? loose.kind : nm.startsWith('props:') ? nm.slice(6) : nm.startsWith('garageMess:') ? nm.slice(11) : nm.startsWith('room:') ? nm.slice(5) : null; // (room: your room's things, src/plugins/roomLoose.js)
       const geo = im.geometry;
       if (!geo.boundingBox) geo.computeBoundingBox();
       // every instance's world bounds (the support probe looks through the static ones)
@@ -155,18 +183,21 @@ export class PropPhysics {
         _m.premultiply(im.matrixWorld).decompose(_p, _q, _s);
         const size = ls.clone().multiply(_s);
         const mx = Math.max(size.x, size.y, size.z), mn = Math.min(size.x, size.y, size.z), vol = size.x * size.y * size.z;
-        if (mx > 0.8 || vol > 0.14 || mn < 0.006 || vol < 2e-6) continue;
+        const hv = !loose && heavyFor(id);
+        if ((hv ? mx > 2.2 || vol > 2 : mx > 0.8 || vol > 0.14) || mn < 0.006 || vol < 2e-6) continue;
         const key = nm + '#' + i;
         const cm = loose ? loose.mat(i) : mat;
         const c = {
           key, id, name: loose ? loose.name(i) : name, im, e, idx: i, lc: lc.clone().multiply(_s), scale: _s.clone(), half: size.clone().multiplyScalar(0.5).max(_v.set(0.008, 0.008, 0.008)),
           pos: _p.clone().add(lc.clone().multiply(_s).applyQuaternion(_q)), quat: _q.clone(), mat: cm, state: 'idle', body: null, mesh: null,
-          mass: THREE.MathUtils.clamp(vol * cm.d * 0.55, 0.04, 9), // (the bounds are mostly air round a real shape)
+          mass: hv ? hv.kg : THREE.MathUtils.clamp(vol * cm.d * 0.55, 0.04, 9), // (the bounds are mostly air round a real shape)
+          heavy: !!hv,
         };
         if (loose) { c.touch = !!loose.touch; c.noSave = !!loose.noSave; c.hung = !!loose.hung?.(i); if (c.touch) this.touchN = (this.touchN || 0) + 1; }
         // a moved prop from the save goes where it was left
         const mv = !c.noSave && this.s.moved[key];
-        if (mv && Math.hypot(mv[0] - c.pos.x, mv[2] - c.pos.z) < 20) { c.pos.set(mv[0], mv[1], mv[2]); c.quat.set(mv[3], mv[4], mv[5], mv[6]).normalize(); this.writeBase(c); }
+        c.home = _p.clone();
+        if (mv && Math.hypot(mv[0] - c.pos.x, mv[2] - c.pos.z) < 20) { c.pos.set(mv[0], mv[1], mv[2]); c.quat.set(mv[3], mv[4], mv[5], mv[6]).normalize(); this.writeBase(c); this.unblock(c); }
         if (targetBoxes.some((b) => b.containsPoint(c.pos))) continue;
         map.set(i, c);
         this.cands.push(c);
@@ -295,7 +326,7 @@ export class PropPhysics {
   }
 
   /** Does c sit inside a static box (then it's built in: leave it)? */
-  embedded(c) { return this.ph.embedded(c.pos, c.quat, c.half, 0.02, 'patch'); }
+  embedded(c) { return this.ph.embedded(c.pos, c.quat, c.half, c.heavy ? 0.06 : 0.02, 'patch'); } // (a bike's box is loose round it: one parked against a wall still counts)
 
   // ------------------------------------------------------------------ extract / stow
   extract(c, depth = 0) {
@@ -410,6 +441,67 @@ export class PropPhysics {
   }
 
   /** Back into the instancer where it lies now. */
+  /** A prop that blocked the player where it was placed (Town.prop block) no longer does once it has been moved. */
+  /** The player obstacle a blocking prop was placed with (Town.blockProp), if any. */
+  obstacleOf(c) {
+    const L = this.game.garage?.town?.propObstacles;
+    if (!L || !c.home) return null;
+    let best = null, bd = 0.6;
+    for (const e of L) { if (e.id !== c.id) continue; const d = Math.hypot(e.x - c.home.x, e.z - c.home.z); if (d < bd) { bd = d; best = e; } }
+    return best ? best.o : null;
+  }
+
+  unblock(c) {
+    if (c.unblocked) return;
+    c.unblocked = true;
+    const o = c.ob === undefined ? (c.ob = this.obstacleOf(c)) : c.ob;
+    if (o) o.enabled = false;
+  }
+
+  /** Your feet: walking into a loose thing shoves it the way you walk (a can skitters off, a crate slides, a bike, a bin
+   *  or a sign on its stand is pushed over: the shove lands at shin height, so a tall thing tips). */
+  kick(dt) {
+    const g = this.game, P = g.player.pos, pv = g.player.vel;
+    this.clock = (this.clock || 0) + dt;
+    const ps = pv ? Math.hypot(pv.x, pv.z) : 0;
+    if (ps < 0.5 || g.drag?.active) return;
+    for (const c of this.live) {
+      const b = c.body;
+      if (!b || c.touch || b.userData.grabbed || (c.kickT || 0) > this.clock) continue;
+      if (Math.abs(b.pos.x - P.x) > 1.6 || Math.abs(b.pos.z - P.z) > 1.6) continue;
+      const hy = this.worldHalfY({ half: c.half, quat: b.quat });
+      if (b.pos.y - hy > P.y + 0.5 || b.pos.y + hy < P.y + 0.03) continue; // (shin height)
+      _v.set(P.x - b.pos.x, 0, P.z - b.pos.z);
+      if (_v.x * pv.x + _v.z * pv.z > 0) continue; // (walking away from it)
+      const pad = (g.player.radius || 0.3) + 0.06;
+      // a blocking one (a bike, a bin) stops you at its obstacle box: pressed against that is a kick
+      const ob = c.ob === undefined ? (c.ob = this.obstacleOf(c)) : c.ob;
+      if (ob && ob.enabled) { if (P.x < ob.minX - pad || P.x > ob.maxX + pad || P.z < ob.minZ - pad || P.z > ob.maxZ + pad) continue; }
+      else {
+        _v.applyQuaternion(_q.copy(b.quat).invert());
+        if (Math.abs(_v.x) > c.half.x + pad || Math.abs(_v.z) > c.half.z + pad) continue;
+      }
+      c.kickT = this.clock + 0.45;
+      const m = b.mass, k = Math.min(1.25, 2.4 / Math.max(0.35, m));
+      b.wake();
+      b.vel.set(pv.x * k, m < 2 ? 0.5 + Math.random() * 0.5 : 0.06, pv.z * k);
+      const tip = hy > 0.3 ? Math.min(3.2, (0.9 + ps * 0.55) * Math.min(1.4, hy * 2.2)) : 2 + Math.random() * 3; // (rad/s about the axis square to the shove)
+      b.angVel.set(pv.z / ps, 0, -pv.x / ps).multiplyScalar(tip);
+      // a long thing standing on its narrow side (a parked bike) goes over sideways, about its own length, whichever
+      // end you walk into it from
+      const lx = c.half.x >= c.half.z, lh = lx ? c.half.x : c.half.z, sh = lx ? c.half.z : c.half.x;
+      if (hy > 0.3 && lh > 2.2 * sh) {
+        _v2.set(lx ? 1 : 0, 0, lx ? 0 : 1).applyQuaternion(b.quat); _v2.y = 0; _v2.normalize(); // (its length, on the ground)
+        const side = pv.x * -_v2.z + pv.z * _v2.x; // (the shove across it)
+        const sg = Math.abs(side) > 0.25 * ps ? Math.sign(side) : (Math.random() < 0.5 ? -1 : 1);
+        b.angVel.copy(_v2).multiplyScalar(sg * Math.min(3.4, tip * 1.15)); // (L x up = the way across: the top goes with the shove)
+      }
+      if (hy <= 0.3) b.angVel.y += Math.random() * 4 - 2;
+      this.unblock(c);
+      audio.play('capsuleHit', { pos: b.pos, speed: 1.2, mat: c.mat.s });
+    }
+  }
+
   stow(c) {
     if (c.state !== 'live') return;
     const g = this.game, b = c.body;
@@ -432,6 +524,7 @@ export class PropPhysics {
     c.moved = true;
     c.pos.copy(b.pos); c.quat.copy(b.quat);
     this.cellMove(c);
+    this.unblock(c);
     if (c.decor) this.decorMoved(c);
     else if (!c.noSave) this.s.moved[c.key] = [...b.pos.toArray().map((v) => +v.toFixed(4)), ...b.quat.toArray().map((v) => +v.toFixed(5))];
   }
@@ -563,6 +656,15 @@ export class PropPhysics {
       }
     }
     if (this.touchN) this.touchUpdate(dt);
+    this.kick(dt);
+    // a kick or a throw into a heap of other things: past AWAKE_MAX awake, the slowest lying on something sleep first
+    const aw = this._aw || (this._aw = []);
+    aw.length = 0;
+    for (const c of this.live) if (c.body && !c.touch && !c.body.sleeping && !c.body.userData.grabbed && c.body.contact) aw.push(c);
+    if (aw.length > AWAKE_MAX) {
+      aw.sort((a, b) => a.body.vel.lengthSq() - b.body.vel.lengthSq());
+      for (const c of aw.slice(0, aw.length - AWAKE_MAX)) { const b = c.body; b.sleeping = true; b.sleepTimer = 0; b.vel.set(0, 0, 0); b.angVel.set(0, 0, 0); b.userData.onSleep?.(b); }
+    }
     // things in flight or tumbling: make sure there's something to land on
     this.landT = (this.landT || 0) - dt;
     if (this.landT <= 0) {

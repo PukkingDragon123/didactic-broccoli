@@ -138,6 +138,7 @@ export function buildRoom(game, group) {
     glass: new THREE.MeshPhysicalMaterial({ color: 0xeaf2f8, transparent: true, opacity: 0.12, roughness: 0.05, clearcoat: 1, depthWrite: false }),
   };
   M.wood.vertexColors = true; M.woodL.vertexColors = true;
+  M.out.map = M.paint.map; // (the balcony seen through the window: unlit, but plaster like the rest, tinted per part)
   out.mats = M;
   const { x0, x1, z0, z1, H, zPart } = R;
   const W = x1 - x0, t = 0.12;
@@ -314,18 +315,19 @@ export function buildRoom(game, group) {
   B.box(M.paint, 0.08, 0.12, 0.015, -0.62, 1.15, z1 - 0.008, { tint: 0xf4f0e8 });
   B.box(M.paint, 0.03, 0.05, 0.01, -0.62, 1.18, z1 - 0.018, { tint: 0xe0dcd0 });
   B.box(M.paint, 0.12, 0.17, 0.03, -0.62, 1.38, z1 - 0.015, { tint: 0xe8e4da });
-  B.box(M.glow, 0.02, 0.01, 0.005, -0.6, 1.5, z1 - 0.032, { tint: 0x60ff80 });
+  B.box(new THREE.MeshBasicMaterial({ name: 'intercom_led', color: 0x60ff80 }), 0.02, 0.01, 0.005, -0.6, 1.5, z1 - 0.032); // (the lit LED: a plain light colour)
   // arch-end
   // the coat hook and the tote bag hanging from it: real models (src/kit/place.js)
   group.add(lpModel('hook_m', -0.35, 1.6, z1 - 0.025, { ry: Math.PI, size: 0.06, fit: 'y' }));
   group.add(lpModel('shopbag_own', -0.35, 1.22, z1 - 0.08, { ry: Math.PI, size: 0.4, fit: 'y' }));
 
   // ---------------------------------------------------------------- kitchen: upper cupboard, frosted window, bath door
-  // arch-begin: the kitchen's fitted wall cupboard, frosted window and the bath door with its rail
+  // arch-begin: the kitchen's fitted wall cupboard, frosted window (over the sink, between the counter and the cupboard)
+  // and the bath door with its rail
   // (the cupboard and the window are real models, art/lowpix/world/made/sweep_fixtures.py: the cupboard's back and the
   // window frame's back sit on the wall; the window's patterned glass is lit from outside, so it stays unlit)
   group.add(lpModel('home_cupboard', 0.6, 1.58, z1 - 0.195, { ry: Math.PI }));
-  group.add(lpModel('home_kitchen_window', 0.42, 1.065, z1 - 0.036, { ry: Math.PI, mat: (m) => (m.name === 'glass_pattern' ? new THREE.MeshBasicMaterial({ name: 'kitchen_glass', map: m.map, color: 0xf4eee2 }) : m) }));
+  group.add(lpModel('home_kitchen_window', 0.75, 1.24, z1 - 0.036, { ry: Math.PI, mat: (m) => (m.name === 'glass_pattern' ? new THREE.MeshBasicMaterial({ name: 'kitchen_glass', map: m.map, color: 0xf4eee2 }) : m) }));
   // folding bath door in the east wall of the kitchen
   const bd = new Pix(24, 64, 5); bd.fill(0xe8e8ec); bd.frame(0, 0, 24, 64, 0x9a9ea4); bd.rect(3, 6, 18, 30, 0xc8d8e0); for (let y = 6; y < 36; y += 2) bd.rect(3, y, 18, 1, 0xd8e4ea); bd.rect(11, 0, 1, 64, 0xb8bcc2); bd.rect(17, 38, 3, 6, 0x8a8e94);
   B.quad(unitMat(bd, { roughness: 0.4, hd: 'bathDoor' }), 0.68, 1.85, x1 - 0.005, 0, 0.95, { ry: -Math.PI / 2 });
@@ -346,6 +348,7 @@ export function buildRoom(game, group) {
     const g = propGeometry(id);
     if (!g) return null;
     const m = new THREE.Mesh(g, voxMats);
+    m.name = 'prop:' + id; // (src/plugins/roomLoose.js: the small ones become physics props)
     m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s);
     m.receiveShadow = true;
     group.add(m);
@@ -377,9 +380,9 @@ export function buildRoom(game, group) {
   // bookshelf + figure display shelf + calendar on the east wall
   // the bookshelf against the partition, a small sofa along the east wall facing the window
   prop('room_bookshelf', x0 + 0.48, 0, zPart - 0.26, Math.PI, 1, 'bookshelf');
-  block(x0 + 0.24, x0 + 0.72, zPart - 0.42, zPart);
+  block(x0 + 0.02, x0 + 0.94, zPart - 0.42, zPart);
   prop('daruma', x0 + 0.38, 0.91, zPart - 0.26, Math.PI + 0.3, 0.7);
-  prop('manga_stack', x0 + 0.95, 0, zPart - 0.24, 0.3, 0.9);
+  prop('manga_stack', x0 + 1.08, 0, zPart - 0.24, 0.3, 0.9);
   const sofaAt = { x: x1 - 0.27, z: -0.32 };
   prop('sofa_retro', sofaAt.x, 0, sofaAt.z, -Math.PI / 2, 0.8, 'sofa');
   block(sofaAt.x - 0.24, x1, sofaAt.z - 0.42, sofaAt.z + 0.42);
@@ -400,11 +403,11 @@ export function buildRoom(game, group) {
   prop('fan', -0.1, 0, z0 + 0.32, 0.5, 0.75);
   // chabudai with dinner leftovers
   prop('room_table', 0.15, 0, -0.75, 0.2, 1, 'table');
-  block(-0.22, 0.52, -1.12, -0.38);
-  prop('room_cupnoodle', 0.05, 0.33, -0.72, 0.6);
-  prop('room_mug', 0.33, 0.33, -0.9, -0.5);
+  block(-0.41, 0.71, -1.09, -0.41);
+  prop('room_cupnoodle', 0.05, 0.325, -0.72, 0.6);
+  prop('room_mug', 0.33, 0.325, -0.9, -0.5);
   prop('room_zabuton', 0.2, 0, -0.08, 0.1);
-  prop('room_phone', -0.06, 0.33, -1.0, 0.3);
+  prop('room_phone', -0.25, 0.325, -0.79, 0.3);
   // trash bin, clock, AC
   prop('room_trash', -0.52, 0, z0 + 0.22, 0);
   block(-0.64, -0.4, z0, z0 + 0.34);
@@ -412,12 +415,12 @@ export function buildRoom(game, group) {
   prop('room_ac', 1.15, 2.04, zPart - 0.21, Math.PI);
   prop('room_hanger', x0 + 0.04, 1.08, -0.05, Math.PI / 2, 1);
   // kitchen
-  prop('room_kitchen', 0.6, 0, z1 - 0.3, Math.PI, 1, 'kitchen');
+  prop('room_kitchen', 0.175, 0, z1 - 0.322, Math.PI, 1, 'kitchen'); // (the sink unit, 1.9 m: from the genkan's step to the fridge)
   prop('fridge', x1 - 0.34, 0, z1 - 0.36, Math.PI, 0.95, 'fridge');
-  block(-0.02, x1, z1 - 0.62, z1);
+  block(-0.79, x1, z1 - 0.66, z1);
   prop('room_shoes', -1.18, d.y, z1 - 0.38, 0.2);
   prop('sandals', -1.05, d.y, z1 - 0.3, -0.3, 0.9);
-  prop('umbrella_stand', -0.95, 0, gk.z0 - 0.12, 0, 0.8);
+  prop('umbrella_stand', -0.95, 0, gk.z0 - 0.12, 0, 1);
   // the clutter of a lived-in room: old toys, books, the radio, the kitchen counter, the genkan (src/room/dressing.js)
   dressRoom(prop, R, R, block);
   // the genkan is a step down: you stay on the wooden floor

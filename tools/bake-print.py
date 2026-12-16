@@ -65,7 +65,7 @@ PH = {
     'beans': '59bc07aff213dead@test', 'fuji': '04da2550440dd624@validation', 'bubbles': '086e20b26cefa816@test', 'teafield': '2c6b472a3ddd5dd7@test',
     'cocoa': '0af12cae5301c91d@validation', 'barley': '16f8a879d09ef4cb@test', 'jasmine': '129df409588b04f4@test', 'sea': '011d1dcbfb65a15f@test',
 }
-PH.update({'oolong': '0b850f65c891705e@test', 'tantan': '57d0794f60026f31@test'})
+PH.update({'oolong': '0b850f65c891705e@test', 'tantan': '57d0794f60026f31@test', 'guitar': '3037fe7b526d0c27@test'})
 def ph(k): return 'oi:' + PH[k]
 INK = 0x231c1a; WHITE = 0xfbf8f2; RED = 0xc8241e; GOLD = 0xc9a24a; Y = 0xf6d23a
 
@@ -589,6 +589,48 @@ def tabakoBack(Q):  # its back, seen from inside the shop: the plate's painted s
     for x in (10, w - 11): Q.ellipse(x - 4, h // 2 - 4, 9, 9, 0x7a3c1c); Q.ellipse(x - 2, h // 2 - 2, 5, 5, 0x2a2826)
     chips(Q, w, h, 10, 38, steel=0x3a3632)
 S['tabakoBack'] = (160, 60, tabakoBack)
+
+# the two posters taped in the shop windows, facing the street (0.42 x 0.64 m, 457 px/m): the lane's summer festival
+# (a real photo of the Sumida River fireworks, CC BY) and a band's release gig (a real Open Images photo of an electric
+# guitar, CC BY 2.0), set in Alagard / PixelSans with DotGothic16 for the kana, sun-faded on real paper; and their backs
+# (what you see from inside the shop: the print showing through the backlit paper, mirrored and faint)
+WIN_AGE = {'winFest': dict(paper='Paper001', fade=0.22, crease=0.25, seed=41), 'winLive': dict(paper='Paper002', fade=0.18, crease=0.2, seed=42)}
+def winFest(Q):
+    w, h = 192, 292
+    Q.rect(0, 0, w, h, 0x18203e)
+    Q.photo('local:fireworks.jpg', 6, 6, w - 12, 170, f=(0.42, 0.42, 1.15), sat=1.0, con=1.06)
+    Q.frame(6, 6, w - 12, 170, 0x0c1024, 1)
+    vtext(Q, '夏祭り', w - 24, 14, 'dot', 2, WHITE, 34)
+    Q.text('SUMMER', w // 2, 184, 'ala2', 1, 0xffd23f, anchor='mt', outline=[(1, INK)], shadow=(2, 2, 0xc8241e))
+    Q.text('FESTIVAL', w // 2, 210, 'ala2', 1, 0xffd23f, anchor='mt', outline=[(1, INK)], shadow=(2, 2, 0xc8241e))
+    Q.text('BON DANCE  STALLS  FIREWORKS', w // 2, 242, 'pxs', 1, WHITE, anchor='mt')
+    Q.rect(26, 256, w - 52, 14, 0xc8241e); Q.text('SAT AUG 14  FROM 6 PM', w // 2, 263, 'pxs', 1, WHITE, anchor='mm')
+    Q.text('KAMIYAMA RESIDENTS ASSOC.', w // 2, 276, 'pxs', 1, 0xb8b4cc, anchor='mt')
+def winLive(Q):
+    w, h = 192, 292
+    Q.photo(ph('guitar'), 0, 0, w, h, f=(0.6, 0.55, 1.05), sat=1.0, con=1.08)
+    Q.rect(0, 0, w, 6, INK); Q.rect(0, 212, w, h - 212, 0x141018); Q.rect(0, 210, w, 2, 0xc8241e)
+    Q.text('LIVE!', w // 2, 12, 'ala4', 1, 0xffd23f, anchor='mt', outline=[(2, INK)], shadow=(3, 3, 0xc8241e))
+    Q.rect(37, 76, 118, 14, 0xc8241e); Q.text('NEW SINGLE OUT NOW', w // 2, 83, 'pxs', 1, WHITE, anchor='mm')
+    Q.roundel(158, 172, 27, fill=0xc8241e, line=INK, t=2, shadow=(2, 2, INK)); Q.text('ライブ', 158, 172, 'dot', 1, WHITE, anchor='mm')
+    Q.text('SEAWALL', w // 2, 220, 'ala2', 1, WHITE, anchor='mt', outline=[(1, 0xc8241e)])
+    Q.text('SAT 7.24  SHIOMI CIVIC HALL', w // 2, 250, 'pxs', 1, WHITE, anchor='mt')
+    Q.text('DOORS 6 PM', w // 2, 262, 'pxs', 1, WHITE, anchor='mt')
+    Q.text('ADV 1800 YEN  DOOR 2000 YEN', w // 2, 276, 'pxs', 1, 0xffd23f, anchor='mt')
+def winBack(key, fn):
+    def b(Q): fn(Q)
+    b.pix = True
+    def post(im):
+        from PIL import ImageOps
+        f = PK.age(im, **WIN_AGE[key]).convert('RGB')
+        m = ImageOps.mirror(ImageOps.grayscale(f).convert('RGB'))
+        paper = PK.age(Image.new('RGB', im.size, (246, 242, 232)), paper='Paper001', fade=0.2, seed=WIN_AGE[key]['seed'] + 9).convert('RGB')
+        return Image.blend(paper, m, 0.2).resize((im.width // 2, im.height // 2), Image.BOX)
+    b.post = post
+    return b
+for k, fn in (('winFest', winFest), ('winLive', winLive)):
+    S[k] = (192, 292, pxaged(**WIN_AGE[k])(fn))
+    S[k + 'B'] = (192, 292, winBack(k, fn))
 @pxaged(paper='Metal009', grain_k=0.3, fade=0.1, specks=0.3, seed=32)
 def kinen(Q):  # the no-smoking plate over the back-room opening
     w, h = 96, 48

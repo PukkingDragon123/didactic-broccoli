@@ -439,7 +439,7 @@ def tube(path, r, m, n=8):
     return F.obj(bm, m)
 
 
-def mk_umbrella_stand():
+def mk_umbrella_stand(n=40):
     """The galvanised umbrella stand: one lathed shell (outside, the rolled rim, inside, the floor), dented, the rim's
     faces in the green paint and the inside in the shadowed tin; two drop handles on riveted lugs."""
     R0, R1, Hh, T = 0.126, 0.142, 0.52, 0.006       # the radius at the foot and under the rim, the rim's height, the wall
@@ -456,7 +456,6 @@ def mk_umbrella_stand():
            (R1 - 0.001, Hh + 0.02), (R1 - 0.006, Hh + 0.014), (R1 - T, Hh + 0.004)]
     inner = [(r - T, z) for r, z in reversed(wall)] + [(ro(0.05) - T, 0.05), (ro(0.034) - T - 0.002, 0.038)]
     prof = out + wall + rim + inner
-    n = 40
     o = F.lathe(prof, n, (0, 0, 0), 'galv_tin', uvs=1.0 / (2 * math.pi * (R1 + 0.011)))
     o.data.materials.append(F.M('galv_paint')); o.data.materials.append(F.M('galv_in'))
     me = o.data
@@ -518,6 +517,19 @@ def mk_umbrella(cloth='umb_navy'):
     tube(path, 0.0085, 'wood_dark', 10)
 
 
+def mk_umbrella_stand_set():
+    """The stand with its umbrellas merged into one static model (the houses' porches, the garage, the tokoya, the home
+    room): the drum a little coarser (32 sides) so the set stays a small prop; the umbrellas stand where the loose ones
+    in Mikawa-ya's stand come to rest (CornerShop.js UMB: foot, lean, hook turn; game +z = Blender -y)."""
+    from mathutils import Matrix, Vector
+    mk_umbrella_stand(32)
+    for cloth, fx, fz, lx, lz, tilt, hook in (('umb_navy', 0.035, 0.03, 0.55, -0.83, 0.18, 0.9), ('umb_wine', -0.035, 0.025, -0.7, -0.7, 0.16, -2.2)):
+        k = len(F.parts)
+        mk_umbrella(cloth)
+        M = Matrix.Translation((fx, -fz, 0.05)) @ Matrix.Rotation(tilt, 4, Vector((lz, lx, 0)).normalized()) @ Matrix.Rotation(hook, 4, 'Z')
+        for o in F.parts[k:]: o.matrix_world = M @ o.matrix_world
+
+
 def mk_umbrella_a(): mk_umbrella('umb_navy')
 def mk_umbrella_b(): mk_umbrella('umb_wine')
 
@@ -528,7 +540,7 @@ ATLAS = {  # model: (materials kept as they are: printed type and the metal ones
     'mk_news_rack': ((), 320), 'mk_pegboard': ((), 400), 'mk_shop_basket': ((), 400), 'mk_shop_basket_b': ((), 400),
     'mk_basket_stack': ((), 320), 'mk_ice_chest': (('ice_panel', 'ice_stock'), 280), 'mk_kuji_stand': (('kuji_board', 'kuji_sign', 'kuji_prize'), 360),
     'mk_door_mat': (('coir',), 320), 'mk_cig_rack': (('packs',), 400),  # (mk_cig_rack: mk_fixtures.py's, built through here)
-    'mk_umbrella_stand': (('galv_tin',), 420), 'mk_umbrella_a': ((), 640), 'mk_umbrella_b': ((), 640),
+    'mk_umbrella_stand': (('galv_tin',), 420), 'mk_umbrella_stand_set': (('galv_tin',), 480), 'mk_umbrella_a': ((), 640), 'mk_umbrella_b': ((), 640),
 }
 
 

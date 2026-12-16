@@ -2778,6 +2778,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Furled umbrella, wine (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_b.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_umbrella_b.glb`
 - Galvanised tin bucket with a wire bail (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tin_bucket.glb), CC0 1.0. Shipped as `models/lowpix/world/bucket.glb`
 - Galvanised umbrella stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_stand.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_umbrella_stand.glb`
+- Galvanised umbrella stand with two umbrellas (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_stand_set.glb), CC0 1.0. Shipped as `models/lowpix/world/mk_umbrella_stand_set.glb`
 - Garbage station (ごみ集積所) by Gacha Garage (made for the game, art/lowpix/world/made/garbagestation.glb), CC0 1.0. Shipped as `models/lowpix/world/garbagestation.glb`
 - Garden hose reel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hose_reel.glb), CC0 1.0. Shipped as `models/lowpix/world/hose_reel.glb`
 - Garden standpipe tap (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/standpipe_tap.glb), CC0 1.0. Shipped as `models/lowpix/world/standpipe_tap.glb`
@@ -3538,6 +3539,7 @@ Photographs from Google Open Images (CC BY 2.0, https://creativecommons.org/lice
 - "Japan-Kyoto-Train Station-Shinkansen-Bullet-Train-April-2004" by tiarescott, CC BY 2.0, https://www.flickr.com/photos/tiarescott/33754698 (Open Images ID 43ef0d9ecd6dd4be)
 - "Japan Mount Fuji (12)" by Michael G Winters, CC BY 2.0, https://www.flickr.com/photos/michaegwinters/13910560969 (Open Images ID 537d350a5dbe1f18)
 - "Tantan Ramen_Kyoto" by benketaro, CC BY 2.0, https://www.flickr.com/photos/misskei/8187796808 (Open Images ID 57d0794f60026f31)
+- "Guitar" by Heath Alseike, CC BY 2.0, https://www.flickr.com/photos/99624358@N00/4327958655 (Open Images ID 3037fe7b526d0c27) (Mikawa-ya window poster "LIVE! / NEW SINGLE"; the "SUMMER FESTIVAL" window poster prints "Sumida River Fireworks Festival 2008" by kokorowashinjin, credited above)
 - "Plastic food" by Vincent, CC BY 2.0, https://www.flickr.com/photos/vincentsl/410965322 (Open Images ID 6324262554f184ab)
 - "Shrine Proper" by Mark Mrwizard, CC BY 2.0, https://www.flickr.com/photos/mark_mrwizard/8460230590 (Open Images ID 808e21f5b9632bab)
 - "Hikari Shinkansen" by alisdair, CC BY 2.0, https://www.flickr.com/photos/alisdair/2849800683 (Open Images ID 842fcd9c97854956)

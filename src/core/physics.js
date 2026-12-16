@@ -21,6 +21,7 @@ const _qi = new THREE.Quaternion();
 const _axis = new THREE.Vector3();
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _t1 = new THREE.Vector3(), _t2 = new THREE.Vector3(), _w = new THREE.Vector3();
 const _p0 = new THREE.Vector3();
+const _e0 = new THREE.Vector3(), _e1 = new THREE.Vector3(), _e2 = new THREE.Vector3();
 const _m3 = new THREE.Matrix3(), _k3 = new THREE.Matrix3();
 
 const H = 1 / 150; // fixed step
@@ -728,22 +729,77 @@ export class Physics {
       const P = pass ? B : A, Q = pass ? A : B; // corners of P inside Q
       if (!P.updateAxes || P.sleeping) P.updateAxes();
       const ax = P.axes, ph = P.half, qh = Q.half;
+      // a thin Q (a magazine): every corner of P goes out through the face on P's own side, so a body lying across it
+      // is lifted off whole instead of being split (half its corners pushed up, half down, staying interlocked)
+      const kq = qh.y <= qh.x && qh.y <= qh.z ? 1 : qh.x <= qh.z ? 0 : 2, hq = qh.getComponent(kq);
+      let side = 0;
+      if (hq < 0.012) { const c = Q.toLocal(P.pos, _e2).getComponent(kq); if (Math.abs(c) > hq) side = Math.sign(c); }
       for (let i = 0; i < NPTS; i++) {
         const s = SIGNS[i];
         const p = _p0.copy(P.pos).addScaledVector(ax[0], s[0] * ph.x).addScaledVector(ax[1], s[1] * ph.y).addScaledVector(ax[2], s[2] * ph.z);
         if (!Q.inside(p, 0, _l)) continue;
         const dx = qh.x - Math.abs(_l.x), dy = qh.y - Math.abs(_l.y), dz = qh.z - Math.abs(_l.z);
-        const k = dy <= dx && dy <= dz ? 1 : dx <= dz ? 0 : 2;
-        const pen = k === 0 ? dx : k === 1 ? dy : dz;
+        let k = dy <= dx && dy <= dz ? 1 : dx <= dz ? 0 : 2;
+        let pen = k === 0 ? dx : k === 1 ? dy : dz, sg = Math.sign(_l.getComponent(k)) || 1;
+        if (side) {
+          const ps = hq - side * _l.getComponent(kq);
+          if (k === kq || ps <= pen * 1.5) { k = kq; pen = ps; sg = side; }
+        }
         if (pen > 0.2) continue;
         // normal out of Q's face (pushes P away from Q)
-        _n.set(0, 0, 0).setComponent(k, Math.sign(_l.getComponent(k)) || 1).applyQuaternion(Q.quat);
+        _n.set(0, 0, 0).setComponent(k, sg).applyQuaternion(Q.quat);
         const ct = this.contact();
         ct.p.copy(p); ct.pen = pen; ct.mu = mu; ct.e = e; ct.mat = Q.material;
         // contacts are stored as "a pushed along n": a = the corner's owner
         if (P.sleeping) { ct.a = Q; ct.b = P; ct.n.copy(_n).negate(); }
         else { ct.a = P; ct.b = Q; ct.n.copy(_n); }
       }
+      // a thin box (a magazine, a flattened carton) crossing another edge through face, where no corner or edge
+      // midpoint lands inside: P's edges clipped to Q, each crossing piece pushed out of the face it costs least to
+      // leave, toward P's own side
+      if (Math.min(ph.x, ph.y, ph.z, qh.x, qh.y, qh.z) < 0.012) this.edgesThrough(P, Q, mu, e);
+    }
+  }
+
+  edgesThrough(P, Q, mu, e) {
+    const ax = P.axes, ph = P.half, qh = Q.half;
+    const io = (v) => Math.abs(v.x) <= qh.x && Math.abs(v.y) <= qh.y && Math.abs(v.z) <= qh.z;
+    Q.toLocal(P.pos, _e2);
+    const sx = Math.sign(_e2.x) || 1, sy = Math.sign(_e2.y) || 1, sz = Math.sign(_e2.z) || 1;
+    for (let i = 8; i < NPTS; i++) {
+      const s = SIGNS[i], k = s[0] === 0 ? 0 : s[1] === 0 ? 1 : 2;
+      _p0.copy(P.pos).addScaledVector(ax[0], s[0] * ph.x).addScaledVector(ax[1], s[1] * ph.y).addScaledVector(ax[2], s[2] * ph.z);
+      const hk = ph.getComponent(k);
+      Q.toLocal(_t1.copy(_p0).addScaledVector(ax[k], -hk), _e0);
+      Q.toLocal(_t1.copy(_p0).addScaledVector(ax[k], hk), _e1);
+      if (io(_e0) || io(_e1) || io(_t2.addVectors(_e0, _e1).multiplyScalar(0.5))) continue; // (a sample point has it)
+      // Liang-Barsky: the piece of the edge inside Q
+      let t0 = 0, t1 = 1;
+      for (let a = 0; a < 3 && t0 < t1; a++) {
+        const o = _e0.getComponent(a), d = _e1.getComponent(a) - o, hq = qh.getComponent(a);
+        if (Math.abs(d) < 1e-9) { if (Math.abs(o) > hq) t1 = -1; continue; }
+        let u0 = (-hq - o) / d, u1 = (hq - o) / d;
+        if (u0 > u1) { const tt = u0; u0 = u1; u1 = tt; }
+        if (u0 > t0) t0 = u0;
+        if (u1 < t1) t1 = u1;
+      }
+      if (t1 - t0 < 1e-4) continue;
+      _t1.copy(_e1).sub(_e0);
+      _a.copy(_e0).addScaledVector(_t1, t0); _b.copy(_e0).addScaledVector(_t1, t1);
+      // the cheapest way out: per Q axis, how far the piece sits in from the face on P's side
+      let best = 1e9, bk = 1;
+      for (const [a, sg] of [[0, sx], [1, sy], [2, sz]]) {
+        const pen = qh.getComponent(a) - Math.min(sg * _a.getComponent(a), sg * _b.getComponent(a));
+        if (pen < best) { best = pen; bk = a; }
+      }
+      if (best <= 0 || best > 0.05) continue;
+      const sg = bk === 0 ? sx : bk === 1 ? sy : sz;
+      const deep = sg * _a.getComponent(bk) <= sg * _b.getComponent(bk) ? _a : _b;
+      _n.set(0, 0, 0).setComponent(bk, sg).applyQuaternion(Q.quat);
+      const ct = this.contact();
+      Q.toWorld(deep, ct.p); ct.pen = best; ct.mu = mu; ct.e = e; ct.mat = Q.material;
+      if (P.sleeping) { ct.a = Q; ct.b = P; ct.n.copy(_n).negate(); }
+      else { ct.a = P; ct.b = Q; ct.n.copy(_n); }
     }
   }
 

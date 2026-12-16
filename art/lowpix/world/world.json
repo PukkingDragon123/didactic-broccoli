@@ -7251,6 +7251,21 @@
    "rough": 0.6,
    "name": "Furled umbrella, wine (our own model, hand-painted)",
    "direct": true
+  },
+  {
+   "id": "mk_umbrella_stand_set",
+   "src": "art/lowpix/world/made/mk_umbrella_stand_set.glb",
+   "h": 0.84,
+   "cap": 512,
+   "rough": 0.7,
+   "name": "Galvanised umbrella stand with two umbrellas (our own model, hand-painted)",
+   "direct": true,
+   "mats": {
+    "galv_tin": {
+     "metal": 0.5,
+     "rough": 0.5
+    }
+   }
   }
  ]
 }

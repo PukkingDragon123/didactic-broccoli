@@ -1,0 +1,21 @@
+{
+ "id": "mk_umbrella_stand_set",
+ "src": "art/lowpix/world/made/mk_umbrella_stand_set.glb",
+ "credit": {
+  "title": "Galvanised umbrella stand with two umbrellas (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_stand_set.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 5244,
+ "tex": 512,
+ "size": [
+  0.329,
+  0.84,
+  0.314
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

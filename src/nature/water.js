@@ -168,20 +168,25 @@ export function naturePuddle(m) {
       .replace('#include <common>', `#include <common>
         varying vec3 vPwW; uniform float uTime, uNight, uWet; uniform vec3 uSkyUp, uSkyHor;
         ${GLSL}`)
+      // a rain puddle: there while the ground is wet (rain, and a while after), dried up on a dry day (sunlit, a puddle
+      // with nothing in it to mirror read as a flat blob on the road)
+      .replace('#include <alphatest_fragment>', 'diffuseColor.a *= step(0.08, uWet);\n#include <alphatest_fragment>')
       .replace('#include <opaque_fragment>', `
         {
           vec2 pTx = floor(vPwW.xz * 64.0);
           vec3 pV = normalize(vPwW - cameraPosition);
           float pCv = clamp(-pV.y, 0.0, 1.0);
-          // stepped by view angle, no ordered dither: on a flat puddle the 64 px/m Bayer grid read as a checkerboard
-          float pFr = floor((0.12 + 0.6 * pow(1.0 - pCv, 3.0)) * 5.0 + 0.5) / 5.0;
+          // stepped by view angle, no ordered dither: on a flat puddle the 64 px/m Bayer grid read as a checkerboard.
+          // Water's Fresnel: looked down into from eye height it shows the dark wet ground under it (a sunlit water body
+          // read as a flat pale-blue blob), the sky only toward grazing angles, more while it rains
+          float pFr = floor(min(1.0, 0.03 + 0.75 * pow(1.0 - pCv, 4.0) + 0.2 * uWet) * 5.0 + 0.5) / 5.0;
           vec3 pSky = mix(uSkyHor, uSkyUp, clamp(pCv * 2.2, 0.0, 1.0)) * (1.0 - 0.5 * uNight);
           // only the water in the decal (blue-ish texels) mirrors; the damp rim stays matt
           float pW = step(diffuseColor.r, diffuseColor.b + 0.02);
           vec2 pq = (pTx + 0.5) / 64.0; vec2 rc = floor(pq * 4.0); float rt = fract(uTime * 0.9 + wHash(rc) * 5.0);
           float rr = length(fract(pq * 4.0) - 0.5);
           pSky *= 1.0 + step(abs(rr - rt * 0.45), 0.02) * (1.0 - rt) * uWet * 0.6;
-          outgoingLight = mix(outgoingLight, pSky, pFr * pW);
+          outgoingLight = mix(outgoingLight * mix(1.0, 0.5, pW), pSky, pFr * pW);
         }
         #include <opaque_fragment>`);
   };

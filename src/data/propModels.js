@@ -20,7 +20,7 @@ export const PROP_MODELS = {
   fire_buckets: { id: 'lowpix/world/firebuckets' },
   bus_stop: { id: 'lowpix/world/busstop' },
   mk_stand_ashtray: { id: 'lowpix/world/ashtray_own' },
-  tomare_sign: { id: 'lowpix/world/tomare' },
+  tomare_sign: { id: 'lowpix/world/tomare', own: true, h: 2.1 }, // (a real stop sign's height: in the voxel box it stood 1.14 m)
   bicycle_parking: { id: 'lowpix/world/tomare' },
   kakigori_flag: { id: 'lowpix/world/kakigori' },
   heater: { id: 'lowpix/world/heater' },
@@ -115,7 +115,7 @@ export const PROP_MODELS = {
   plant_monstera: { id: 'lowpix/world/plant_monstera' },
   plant_pothos: { id: 'lowpix/world/plant_pothos' },
   pocket_watch: { id: 'lowpix/world/vintage_watch' },
-  post_box: { id: 'lowpix/world/post_box' },
+  post_box: { id: 'lowpix/world/post_box', own: true, h: 1.0 }, // (its own 1 m: squeezed into the voxel box it was a squat 0.78 m slab)
   potted_row: { id: 'lowpix/world/potted_row' },
   propane: { id: 'lowpix/world/gas_cylinder' },
   rag: { id: 'lowpix/world/rag' },
@@ -125,16 +125,16 @@ export const PROP_MODELS = {
   rock_zen: { id: 'lowpix/world/rock_zen' },
   rocket: { id: 'lowpix/world/rocket' },
   room_ac: { id: 'lowpix/world/room_ac' },
-  room_bookshelf: { id: 'lowpix/world/room_bookshelf' },
+  room_bookshelf: { id: 'lowpix/world/room_bookshelf', own: true, h: 0.91 }, // (the 3 x 3 cube shelf at its own size: the voxel box was half as wide, so it shrank to 0.44 m and its toys floated)
   room_boxes: { id: 'lowpix/world/room_boxes' },
   room_chair: { id: 'lowpix/world/room_chair' },
   room_desk: { id: 'lowpix/world/room_desk' },
   room_futon: { id: 'lowpix/world/room_futon' },
-  room_kitchen: { id: 'lowpix/world/room_kitchen' },
+  room_kitchen: { id: 'lowpix/world/kitchen_unit', own: true, h: 1.17 }, // (our sink unit, as in #103: the low-poly kitchenette pack was a toy-sized modern set with its own black fridge, its counter at 0.34 m)
   room_mug: { id: 'lowpix/world/room_mug' },
   room_phone: { id: 'lowpix/world/room_phone' },
   room_shoes: { id: 'lowpix/world/room_shoes' },
-  room_table: { id: 'lowpix/world/chabudai' },
+  room_table: { id: 'lowpix/world/chabudai', own: true, h: 0.325 }, // (its own size, top at the dinner leftovers' height: squeezed into the round voxel box it was 0.23 m high)
   room_trash: { id: 'lowpix/world/room_trash' },
   room_tvrack: { id: 'lowpix/world/room_tvrack' },
   room_zabuton: { id: 'lowpix/world/room_zabuton' },
@@ -160,7 +160,7 @@ export const PROP_MODELS = {
   trash_bag_b: { id: 'lowpix/world/trash_bag_b' },
   trash_basket: { id: 'lowpix/world/trash_basket' },
   ufo: { id: 'lowpix/world/ufo' },
-  umbrella_stand: { id: 'lowpix/world/umbrella_stand' },
+  umbrella_stand: { id: 'lowpix/world/mk_umbrella_stand_set' }, // the galvanised drum and two umbrellas (mk_fixtures2.py)
   utility_sink: { id: 'lowpix/world/utility_sink' },
   wagasa_parasol: { id: 'lowpix/world_arch/wagasa_parasol' },
   wash_bucket: { id: 'lowpix/world/wash_bucket' },
@@ -295,7 +295,7 @@ export const PROP_MODELS = {
   mk_jar_daruma: { id: 'lowpix/world/jam_jar' },
   wall_clock: { id: 'lowpix/world/clock_wall' },
   cat_bowl_milk: { id: 'lowpix/world/cat_bowl' },
-  manhole: { id: 'lowpix/world/manhole' },
+  manhole: { id: 'lowpix/world/manhole', fit: 'stretch' }, // (the full 0.61 m cover, flush: 'contain' went by its 7 cm rim and shrank it to 0.16 m)
   leash_handle: { id: 'lowpix/world/dog_leash' },
   poop_bags: { id: 'lowpix/world/plastic_bag' },
   poop_bag_full: { id: 'lowpix/world/poop_bag_own', own: true }, // our own tied dog-waste bag (art/lowpix/world/made/poop_bag.py)

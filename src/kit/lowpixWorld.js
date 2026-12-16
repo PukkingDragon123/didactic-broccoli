@@ -374,6 +374,7 @@ export const LP_WORLD = {
   mk_umbrella_a: { size: [0.105, 0.778, 0.072], credit: "Furled umbrella, navy (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_a.glb) (CC0 1.0)" },
   mk_umbrella_b: { size: [0.105, 0.778, 0.072], credit: "Furled umbrella, wine (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_b.glb) (CC0 1.0)" },
   mk_umbrella_stand: { size: [0.318, 0.54, 0.306], credit: "Galvanised umbrella stand (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_stand.glb) (CC0 1.0)" },
+  mk_umbrella_stand_set: { size: [0.329, 0.84, 0.314], credit: "Galvanised umbrella stand with two umbrellas (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/mk_umbrella_stand_set.glb) (CC0 1.0)" },
   mk_zabuton: { size: [0.249, 0.12, 0.301], credit: "Zafu and zabuton by Thomas Deneuville (CC BY 4.0)" },
   moon_rock: { size: [1.901, 0.68, 1.002], credit: "Moon Rock 01 by Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi (CC0 1.0)" },
   music_box: { size: [0.108, 0.1, 0.078], credit: "Old Music Box by Friendly Ninja 27 (CC BY 4.0)" },

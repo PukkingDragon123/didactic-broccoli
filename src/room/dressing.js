@@ -43,19 +43,23 @@ export function dressRoom(prop, R, ROOM, block) {
   at('hm_shogi', 0.88, 0, -0.95, 0.15, 1);
   at('hm_mahjong', 0.62, 0, -0.22, 0.7, 0.32);
   at('hm_kendama', 0.62, 0, -0.42, 2.1);
-  at('hm_teapot', 0.38, 0.32, -0.56, 0.8, 0.95);
-  at('hm_taiyaki', -0.05, 0.32, -0.5, 0.4, 1);
+  at('hm_teapot', 0.46, 0.325, -0.71, 0.8, 0.95);
+  at('hm_taiyaki', -0.12, 0.325, -0.59, 0.4, 1);
 
   // ---- the sofa: an old teddy in the corner, a cushion
   at('hm_teddy_old', x1 - 0.22, 0.34, -0.66, -Math.PI / 2 + 0.3, 0.9);
 
-  // ---- the kitchen counter (room_kitchen, along the front wall, facing -z) and the fridge's top
-  at('hm_ricecooker', 0.02, 0.9, z1 - 0.28, Math.PI + 0.2, 0.95);
-  at('hm_dish_rack', 0.55, 0.9, z1 - 0.25, Math.PI);
-  at('hm_teapot_enamel', 1.05, 0.9, z1 - 0.3, Math.PI - 0.4, 0.95);
-  at('hm_toaster', 1.5, 1.42, z1 - 0.3, Math.PI + 0.2, 0.9);
-  at('hm_thermos', -0.15, 0.9, z1 - 0.2, 0.3, 0.9);
-  at('hm_sake', 1.28, 0.9, z1 - 0.2, 0.5, 0.9);
+  // ---- the kitchen counter (room_kitchen: the sink unit along the front wall, facing -z, its top at 0.86, the sink
+  // basin from x 0.35 to 0.8): a two-ring gas stove with the kettle on it, the rice cooker, the dish rack by the sink;
+  // the fridge's top
+  const kc = 0.86;
+  at('hm_thermos', -0.7, kc, z1 - 0.2, 0.3, 0.9);
+  at('hm_sake', -0.69, kc, z1 - 0.42, 0.5, 0.9);
+  at('gr_stove', -0.33, kc, z1 - 0.32, Math.PI);
+  at('hm_teapot_enamel', -0.43, kc + 0.045, z1 - 0.32, Math.PI - 0.4, 0.95); // (on the left ring's pan support)
+  at('hm_ricecooker', 0.16, kc, z1 - 0.3, Math.PI + 0.2, 0.95);
+  at('hm_dish_rack', 0.96, kc, z1 - 0.3, Math.PI / 2, 0.85);
+  at('hm_toaster', 1.5, 1.35, z1 - 0.3, Math.PI + 0.2, 0.9); // (on the fridge: 1.42 m x 0.95)
 
   // ---- the genkan: the getabako along the west wall, slippers waiting on the step
   at('hm_shoe_rack', x0 + 0.17, -0.12, 1.82, 0, 0.8);

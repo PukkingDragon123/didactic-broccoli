@@ -182,6 +182,18 @@ const OUTSIDE = [
   ['dcx_trash_bag_b', 20.35, 0, 5.6, 0.6],
   ['dc_planter2', 18.6, 0, 5.6, 0, { block: true, rack: true }],
   ['dcx_tomato', 18.18, 0.06, 5.6, 0, { scale: 0.85 }], ['dcx_tomato', 18.6, 0.06, 5.6, 1.6, { scale: 0.8 }], ['dcx_tomato', 19.02, 0.06, 5.6, 0, { scale: 0.85 }],
+  // ---- the map pass: loose things where the walks were bare (all physics: kick them, pick them up). An empty can and a
+  // bottle left by each pair of vending machines, empty bottle crates stacked out back of the shops, pots on the steps,
+  // a watering can by the planter, a bucket by the east end
+  ['litter_can', 0.95, 0, 13.82, 0.7], ['pet_bottle', -1.12, 0, 13.82, 2.6],
+  ['litter_can', -15.35, 0, 14.0, 2.1], ['litter_paper', -17.0, 0, 13.98, 0.3],
+  ['litter_can', -15.3, 0, 6.22, 0.4], ['pet_bottle', -16.82, 0, 6.2, 1.0],
+  ['pet_bottle', 15.35, 0, -3.68, 2.0, P_], ['litter_paper', 15.75, 0, -4.58, 0.9, P_],
+  ['lp_crate_plastic', 2.03, 0, 14.62, PI + 0.1], ['pet_bottle', 2.28, 0, 14.72, 1.3],
+  ['lp_crate_plastic', 7.2, 0, 5.55, 0.15], ['lp_crate_plastic', 7.21, 0.266, 5.56, 0.04], ['lp_crate_plastic2', 7.75, 0, 5.6, -0.08],
+  ['dcx_clay_pot', -12.9, 0, 5.55, 0.3], ['dcx_pot_small', -12.55, 0, 5.5, 1.1],
+  ['dcx_watering_can', 17.6, 0, 5.84, 2.3],
+  ['bucket', 20.75, 0, 14.55, 0.4],
 ];
 
 // ------------------------------------------------------------------ prints on the walls

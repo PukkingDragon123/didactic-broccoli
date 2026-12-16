@@ -351,6 +351,7 @@ const CELLS = [
   ['flypaper', 6, 48], ['menu', 44, 60], ['photo', 16, 20], ['noren', 72, 26],
   ['tabako', 40, 15], ['kinen', 24, 12], ['manbiki', 56, 12], ['tsuke', 64, 12], ['dagashi', 40, 15],
   ['milkSign', 28, 14], ['flyerSign', 32, 17], ['tabakoBack', 40, 15],
+  ['winFest', 40, 60], ['winLive', 40, 60], ['winFestB', 20, 30], ['winLiveB', 20, 30], // (the window posters: baked only)
   ...['10', '20', '30', '50'].map((_, i) => ['tag' + i, 12, 8]),
   ...Array.from({ length: 12 }, (_, i) => ['pc' + i, 16, 12]),
 ];

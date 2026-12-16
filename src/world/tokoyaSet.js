@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { preloadAssets, assetNow } from '../kit/assets.js';
 import { lpAsset } from '../kit/lowpixWorld.js';
 import { inHD, hdMap } from '../gfx/hdtex.js';
+import { detailize } from './surfaces.js';
 
 export const TK = {
   x: 18.2, z: 18.2, ry: Math.PI, // the frame on the lane (its front on the far building line, z 14.9)
@@ -38,7 +39,7 @@ export const TK_DECOR = [
   ['tokoya_trolley', 1.25, F, -1.3, { ry: -0.3 }],
   ['pendulum_clock', -2.38, 1.5, 1.45, { ry: PI / 2 }],
   ['hair_dryer', 0.62, 0.8, -2.06, { ry: 0.5 }],
-  ['umbrella_stand', 2.02, F, 2.72, { s: 0.72 }],
+  ['mk_umbrella_stand_set', 2.02, F, 2.72, { ry: 0.5 }],
   ['plant_pot2', -1.72, F, 2.66, { s: 0.72, ry: 1.2 }],
   ['cash_register', 2.12, 0.9, -2.17, { ry: -0.3, s: 0.6 }],
   ['radio_old', 1.4, 1.95, -2.3, { ry: 0.1, s: 0.9 }],
@@ -72,7 +73,7 @@ export function loadTokoya() {
 // ------------------------------------------------------------------ the shells' materials
 let GLASS = null, MIRROR = null, POLE = null;
 export const tokoyaGlass = () => (GLASS ||= new THREE.MeshPhysicalMaterial({ name: 'tk-glass', color: 0xeaf2f0, transparent: true, opacity: 0.18, roughness: 0.05, clearcoat: 1, depthWrite: false }));
-const mirrorMat = () => (MIRROR ||= new THREE.MeshStandardMaterial({ name: 'tk-mirror', color: 0xd6dee2, metalness: 1, roughness: 0.04 }));
+const mirrorMat = () => (MIRROR ||= detailize(new THREE.MeshStandardMaterial({ name: 'tk-mirror', color: 0xd6dee2, metalness: 1, roughness: 0.04 }), 'metal')); // (the silvering's fine wear: src/world/surfaces.js)
 /** An instance's materials made real: shared materials are changed once (the HD surfaces on 'hd:<key>', the lit tubes,
  *  the pattern glass, the pole), the window glass and the mirrors swapped per instance. */
 function prep(inst) {
@@ -112,6 +113,13 @@ export function tokoyaSpin(dt) {
 export function tokoyaPiece(id, x, y, z, { ry = 0, rx = 0, rz = 0, s = 1 } = {}) {
   const o = assetNow(lpAsset(id));
   if (!o) return null;
+  // a part left on an HD surface key by its model ('hd:steel': the trolley's frame) gets that texture, as the shells do
+  o.traverse((m) => {
+    const mat = m.isMesh && m.material, n = mat?.name || '';
+    if (!n.startsWith('hd:') || mat.userData.tk) return;
+    mat.userData.tk = true;
+    if (inHD(n.slice(3))) { mat.map = hdMap(n.slice(3)); mat.color.set(0xffffff); mat.needsUpdate = true; }
+  });
   o.position.set(x, y, z);
   o.rotation.set(rx, ry, rz, 'YXZ');
   if (s !== 1) o.scale.multiplyScalar(s);

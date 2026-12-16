@@ -691,9 +691,20 @@ function buildShell(t, B, m, I, cx) {
     }
     t.add(t.glassPane(b - a - 0.05, 2.1, (a + b) / 2, 1.08, z0 - 0.04));
   }
-  // posters in the windows
-  const poster = (key, w, h, x, y) => B.quad(t.T2(key), w, h, x, y, z0 + 0.13, { ry: Math.PI });
-  poster('matsuri', 0.42, 0.64, -14.6, 1.0); poster('idol', 0.42, 0.64, -10.4, 1.0);
+  // posters taped in the windows, facing the street (tools/bake-print.py winFest / winLive: real photos, pixel type),
+  // and from inside, their backs: the print showing through the paper, mirrored and faint
+  const A = mikawayaAtlas();
+  if (!t.mats.has('mkWin')) {
+    t.mats.set('mkWin', new THREE.MeshStandardMaterial({ map: A.tex, vertexColors: true, roughness: 0.9 }));
+    t.mats.set('mkWinB', I(new THREE.MeshStandardMaterial({ map: A.tex, vertexColors: true, roughness: 0.95 })));
+  }
+  const poster = (key, x, y, z, ry, mat) => {
+    const g = new THREE.PlaneGeometry(0.42, 0.64), uv = g.attributes.uv, r = A.uv(key);
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, r[0] + uv.getX(i) * (r[2] - r[0]), r[1] + uv.getY(i) * (r[3] - r[1]));
+    g.rotateY(ry); g.translate(x, y + 0.32, z);
+    B.geo(t.mats.get(mat), g, {});
+  };
+  for (const [key, x] of [['winFest', -14.6], ['winLive', -10.4]]) { poster(key, x, 1.0, z0 + 0.13, Math.PI, 'mkWin'); poster(key + 'B', x, 1.0, z0 + 0.134, 0, 'mkWinB'); }
   // signboard, awning and the dwelling upstairs
   // the signboard: a real moulded board (r6 signboard, stretched to the shop's width), the lit print set in its frame
   t.add(lpModel('signboard', cx, H1 + 0.18, z0 - 0.1, { ry: Math.PI, size: [x1 - x0 + 0.1, 0.8, 0.2], fit: 'stretch' }));
