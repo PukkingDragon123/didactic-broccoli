@@ -360,7 +360,7 @@ export class ArrowSys {
     yield c.all(c.cam({ pos: V(me.x + 2.0, 1.35, me.z + 2.4), look: V(him.x, 1.6, him.z), dur: 3.6 }), line(c, g, WHO, 'You came. Good. Your next line is: "What is this about?"'));
     yield line(c, g, 'me', 'What is this about?', { h: S?.h });
     pike.gesture?.('pose_point');
-    J?.kana.spawn({ kind: 'do', at: pike, n: 3, dur: 2.6 });
+    J?.kana.spawn({ kind: 'do', at: pike, n: 2, dur: 2.0, size: 0.85 });
     yield c.cam({ pos: V(him.x - 0.9, 1.5, him.z + 1.5), look: V(him.x, 1.65, him.z), fov: 40 });
     yield line(c, g, WHO, 'HA! ...Ahem. Forty years I have chased that arrow. Look up. In the crossbeam.');
     // 2. the arrow in the torii
@@ -375,17 +375,17 @@ export class ArrowSys {
     yield c.cam({ pos: V(me.x + 0.9, 1.4, me.z + 1.4), look: V(me.x, 1.6, me.z - 0.6), fov: 36 });
     yield c.wait(0.34);
     sting('impact');
-    try { J?.impact.frame({ at: [0.5, 0.45], palette: ['violet', 'violet'], dur: 0.7, lines: 'side' }); } catch { /* */ }
+    try { J?.impact.frame({ at: [0.5, 0.45], palette: ['violet', 'violet'], dur: 0.45, lines: 'side' }); } catch { /* */ }
     try { g.effects.impact({ pos: chest, color: 0xd8b0ff, ring: 0xffe070, colors: [0xffffff, 0xd8b0ff], size: 0.22, shards: 6, life: 0.4 }); } catch { /* */ }
-    yield c.wait(0.6); // (no white flash over it: the freeze is the accent, the scene stays visible)
+    yield c.wait(0.45); // (no white flash over it: the freeze is the accent, the scene stays visible)
     // 4. ゴゴゴ: the Stand comes out behind you
-    J?.kana.spawn({ kind: 'go', screen: [0.84, 0.62], n: 3, dur: 2.2, side: 1 });
+    J?.kana.spawn({ kind: 'go', screen: [0.86, 0.64], n: 2, dur: 1.8, side: 1, size: 0.85 });
     try { audio.play('menace', { kind: 'go', vol: 1 }); } catch { /* */ }
     standOn = true;
     sr?.play('summon', { loop: false, fade: 0 });
     S?.h.gesture?.('pose_shock');
     // its aura flares up round it as it comes out; its name slams in on an enamel plate as the camera settles
-    const rv = J?.standReveal({ target: sr?.root, name: 'GACHA GARAGE', sub: 'Your Stand has awakened', pal: 'navy', aura: ['#160826', '#7a34d0', '#d478ff', '#fff2c8'], dur: 6.4, plateDelay: 3.6 });
+    const rv = J?.standReveal({ target: sr?.root, name: 'GACHA GARAGE', sub: 'Your Stand has awakened', pal: 'navy', aura: ['#160826', '#7a34d0', '#d478ff', '#f2b0ff'], dur: 6.4, plateDelay: 3.6 });
     const ctr = V(me.x, 0, me.z);
     yield c.all(orbit(c, { center: ctr, radius: 3.4, from: Math.PI * 0.9, to: Math.PI * 0.62, height: 1.6, look: V(me.x, 1.5, me.z), dur: 4.2, fov: 42 }), c.wait(3.6));
     if (!rv) c.title('GACHA GARAGE', 'Your Stand has awakened');

@@ -1,15 +1,17 @@
 // Impact frames and pixel filters: one stepped post-process pass at the very end of the composer (off, and free,
 // unless something asks for it).
 //   impact frame  the anime's colour-shifted freeze frame (an affectionate homage to a famous manga's impact panels),
-//                 kept LIGHT (owner): a 0.4-0.7 s accent for the big moments only (a secret pull, a Stand awakening,
-//                 a first meeting). The frame freezes under a bold three-tone palette picked per moment (purple /
-//                 magenta / gold, teal / cyan / lime...) laid over it at half strength, so the scene stays readable
-//                 under the tint: flat bands read from a smoothed copy of the frame (a tent over its own mip
-//                 chain) and its depth (near lighter, far a band darker), so they are big clean shapes, never dither or
-//                 texture streaks; thin ink lines on the real silhouettes (one-sided depth jumps, sharp creases close
-//                 up; dropped where the lines crowd, as in foliage). Stepped like a cut: a frame inverted, the palette,
-//                 a one-texel shake, out in a three-step diagonal wipe. The slim speed lines and the shallow spiky
-//                 frame are pixel sprites on the overlay (src/jojo/panel.js).
+//                 kept LIGHT (owner): a 0.35-0.55 s accent for the big moments only (a secret pull, a Stand
+//                 awakening, a first meeting). The frame freezes and shifts into a bold palette picked per moment
+//                 (purple / magenta / gold, teal / cyan / lime...) at the scene's OWN brightness, laid over it at part
+//                 strength: a dusk or a night stays as dark as it is and every shape stays readable, only the hues
+//                 turn. The bands are read from a smoothed copy of the frame (a tent over its own mip chain) and its
+//                 depth (near lighter, far a band darker), so they are big clean shapes, never dither or texture
+//                 streaks; hard ink lines on the near silhouettes only (depth jumps, a texel either side so a dark
+//                 figure still shows its line; sharp creases close up; dropped where the lines crowd and in the
+//                 distance, so no foliage scribble). A one-texel shake, out in a three-step diagonal wipe; no
+//                 inverted or white frame. The slim speed lines and the shallow spiky frame are pixel sprites on the
+//                 overlay (src/jojo/panel.js).
 //   filters       the photo mode's looks: gekiga (1-bit ink and screentone), game pocket (four greens), Shōwa print
 //                 (sepia, stepped vignette), chunky pixel colour, negative, and the impact look itself.
 //   const fx = new Impact(game);  fx.frame({ at: Vector3 | [x, y] (0..1, y down), dur, lines: 'radial' | 'side' |
@@ -102,12 +104,25 @@ const Shader = {
         vec3 col = band < 0.5 ? uP1 : band < 1.5 ? uP2 : uP3;
         if (k < 0.18 && uInvert < 0.5) col = uP0;
         if (uFlash > 0.5) col = uP3;
-        // the light accent: the bands laid over the frozen scene at half strength, so it stays itself under the tint
+        // the light accent: the bands laid over the frozen scene at part strength, so it stays itself under the tint
         // (the spiky ink frame and the slim lines on the overlay make the panel's edge)
-        if (uLight > 0.5) col = mix(F.rgb, col, 0.52);
+        if (uLight > 0.5) {
+          // (the band's hue at the scene's own brightness, a touch more contrast, over the scene at 0.6: a colour
+          // shift, never a lit-up or blacked-out screen)
+          float lf = dot(F.rgb, vec3(0.299, 0.587, 0.114)), lc = max(0.02, dot(col, vec3(0.299, 0.587, 0.114)));
+          col = mix(F.rgb, col * clamp((lf * 1.12 + 0.012) / lc, 0.0, 3.0), 0.6);
+        }
         // ink only on clean lines: a silhouette crosses a small ring round the pixel twice or so, a patch of grass or
         // leaves many times; there the line is dropped (no scribble over foliage and clutter)
-        if (ed > 0.5) {
+        // (the light accent: the line two-sided, a texel out on both sides of the silhouette, so a dark figure at dusk
+        // or at night still shows it on what is behind; near silhouettes only, about 6 m)
+        float ink = ed, dI = dep;
+        if (uLight > 0.5 && ed < 0.5) for (int q = 0; q < 4; q++) {
+          vec2 o = q == 0 ? vec2(1.0, 0.0) : q == 1 ? vec2(-1.0, 0.0) : q == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
+          float a = textureLod(tFreeze, uv + o / uRes, 0.0).a;
+          if (a > 1.5) { ink = 1.0; dI = min(dI, a - 2.0); }
+        }
+        if (ink > 0.5 && (uLight < 0.5 || dI < 0.56)) {
           float busy = 0.0, rr = 5.0 * max(1.0, uRes.y / 720.0);
           for (int q = 0; q < 12; q++) {
             float an = float(q) * 0.5235988;
@@ -310,9 +325,9 @@ export class Impact {
 
   /**
    * An impact frame: a short accent for the big moments only (a secret pull, a Stand awakening, a first meeting), kept
-   * light: 0.4-0.7 s, one inverted frame, then the scene frozen under the bands at half strength, thin ink lines on
-   * its silhouettes, slim focus lines out at the rim inside a shallow spiky frame, a one-texel shake, and
-   * out in a three-step wipe. opts: at (the subject), dur (0.55 s), lines ('radial' | 'side' | 'diag' | 'none'),
+   * light: 0.35-0.55 s, the scene frozen and colour-shifted at its own brightness, hard ink lines on its near
+   * silhouettes, slim focus lines out at the rim inside a shallow spiky frame, a one-texel shake, and
+   * out in a three-step wipe. opts: at (the subject), dur (0.45 s), lines ('radial' | 'side' | 'diag' | 'none'),
    * palette (a name in ANIME or a list to flip through, two at most), freeze (true: the frame holds), dir (+1 / -1 for
    * side lines), clear (the calm circle round the subject, fraction of the short side). Returns a promise that
    * resolves when it ends.
@@ -328,7 +343,7 @@ export class Impact {
     this.setPalette(pals[0], true);
     this.pass.enabled = true;
     this.fx?.lines?.stop(); this.fx?.res?.();
-    const dur = Math.min(0.7, Math.max(0.4, o.dur ?? 0.55));
+    const dur = Math.min(0.55, Math.max(0.35, o.dur ?? 0.45));
     // the overlay: slim focus lines (or streaks) in the moment's ink and light, out at the rim, and a small shake
     const f = this.focusOf(o.at), at = [f[0], 1 - f[1]]; // (held where it was: the frame is frozen)
     this.u.uFocus.value.set(f[0], f[1]);
@@ -372,7 +387,7 @@ export class Impact {
       const s = F.t < 0.15 ? F.shake * Math.round(2 * dpr) * (step % 2 ? 1 : -1) : 0;
       this.u.uOff.value.set(Math.round(s), step % 3 === 1 ? Math.round(Math.abs(s) * 0.5) : 0);
       this.u.uFlash.value = 0;
-      this.u.uInvert.value = step === 0 ? 1 : 0;
+      this.u.uInvert.value = step === 0 && this.u.uLight.value < 0.5 ? 1 : 0; // (the light accent: no inverted flash)
       const left = F.dur - F.t;
       this.u.uWipe.value = left < 0.15 ? Math.min(3, Math.floor((0.15 - left) / 0.05) + 1) : 0;
     }

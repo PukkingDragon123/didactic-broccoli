@@ -150,7 +150,7 @@ export class Panel {
    *  it on screen (src/jojo/aura.js); 1.6 s at most. opts: target, pal [ink, outer, inner, core], dur, delay. */
   aura(o = {}) {
     // (short-lived, owner: a flare of about a second and a half)
-    return this.add({ type: 'aura', t: 0, dur: Math.min(1.6, o.dur ?? 1.4), target: o.target, pal: o.pal || ['#1a0828', '#8a3ad8', '#e070ff', '#fff0ff'], scale: o.scale ?? 1 }, o.delay);
+    return this.add({ type: 'aura', t: 0, dur: Math.min(1.6, o.dur ?? 1.4), target: o.target, pal: o.pal || ['#1a0828', '#8a3ad8', '#e070ff', '#f0a8ff'], scale: o.scale ?? 1 }, o.delay);
   }
 
   /** A name slammed in on an enamel plate. opts: name, sub, kicker ('STAND'), at, dur, pal ('navy' | 'teal' | 'plum'),

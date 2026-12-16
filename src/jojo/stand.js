@@ -1,8 +1,9 @@
-// Your Stand, GACHA GARAGE (awakened by the Arrow: src/jojo/oldman.js): a capsule-machine guardian modelled in Blender
-// (art/blender/jojo/stand.py: a capsule dome over a mechanical face, coin slot and crank on the chest, capsule-shell
-// shoulder pads, prize-chute hands; clips idle, summon, barrage, throw, pose), painted like the toys.
+// Your Stand, GACHA GARAGE (awakened by the Arrow: src/jojo/oldman.js): a tall capsule-machine guardian modelled in
+// Blender (art/blender/jojo/stand.py: a faceted human figure in the spirit of the blocky people, an angular face under
+// a gloss helmet with a crest, a coin-slot plate and crank on the chest, capsule-shell pauldrons, gauntlets with a
+// prize chute on the wrist, red boots; clips idle, summon, barrage, throw, pose), painted like the toys.
 // It's an item in your inventory (TOOLS.jj_stand). Select it and the Stand materialises behind your right shoulder
-// (an ordered-dither fade, its rim dissolving the same way: never a glow) with ゴゴゴ; put it away and it fades out.
+// (it snaps in under its aura: no dither, never a glow) with ゴゴゴ; put it away and it fades out.
 //   LMB            throws a real physics capsule from its chute (its arms swing in at the screen edges)
 //   hold LMB       a barrage: capsules every 0.09 s and the "GACHA GACHA GACHA!" rush, up to 2.2 s, then it cools down
 // A capsule that hits a troublemaker (src/jojo/enemies.js registers them) sucks them into a 1.2 m giant capsule that
@@ -519,7 +520,7 @@ export class StandSys {
     const g = this.game;
     this.world?.play('summon', { loop: false, fade: 0 });
     try { audio.play('menace', { kind: 'go', vol: 0.7 }); } catch { /* */ }
-    try { g.jojo?.kana.spawn({ kind: 'go', screen: [0.84, 0.36], n: 3, dur: 2.4, side: 1, size: 0.9 }); } catch { /* */ }
+    try { g.jojo?.kana.spawn({ kind: 'go', screen: [0.86, 0.36], n: 2, dur: 1.8, side: 1, size: 0.8 }); } catch { /* */ }
     g.events.emit('jj:standOut', {});
   }
 }

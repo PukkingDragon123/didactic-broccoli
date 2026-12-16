@@ -3,7 +3,7 @@
 // (one atlas each, nearest-filtered), parts parented to bones (no skin), so a plain AnimationMixer plays their clips.
 //   await loadJojo(id) -> { scene, clips, info }       (cached; info: public/models/jojo/<id>.json, sizes in mm)
 //   const r = rigOf(asset)   a clone: r.root, r.play(name, { loop, fade, speed }), r.update(dt), r.point(name, out)
-//   ditherStand(root, U)     the Stand's materials fade in and out as a 4x4 ordered dither (never a glow): U.fade 0..1,
+//   ditherStand(root, U)     the Stand's materials snap in and out at U.fade 0.5 (no dither, never a glow): U.fade 0..1,
 //                            U.edge (how much of the silhouette's rim dissolves), U.time
 //   swarmFrames(asset, clip, n) -> [{ geometry, material }] the critter baked in n poses of a clip (for the instanced swarm)
 import * as THREE from 'three';
@@ -91,8 +91,7 @@ export function rigOf(asset) {
 }
 
 // ------------------------------------------------------------------ the Stand's dither
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-/** Ordered-dither transparency for every material under root (cloned, so the cached model stays solid). */
+/** Whole-model show / hide for every material under root (cloned, so the cached model stays solid). */
 export function ditherStand(root, U = { fade: { value: 1 }, edge: { value: 0.65 }, time: { value: 0 } }) {
   const done = new Map();
   root.traverse((o) => {
@@ -106,15 +105,10 @@ export function ditherStand(root, U = { fade: { value: 1 }, edge: { value: 0.65 
         sh.uniforms.uFade = U.fade; sh.uniforms.uEdge = U.edge; sh.uniforms.uTimeD = U.time;
         sh.fragmentShader = sh.fragmentShader
           .replace('#include <common>', `#include <common>
-uniform float uFade; uniform float uEdge; uniform float uTimeD;
-float jjBayer(vec2 p) { int x = int(mod(p.x, 4.0)), y = int(mod(p.y, 4.0)); int i = x + y * 4;
-  ${BAYER.map((v, i) => `if (i == ${i}) return ${(v + 0.5).toFixed(1)} / 16.0;`).join(' ')} return 0.5; }`)
+uniform float uFade; uniform float uEdge; uniform float uTimeD;`)
           .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
-{ vec3 vd = normalize(vViewPosition); float rim = 1.0 - abs(dot(normalize(vNormal), vd));
-  float k = uFade * (1.0 - uEdge * smoothstep(0.35, 0.95, rim));
-  // the pixel grid of the dither, two screen pixels to a cell, crawling a step now and then
-  vec2 cell = floor(gl_FragCoord.xy / 2.0) + vec2(floor(uTimeD * 6.0), 0.0);
-  if (k < jjBayer(cell)) discard; }`);
+// (owner: never dithered mush) the Stand snaps in and out whole under its aura's flames, no crawling dither
+if (uFade < 0.5) discard;`);
       };
       c.customProgramCacheKey = () => 'jj-dither';
       done.set(m, c);
