@@ -158,11 +158,14 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   faces), faces that are NOT uncanny (calm proportions, well-placed features, hand-painted), many face types,
   detailed clothes and textures, the anime characters most of all. Never change the rig (skeleton, bone names, bind
   pose, clips, attach points).
-- **Wardrobe = a JoJo-inspired beauty salon (owner, latest; replaces the 3D-rooms salon):** no full shop or rooms.
-  One scene: the old realistic Glass Slipper salon room (as at commit a3718496); you sit on a dentist-style operating
-  chair and the stylist's Stand (an original homage to JoJo's Cinderella) dresses and restyles you live, with
-  pixel-sprite puffs. **Its UI is a NEW hand-crafted, beautiful design** (owner, latest): neither the old purple / gilt
-  panel and colours nor the enamel / tag / plum kit. Show the 3D items (spinning renders) and the character.
+- **Wardrobe = a real Japanese salon in the game world (owner, latest; replaces every earlier salon):** a real
+  place on the map you walk into: a Shōwa-era Japanese beauty salon / barbershop (biyōin / tokoya), realistic, with
+  NO pink anywhere (wood, tile, chrome, mirrors, enamel, kanji signage, Shōwa fittings), its building, interior and
+  props modelled in Blender (tools/blender.sh) per the lowpix rules. You sit on a dentist-style operating chair and
+  the stylist's Stand (an original homage to JoJo's Cinderella) dresses and restyles you live, with pixel-sprite
+  puffs. **The old panel UI is deleted** (side panel, tab rows, card grid, detail box, and every reskin of it, incl.
+  the purple / gilt, lacquer, tile and walnut mockups): the new UI is a different, hand-crafted, beautiful pixel-art
+  design built around big spinning 3D renders of the real items and the character; never pink or purple.
 - People talk in 8-bit voices (src/people/voice.js).
 - **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
   the spirit of Beach Boy; people style, rig unchanged) teaches you to fish at the river by the shrine and sells the
