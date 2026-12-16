@@ -1812,17 +1812,6 @@
    "atlas": 1024
   },
   {
-   "id": "room_kitchen",
-   "src": "sketchfab:b623f028d70d4a758dfa67f82d0c96fb",
-   "h": 1.13,
-   "ppm": 140,
-   "tris": 3000,
-   "name": "Low Poly Kitchenette Pack",
-   "prop": "room_kitchen",
-   "style": "realistic",
-   "atlas": 1024
-  },
-  {
    "id": "room_ac",
    "src": "sketchfab:d93c5557a9ba46afbb00e35f48343077",
    "h": 0.28,
@@ -5535,10 +5524,20 @@
    "id": "kitchen_unit",
    "src": "art/lowpix/world/made/kitchen_unit.glb",
    "h": 1.17,
-   "ppm": 220,
-   "tris": 1500,
    "cap": 1024,
-   "name": "Kitchen sink unit (our own model, hand-painted)"
+   "name": "Kitchen sink unit (our own model, hand-painted)",
+   "rough": 0.75,
+   "direct": true,
+   "mats": {
+    "nagashi": {
+     "metal": 0.25,
+     "rough": 0.42
+    },
+    "chrome": {
+     "metal": 0.7,
+     "rough": 0.3
+    }
+   }
   },
   {
    "id": "wall_cupboard",
@@ -7264,6 +7263,45 @@
     "galv_tin": {
      "metal": 0.5,
      "rough": 0.5
+    }
+   }
+  },
+  {
+   "id": "room_shelf_showa",
+   "src": "art/lowpix/world/made/room_shelf_showa.glb",
+   "h": 0.91,
+   "cap": 1024,
+   "rough": 0.72,
+   "name": "Showa varnished-cedar cubby shelf (our own model, hand-painted)",
+   "direct": true
+  },
+  {
+   "id": "gk_workbench",
+   "src": "art/lowpix/world/made/gk_workbench.glb",
+   "h": 0.806,
+   "cap": 1024,
+   "rough": 0.8,
+   "name": "Workbench with a bench vice (our own model, hand-painted)",
+   "direct": true,
+   "mats": {
+    "chrome": {
+     "metal": 0.7,
+     "rough": 0.35
+    }
+   }
+  },
+  {
+   "id": "car_stop_post",
+   "src": "art/lowpix/world/made/car_stop_post.glb",
+   "h": 0.871,
+   "cap": 512,
+   "rough": 0.5,
+   "name": "Car-stop pole in its ground plate (our own model, hand-painted)",
+   "direct": true,
+   "mats": {
+    "chrome": {
+     "metal": 0.7,
+     "rough": 0.35
     }
    }
   }

@@ -11,14 +11,14 @@ export default {
   lp_scooter: { asset: { id: 'lowpix/world_arch/scooter', h: 1.05 } }, // hand-made (art/lowpix/world_arch), the AI source is gone
   lp_gas_cylinder: M('gas_cylinder', { h: 1.2 }),
   lp_trash_jp: M('trash_jp', { h: 0.85 }),
-  lp_plant_pot1: M('plant_pot1', { h: 0.7 }),
-  lp_plant_pot2: M('plant_pot2', { h: 0.55 }),
-  lp_plant_pot4: M('plant_pot4', { h: 0.9 }),
-  lp_planter_clay: M('planter_clay', { h: 0.3 }),
+  lp_plant_pot1: M('plant_pot1', { h: 1.0 }), // (a rubber plant's real metre: at 0.7 its leaves came out half size)
+  lp_plant_pot2: M('plant_pot2', { h: 0.7 }),
+  lp_plant_pot4: M('plant_pot4', { h: 0.32 }), // (a small potted plant at its own size: blown up to 0.9 m it was a giant)
+  lp_planter_clay: M('planter_clay', { h: 0.26 }),
   lp_planter_box: M('planter_box', { h: 0.35 }),
   lp_tyre: M('tyre'),
   lp_beer_crates: M('beer_crates', { h: 0.62 }),
-  lp_bucket_wood: M('bucket_wood', { h: 0.3 }),
+  lp_bucket_wood: M('bucket_wood', { h: 0.45 }), // (a real oke pail, the rope handle up)
   lp_crate_plastic: M('crate_plastic'),
   lp_crate_plastic2: M('crate_plastic2'),
   lp_crate_wood: M('crate_wood'),
@@ -32,7 +32,7 @@ export default {
   lp_mk_umbrella_b: M('mk_umbrella_b', { h: 0.778 }),
   lp_tool_chest: M('tool_chest'),
   lp_dustpan: M('dustpan'),
-  lp_bin_metal: M('bin_metal', { h: 0.62 }),
+  lp_bin_metal: M('bin_metal', { h: 0.8 }), // (a street bin's real 0.8 m)
   lp_box_cardboard: M('box_cardboard'),
   lp_shelf_steel: M('shelf_steel', { h: 1.8 }),
   lp_rack_worn: M('rack_worn'),

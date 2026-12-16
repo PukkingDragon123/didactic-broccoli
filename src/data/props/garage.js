@@ -1412,7 +1412,7 @@ const garage = {
   // ------------------------------------------------------------- watering can
   watering_can: {
     name: 'Tin Watering Can', voxel: 0.007,
-    asset: { id: 'lowpix/world/watering_can', ry: Math.PI / 2 }, // Poly Haven CC0, lowpix pixel-art conversion (art/lowpix/world)
+    asset: { id: 'lowpix/world/watering_can', ry: Math.PI / 2, own: true }, // (its own 0.2 m: the voxel box squashed it to 0.14) Poly Haven CC0, lowpix pixel-art conversion (art/lowpix/world)
     build(v) {
       const pnt = (x, y, z) => gloss(shade(0x5a8a6a, 0.88 + vnoise(x, y, z, 3, 2) * 0.16));
       const tin = gloss(0xb4babe);

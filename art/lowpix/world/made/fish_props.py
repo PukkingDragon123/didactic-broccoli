@@ -369,7 +369,7 @@ def price_board():
     for sx in (1, -1):
         box(0.032, 0.016, 0.33, (sx * 0.17, 0.016, 0.728), 'stake', bev=0.002, scale=4)
         for z in (0.81, 0.648):
-            cyl(0.0034, 0.003, (sx * 0.17, -0.0094, z), 'wire', n=7, rot=(math.pi / 2, 0, 0))
+            cyl(0.0034, 0.003, (sx * 0.17, -0.0094, z), 'wire', n=7, rot=(math.pi / 2, 0, 0), scale=60)  # (the heads take a patch of the wire's paint, not one texel)
     box(0.04, 0.04, 0.88, (0, 0.044, 0.44), 'stake', bev=0.004, scale=4)
 
 

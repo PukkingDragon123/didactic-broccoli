@@ -327,7 +327,11 @@ export function buildRoom(game, group) {
   // (the cupboard and the window are real models, art/lowpix/world/made/sweep_fixtures.py: the cupboard's back and the
   // window frame's back sit on the wall; the window's patterned glass is lit from outside, so it stays unlit)
   group.add(lpModel('home_cupboard', 0.6, 1.58, z1 - 0.195, { ry: Math.PI }));
-  group.add(lpModel('home_kitchen_window', 0.75, 1.24, z1 - 0.036, { ry: Math.PI, mat: (m) => (m.name === 'glass_pattern' ? new THREE.MeshBasicMaterial({ name: 'kitchen_glass', map: m.map, color: 0xf4eee2 }) : m) }));
+  // (its glass is daylight through the frosted pattern, tinted with the time of day by Room.lightView: about the
+  // brightness of a lit wall, so the pattern reads and it never burns out to a white card)
+  const kGlass = new THREE.MeshBasicMaterial({ name: 'kitchen_glass', color: new THREE.Color(0.4, 0.39, 0.37) });
+  group.add(lpModel('home_kitchen_window', 0.75, 1.24, z1 - 0.036, { ry: Math.PI, mat: (m) => (m.name === 'glass_pattern' ? Object.assign(kGlass, { map: m.map, needsUpdate: true }) : m) }));
+  out.view.glass = kGlass;
   // folding bath door in the east wall of the kitchen
   const bd = new Pix(24, 64, 5); bd.fill(0xe8e8ec); bd.frame(0, 0, 24, 64, 0x9a9ea4); bd.rect(3, 6, 18, 30, 0xc8d8e0); for (let y = 6; y < 36; y += 2) bd.rect(3, y, 18, 1, 0xd8e4ea); bd.rect(11, 0, 1, 64, 0xb8bcc2); bd.rect(17, 38, 3, 6, 0x8a8e94);
   B.quad(unitMat(bd, { roughness: 0.4, hd: 'bathDoor' }), 0.68, 1.85, x1 - 0.005, 0, 0.95, { ry: -Math.PI / 2 });

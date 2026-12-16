@@ -842,7 +842,64 @@ def label(i):
 for i in range(len(LABELS)): T['label%d' % i] = (128, 110, label(i))
 
 
-SHEETS = {'goods': (G, 'goods:'), 'shop': (S, 'mk:'), 'street': (L, 'lane:'), 'tokoya': (T, 'tk:')}
+# ------------------------------------------------------------------ Pepsi's price board at the riverside (fishing.js)
+# The print over the front of price_board.glb (0.446 x 0.306 m at 600 px/m): two whitewashed cedar planks (the real
+# Wood049 scan under a lime wash) with the 12 mm gap between them, lettered by hand with a brush, the prices read from
+# src/fishing/gear.js. Its nails are the model's own (at x 29 / 233, rows 43 / 140): the lettering keeps clear of them.
+RV = {}
+def shop_prices():
+    import re
+    src = open(os.path.join(ROOT, 'src', 'fishing', 'gear.js'), encoding='utf-8').read()
+    return {k: int(v) for k, v in re.findall(r'(\w+): \{ price: (\d+)', src)}
+BOARD = (268, 184, 88, 95)  # w, h, the top plank's last row, the bottom plank's first
+def whitewash(Q, seed):
+    """Lime wash over the real cedar scan: the grain greys through it, the wash thins to bare wood in the deepest
+    grain lines, grime along the planks' edges, the gap between them in shadow."""
+    import numpy as np
+    w, h, t1, b0 = BOARD
+    wash = np.array([0.91, 0.885, 0.82], np.float32); out = np.zeros((h, w, 3), np.float32)
+    for y0, y1, ox in ((0, t1, 37 * seed), (b0, h, 211 + 53 * seed)):
+        a = PK.stock('Wood049', w, y1 - y0, 0.55, ox, 90 + 41 * seed)
+        L = PK._lum(a); Ln = L / max(1e-3, L.mean())
+        c = wash * np.clip(1 + (Ln - 1) * 0.85, 0.7, 1.08)[..., None]
+        bare = np.clip((0.8 - Ln) * 3.0, 0, 0.55)[..., None]  # the wash worn off in the grain
+        c = c * (1 - bare) + a * 1.15 * bare
+        e = np.ones(y1 - y0, np.float32); e[:2] = (0.78, 0.88); e[-2:] = (0.9, 0.8)  # grime on the arrises
+        out[y0:y1] = c * e[:, None, None]
+    out[t1:b0] = np.array([0.13, 0.11, 0.09], np.float32)
+    out[t1 + 2:b0 - 2] = np.array([0.2, 0.17, 0.13], np.float32)  # (the cleat behind, just catching light)
+    Q.im.paste(Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).convert(Q.im.mode), (0, 0))
+def board(reel):
+    BRUSH = [0, 1, 0, 0, -1, 0, 1, -1, 0, 0, 1, 0]  # a hand-lettered line: the letters don't all sit level
+    INKB, RUST, FRESH, DOTS = 0x2a1d16, 0xa3221b, 0x1c2c4e, 0x8a7b6c
+    @pxaged(paper='Wood049', grain_k=0.35, fade=0.12, streak=0.35, specks=0.3, seed=41 + reel)
+    def fn(Q):
+        w, h, t1, b0 = BOARD
+        whitewash(Q, 1)
+        P = shop_prices(); mx = 38  # (clear of the nails)
+        def row(label, v, y, ink, k0, xl=mx, xr=w - mx):
+            r = Q.text(label, xl, y, 'pxs', 2, ink, bounce=BRUSH[k0:] + BRUSH[:k0])
+            s = str(v); w1 = text_size(s, 'pxs', 2)[0]; w2 = text_size('円', 'dot', 1)[0]
+            x0 = xr - (w1 + 2 + w2)
+            Q.text(s, x0, y + 7, 'pxs', 2, ink, anchor='lm', bounce=BRUSH[k0 + 3:] + BRUSH[:k0 + 3])
+            Q.text('円', x0 + w1 + 2, y + 7, 'dot', 1, ink, anchor='lm')
+            for dx in range(r[2] + 6, x0 - 6, 6): Q.rect(dx, y + 12 + (dx // 6) % 2, 2, 2, DOTS)
+        y = 6 if reel else 16
+        hd = Q.text('BAIT & TACKLE', w // 2, y, 'ala2', 1, RUST, anchor='mt', bounce=BRUSH)
+        Q.line([(hd[0] + 6, hd[3] + 4), (w // 2, hd[3] + 5), (hd[2] - 4, hd[3] + 3)], RUST, 2)  # one stroke under it
+        ky = hd[3] + 10
+        Q.text('つり具・えさ', mx, ky, 'dot', 1, INKB)
+        Q.text('CASH ONLY', w - mx, ky + 4, 'pxs', 1, RUST, anchor='rt')
+        if reel:  # added later, in a fresher ink: the new rod
+            Q.text('NEW', 13, ky + 25, 'pxs', 1, RUST)  # (in the margin: this row is clear of the nails)
+            row('Spinning rod', P['fish_rod_reel'], ky + 21, FRESH, 5, xr=w - 20)
+        rows = [('Worms (10)', 'bait_tin'), ('Bread crumbs', 'crumb_bag'), ('Bucket', 'fish_bucket'), ('Bamboo rod', 'fish_rod')]
+        for i, (lab, id_) in enumerate(rows): row(lab, P[id_], b0 + 6 + i * 21, INKB, i * 3)
+    return fn
+RV['board'] = (BOARD[0], BOARD[1], board(0)); RV['boardReel'] = (BOARD[0], BOARD[1], board(1))
+
+
+SHEETS = {'goods': (G, 'goods:'), 'shop': (S, 'mk:'), 'street': (L, 'lane:'), 'tokoya': (T, 'tk:'), 'river': (RV, 'rv:')}
 TOKOYA_TEX = os.path.join(ROOT, 'art', 'lowpix', 'world', 'made', 'tokoya_tex')
 
 
@@ -907,7 +964,7 @@ def bake_sheet(name, width=1024):
         print(name, out.size, 'art/lowpix/world/made/tokoya_tex/labels.png')
         return out
     out, idx = pack(ims, width, alpha=alpha)
-    save_sheet(name, out, idx, near=name == 'shop')
+    save_sheet(name, out, idx, near=name in ('shop', 'river'))
     return out
 
 

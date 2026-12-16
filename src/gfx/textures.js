@@ -776,15 +776,6 @@ const POSTERS = {
     for (let i = 0; i < 4; i++) p.rect(8, 68 + i * 6, p.w - 16 - (i % 2) * 10, 2, 0x888888);
     for (let x = 6; x < p.w - 4; x += 7) { p.rect(x, p.h - 14, 4, 14, 0xfbf8ee); p.frame(x, p.h - 14, 4, 14, 0xbbbbbb); }
   },
-  matsuri(p) {
-    p.gradient(0, 0, p.w, p.h, 0x0f1a3a, 0x3a2a5a);
-    const fw = (cx, cy, r, c) => { for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; for (let k = 2; k < r; k += 2) p.px(cx + Math.round(Math.cos(an) * k), cy + Math.round(Math.sin(an) * k), c); } };
-    fw(20, 30, 14, 0xff6f9a); fw(46, 22, 11, 0xffd23f); fw(36, 46, 9, 0x5cc4ff);
-    for (let i = 0; i < 6; i++) { p.rect(6 + i * 10, 70, 6, 8, 0xe5383b); p.rect(7 + i * 10, 71, 4, 6, 0xff8a5a); p.px(9 + i * 10, 69, 0x333333); }
-    p.line(4, 69, p.w - 4, 69, 0x333333);
-    p.text('夏祭り', p.w / 2, 82, { size: 16, color: 0xffffff, outline: 0xe5383b, align: 'center' });
-    p.text('8月15日', p.w / 2, 102, { size: 10, color: 0xffd23f, align: 'center' });
-  },
   calendar(p) {
     p.fill(0xfbfaf4);
     p.rect(0, 0, p.w, 30, 0x8fb85a);
@@ -797,16 +788,6 @@ const POSTERS = {
       p.rect(5 + col * 8.5, 46 + row * 8, 5, 5, col === 0 ? 0xffb0b0 : 0xd8d8d0);
       if (n === 17) p.frame(4 + col * 8.5, 45 + row * 8, 7, 7, 0xd8282a);
     }
-  },
-  idol(p) {
-    p.gradient(0, 0, p.w, p.h, 0xffb3e0, 0x9fd9ff);
-    for (let i = 0; i < 30; i++) p.px(Math.floor(p.r() * p.w), Math.floor(p.r() * p.h), 0xffffff);
-    p.sprite([
-      '...KKKK...', '..KKKKKKK.', '.KKSSSSKKK', '.KSKSSKSKK', '.KSSSSSSKK', '.KKSPPSKK.', '..KSSSSK..', '...PPPP...',
-      '..PPWWPP..', '.SPPWWPPS.', '.S.PPPP.S.', '...PPPP...', '...S..S...',
-    ], { K: 0x3a2a4a, S: 0xffd9bf, P: 0xff6f9a, W: 0xffffff }, p.w / 2 - 15, 34, 3);
-    p.text('ライブ', p.w / 2, 6, { size: 14, color: 0xffffff, outline: 0xd94fb0, align: 'center' });
-    p.text('★NEW SINGLE★', p.w / 2, 22, { size: 8, color: 0xd94fb0, align: 'center', font: FONT_EN });
   },
   museumSign(p) {
     p.fill(0x3a2a1c);

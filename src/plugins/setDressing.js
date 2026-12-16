@@ -71,13 +71,13 @@ const OUTSIDE = [
   ['dcx_clay_pot', 9.98, 0.012, 0.42, 0.3, P_],
   ['dcx_cactus_pot', 10.0, 0.012, 0.08, 1.1, P_],
   ['dc_rubber_boots', 10.0, 0.012, -0.62, H, { ...P_, scale: 0.8 }],
-  ['dcx_wash_bucket', 9.95, 0.012, -2.64, H, PB],
+  ['dcx_wash_bucket', 9.95, 0.012, -2.75, H, PB],
   ['dcx_broom', 9.87, 0.012, -3.42, H + 0.08, P_],
   ['lp_crate_plastic', 10.0, 0.012, -3.95, 0.06, PB],
   ['lp_crate_plastic', 10.0, 0.276, -3.96, -0.08, P_],
-  ['dcx_styro_box', 11.07, 0, 3.0, -H, PB],
-  ['dcx_styro_box', 11.07, 0, 2.48, -H + 0.03, PB],
-  ['gg_bucket', 11.03, 0, -2.4, 0, PB],
+  ['dcx_styro_box', 11.07, 0, 3.08, -H, PB],
+  ['dcx_styro_box', 11.07, 0, 2.42, -H + 0.03, PB],
+  ['gg_bucket', 11.03, 0, -2.9, 0, PB], // (south of the twin tub's end: 0.6 m left to walk past it)
   ['dcx_pot_small', 9.725, 1.37, 4.72, 0.2, P_],
   ['dcx_cactus_pot', 9.725, 1.37, 4.28, 0.9, { ...P_, scale: 0.7 }],
   ['dcx_clay_pot', 9.725, 1.37, 3.86, -0.3, { ...P_, scale: 0.8 }],
@@ -88,7 +88,7 @@ const OUTSIDE = [
   // bin, a pot plant in the corner of the turn, the can recycling cage beside the machines
   ['dcx_engawabench', 14.3, 0, -3.79, PI, PB],
   ['dcx_ashtray_stand', 12.75, 0, -3.73, 0.3, PB],
-  ['lp_plant_pot1', 11.78, 0, -3.8, 0.9, { ...PB, scale: 0.95 }],
+  ['lp_plant_pot1', 11.84, 0, -3.84, 0.9, { ...PB, scale: 0.95 }],
   ['recycle_cage', 16.12, 0, -6.35, -H, PB],
   // ---- 4, 5. the back street (z -19.95..-17.75): its middle stays clear (the villa's gate, Rohan's walk). Along the
   // villa's wall: a plant bench with pots, its watering can and stool, two styrofoam vegetable boxes, the bin, a tied
@@ -101,8 +101,8 @@ const OUTSIDE = [
   ['dc_water_jar', 11.92, 0.012, -19.66, 0.1, PB],
   ['dcx_watering_can', 12.55, 0.012, -19.47, H + 0.1, P_],
   ['dc_stool', 14.22, 0.012, -19.62, 0.3, PB],
-  ['dcx_styro_box', 14.95, 0.012, -19.72, 0.04, PB],
-  ['dcx_styro_box', 15.42, 0.012, -19.72, -0.05, PB],
+  ['dcx_styro_box', 14.9, 0.012, -19.72, 0.04, PB],
+  ['dcx_styro_box', 15.56, 0.012, -19.72, -0.05, PB],
   ['lp_bin_metal', 18.3, 0, -19.66, 0.1, PB],
   ['dcx_cardboard_bundle', 18.85, 0.012, -19.7, 0.05, P_],
   ['dcx_trash_bag', 19.3, 0.012, -19.68, 0, P_],
@@ -194,6 +194,14 @@ const OUTSIDE = [
   ['dcx_clay_pot', -12.9, 0, 5.55, 0.3], ['dcx_pot_small', -12.55, 0, 5.5, 1.1],
   ['dcx_watering_can', 17.6, 0, 5.84, 2.3],
   ['bucket', 20.75, 0, 14.55, 0.4],
+  // ---- map pass 2: the shrine and the riverside (src/world/River.js; its floor colliders carry them: the precinct at 0,
+  // the floodplain at -2). The keeper's pail, tub and crate along the hall's west side; a sake flask and a sake set left
+  // at the foot of the grove's hokora and of the jizo, a watering can for their flowers; down on the floodplain a spare
+  // crate and a pail by Pepsi's stall and a crate by old Sasaki's spot (his and Pepsi's own gear comes and goes with them)
+  ['lp_bucket_wood', -44.32, 0, -9.55, 0.4], ['dc_tub_wood', -44.28, 0, -10.38, 1.2], ['lp_crate_plastic', -44.3, 0, -11.28, -H + 0.1],
+  ['hm_sake', -43.2, 0, 33.42, 0.3], ['hm_sake_set', -43.18, 0, 33.84, -0.2], ['dcx_watering_can', -42.95, 0, 34.6, 2.0],
+  ['hm_sake', -39.06, 0, 34.36, 0.5], ['hm_sake_set', -39.1, 0, 34.86, 0.1],
+  ['lp_crate_wood', -54.35, -2, -16.95, 0.35], ['lp_bucket_wood', -54.15, -2, -12.75, 1.0], ['lp_crate_plastic', -55.05, -2, -7.45, 0.3],
 ];
 
 // ------------------------------------------------------------------ prints on the walls

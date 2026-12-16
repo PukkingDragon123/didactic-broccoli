@@ -416,6 +416,8 @@ export class Room {
     for (const m of this.R.view?.mats || []) m.color.setRGB(k * (1 - 0.3 * n), k * (1 - 0.1 * n), k * (1 + 1.2 * n));
     if (this.R.view?.out) this.R.view.out.color.setRGB(kb * (1 - 0.2 * n), kb * (1 - 0.1 * n), kb * (1 + 0.5 * n)); // (the balcony just outside: a little of the room's light reaches it)
     if (this.R.curtMat) this.R.curtMat.emissiveIntensity = 0.12 * day;
+    const kg = 0.05 + 0.35 * day; // the kitchen's frosted window: soft daylight, a dark blue pane at night
+    if (this.R.view?.glass) this.R.view.glass.color.setRGB(kg * (1 - 0.3 * n), kg * (0.975 - 0.1 * n), kg * (0.925 + 0.9 * n));
   }
   tick(dt) {
     this.viewT = (this.viewT || 0) - dt;

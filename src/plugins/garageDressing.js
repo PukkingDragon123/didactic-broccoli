@@ -30,7 +30,7 @@ const BENCH = { x: -3.7, z: 3.62, top: 0.8 };
 const S = 1.975; // the left wall's plank shelves (src/world/GarageDetail.js dressing)
 // [prop id, x, y, z, ry, opts?] (opts: block (the player bumps into it), shadow)
 const PIECES = [
-  ['gg_workbench', BENCH.x, 0, BENCH.z, H, { block: true, shadow: true }],
+  ['gg_workbench', BENCH.x + 0.05, 0, BENCH.z, H, { block: true, shadow: true }], // (+0.05: its box takes in the vice out front)
   ['gg_tool_chest', -3.74, 0, 3.8, H, { shadow: true }],
   ['gg_toolbox', -3.775, BENCH.top, 3.86, H, { shadow: true }],
   ['gg_radio', -3.84, BENCH.top, 3.25, H],

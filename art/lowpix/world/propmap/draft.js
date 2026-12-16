@@ -170,7 +170,7 @@ export const PROP_MODELS = {
   room_desk: { id: 'lowpix/world/room_desk' },
   room_figshelf: { id: 'lowpix/world/room_figshelf' },
   room_futon: { id: 'lowpix/world/room_futon' },
-  room_kitchen: { id: 'lowpix/world/room_kitchen' },
+  room_kitchen: { id: 'lowpix/world/kitchen_unit', own: true, h: 1.17 },
   room_mug: { id: 'lowpix/world/room_mug' },
   room_phone: { id: 'lowpix/world/room_phone' },
   room_shoes: { id: 'lowpix/world/room_shoes' },

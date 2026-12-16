@@ -17,8 +17,8 @@ const PI = Math.PI, H = PI / 2;
 // of the houses (building line z = 5.3); far side: z = 14.9 (src/world/Town.js layout).
 const LANE = [
   // near side
-  ['lp_plant_pot2', -11.4, 0, 5.55, 0.4],
-  ['lp_plant_pot1', -11.78, 0, 5.52, -0.3],
+  ['lp_plant_pot2', -11.28, 0, 5.6, 0.4],
+  ['lp_plant_pot1', -11.82, 0, 5.55, -0.3],
   ['lp_planter_clay', 4.55, 0, 5.52, 0],
   ['lp_gas_cylinder', 5.08, 0, 5.52, 0.3, { block: true }],
   ['lp_gas_cylinder', 5.4, 0, 5.5, -0.9, { block: true }],
@@ -35,8 +35,8 @@ const LANE = [
   ['lp_crate_plastic', -9.3, 0, 14.5, PI + 0.1],
   ['lp_crate_plastic', -9.3, 0.3, 14.5, PI - 0.05],
   ['lp_crate_plastic2', -9.3, 0.6, 14.52, PI + 0.12],
-  ['lp_bucket_wood', -16.9, 0, 14.5, 0.3],
-  ['lp_crate_wood', 18.3, 0, 14.45, PI + 0.05],
+  ['lp_bucket_wood', -18.97, 0, 14.6, 0.3], // (by the Mori gate, clear of it; it used to sit inside a vending machine)
+  ['lp_crate_wood', 18.25, 0, 14.45, PI + 0.05],
   ['lp_lpg_small', 18.95, 0, 14.55, 0.4],
 ];
 // the shop: only the dead corners and the back wall, never a build spot or a machine slot

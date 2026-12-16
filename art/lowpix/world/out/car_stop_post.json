@@ -1,0 +1,21 @@
+{
+ "id": "car_stop_post",
+ "src": "art/lowpix/world/made/car_stop_post.glb",
+ "credit": {
+  "title": "Car-stop pole in its ground plate (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/car_stop_post.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 524,
+ "tex": 512,
+ "size": [
+  0.16,
+  0.871,
+  0.16
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

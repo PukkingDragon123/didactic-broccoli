@@ -2727,6 +2727,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Cafe curtain on its rod (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_curtain.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_curtain.glb`
 - capsule return by Gacha Garage (made for the game, art/lowpix/world/made/capsulereturn.glb), CC0 1.0. Shipped as `models/lowpix/world/capsulereturn.glb`
 - Capsule statue (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/capsule_statue_own.glb), CC0 1.0. Shipped as `models/lowpix/world/capsule_statue_own.glb`
+- Car-stop pole in its ground plate (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/car_stop_post.glb), CC0 1.0. Shipped as `models/lowpix/world/car_stop_post.glb`
 - Cardboard mess by Gacha Garage (made for the game, art/lowpix/world/made/cardboardmess.glb), CC0 1.0. Shipped as `models/lowpix/world/cardboardmess.glb`
 - Cardboard sign on a stick (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/bush_sign.glb), CC0 1.0. Shipped as `models/lowpix/world/bush_sign.glb`
 - Ceiling hanging bar (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/hang_bar.glb), CC0 1.0. Shipped as `models/lowpix/world/hang_bar.glb`
@@ -2903,6 +2904,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Shopfront bench (縁台) by Gacha Garage (made for the game, art/lowpix/world/made/engawabench.glb), CC0 1.0. Shipped as `models/lowpix/world/engawabench.glb`
 - Shōwa bathroom scale, navy and cream enamel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_scale.glb), CC0 1.0. Shipped as `models/lowpix/world/tokoya_scale.glb`
 - Showa two-door fridge in worn enamel (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/home_fridge.glb), CC0 1.0. Shipped as `models/lowpix/world/home_fridge.glb`
+- Showa varnished-cedar cubby shelf (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/room_shelf_showa.glb), CC0 1.0. Shipped as `models/lowpix/world/room_shelf_showa.glb`
 - Shrine bell rope (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/suzu_rope.glb), CC0 1.0. Shipped as `models/lowpix/world/rv_suzu.glb`
 - Shrine case roof (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/shrine_roof.glb), CC0 1.0. Shipped as `models/lowpix/world/shrine_roof_own.glb`
 - Shutter hook pole (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/garage_kit/gk_hookpole.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_hookpole.glb`
@@ -2961,6 +2963,7 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Weekly magazine, real-photo cover (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_mag3.glb), CC0 1.0. Shipped as `models/lowpix/world/tokoya_mag3.glb`
 - Window flower box (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/window_box.glb), CC0 1.0. Shipped as `models/lowpix/world/window_box.glb`
 - Window squeegee (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/squeegee.glb), CC0 1.0. Shipped as `models/lowpix/world/squeegee_own.glb`
+- Workbench with a bench vice (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/gk_workbench.glb), CC0 1.0. Shipped as `models/lowpix/world/gk_workbench.glb`
 - Wrapped fruit candy (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/candy_own.glb), CC0 1.0. Shipped as `models/lowpix/world/candy_own.glb`
 - Yellow primary-school safety cap (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/school_cap.glb), CC0 1.0. Shipped as `models/lowpix/world/school_cap.glb`
 - Alarm Clock 01 by Yann Kervran, James Ray Cock (https://polyhaven.com/a/alarm_clock_01), CC0 1.0. Shipped as `models/lowpix/world/clock_alarm.glb`
@@ -3278,7 +3281,6 @@ Converted to the game's pixel-art style with lowpix (`python3 -m lowpix convert 
 - Lamp_02 lowpoly by chris_models (https://sketchfab.com/3d-models/lamp-02-lowpoly-0f5519beb6644e5ea714055382c20d5f), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/lamp_pendant.glb`
 - laundry basket by chanmagomed (https://sketchfab.com/3d-models/laundry-basket-2049ca95ca424b66a8e1948660c68b7e), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/laundry_basket.glb`
 - Low Poly Bento | 弁当 by SaltySaveState (https://sketchfab.com/3d-models/low-poly-bento-f27d78a4526a4fe685b5ae2f75f60c11), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/bento.glb`
-- Low Poly Kitchenette Pack by lightdreamerlabs (https://sketchfab.com/3d-models/low-poly-kitchenette-pack-b623f028d70d4a758dfa67f82d0c96fb), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/room_kitchen.glb`
 - Low Poly Octopus Plush (free) by Morky (https://sketchfab.com/3d-models/low-poly-octopus-plush-free-4c09ccc190e442c1a22f6cdf9991fdb9), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/wear_octopus.glb`
 - Low-Poly Gold Coin by BillieBones (https://sketchfab.com/3d-models/low-poly-gold-coin-7a40d686492545d1a6f6bd0c487f1cb9), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/mk_koban.glb`
 - Low-Poly Stylized Ice Cream Cone by kinto3d (https://sketchfab.com/3d-models/low-poly-stylized-ice-cream-cone-38571b8e551a472087921e3322399505), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shipped as `models/lowpix/world/softserve_m.glb`
@@ -3841,6 +3843,10 @@ Names, phone numbers and text are the game's own.
 The shop signs (`img/print/signs.webp`, `tools/bake-signs.py`: Mikawa-ya, the tobacco shop, the warehouse, Sakura
 Heights, Ramen Yamada) are set in the same pixel fonts on ambientCG CC0 surface scans (Planks012, Wood051, Paper004,
 SurfaceImperfections003, credited above); the two bowls on Ramen Yamada's board are its Open Images photos credited above.
+
+Pepsi's price board by the river (`img/print/river.webp`, `tools/bake-print.py river`) is lettered in Alagard, PixelSans
+and DotGothic16 over the ambientCG CC0 Wood049 scan under a lime wash, weathered with SurfaceImperfections003 and
+007 (CC0, credited above).
 
 ## Nature kit (trees, grass, ground and water; `src/nature/`, `public/textures/nature/`)
 

@@ -1,0 +1,21 @@
+{
+ "id": "gk_workbench",
+ "src": "art/lowpix/world/made/gk_workbench.glb",
+ "credit": {
+  "title": "Workbench with a bench vice (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/gk_workbench.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1268,
+ "tex": 1024,
+ "size": [
+  1.25,
+  0.806,
+  0.661
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

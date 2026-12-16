@@ -5,7 +5,7 @@ const M = (id, o = {}) => ({ asset: { id: 'lowpix/world/' + id, ...o } });
 
 export default {
   // Grandpa's workbench in the front-left corner, and what lives on, under and over it
-  gg_workbench: M('table_wood', { size: [1.25, 0.8, 0.56], fit: 'stretch', tint: 0xb89a74 }), // (aged: forty years of oil)
+  gg_workbench: M('gk_workbench'), // (our own bench at its real 1.25 x 0.8 x 0.56 m with its vice, art/lowpix/world/made/p2_props.py; was a dining table stretched to fit)
   gg_toolbox: M('toolbox', { h: 0.3 }),
   gg_tool_chest: M('tool_chest', { h: 0.62 }),
   gg_screw_jars: M('screw_jars', { h: 0.15 }),

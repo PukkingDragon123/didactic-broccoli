@@ -23,7 +23,8 @@ menu_easel      0.6 x 1.08 x 0.46  an A-frame menu easel: two front legs with a 
 ticket_machine  0.62 x 1.6 x 0.47  a meal-ticket machine (食券機): a cream steel cabinet on a black plinth, a bezel round the
                 menu panel (the game's canvas panel sits in it, 0.54 x 0.67 at 0.865..1.535 m), the coin and note slots,
                 the ticket chute and the change cup, a hood over the panel
-Round 2: kitchen_unit (1.9 x 0.9 x 0.62: cream cupboards, a stainless top with the sink and its tap), wall_cupboard
+Round 2: kitchen_unit (1.9 x 0.9 x 0.62: cream cupboards, a stainless top with the sink and its tap; now built by
+p2_props.py with a brushed nagashi top), wall_cupboard
 (1.9 x 0.55 x 0.34), range_fan (0.62 x 0.3 x 0.4, a Showa extractor hood), console_table (1.0 x 0.78 x 0.32),
 collection_cabinet (4.4 x 2.3 x 0.42: plinth, crown, posts, five shelves with tops at y - 0.005 for y in 0.16 / 0.56 /
 0.96 / 1.36 / 1.74, a navy back, the lamp rail), glass_showcase (0.45 x 1.84 x 1.3: a wood base, corner posts, glass

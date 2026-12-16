@@ -1,0 +1,21 @@
+{
+ "id": "room_shelf_showa",
+ "src": "art/lowpix/world/made/room_shelf_showa.glb",
+ "credit": {
+  "title": "Showa varnished-cedar cubby shelf (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/room_shelf_showa.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original"
+ },
+ "tris": 1220,
+ "tex": 1024,
+ "size": [
+  0.922,
+  0.91,
+  0.278
+ ],
+ "colours": 0,
+ "palette": {},
+ "warnings": []
+}

@@ -138,7 +138,7 @@ function passage(t, mats) {
   // NE2's back-garden wall along the plaza (its back windows peek over it)
   t.blockWall(P.ax1, P.xP, P.zP, -1, { h: 1.6, pillars: false });
   // passage clutter: the old twin-tub against NE1, an AC unit on NE2's side, pots, a hose reel, bamboo laundry pole overhead
-  t.prop('twin_tub', 10.13, 0, -1.55, Math.PI / 2, { block: true, pad: 0 });
+  t.prop('twin_tub', 10.19, 0, -1.78, Math.PI / 2, { block: true, pad: 0 }); // (at its real 0.92 m: clear of the wall, 0.6 m to squeeze past it)
   t.prop('ac_unit', 11.12, 0, -0.35, -Math.PI / 2, { block: true, pad: 0 });
   t.potRow(10.0, 0, 3.55, Math.PI / 2, 0.7, { n: 4 });
   t.weeds(11.15, 0, -3.3, 0.8, 0.7);
@@ -211,19 +211,20 @@ function fences(t, mats) {
   // plaza east wall (NE3's back garden), with a gate nobody uses
   B.box(m.block, 0.15, 1.6, P.zP - P.zN, P.xP + 0.075, 0, (P.zP + P.zN) / 2, { uv: [0, 0], ao: 0.15 });
   B.box(m.found, 0.21, 0.07, P.zP - P.zN, P.xP + 0.075, 1.6, (P.zP + P.zN) / 2);
-  // south (along the back street): low mesh fence with an exit gap and yellow bollards in it
+  // south (along the back street): low mesh fence with an exit gap and a car-stop pole in it
   for (const [a, b] of [[P.x0, P.exit[0]], [P.exit[1], 25.9]]) {
     for (let x = a; x <= b + 0.01; x += Math.max(1.2, (b - a) / Math.ceil((b - a) / 1.8))) post(Math.min(x, b), P.zS, 1.2);
     meshPanel(t, mats, a, P.zS, b, P.zS, 0.05, 1.12);
     for (const y of [0.05, 1.16]) B.box(m.metal, b - a, 0.04, 0.04, (a + b) / 2, y, P.zS, { tint: green });
     B.box(m.found, b - a, 0.12, 0.2, (a + b) / 2, 0, P.zS, { k: 0.95 });
   }
-  t.prop('bollard_u', (P.exit[0] + P.exit[1]) / 2, 0, P.zS, 0, { block: true, pad: 0 });
+  // (a pole car stop in the 1.4 m gap: a real U-shaped one is 1.65 m across and would close it; a walker passes either side)
+  t.prop('dcx_car_stop', (P.exit[0] + P.exit[1]) / 2, 0, P.zS, 0, { block: true, pad: 0 });
   // the park's name board at the entrance and the rules board on the warehouse
   t.lpi.add('sign_posts', 11.55, 0, -4.22, { ry: Math.PI / 2, s: [1, 0.95, 1] }); // the name board's posts and backing (r6 sign_posts)
   t.sign('parkName', 1.16, 0.29, 11.6, 1.3, -4.22, { ry: Math.PI / 2 });
   t.sign('parkRules', 0.5, 0.75, P.wx + 0.013, 0.95, -6.55, { ry: Math.PI / 2 });
-  t.prop('bollard_u', 12.45, 0, -4.15, Math.PI / 2, { block: true, pad: 0 });
+  t.prop('dcx_car_stop', 12.45, 0, -4.15, Math.PI / 2, { block: true, pad: 0 }); // (the entrance's narrow too: a pole, not the 1.65 m U)
 }
 // arch-end
 
@@ -319,13 +320,13 @@ function furniture(t, mats) {
   const B = t.B, m = t.m;
   // benches (rohan_sketch is the first one: west side, looking east at the swings and the tower)
   t.prop('park_bench', 12.12, 0, -9.4, Math.PI / 2, { block: true });
-  t.prop('park_bench', 12.12, 0, -12.7, Math.PI / 2, { block: true });
+  t.prop('park_bench', 12.12, 0, -12.2, Math.PI / 2, { block: true }); // (the benches are 2.7 m: the two west ones end to end)
   t.prop('park_bench', 15.9, 0, -16.85, 0, { block: true });
-  t.prop('trash_basket', 11.98, 0, -11.05, 0, { block: true });
+  t.prop('trash_basket', 14.2, 0, -16.95, 0, { block: true });
   t.prop('trash_basket', 23.3, 0, -9.6, 0, { block: true });
   t.prop('park_litter', 13.0, 0, -8.6, 0.4);
   t.prop('park_litter', 24.0, 0, -9.7, 2.1);
-  t.prop('park_litter', 17.2, 0, -17.05, -0.8, { scale: 0.9 });
+  t.prop('park_litter', 17.45, 0, -16.2, -0.8, { scale: 0.9 });
   t.prop('drink_cans', 15.3, 0, -5.6, 1.4, { scale: 0.8 });
   // lamps, the park clock (5:40), the drinking fountain
   for (const [x, z] of [[11.95, -6.2], [18.25, -9.4], [23.65, -17.15]]) {

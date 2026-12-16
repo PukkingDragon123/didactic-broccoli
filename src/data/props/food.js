@@ -164,7 +164,7 @@ for (let st = 0; st <= 4; st++) {
 }
 P.watering_can = {
   name: 'Watering Can', jp: 'じょうろ', voxel: 0.008,
-  asset: { id: 'lowpix/world/watering_can', ry: Math.PI / 2 }, // Poly Haven CC0, lowpix pixel-art conversion (art/lowpix/world)
+  asset: { id: 'lowpix/world/watering_can', ry: Math.PI / 2, own: true }, // (its own 0.2 m: the voxel box squashed it to 0.14) Poly Haven CC0, lowpix pixel-art conversion (art/lowpix/world)
   build(v) {
     v.jitter = 0.02;
     const C = gloss(0x3a9ad8), D = gloss(0x2a7ab8);

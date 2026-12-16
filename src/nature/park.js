@@ -187,7 +187,7 @@ export function dressPark(t, P, mats) {
     for (let i = 0; i < b.pos.length; i += 3) { p.set(b.pos[i], b.pos[i + 1], b.pos[i + 2]).applyMatrix4(m4); b.pos[i] = p.x; b.pos[i + 1] = p.y; b.pos[i + 2] = p.z; nn.set(b.nrm[i], b.nrm[i + 1], b.nrm[i + 2]).applyMatrix3(n3).normalize(); b.nrm[i] = nn.x; b.nrm[i + 1] = nn.y; b.nrm[i + 2] = nn.z; }
     vb.append(b);
   };
-  const ferns = [[11.75, -16.5, 0.8], [11.72, -15.4, 0.65], [12.4, -17.35, 0.75], [11.7, -8.4, 0.6], [25.45, -16.4, 0.6], [11.7, -11.9, 0.5]];
+  const ferns = [[11.75, -16.5, 0.8], [11.72, -15.4, 0.65], [12.4, -17.35, 0.75], [11.75, -6.95, 0.6], [25.45, -16.4, 0.6], [11.75, -14.8, 0.5]];
   ferns.forEach(([x, z, s], i) => put(swordFern(40 + i, i % 2 ? 'fern_a' : 'fern_b', 9, 0.7), x, z, i * 1.7, s));
   const leaves = [[12.9, -16.6, 1.3], [11.9, -15.0, 0.8], [13.7, -15.3, 0.9], [11.9, -17.2, 0.6], [25.3, -17.2, 0.6], [24.9, -15.0, 0.9]];
   leaves.forEach(([x, z, sp], i) => put(flats(60 + i, ['litter', 'litter_mixed'], Math.round(sp * 9), [0.22, 0.4], sp, [0.004, 0.01], 0.06, [0.95, 0.92, 0.86], 2), x, z, i * 2.1));

@@ -15,7 +15,7 @@ export default {
   dcx_wash_bucket: M('wash_bucket'),
   dcx_broom: M('broom', { h: 1.3 }),
   dcx_cone: M('cone', { h: 0.7 }),
-  dcx_cardboard_bundle: M('cardboard_bundle', { h: 0.2 }),
+  dcx_cardboard_bundle: M('cardboard_bundle', { h: 0.17 }),
   dcx_fridge_old: M('fridge_old', { h: 1.42 }),
   dcx_engawabench: M('engawabench'),
   dcx_ashtray_stand: M('ashtray_stand'),
@@ -23,9 +23,10 @@ export default {
   dcx_clay_pot: M('clay_pot'),
   dcx_cactus_pot: M('cactus_pot'),
   dcx_bonsai: M('bonsai', { h: 0.6 }),
-  dcx_styro_box: M('styro_box', { h: 0.6 }),
+  dcx_styro_box: M('styro_box', { h: 0.9 }), // (its own size: a 0.6 m box, the canes standing up to 0.9)
   dcx_utility_box: M('utility_box'),
-  dcx_elec_meter: M('elec_meter', { h: 0.3 }),
+  dcx_elec_meter: M('elec_meter', { h: 0.55 }), // (the meter and its breaker boxes at their real size)
+  dcx_car_stop: M('car_stop_post'), // (a narrow exit's pole car stop, our own: art/lowpix/world/made/p2_props.py)
   dcx_watering_can: M('watering_can'),
   dcx_junk_box: M('junk_box', { h: 0.4 }),
   dcx_plant_bench: M('plant_bench'),

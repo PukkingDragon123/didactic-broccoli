@@ -1161,6 +1161,24 @@
   ],
   "bytes": 34900
  },
+ "car_stop_post": {
+  "id": "car_stop_post",
+  "name": "Car-stop pole in its ground plate (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/car_stop_post.glb",
+  "title": "Car-stop pole in its ground plate (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/car_stop_post.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 524,
+  "tex": 512,
+  "size": [
+   0.16,
+   0.871,
+   0.16
+  ],
+  "bytes": 34648
+ },
  "cardboard_bundle": {
   "id": "cardboard_bundle",
   "name": "Old Paper & Cardboard Boxes",
@@ -4179,6 +4197,24 @@
   ],
   "bytes": 58864
  },
+ "gk_workbench": {
+  "id": "gk_workbench",
+  "name": "Workbench with a bench vice (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/gk_workbench.glb",
+  "title": "Workbench with a bench vice (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/gk_workbench.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1268,
+  "tex": 1024,
+  "size": [
+   1.25,
+   0.806,
+   0.661
+  ],
+  "bytes": 284852
+ },
  "glass_showcase": {
   "id": "glass_showcase",
   "name": "Glass showcase (our own model, hand-painted)",
@@ -5071,14 +5107,14 @@
   "license": "CC0 1.0",
   "url": "",
   "site": "Original",
-  "tris": 964,
-  "tex": 936,
+  "tris": 1008,
+  "tex": 1024,
   "size": [
    1.9,
    1.17,
    0.642
   ],
-  "bytes": 138208
+  "bytes": 98220
  },
  "kokeshi": {
   "id": "kokeshi",
@@ -7858,7 +7894,7 @@
    0.893,
    0.075
   ],
-  "bytes": 28080
+  "bytes": 28956
  },
  "puff_stick_own": {
   "id": "puff_stick_own",
@@ -8325,25 +8361,6 @@
   ],
   "bytes": 98680
  },
- "room_kitchen": {
-  "id": "room_kitchen",
-  "name": "Low Poly Kitchenette Pack",
-  "src": "sketchfab:b623f028d70d4a758dfa67f82d0c96fb",
-  "title": "Low Poly Kitchenette Pack",
-  "author": "lightdreamerlabs",
-  "authorUrl": "https://sketchfab.com/lightdreamerlabs",
-  "license": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/low-poly-kitchenette-pack-b623f028d70d4a758dfa67f82d0c96fb",
-  "site": "Sketchfab",
-  "tris": 880,
-  "tex": 512,
-  "size": [
-   1.722,
-   1.13,
-   0.377
-  ],
-  "bytes": 32380
- },
  "room_mug": {
   "id": "room_mug",
   "name": "Coffee Mug (School Project)",
@@ -8381,6 +8398,24 @@
    0.155
   ],
   "bytes": 33936
+ },
+ "room_shelf_showa": {
+  "id": "room_shelf_showa",
+  "name": "Showa varnished-cedar cubby shelf (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/room_shelf_showa.glb",
+  "title": "Showa varnished-cedar cubby shelf (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/room_shelf_showa.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 1220,
+  "tex": 1024,
+  "size": [
+   0.922,
+   0.91,
+   0.278
+  ],
+  "bytes": 189940
  },
  "room_shoes": {
   "id": "room_shoes",

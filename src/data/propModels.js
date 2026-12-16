@@ -32,13 +32,13 @@ export const PROP_MODELS = {
   arcade_cabinet: { id: 'lowpix/world/arcade_cabinet' },
   astronaut: { id: 'lowpix/world_arch/astronaut' },
   bamboo: { id: 'lowpix/world/bamboo' },
-  bamboo_fence: { id: 'lowpix/world/bamboo_fence' },
+  bamboo_fence: { id: 'lowpix/world/bamboo_fence', own: true, h: 0.88 }, // (a low garden fence at its own proportions, 1.05 m a panel; the voxel box made it a 0.62 m toy)
   beach_parasol: { id: 'lowpix/world/beach_parasol' },
   beercrate: { id: 'lowpix/world/crate_plastic' },
   bicycle: { id: 'lowpix/world/bicycle_old' },
   bin_bags: { id: 'lowpix/world/bin_bags' },
-  bollard_u: { id: 'lowpix/world/bollard_u' },
-  bucket: { id: 'lowpix/world/bucket' },
+  bollard_u: { id: 'lowpix/world/bollard_u', own: true, h: 0.9 }, // (a real car stop on its concrete feet, 1.65 m across; it was squeezed to 0.48 m)
+  bucket: { id: 'lowpix/world/bucket', own: true, h: 0.41 }, // (our tin bucket at its own size, the bail standing up)
   cactus_pot: { id: 'lowpix/world/cactus_pot' },
   call_bell: { id: 'lowpix/world/call_bell_p' },
   candy_cane: { id: 'lowpix/world/candy_cane' },
@@ -55,7 +55,7 @@ export const PROP_MODELS = {
   cupcake: { id: 'lowpix/world/cupcake' },
   dagashi_rack: { id: 'lowpix/world/dagashirack' },
   daruma: { id: 'lowpix/world/daruma' },
-  drinking_fountain: { id: 'lowpix/world/drinking_fountain' },
+  drinking_fountain: { id: 'lowpix/world/drinking_fountain', own: true, h: 0.95 }, // (a real fountain's height, not the voxel 0.57 m)
   extinguisher: { id: 'lowpix/world/extinguisher_jp' },
   fan: { id: 'lowpix/world/fan_floor' },
   floor_lamp: { id: 'lowpix/world/floor_lamp' },
@@ -68,7 +68,7 @@ export const PROP_MODELS = {
   grass_tuft: { id: 'lowpix/world/grass_tuft' },
   haunted_well: { id: 'lowpix/world/haunted_well' },
   helmet: { id: 'lowpix/world/helmet' },
-  jizo_shrine: { id: 'lowpix/world/jizo_shrine' },
+  jizo_shrine: { id: 'lowpix/world/jizo_shrine', own: true, h: 0.72 }, // (a small alley hokora on its rocks: the ghost alley's lanterns, 1.25 m apart, and the offerings on its plinth are set round this size; the riverside's is the full 1.3 m one)
   junk_box: { id: 'lowpix/world/junk_box' },
   junk_box_open: { id: 'lowpix/world/junk_box_open' },
   ladder: { id: 'lowpix/world/ladder' },
@@ -105,8 +105,8 @@ export const PROP_MODELS = {
   newspaper_stack: { id: 'lowpix/world/newspaper_stack' },
   noodle_box: { id: 'lowpix/world/noodle_box' },
   paint_tins: { id: 'lowpix/world/paint_tins' },
-  park_bench: { id: 'lowpix/world/park_bench' },
-  park_lamp: { id: 'lowpix/world/park_lamp' },
+  park_bench: { id: 'lowpix/world/park_bench', own: true, h: 0.8 }, // (a long three-armrest bench, 2.7 m, the back at 0.8 m; the voxel box made it a 0.47 m footstool)
+  park_lamp: { id: 'lowpix/world/park_lamp', own: true, h: 4.2 }, // (a park lamp's real 4.2 m; held to the voxel post's width it stood 2.9 m)
   pendulum_clock: { id: 'lowpix/world/pendulum_clock' },
   phone_booth: { id: 'lowpix/world/phone_booth' },
   pink_phone: { id: 'lowpix/world/pinkphone_table' }, // the red tabletop public phone on its little table (art/lowpix/world/made/compose.mjs)
@@ -125,7 +125,7 @@ export const PROP_MODELS = {
   rock_zen: { id: 'lowpix/world/rock_zen' },
   rocket: { id: 'lowpix/world/rocket' },
   room_ac: { id: 'lowpix/world/room_ac' },
-  room_bookshelf: { id: 'lowpix/world/room_bookshelf', own: true, h: 0.91 }, // (the 3 x 3 cube shelf at its own size: the voxel box was half as wide, so it shrank to 0.44 m and its toys floated)
+  room_bookshelf: { id: 'lowpix/world/room_shelf_showa', own: true, h: 0.91 }, // (our Showa varnished-cedar cubby shelf, art/lowpix/world/made/p2_props.py: the 3 x 3 cubbies and board heights of the flat-pack cube shelf it replaces)
   room_boxes: { id: 'lowpix/world/room_boxes' },
   room_chair: { id: 'lowpix/world/room_chair' },
   room_desk: { id: 'lowpix/world/room_desk' },
@@ -144,7 +144,7 @@ export const PROP_MODELS = {
   shishi_odoshi: { id: 'lowpix/world/shishi_odoshi' },
   shop_lamp: { id: 'lowpix/world/lamp_hanging' },
   shop_trash_can: { id: 'lowpix/world/bin_metal' },
-  sign_stand: { id: 'lowpix/world/chalkboard' },
+  sign_stand: { id: 'lowpix/world/chalkboard', own: true, h: 1.05 }, // (a shopfront A-board's real height, not the voxel 0.72 m)
   slide: { id: 'lowpix/world_arch/slide' },
   sofa_retro: { id: 'lowpix/world/sofa_retro' },
   sponge: { id: 'lowpix/world/sponge' },
@@ -222,7 +222,7 @@ export const PROP_MODELS = {
   gr_stack_green: { id: 'lowpix/world/route_green' },
   gr_stack_black: { id: 'lowpix/world/route_black' },
   gacha_twin: { id: 'lowpix/world/gacha_twin_m' },
-  twin_tub: { id: 'lowpix/world/twin_tub_own' },
+  twin_tub: { id: 'lowpix/world/twin_tub_own', own: true, h: 0.92 }, // (a Showa twin tub's 0.92 m; the voxel box made it 0.72 m)
   drink_cans: { id: 'lowpix/world/drink_cans_own' },
   park_litter: { id: 'lowpix/world/park_litter_own' },
   park_clock: { id: 'lowpix/world/park_clock_own' },
@@ -230,7 +230,7 @@ export const PROP_MODELS = {
   recycle_cage: { id: 'lowpix/world/recycle_cage_own' },
   puff_stick: { id: 'lowpix/world/puff_stick_own' },
   shelf_figures: { id: 'lowpix/world/toy_robot' },
-  spring_panda: { id: 'lowpix/world/spring_horse' },
+  spring_panda: { id: 'lowpix/world/spring_horse', own: true, h: 0.85 }, // (a spring rider's real size, a metre long)
   capsule_statue: { id: 'lowpix/world/capsule_statue_own' },
   neon_gacha: { id: 'lowpix/world/neon_gacha_own' },
   petal_drift: { id: 'lowpix/world/petal_drift_own' },

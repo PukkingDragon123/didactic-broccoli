@@ -35,7 +35,7 @@ import { playStandScene, standPortrait, STAND_NAME, STAND_STATS } from '../fishi
 import { showStandCard } from '../jojo/standCard.js';
 import { propMesh } from '../world/props.js';
 import { spinIcons } from '../ui/spinIcons.js';
-import { drawAlagard, drawPS } from '../gfx/pixelSans.js';
+import { printRegionTexture } from '../gfx/printAtlas.js';
 import { FURNITURE } from '../build/catalogue.js';
 
 // Pepsi joins the lane's cast (read when the Lane is built, in the people plugin's install)
@@ -45,7 +45,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const sfx = (n, o) => { try { audio.play(n, o); } catch { /* audio not ready */ } };
 const yen = (n) => '¥' + n.toLocaleString('en-US');
-const PRICE_W = 0.44, PRICE_H = 0.3, PRICE_PPM = 600; // the price board's print (m, texels a metre)
+const PRICE_W = 0.446, PRICE_H = 0.306; // the price board's print: both planks and the gap (m; tools/bake-print.py 'river', 600 px/m)
 
 // the bite (a plunk and the float's two quick dips) and the reel's ratchet: 8-bit like the rest
 if (!SOUNDS.fishBite) SOUNDS.fishBite = (a, t, o) => {
@@ -254,15 +254,17 @@ class Fishing {
     const sign = this.sign = new THREE.Group();
     sign.position.set(0.5, 0, 0.2); sign.rotation.y = -0.4;
     sign.add(lpModel('price_board', 0, 0, 0, { cast: false }));
-    this.priceTex = null;
-    const pm = new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.5, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    // its lettering: whitewashed planks, hand-lettered, baked from the real wood scan (two boards: before and after he
+    // offers you the spinning rod)
+    this.priceTex = { base: printRegionTexture('river', 'rv:board'), reel: printRegionTexture('river', 'rv:boardReel') };
+    const pm = new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const print = new THREE.Mesh(new THREE.PlaneGeometry(PRICE_W, PRICE_H), pm);
-    print.position.set(0, 0.729, 0.0352); print.name = 'price-print'; // (the planks' front: price_board.glb)
+    print.position.set(0.004, 0.729, 0.0352); print.name = 'price-print'; // (over the planks' front: price_board.glb; its nails stand proud of it)
+    print.receiveShadow = true;
     sign.add(print);
     this.priceMat = pm;
     grp.add(sign);
-    const fonts = document.fonts?.load ? document.fonts.load('16px "Alagard"', 'BAIT & TACKLE').catch(() => null) : Promise.resolve();
-    fonts.then(() => this.drawPrices());
+    this.drawPrices();
     // [id, model, x, y, z (crate frame), ry, rx, hit size]; the rods: [.., board x, butt z behind it, lean, side tilt]
     const ITEMS = [
       ['bait_tin', 'bait_tin', -0.08, top, 0.1, 0.4, 0, [0.16, 0.12, 0.16]],
@@ -297,36 +299,12 @@ class Fishing {
     }
     this.stallSync();
   }
-  /** The board's print: the stall's name in Alagard, the prices in PixelSans (2x), set like a hand-lettered sign. */
+  /** The board's print: the stall's name in Alagard, the prices in PixelSans, lettered on the planks (baked). */
   drawPrices() {
-    const reel = !!this.st.reelOffered, key = reel ? 'reel' : 'base';
+    const key = this.st.reelOffered ? 'reel' : 'base';
     if (!this.priceMat || this.priceKey === key) return;
     this.priceKey = key;
-    const W = Math.round(PRICE_W * PRICE_PPM), H = Math.round(PRICE_H * PRICE_PPM);
-    const cv = this.priceCv || (this.priceCv = document.createElement('canvas'));
-    cv.width = W; cv.height = H;
-    const x = cv.getContext('2d');
-    x.clearRect(0, 0, W, H);
-    const ink = '#2a1d16', red = '#a3221b', dots = '#8a7b6c';
-    const hd = drawAlagard(x, 'BAIT & TACKLE', W / 2, 9, { a: 2, col: red, align: 'center' });
-    x.fillStyle = red; x.fillRect(Math.round(W / 2 - hd.w / 2), 9 + hd.h + 6, hd.w, 2);
-    const rows = ['bait_tin', 'crumb_bag', 'fish_bucket', 'fish_rod', ...(reel ? ['fish_rod_reel'] : [])];
-    const label = { bait_tin: 'Worms (10)', crumb_bag: 'Bread crumbs', fish_bucket: 'Bucket', fish_rod: 'Bamboo rod', fish_rod_reel: 'Spinning rod' };
-    const lh = 22, mx = 12;
-    let y = 9 + hd.h + 18 + (reel ? 0 : 8);
-    for (const id of rows) {
-      const L = drawPS(x, label[id], mx, y, { s: 2, col: ink });
-      const pr = yen(SHOP[id].price), pw = drawPS(x, pr, W - mx, y, { s: 2, col: ink, align: 'right' }).w;
-      x.fillStyle = dots;
-      for (let dx = mx + L.w + 6; dx < W - mx - pw - 6; dx += 6) x.fillRect(dx, y + 12, 2, 2);
-      y += lh;
-    }
-    if (!this.priceTex) {
-      this.priceTex = new THREE.CanvasTexture(cv);
-      this.priceTex.magFilter = THREE.NearestFilter; this.priceTex.minFilter = THREE.LinearMipmapLinearFilter;
-      this.priceTex.colorSpace = THREE.SRGBColorSpace; this.priceTex.anisotropy = 4;
-      this.priceMat.map = this.priceTex; this.priceMat.needsUpdate = true;
-    } else this.priceTex.needsUpdate = true;
+    this.priceMat.map = this.priceTex[key]; this.priceMat.needsUpdate = true;
   }
   stallAt(id) { const G = this.goods?.[id]; return G ? G.o.getWorldPosition(V(0, 0, 0)).add(V(0, 0.15, 0)) : null; }
   /** Which goods are out (the reel rod once he's offered it; a spare pole or a bucket only if you've none). */
