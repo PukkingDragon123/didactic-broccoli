@@ -44,6 +44,10 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   visible. No long full-screen takeovers, no screen-filling kana swarms.
 - Props have real physics: things you can pick up can be dragged and dropped (and thrown) with physics; everyday
   actions (chores, wiping, cleaning, stocking) have proper first-person animations.
+- **Max detail and physics everywhere (owner, latest):** absolutely max detail across the whole map and every
+  interior, and physics-based stuff all over: small props (stock, cans, bottles, boxes, litter, pots, bins, cones,
+  bikes, signs on stands) are real physics bodies you can push, knock over, pick up and throw, within the perf budget.
+  Mikawa-ya (the corner / convenience store) gets a big remake to that standard.
 - 3D art uses the owner's lowpix technique (docs/ART.md, last Update): properly proportioned models with detailed,
   realistic hand-painted pixel-art textures, built as lowpix specs (art/lowpix/) or converted from CC0 / CC BY Poly
   Haven and Sketchfab models. **No voxel assets at all, ever** (owner, latest); any left are bugs to replace. Never chibi, never stuck-together primitives, never cartoon.
@@ -155,10 +159,10 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   detailed clothes and textures, the anime characters most of all. Never change the rig (skeleton, bone names, bind
   pose, clips, attach points).
 - **Wardrobe = a JoJo-inspired beauty salon (owner, latest; replaces the 3D-rooms salon):** no full shop or rooms.
-  One scene: you sit on a dentist-style operating chair in the salon, and the stylist's Stand (an original homage to
-  JoJo's Cinderella) dresses and restyles you live, with pixel-sprite puffs. The menu is the OLD customization menu
-  (the panel before the 3D-rooms rebuild, commit a3718496: its style and colours, category ribbons, framed cards with
-  spinning 3D renders of the real models), not the enamel / tag / plum UI kit. Show the 3D items and the character.
+  One scene: the old realistic Glass Slipper salon room (as at commit a3718496); you sit on a dentist-style operating
+  chair and the stylist's Stand (an original homage to JoJo's Cinderella) dresses and restyles you live, with
+  pixel-sprite puffs. **Its UI is a NEW hand-crafted, beautiful design** (owner, latest): neither the old purple / gilt
+  panel and colours nor the enamel / tag / plum kit. Show the 3D items (spinning renders) and the character.
 - People talk in 8-bit voices (src/people/voice.js).
 - **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
   the spirit of Beach Boy; people style, rig unchanged) teaches you to fish at the river by the shrine and sells the
