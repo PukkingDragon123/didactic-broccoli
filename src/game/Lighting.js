@@ -193,12 +193,15 @@ export class Lighting {
     this.fitSunShadow(sun, dir, !away && (g.renderer.quality?.sunR ?? 20) > 0);
     if (look) sun.color.copy(useMoon ? MOON : look.sun);
     const sunI = look ? (useMoon ? S.moonI : S.sunI) : this.base.sun;
-    sun.intensity = sunI * (1 - this.dimLevel * 0.85) * (1 - (this.museumBlend || 0));
+    // the riverside is open sky (no house walls hemming it in like the lane): after dark more of the moon and the sky's
+    // glow reaches its paths and the water (eased in through the underpass)
+    const rivK = away ? 0 : THREE.MathUtils.smoothstep(-P.x, 34.5, 38.5) * (S.night || 0);
+    sun.intensity = sunI * (1 - this.dimLevel * 0.85) * (1 - (this.museumBlend || 0)) * (1 + (useMoon ? 0.35 : 0) * rivK);
     if (look) { L.hemi.color.copy(look.hs); L.hemi.groundColor.copy(look.hg); }
     // the sky's fill light (the cartoon look leans on it: the shade side of everything stays light); the garage's own
     // light switch only takes a little of it away
     const hemiI = look ? look.hi : this.base.hemi;
-    L.hemi.intensity = hemiI * (1 - this.dimLevel * 0.8) * (IN_HEMI + (OUT_HEMI - IN_HEMI) * this.outK);
+    L.hemi.intensity = hemiI * (1 - this.dimLevel * 0.8) * (IN_HEMI + (OUT_HEMI - IN_HEMI) * this.outK) * (1 + 0.3 * rivK);
     L.desk.intensity = this.base.desk * (power ? 1 : 0) * (1 - this.dimLevel * 0.9) * (1 + 0.8 * S.night); // (the desk lamp's pool is the cosy one after dark)
     // daylight bouncing in under the shutter only when it's rolled up (warm when the sun shines in, cool skylight else)
     const bounceK = look ? Math.min(1, S.sunIn * 1.2 + 0.3 * S.day) : 1;
@@ -217,8 +220,7 @@ export class Lighting {
     // into the garage opens up over a second; a door to an off-map room or a time skip sets it at once)
     {
       // (the riverside after dark has no lit shop fronts, only its lamps, lanterns and the moon: the eye opens up more)
-      const riv = !away && P.x < -36.5 ? 1 : 0;
-      const outE = (look ? S.exp : 1) * (1 + 0.25 * riv * S.night), inE = ((gi?.enabled !== false && gi?.cur?.exp) || IN_EXP) * (1 - NIGHT_IN_EXP * S.night);
+      const outE = (look ? S.exp : 1) * (1 + 0.25 * rivK), inE = ((gi?.enabled !== false && gi?.cur?.exp) || IN_EXP) * (1 - NIGHT_IN_EXP * S.night);
       const want = inE + (outE - inE) * (away ? 0 : out);
       const snap = this.expSnap || away !== this.wasAway;
       this.expK = snap ? want : this.expK + (want - this.expK) * Math.min(1, dt * EXP_RATE);

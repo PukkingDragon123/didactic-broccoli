@@ -199,7 +199,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
   const arch = (id, parent) => archSlot(id, parent, { cast: false });
   arch('stn_wall', view); arch('stn_station', view); arch('stn_kaikan', view); arch('stn_row', view);
   arch('stn_kiosk', deep); arch('stn_shed', deep);
-  buildStationFront(game, { view, deep, nightGlow }); // (the HD front, hall and stairs, the wickets: src/world/stationFront.js)
+  const front = buildStationFront(game, { view, deep, nightGlow }); // (the HD front, hall and stairs, the wickets: src/world/stationFront.js)
 
   // ---------------- signs
   const place = (mesh, x, y, z, ry, parent = view) => { mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.updateMatrix(); mesh.matrixAutoUpdate = false; parent.add(mesh); return mesh; };
@@ -412,6 +412,7 @@ export function buildStation(game, { owned = false, open = false } = {}) {
       // (the street lamps come on with the lane's, through dusk: src/game/Lighting.js lamps)
       const on = lampsK > 0.3 ? Math.min(1, (lampsK - 0.3) / 0.25) : 0;
       for (const L of lamps) L.intensity = 3.6 * on;
+      for (const L of front.canopyLights) L.intensity = 2.6 * on; // (the canopy's tubes: from dusk, with the lamps)
       hall.intensity = 2.2 + 2.4 * night;
       tubeMat.color.setHex(0xeef4ff).multiplyScalar(1.5 + 0.8 * night); // (the tubes: lit all day, brighter against the dark)
       kioskL.intensity = st.open ? 0.9 + 1.6 * night : 0;

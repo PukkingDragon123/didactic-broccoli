@@ -452,7 +452,7 @@ export function buildRiver(game) {
   // (src/gfx/lightPool.js), and a dim bulb under the hall's eave; off by day (update)
   const lanternLights = [];
   for (const [lx, lz] of [[R.SX - 2.0, -4.6], [R.SX + 2.0, -4.6], [R.SX - 2.3, 1.4], [R.SX + 2.3, 1.4], [R.SX, R.HALLF - 0.6]]) {
-    const L = new THREE.PointLight(0xffa04c, 0, lz === R.HALLF - 0.6 ? 6 : 4.5, 2);
+    const L = new THREE.PointLight(0xffa04c, 0, lz === R.HALLF - 0.6 ? 7 : 6, 2);
     L.position.set(lx, lz === R.HALLF - 0.6 ? 2.7 : 1.3, lz);
     deepAdd(L); lanternLights.push(L);
   }
@@ -462,6 +462,24 @@ export function buildRiver(game) {
   for (const z of [-5.8, 10.5, 26.8]) {
     const x = -48.85, y = groundAt(x, z);
     t.single('street_light', x, y, z, 0, { block: true }, deep);
+    const L = new THREE.PointLight(0xffc27a, 0, 10, 2);
+    L.position.set(x + 0.72, y + 3.9, z);
+    deepAdd(L); pathLamps.push(L);
+  }
+  // and two down on the floodplain by the gravel path, their heads over it toward the water (between the willows, the
+  // cherry and Pepsi's spot): the path, the reeds and the revetment lit, and mirrored in the river
+  for (const z of [-8.0, 14.0]) {
+    const x = -53.95, y = R.YK;
+    t.single('street_light', x, y, z, Math.PI, { block: true }, deep);
+    const L = new THREE.PointLight(0xffc27a, 0, 10, 2);
+    L.position.set(x - 0.72, y + 3.9, z);
+    deepAdd(L); pathLamps.push(L);
+  }
+  // and the far bank's own (its floodplain path, heads out over the reeds): seen across the water, and their lit heads
+  // and pools in the river's mirror, broken up by the ripples
+  for (const z of [-9.5, 6.5]) {
+    const x = -70.3, y = R.YK;
+    t.single('street_light', x, y, z, 0, {}, deep);
     const L = new THREE.PointLight(0xffc27a, 0, 10, 2);
     L.position.set(x + 0.72, y + 3.9, z);
     deepAdd(L); pathLamps.push(L);
@@ -654,7 +672,7 @@ export function buildRiver(game) {
     const x = cam?.position.x ?? 0;
     deep.visible = x < -24;
     const lamps = t?._lastSky ? t._lastSky.lamps ?? t._lastSky.night : 0, on = lamps > 0.35 ? Math.min(1, (lamps - 0.35) / 0.3) : 0;
-    for (let i = 0; i < lanternLights.length; i++) lanternLights[i].intensity = on * (i === 4 ? 3.2 : 2.2);
+    for (let i = 0; i < lanternLights.length; i++) lanternLights[i].intensity = on * (i === 4 ? 4.0 : 3.4); // (a warm pool round each)
     for (const L of pathLamps) L.intensity = 8 * on;
   };
   update(0, game.camera);

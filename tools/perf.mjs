@@ -42,6 +42,11 @@ const VIEWS = {
     dbg.step(4);`,
   park: 'dbg.time(11); dbg.view(13.2, -6.4, -0.55, -0.04);',
   riverside: 'dbg.time(11); dbg.fishing?.pepsi(); dbg.river.go("wide"); dbg.step(2);', // the shrine bank, Pepsi fishing
+  // night views for the night lights: the riverside lamps and lanterns, the station canopy tubes, the shut garage (the
+  // lane through the shutter's vent slots)
+  river_night: 'dbg.time(21); dbg.fishing?.pepsi(); dbg.river.go("wide"); dbg.step(2);',
+  station_night: '(async () => { dbg.roadworks.open(); dbg.time(21); dbg.station.go([44.6, 14.4, -0.45], { pitch: 0.14 }); await dbg.station.ready(15); dbg.step(2); })()',
+  garage_shut: 'dbg.time(21); game.gachaDebug.setup(); game.garage.setShutter(0, true); dbg.view(-0.9, -2.6, Math.PI + 0.32, 0.06); dbg.step(2);',
   mikawaya: 'dbg.time(11); dbg.view(-12.4, 15.55, Math.PI, -0.06);',
   ramen: 'dbg.time(19.5); dbg.needs.enter("ramen");',
   pc: 'dbg.time(14); dbg.view(0.4, 2.6, 0.55, -0.12); dbg.pc();',

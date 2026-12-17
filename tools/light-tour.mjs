@@ -1,7 +1,7 @@
 // Lighting tour: every area at four times of day (07:15, 12:30, 17:48, 21:30), canvas-only snaps (no HUD), plus a
 // contact sheet (rows = places, columns = times).
 // Usage: node tools/light-tour.mjs [--tag after] [--q high] [--size 960x540] [--views lane,garage,...] [--hours 7.25,12.5]
-//   -> shots/light2/<tag>/<view>_<hh>.png and shots/light2/<tag>.png (the sheet)
+//   [--root shots/light2] -> <root>/<tag>/<view>_<hh>.png and <root>/<tag>.png (the sheet)
 // Wrap it in tools/slot.sh on a shared machine.
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
 const flag = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const TAG = flag('tag', 'now'), Q = flag('q', 'high'), EXTRA = flag('extra', '');
+const TAG = flag('tag', 'now'), Q = flag('q', 'high'), EXTRA = flag('extra', ''), ROOT = flag('root', 'shots/light2');
 const [W, H] = flag('size', '960x540').split('x').map(Number);
 const EXPS = flag('exps', '') ? flag('exps', '').split(',').map(Number) : null; // (tuning: --exps 1,1.3,1.6)
 const HOURS = flag('hours', '7.25,12.5,17.8,21.5').split(',').map(Number);
@@ -21,9 +21,15 @@ const OUT = 'game.places.setWhere?.(null);';
 const VIEWS = {
   lane: OUT + `dbg.view(12, 10.6, ${-P / 2 - 0.12}, 0.02);`,
   garage: OUT + 'dbg.shopOpen?.(); game.gachaDebug.setup(); dbg.view(0.6, 3.4, 0.35, -0.12);',
+  // (the shutter rolled down, seen from the back of the garage: what shows past its edges and the window)
+  garageShut: OUT + 'game.gachaDebug.setup(); game.garage.setShutter(0, true); dbg.view(-0.9, -2.6, Math.PI + 0.32, 0.06);',
   mikawaya: OUT + `dbg.view(-12.4, 15.55, ${P}, -0.06);`,
   station: OUT + 'dbg.roadworks.open(); dbg.station.go("gate"); await dbg.station.ready(15);',
+  // (the station front from the plaza: the canopy's underside, its tubes and the pavement under it)
+  canopy: OUT + 'dbg.roadworks.open(); dbg.station.go([44.6, 14.4, -0.45], { pitch: 0.14 }); await dbg.station.ready(15);',
   riverside: OUT + 'dbg.fishing?.pepsi?.(); dbg.river.go("wide");',
+  // (down on the floodplain, the river on the left: the bank lamps, the willows and the lamps on the water)
+  riverBank: OUT + 'dbg.fishing?.pepsi?.(); dbg.river.go([-55.0, 16.0], 0.25, -0.04);',
   room: 'dbg.growth.go("room"); game.player.pos.set(80.75, 0, -79.6); game.player.yaw = 0.45; game.player.pitch = -0.12;',
   salon: 'SALON',
 };
@@ -36,7 +42,7 @@ const server = await createServer({ root, configFile: resolve(root, 'vite.config
 await server.listen();
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
-const dir = resolve(root, 'shots/light2', TAG);
+const dir = resolve(root, ROOT, TAG);
 mkdirSync(dir, { recursive: true });
 const files = [];
 try {
@@ -127,4 +133,4 @@ for i, r in enumerate(ims):
 sheet.save(out)
 print('sheet', out, sheet.size)
 `;
-if (files.length) execFileSync('python3', ['-c', py, JSON.stringify(files), resolve(root, 'shots/light2', TAG + '.png'), JSON.stringify(HOURS)], { stdio: 'inherit' });
+if (files.length) execFileSync('python3', ['-c', py, JSON.stringify(files), resolve(root, ROOT, TAG + '.png'), JSON.stringify(HOURS)], { stdio: 'inherit' });

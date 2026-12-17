@@ -1,6 +1,6 @@
 // Portal culling (performance, src/world/portalCull.js): the rooms whose walls hide most of the world, and their openings.
-//   - the garage: from inside, the lane only through the shutter (while it's up), the side window and the back door
-//     (once it opens); from the lane, the shop only through the same.
+//   - the garage: from inside, the lane only through the shutter (while it's up, or its vent slots while it's down), the
+//     side window and the back door (once it opens); from the lane, the shop only through the same.
 //   - Mikawa-ya: the shop's glass front and the frosted alley window, both ways (it used to be drawn whole, fixtures
 //     and stock, from anywhere on the lane).
 //   - the tokoya (Kaburagi barbershop, src/world/Tokoya.js): its glass front (display window and door), both ways.
@@ -9,7 +9,7 @@
 // Debug: window.dbg.portal (stats, off(), on()); `?noportal` in the URL leaves it out (before / after perf runs).
 import * as THREE from 'three';
 import { PortalCull, quadX, quadZ } from '../world/portalCull.js';
-import { GARAGE } from '../world/Garage.js';
+import { GARAGE, SHUTTER_VENTS } from '../world/Garage.js';
 import { MK } from '../world/CornerShop.js';
 import { R } from '../world/River.js';
 import { TK } from '../world/tokoyaSet.js';
@@ -30,6 +30,8 @@ export function install(game) {
       outer: box(G.minX - 0.3, -0.6, G.minZ - 0.3, G.maxX + 0.3, G.height + 0.4, G.maxZ + 0.3),
       portals: [
         { quads: [quadZ(G.maxZ, -3.05, 3.05, -0.05, G.shutterY + 0.05)], when: () => (gar.shutterOpen ?? 1) > 0.005 },
+        // (the shutter's vent slots, while they're below the hood: the lane through them)
+        { quads: [quadZ(G.maxZ, -3.05, 3.05, SHUTTER_VENTS.y0 - 0.05, G.height - 0.3)], when: () => (gar.shutterOpen ?? 1) < 0.1 },
         { quads: [quadX(G.minX, gar.window?.z0 ?? 1.05, gar.window?.z1 ?? 2.65, gar.window?.y0 ?? 1.75, gar.window?.y1 ?? 2.6)] },
         { quads: [quadZ(G.minZ, -G.doorHalf - 0.05, G.doorHalf + 0.05, -0.05, G.doorH + 0.05)], when: () => !!(gar.door && (gar.door.open > 0.001 || gar.door.wantOpen)) },
       ],

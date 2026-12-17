@@ -21,6 +21,37 @@ function colMat(color, opts = {}) {
 }
 
 export const GARAGE = { minX: -4, maxX: 4, minZ: -5, maxZ: 5, height: 3.2, shutterY: 2.25, doorHalf: 0.6, doorH: 2.1 };
+// the curtain's vent slats near its top (curtain metres from its bottom bar; the slat pitch of the painted curtain)
+export const SHUTTER_VENTS = { y0: 2.4, y1: 2.64, pitch: 0.09375 };
+
+/** Vent slots punched through two of the shutter curtain's upper slats, as real roller shutters have: cut out of the
+ *  painted curtain with an alpha map on its own texels (one texel high, four wide, staggered), so through them you see
+ *  the real lane outside, its sky and its lamps, at any hour, and the low sun throws their spots inside
+ *  (src/plugins/portalCull.js keeps the lane drawn behind them). */
+function ventSlots(mat, F) {
+  const img = mat.map?.image, W = img?.width, H = img?.height;
+  if (!W || !H || typeof document === 'undefined') return;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000';
+  const flip = mat.map.flipY, V = SHUTTER_VENTS;
+  const px = (u, v) => [u * W, (flip ? 1 - v : v) * H];
+  const s0 = Math.ceil(V.y0 / V.pitch), s1 = Math.floor(V.y1 / V.pitch) - 1;
+  for (let s = s0; s <= s1; s++) {
+    const y = F.y0 + (s + 0.5) * V.pitch, off = (s - s0) % 2 ? 0.0625 : 0;
+    for (let xm = F.x0 + 0.3 + off; xm + 0.0625 < F.x1 - 0.3; xm += 0.125) {
+      const [ua, va] = px(...F.uv(xm, y)), [ub] = px(...F.uv(xm + 0.0625, y));
+      const a = Math.round(Math.min(ua, ub)), b = Math.round(Math.max(ua, ub));
+      x.fillRect(a, Math.floor(va), Math.max(1, b - a), 1);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.flipY = flip; t.colorSpace = THREE.NoColorSpace;
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  t.wrapS = mat.map.wrapS; t.wrapT = mat.map.wrapT;
+  mat.alphaMap = t; mat.alphaTest = 0.5; mat.needsUpdate = true;
+}
 
 // Machine slots along the left wall (machine centre positions, facing +x)
 export const MACHINE_SLOTS = [-0.2, 0.85, -1.25, 1.9, -2.3, -3.35].map((z) => ({ x: -3.42, z, rotY: Math.PI / 2 }));
@@ -220,6 +251,7 @@ export class Garage {
     // the curtain is painted by lowpix (art/lowpix/world_arch/_src/shopfront.py: shutter); setShutter maps its lower part
     this.shutterFace = archFace('shutter');
     const shutterMat = this.shutterFace ? Object.assign(this.shutterFace.material.clone(), { roughness: 0.5, metalness: 0.3 }) : pixMat('shutter', { roughness: 0.55, metalness: 0.45, bump: 2 });
+    if (this.shutterFace) ventSlots(shutterMat, this.shutterFace);
     const shutter = new THREE.Mesh(new THREE.BufferGeometry(), shutterMat);
     shutter.castShadow = true; shutter.receiveShadow = true;
     shutter.position.set(0, 0, G.maxZ + 0.05);

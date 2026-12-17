@@ -5,7 +5,7 @@
 // stairs (tiled treads with steel nosings, handrails, a lit sloping ceiling) up to a landing that turns towards the
 // platform. The automatic wickets (stn_gates, a converted CC BY model) and the staffed booth's glass and band; the
 // station's own fare machines and benches restyled in clean enamel, painted steel and moulded plastic.
-//   buildStationFront(game, { view, deep, nightGlow }) -> { gates }
+//   buildStationFront(game, { view, deep, nightGlow }) -> { gates, canopyLights }
 //   fareMachine(slot)   a ticket_machine slot as the station's fare machine (enamel body, its lit button panel)
 //   stationBench(slot)  a bench_station slot with moulded seats on a painted steel frame
 import * as THREE from 'three';
@@ -198,7 +198,13 @@ export function buildStationFront(game, { view, deep, nightGlow }) {
 
   // fittings: inverted-Fuji battens under the canopy, panel lights up the stairs and over the landing
   const lp = (id, x, y, z, ry = 0, parent = view) => { const s = lpModel(id, x, y, z, { ry, cast: false }); parent.add(s); return s; };
-  for (const x of [39.8, 43.6, 47.4, 50.9]) litTubes(lp('gk_fluoro', x, 2.95 - 0.2, 17.95, 0), 0.076, 0.034, 1.236);
+  // (their two tubes clipped under the batten, bare as on a station canopy, and a real light under each: the pavement,
+  // the soffit and the people under it lit after dark; Station.js switches them with the street lamps)
+  const canopyLights = [];
+  for (const x of [39.8, 43.6, 47.4, 50.9]) {
+    litTubes(lp('gk_fluoro', x, 2.95 - 0.2, 17.95, 0), -0.017, 0.062, 1.236);
+    const L = new THREE.PointLight(0xeaf2ff, 0, 7.5, 2); L.position.set(x, 2.62, 17.95); view.add(L); canopyLights.push(L);
+  }
   {
     const k = (CL - 2.6) / (ZL - 26.0), tilt = Math.atan(k);
     for (const z of [27.0, 29.0]) { const s = litTubes(lp('lamp_fluoro', 39.9, 2.6 + (z - 26.0) * k - 0.04, z, 0, deep), -0.015, 0.13, 0.84); s.rotation.x = -tilt; s.updateMatrix(); }
@@ -220,7 +226,7 @@ export function buildStationFront(game, { view, deep, nightGlow }) {
   pane(BX1 - BX0 - 0.06, GY1 - GY0, (BX0 + BX1) / 2, GY0, BZ0 + 0.025, 0);
   pane(BX1 - BX0 - 0.06, GY1 - GY0, (BX0 + BX1) / 2, GY0, BZ1 - 0.025, 0);
   place(SG.boothSign({ nightGlow }), (BX0 + BX1) / 2, 2.38, BZ0 - 0.06 - 0.004, PI);
-  return { gates };
+  return { gates, canopyLights };
 }
 
 // ------------------------------------------------------------------ restyling a converted model's faces
