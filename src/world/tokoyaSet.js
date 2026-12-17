@@ -63,7 +63,7 @@ export const TK_LOOSE = [
   ['lp_magazine_0', 'tokoya_mag0', -2.18, 0.5, 1.2, 0.3], ['lp_magazine_2', 'tokoya_mag2', -2.14, 0.506, 1.26, -0.25],
 ];
 const SHELLS = ['made/tokoya_int', 'made/tokoya_ext'];
-export const TK_MODELS = [...new Set([...TK_DECOR.map((d) => d[0]), ...TK_LOOSE.map((d) => d[1]), 'salon_opchair'])];
+export const TK_MODELS = [...new Set([...TK_DECOR.map((d) => d[0]), ...TK_LOOSE.map((d) => d[1]), 'salon_opchair', 'tokoya_easel'])];
 
 let loading = null;
 export function loadTokoya() {

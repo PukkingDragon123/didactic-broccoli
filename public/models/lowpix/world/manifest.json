@@ -10905,6 +10905,24 @@
   ],
   "bytes": 14516
  },
+ "tokoya_easel": {
+  "id": "tokoya_easel",
+  "name": "Easel-back walnut frame for a window price card (our own model, hand-painted)",
+  "src": "art/lowpix/world/made/tokoya_easel.glb",
+  "title": "Easel-back walnut frame for a window price card (our own model, hand-painted)",
+  "author": "Gacha Garage (made for the game, art/lowpix/world/made/tokoya_easel.glb)",
+  "license": "CC0 1.0",
+  "url": "",
+  "site": "Original",
+  "tris": 716,
+  "tex": 128,
+  "size": [
+   0.4,
+   0.519,
+   0.106
+  ],
+  "bytes": 23368
+ },
  "tokoya_handmirror": {
   "id": "tokoya_handmirror",
   "name": "Tortoiseshell hand mirror (our own model, hand-painted)",

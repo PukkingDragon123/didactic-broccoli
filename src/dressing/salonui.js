@@ -60,9 +60,9 @@ const CAT = {
 const PART = { hair: 'top', face: 'head', hats: 'top', glasses: 'head', tops: 'chest', body: 'chest', skin: 'chest', bottoms: 'hips', shoes: 'feet', bags: 'chest', hairCol: 'top' };
 const MARKS = [['head', 'Head'], ['upper', 'Body'], ['full', 'Full'], ['feet', 'Feet']];
 const MARK_OF = { head: 'head', upper: 'upper', back: 'upper', full: 'full', legs: 'feet', feet: 'feet' };
-// the wig turntable (pixui.js ttGeom / drawTurntable): its sockets, and the plain white top the busts wear (so your own
-// colours stay on you)
-const BUST = { top: 'tee', topCol: 'white' };
+// the wig turntable (pixui.js ttGeom / drawTurntable): its sockets, and the plain charcoal top the busts wear (so your
+// own colours stay on you)
+const BUST = { top: 'tee', topCol: 'charcoal' }; // (dark: a white collar would ring each neck where the bust is cut)
 const PEGS = 8, STEP = (Math.PI * 2) / PEGS;
 const wrapTo = (d, n) => ((((d % n) + n * 1.5) % n) - n / 2);
 /** How a tab's pieces are shown: on the line, on the wig turntable (hair, faces), or only as colours. */
@@ -266,8 +266,7 @@ export class SalonUI {
     const x0 = M + 52, x1 = wig ? gx - 2 : chips ? this.trol.x - 4 : A - M - 58;
     const y0 = top + 4, y1 = sy - 30;
     this.rect = { x: x0 * u, y: y0 * u, w: Math.max(120, (x1 - x0) * u), h: Math.max(120, (y1 - y0) * u) };
-    const tr = this.room.tryEl;
-    if (tr) { tr.style.left = `${Math.round(this.rect.x + this.rect.w / 2)}px`; tr.style.top = `${Math.round(this.rect.y + 2 * u)}px`; }
+    this.tryKey = null; // ("Trying on" follows your head: placeTrying())
     const to = this.room.toastEl;
     if (to) { to.style.left = `${Math.round(this.rect.x + this.rect.w / 2)}px`; to.style.top = `${Math.round(this.rect.y + 16 * u)}px`; }
     // the rope canvas at texel resolution
@@ -933,6 +932,7 @@ export class SalonUI {
     this.stepFly(dt);
     this.stepFx(dt);
     this.placeLabel();
+    this.placeTrying();
     if (r.ready && !r.stage?.noRender) this.pv.frame(dt);
   }
 
@@ -963,6 +963,22 @@ export class SalonUI {
     else y = Math.max(q.bottom + 2 * u, (this.band.y + this.band.h) * u - 2 * u);
     x = clamp(x, 4 * u, innerWidth - w - 4 * u); y = clamp(y, 4 * u, innerHeight - h - 4 * u);
     this.labelEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  /** "Trying on" floats centred over your head, wherever the framing puts it (on whole pixels, so its pixel font stays
+   *  crisp; under the line and clear of the floating name when your head is up against them). */
+  placeTrying() {
+    const e = this.room.tryEl, st = this.room.stage, R = this.rect, u = this.u;
+    if (!e || !R || !st?.me || !e.classList.contains('on')) return;
+    const h = st.headScreen(), w = e.offsetWidth, hh = e.offsetHeight;
+    let x = Math.round(h.x - w / 2), y = Math.round(h.y - hh);
+    const top = this.labelOn ? Math.max(R.y, this.labelEl.getBoundingClientRect().bottom) : R.y;
+    x = clamp(x, Math.round(R.x), Math.round(R.x + R.w - w));
+    y = clamp(y, Math.round(top + 2 * u), Math.round(R.y + R.h - hh));
+    const key = x * 10000 + y;
+    if (key === this.tryKey) return;
+    this.tryKey = key;
+    e.style.left = `${x}px`; e.style.top = `${y}px`;
   }
 
   /** Rects Haiko's floating lines keep clear of (CSS px). */

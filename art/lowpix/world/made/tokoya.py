@@ -698,6 +698,68 @@ def tape():  # a tailor's steel tape measure (0.075 m): red enamel case, chrome 
     box(-0.03, 0.0142, 0.02, 0.03, 0.017, 0.05, mat('steel', 0.4), bev=0.002, k=4)
     finish()
 
+EASEL_LEAN, EASEL_OPEN, EASEL_RAIL, EASEL_LIP = 0.10, (0.352, 0.472), 0.024, 0.0105  # (src/world/Tokoya.js sets the price card in it)
+def easel():  # the window price board's easel-back frame (0.4 x 0.52 m, leaning back 0.1 rad on the sill): a mitred walnut
+    # moulding (a rounded lip, a cove, a bead round the outside, the rebate the printed card sits in), a plywood back held
+    # by four brass turn-buttons, a tapered strut on a brass butt hinge and a brass stay chain. The game prints the price
+    # card into the opening, EASEL_LIP behind the lip's face. Origin: the frame's front bottom edge, on the sill.
+    wal, brass, ply = mat('walnut', 0.5), mat('brass', 0.3, 0.8), mat('beech', 0.7)
+    a = EASEL_LEAN; hx0, hz0 = EASEL_OPEN[0] / 2, EASEL_OPEN[1] / 2; W, D, RB = EASEL_RAIL, 0.02, 0.010
+    side, up, back = Vector((1, 0, 0)), Vector((0, math.sin(a), math.cos(a))), Vector((0, math.cos(a), -math.sin(a)))
+    lift = D * math.sin(a) + 0.0005
+    def at(X, V, d): return Vector((X, 0, lift)) + up * (V + hz0 + W) + back * d   # (V from the opening's centre, d back)
+    def rect(w, d): return [at(sx * (hx0 + w), sz * (hz0 + w), d) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    def plate(c, u, v, t, m):   # a thin plate: corner c, edges u and v, thickness along t
+        bm = bmesh.new(); q = [c, c + u, c + u + v, c + v]
+        f0 = [bm.verts.new(x) for x in q]; f1 = [bm.verts.new(x + t) for x in q]
+        bm.faces.new(f0); bm.faces.new(list(reversed(f1)))
+        for i in range(4): bm.faces.new((f0[i], f0[(i + 1) % 4], f1[(i + 1) % 4], f1[i]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return obj_from_bm(bm, m, 'box', 8)
+    flat_x = Matrix.Rotation(-math.pi / 2 + a, 3, 'X')   # (a lathe's z turned onto the frame's back normal)
+    # the moulding: its profile (w out from the opening's edge, d back from the face), swept round the opening, mitred
+    prof = [(0.0, RB), (0.0, 0.004), (0.0015, 0.0012), (0.004, 0.0), (0.009, 0.0), (0.012, 0.0015), (0.0135, 0.004),
+            (0.016, 0.0045), (0.0185, 0.003), (0.021, 0.0035), (0.0232, 0.006), (W, 0.009), (W, D), (RB, D), (RB, RB)]
+    loops = [rect(w, d) for w, d in prof]
+    loft(loops + [loops[0]], wal, closed=True, k=2.0)
+    # the plywood back in the rebate (behind the card), flush with the moulding's back; four brass turn-buttons on the
+    # moulding hold it, their tabs turned in over it
+    S = D - 0.0008
+    loft([rect(RB - 0.001, d) for d in (EASEL_LIP + 0.0012, S)], ply, closed=True, k=3.0, cap_first=True, cap_last=True)
+    for X, V, ix, iv in ((0, -hz0 - 0.016, 0, 1), (0, hz0 + 0.016, 0, -1), (-hx0 - 0.016, 0, 1, 0), (hx0 + 0.016, 0, -1, 0)):
+        c = at(X, V, D); inn = side * ix + up * iv; acr = side * iv + up * -ix
+        plate(c - acr * 0.003 + back * 0.0002, acr * 0.006, inn * 0.014, back * 0.0012, brass)
+        lathe([(0.0, 0.0), (0.0026, 0.0), (0.0026, 0.0008), (0.0, 0.0012)], brass, segs=8, at=c + back * 0.0014, rot=flat_x, k=8)
+    # the strut: hinged on the back high up, tapering to its foot on the sill (sawn level), 8 mm thick
+    hv = hz0 * 0.42
+    top = at(0, hv, S + 0.0024); foot = Vector((0, 0.10, 0.0))
+    ax = (foot - top).normalized(); nrm = ax.cross(side).normalized()
+    if nrm.y < 0: nrm = -nrm
+    rings = []
+    for i in range(6):
+        k = i / 5; p = top.lerp(foot, k); hw = 0.019 - 0.006 * k
+        r = [p + side * sx * hw + nrm * t for sx, t in ((-1, 0.0), (1, 0.0), (1, 0.008), (-1, 0.008))]
+        if i == 5: r = [Vector((q.x, q.y, 0.0)) for q in r]
+        rings.append(r)
+    loft(rings, wal, closed=True, k=2.0, cap_first=True, cap_last=True)
+    # the butt hinge: a leaf on the back (up from the strut's top), a leaf on the strut's face, the knuckle between
+    hl = at(0, hv, S)
+    plate(hl - side * 0.017, side * 0.034, up * 0.02, back * 0.0012, brass)
+    plate(top - side * 0.017 - nrm * 0.0012, side * 0.034, ax * 0.022, nrm * 0.0012, brass)
+    kn = hl + back * 0.0022
+    for lo, hi, r in ((-0.017, -0.0062, 0.0024), (-0.0058, 0.0058, 0.0024), (0.0062, 0.017, 0.0024)):
+        lathe([(r, 0.0), (r, hi - lo)], brass, segs=8, at=kn + side * lo, rot=RY(90), k=8)
+    # the stay: a short brass chain from a screw eye in the back to one in the strut, hanging a little slack
+    s0 = at(0.012, -hz0 * 0.3, S) + back * 0.0025; s1 = top.lerp(foot, 0.6) + side * 0.008 - nrm * 0.0025
+    mid = (s0 + s1) / 2 + Vector((0, 0, -0.01))
+    pts = [s0.lerp(mid, t / 3) if t <= 3 else mid.lerp(s1, (t - 3) / 3) for t in range(7)]
+    for i in range(6):
+        c = pts[i].lerp(pts[i + 1], 0.5); d = pts[i + 1] - pts[i]
+        rot = d.to_track_quat('Z', 'Y').to_matrix() @ RZ(90 * (i % 2))
+        lathe([(0.0, -0.0042), (0.0014, -0.0036), (0.0017, 0.0), (0.0014, 0.0036), (0.0, 0.0042)], brass, segs=6, at=c, rot=rot, k=8)
+    for c, n in ((s0, back), (s1, -nrm)):   # the screw eyes
+        tube([c - n * 0.0025, c], 0.0011, brass, segs=6, k=8)
+    finish()
+
 TT_PEGS, TT_R, TT_TOP = 8, 0.215, 0.254   # the turntable's bust sockets: how many, their circle, the top's height
 def turntable():  # a wig turntable (0.6 m across): a walnut lazy Susan with a beech inlay ring and a chrome edge band, eight
     # turned beech bust sockets with chrome pins round it (the game stands the heads on them), on a bearing hub, a chrome
@@ -725,4 +787,4 @@ def turntable():  # a wig turntable (0.6 m across): a walnut lazy Susan with a b
         lathe([(0.006, TT_TOP + 0.016), (0.005, TT_TOP + 0.044), (0.0, TT_TOP + 0.047)], cv, segs=8, at=(x, y, 0), k=8, cap_bot=False)
     finish()
 
-{'ext': ext, 'int': interior, 'trolley': trolley, 'tonic': tonic, 'oil': oil, 'talc': talc, 'jar': jar, 'towel': towel, 'mag0': lambda: mag(0), 'mag1': lambda: mag(1), 'mag2': lambda: mag(2), 'mag3': lambda: mag(3), 'dye': dye, 'handmirror': handmirror, 'scale': scale, 'hatstand': hatstand, 'nosestand': nosestand, 'trousers': trousers, 'bag': bag, 'tag': tag, 'steamer': steamer, 'sign': sign, 'tape': tape, 'turntable': turntable}[name]()
+{'ext': ext, 'int': interior, 'trolley': trolley, 'tonic': tonic, 'oil': oil, 'talc': talc, 'jar': jar, 'towel': towel, 'mag0': lambda: mag(0), 'mag1': lambda: mag(1), 'mag2': lambda: mag(2), 'mag3': lambda: mag(3), 'dye': dye, 'handmirror': handmirror, 'scale': scale, 'hatstand': hatstand, 'nosestand': nosestand, 'trousers': trousers, 'bag': bag, 'tag': tag, 'steamer': steamer, 'sign': sign, 'tape': tape, 'turntable': turntable, 'easel': easel}[name]()

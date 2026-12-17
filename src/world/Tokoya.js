@@ -64,9 +64,20 @@ export function buildTokoya(t) {
     return p;
   };
   print('sign:tokoya', 4.64, 0.58, 0, 3.06, 3.462, { glow: 0.18 });
-  // the price board stood in the window on a little wooden easel back
-  print('sign:tokoya_price', 0.36, 0.48, -1.62, 0.86, 2.99, { rx: -0.08 });
-  { const b = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.5, 0.012), t.indoor(t.m.wood)); b.position.set(-1.62, 0.86, 2.98); b.rotation.x = -0.08; G.add(b); }
+  // the price card in the window, in its easel-back walnut frame on the sill (art/lowpix/world/made/tokoya.py easel(): its
+  // front bottom edge at the frame's origin, leaning back EASEL.lean, the card EASEL.lip behind the lip's face)
+  {
+    const E = { lean: 0.1, up: 0.26, lip: 0.0105, lift: 0.0025, at: [-1.62, 0.59, 3.14] }; // (tokoya.py EASEL_*: rail + half the opening)
+    const f = tokoyaPiece('tokoya_easel', 0, 0, 0);
+    if (f) {
+      const bb = new THREE.Box3().setFromObject(f); // (its own front bottom edge: the lip's face is 1.5 mm behind the bottom)
+      f.position.set(E.at[0] - (bb.min.x + bb.max.x) / 2, E.at[1] - bb.min.y, E.at[2] - (bb.max.z + 0.0015));
+      f.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      G.add(f);
+    }
+    const c = Math.cos(E.lean), sn = Math.sin(E.lean);
+    print('sign:tokoya_price', 0.36, 0.48, E.at[0], E.at[1] + E.lift + c * E.up - sn * E.lip, E.at[2] - sn * E.up - c * E.lip, { rx: -E.lean });
+  }
   // the noren: three panels on a rod over the door, a hand's breadth apart, swaying a little in the breeze
   const noren = [];
   const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.86, 8), t.m.wood);

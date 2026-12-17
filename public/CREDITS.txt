@@ -2021,6 +2021,7 @@ by `tools/pixelart.py`.
 - Drink cans (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/drink_cans.glb), CC0 1.0 (models/lowpix/world/drink_cans_own.glb)
 - Dust pile by Gacha Garage (made for the game, art/lowpix/world/made/dustpile.glb), CC0 1.0 (models/lowpix/world/dustpile.glb)
 - Dust pile (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/dustpile_own.glb), CC0 1.0 (models/lowpix/world/dustpile_own.glb)
+- Easel-back walnut frame for a window price card (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_easel.glb), CC0 1.0 (models/lowpix/world/tokoya_easel.glb)
 - Ema rack (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/ema_kake.glb), CC0 1.0 (models/lowpix/world/rv_ema_rack.glb)
 - Embankment fence bay: concrete post, steel pipe rails (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_fence_bay.glb), CC0 1.0 (models/lowpix/world/stn_fence_bay.glb)
 - Embankment fence end post (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/stn_fence_post.glb), CC0 1.0 (models/lowpix/world/stn_fence_post.glb)

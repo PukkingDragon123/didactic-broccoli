@@ -7069,6 +7069,14 @@
    "direct": true
   },
   {
+   "id": "tokoya_easel",
+   "src": "art/lowpix/world/made/tokoya_easel.glb",
+   "h": 0.519,
+   "name": "Easel-back walnut frame for a window price card (our own model, hand-painted)",
+   "cap": 256,
+   "direct": true
+  },
+  {
    "id": "tokoya_hatstand",
    "src": "art/lowpix/world/made/tokoya_hatstand.glb",
    "h": 0.374,

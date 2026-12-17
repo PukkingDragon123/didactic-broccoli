@@ -596,6 +596,7 @@ export const LP_WORLD = {
   tokkuri: { size: [0.144, 0.15, 0.065], credit: "Tokkuri by ColorfulPlanet (CC BY 4.0)" },
   tokoya_bag: { size: [0.28, 0.298, 0.125], credit: "Tan leather doctor's bag (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_bag.glb) (CC0 1.0)" },
   tokoya_dye: { size: [0.064, 0.181, 0.063], credit: "Hair-dye applicator bottle (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_dye.glb) (CC0 1.0)" },
+  tokoya_easel: { size: [0.4, 0.519, 0.106], credit: "Easel-back walnut frame for a window price card (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_easel.glb) (CC0 1.0)" },
   tokoya_handmirror: { size: [0.155, 0.264, 0.03], credit: "Tortoiseshell hand mirror (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_handmirror.glb) (CC0 1.0)" },
   tokoya_hatstand: { size: [0.148, 0.374, 0.148], credit: "Shop hat stand, chrome and beech (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_hatstand.glb) (CC0 1.0)" },
   tokoya_jar: { size: [0.112, 0.25, 0.112], credit: "Barber's disinfectant jar (our own model, hand-painted) by Gacha Garage (made for the game, art/lowpix/world/made/tokoya_jar.glb) (CC0 1.0)" },

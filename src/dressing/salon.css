@@ -136,7 +136,7 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-label.on { visibility: visible; }
 .kb-label b { font-size: var(--ta); }
 .kb-label span { color: var(--gold); }
-.kb-trying { position: absolute; transform: translateX(-50%); font-size: var(--ta); color: var(--jade); visibility: hidden; }
+.kb-trying { position: absolute; left: 0; top: 0; font-size: var(--ta); color: var(--jade); visibility: hidden; white-space: nowrap; } /* (placed on whole px over your head: salonui.js placeTrying()) */
 .kb-trying.on { visibility: visible; animation: kb-wink 1.2s steps(2) infinite; }
 
 /* ------------------------------------------------------------------ the Stand's hand */
