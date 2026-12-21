@@ -8,27 +8,26 @@
 //                                      specs on a nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a
 //                                      bag. Point: it jiggles. Click: it hops (squash and stretch), the others duck, its
 //                                      name pops up over it.
-//   the clothesline across the top     clothes, hats, glasses, shoes, bags and builds pegged on in die-cut enamel cards
-//                                      that swing on their pegs; scroll or drag yanks the line along and they swing.
+//   the rack on the left               clothes, hats, glasses, shoes, bags and builds: one chrome trolley, die-cut enamel
+//                                      cards standing two to a tray, each piece's price (or FREE) on the tray under it; a
+//                                      page at a time (the brass knobs, scroll or drag flip it: the cards pop out and in).
 //   the wig turntable                  hair and faces: busts (3D) on a hand-pixelled walnut lazy Susan, low on the right,
 //                                      seen from a little above, five at a time; spin it (drag, fling, scroll, arrows):
 //                                      it carries on, then springs back to a bust square in front.
 //   the dye trolley on the right       the colours: dye bottles (3D) that wobble when you point and tip and glug when
 //                                      picked.
-//   the Stand's hand                   picking a piece: Stroke of Midnight's gloved hand shoots in, snatches it off the line
+//   the Stand's hand                   picking a piece: Stroke of Midnight's gloved hand shoots in, snatches it off the rack
 //                                      and flings it on you in a pixel puff. Just pointing at one tries it on you at once
 //                                      (a light glint, no hand); moving off puts back what you wear.
-//   tin tags                           prices: a tin tag swings off every card for sale (red enamel, the price floating
-//                                      beside it); a free piece's is jade, FREE.
 //   the brass bell and the purse       buying: slap the bell (it bounces and dings: once to hear the price, again to pay),
-//                                      coins hop out into the purse.
-//   the OPEN sign (top left)           leave: it flips to CLOSED.       the steamer (top right): its gauge is your
-//   the tape measure (left)            the camera: Head / Body / Full / Feet.    collection count.
+//                                      coins hop out into the purse; "Trying on" over your money while you wear a piece
+//                                      you haven't paid for.
+//   the OPEN sign (top right)          leave: it flips to CLOSED. (Scroll or pinch over the room zooms the camera.)
 // Haiko says the descriptions and prices out loud (floating speech). The piece under the pointer or the keyboard focus
 // gets a floating name. Everything is laid out on an art grid of --u screen pixels per texel (2 at 720p, 3 at 1080p).
 //   const ui = new SalonUI(room, hostEl);  ui.layout() -> the rect you're framed in;  ui.render();  ui.frame(dt)
 //   ui.arrive() (the pieces pop in)  ui.depart() (they pop out)  ui.shimmer() (the try-on glint on you)
-import { card, SHAPE_OF, RIM, trolley as trolleyArt, tray as trayArt, rope, drop, installPixUI, PUFF_FRAMES, GLINT_FRAMES, ttGeom, drawTurntable, drawGauge, GAUGE } from './pixui.js';
+import { card, SHAPE_OF, RIM, trolley as trolleyArt, tray as trayArt, drop, installPixUI, PUFF_FRAMES, GLINT_FRAMES, ttGeom, drawTurntable } from './pixui.js';
 import { Previews, isPerson } from './previews.js';
 import { TABS, TAB_BY_ID, sections, itemsOf, status, howTo, counts } from './catalog.js';
 import { COSMETIC_BY_ID } from '../people/cosmetics.js';
@@ -56,16 +55,16 @@ const CAT = {
   shoes: { ids: ['loafers'], up: 0.5 },
   bags: { ids: ['tokoya_bag'] },
 };
-// where a piece lands on you (the Stand's fling) and the zoom marks on the tape
+// where a piece lands on you (the Stand's fling)
 const PART = { hair: 'top', face: 'head', hats: 'top', glasses: 'head', tops: 'chest', body: 'chest', skin: 'chest', bottoms: 'hips', shoes: 'feet', bags: 'chest', hairCol: 'top' };
-const MARKS = [['head', 'Head'], ['upper', 'Body'], ['full', 'Full'], ['feet', 'Feet']];
-const MARK_OF = { head: 'head', upper: 'upper', back: 'upper', full: 'full', legs: 'feet', feet: 'feet' };
+// the rack: two cards a tray, each tray cell CELL texels wide; a tray's pitch is the tallest card + PRICE_H (its price)
+const COLS = 2, CELL = 52, PRICE_H = 18;
 // the wig turntable (pixui.js ttGeom / drawTurntable): its sockets, and the plain charcoal top the busts wear (so your
 // own colours stay on you)
 const BUST = { top: 'tee', topCol: 'charcoal' }; // (dark: a white collar would ring each neck where the bust is cut)
 const PEGS = 8, STEP = (Math.PI * 2) / PEGS;
 const wrapTo = (d, n) => ((((d % n) + n * 1.5) % n) - n / 2);
-/** How a tab's pieces are shown: on the line, on the wig turntable (hair, faces), or only as colours. */
+/** How a tab's pieces are shown: on the rack ('line'), on the wig turntable (hair, faces), or only as colours. */
 const displayOf = (tab, secs) => (!secs.some((x) => x.kind === 'cards') ? 'none' : tab === 'hair' || tab === 'face' ? 'wig' : 'line');
 
 // ------------------------------------------------------------------------------------------ pop and hop
@@ -110,43 +109,38 @@ export class SalonUI {
     const inWorld = room.from === 'mirror' || room.from === 'walkin';
     back.innerHTML = `
       <button class="kb-sign" data-act="close" aria-label="${inWorld ? 'Get up and go' : 'Leave the barbershop'}"><i class="kb-sign-art"></i><b class="kb-sign-t">OPEN</b><span class="kb-sign-k">営業中</span></button>
-      <div class="kb-steamer" role="img"><i class="kb-steamer-art"></i><canvas class="kb-gauge" width="13" height="13"></canvas></div>
-      <div class="kb-line" role="listbox" aria-orientation="horizontal"><canvas class="kb-rope" aria-hidden="true"></canvas><div class="kb-cards"></div></div>
+      <div class="kb-line" role="listbox"><i class="kb-rack-art" aria-hidden="true"></i><div class="kb-cards"></div><button class="kb-pg up" data-act="pgup" aria-label="Previous page"></button><button class="kb-pg down" data-act="pgdn" aria-label="Next page"></button></div>
       <div class="kb-wig" role="listbox" aria-orientation="horizontal"><canvas class="kb-disc" aria-hidden="true"></canvas><div class="kb-heads"></div></div>
       <div class="kb-trolley" role="listbox"><i class="kb-trolley-art" aria-hidden="true"></i><div class="kb-bottles"></div></div>
       <nav class="kb-shelf" role="tablist" aria-label="Categories"><i class="kb-shelf-art" aria-hidden="true"></i></nav>
-      <div class="kb-tape" aria-hidden="true"><i class="kb-tape-strip"></i><i class="kb-tape-case"></i></div><i class="kb-tape-hook" aria-hidden="true"></i>
       <button class="kb-bell" data-act="bell" aria-label="Ring the bell"></button>
       <div class="kb-purse" aria-hidden="true"></div>`;
     front.innerHTML = `
       <div class="kb-prices" aria-hidden="true"></div>
-      <div class="kb-secs" aria-hidden="true"></div>
+      <b class="kb-pgn" aria-hidden="true"></b>
       <b class="kb-catname" aria-hidden="true"></b>
-      <div class="kb-count" aria-hidden="true"><b></b><span>collected</span></div>
       <b class="kb-yen" aria-live="polite"></b>
-      <div class="kb-marks" role="group" aria-label="Camera">${MARKS.map(([z, n]) => `<button data-zoom="${z}" aria-label="Camera: ${n}">${n}</button>`).join('')}</div>
       <b class="kb-leave" aria-hidden="true">${room.from === 'mirror' ? 'Step away' : 'Leave'}</b>
       <div class="kb-label" aria-hidden="true"><b></b><span></span></div>
       <div class="kb-trying" aria-hidden="true">Trying on</div>
       <div class="sl-say" aria-live="polite"><b class="sl-say-who">${esc(STYLIST.short)}</b><span class="sl-say-t"></span></div>
       <div class="sl-caption" aria-hidden="true"><b>${esc(STYLIST.name)}</b><i></i><span>${esc(STYLIST.title)}</span></div>
-      <div class="sl-hint">Drag to turn · Scroll to zoom · Q E categories · B bell</div>
       <div class="sl-toast" aria-live="polite"></div>
       <div class="kb-hand" aria-hidden="true"><i class="kb-arm"></i><i class="kb-glove"></i></div>
       <div class="kb-fx" aria-hidden="true"></div>`;
     const $ = (s) => root.querySelector(s);
     Object.assign(this, {
-      signEl: $('.kb-sign'), signT: $('.kb-sign-t'), signK: $('.kb-sign-k'), steamEl: $('.kb-steamer'), steamArt: $('.kb-steamer-art'), gaugeEl: $('.kb-gauge'), discEl: $('.kb-disc'), lineEl: $('.kb-line'), ropeEl: $('.kb-rope'), cardsEl: $('.kb-cards'),
+      signEl: $('.kb-sign'), signT: $('.kb-sign-t'), signK: $('.kb-sign-k'), discEl: $('.kb-disc'), lineEl: $('.kb-line'), rackArt: $('.kb-rack-art'), cardsEl: $('.kb-cards'),
+      pgUp: $('.kb-pg.up'), pgDown: $('.kb-pg.down'), pgnEl: $('.kb-pgn'),
       wigEl: $('.kb-wig'), headsEl: $('.kb-heads'), trolEl: $('.kb-trolley'), trolArt: $('.kb-trolley-art'), bottlesEl: $('.kb-bottles'),
-      shelfEl: $('.kb-shelf'), shelfArt: $('.kb-shelf-art'), tapeEl: $('.kb-tape'), hookEl: $('.kb-tape-hook'), caseEl: $('.kb-tape-case'), stripEl: $('.kb-tape-strip'),
-      bellEl: $('.kb-bell'), purseEl: $('.kb-purse'), pricesEl: $('.kb-prices'), secsEl: $('.kb-secs'), catNameEl: $('.kb-catname'),
-      countEl: $('.kb-count'), yenEl: $('.kb-yen'), marksEl: $('.kb-marks'), leaveEl: $('.kb-leave'), labelEl: $('.kb-label'),
+      shelfEl: $('.kb-shelf'), shelfArt: $('.kb-shelf-art'),
+      bellEl: $('.kb-bell'), purseEl: $('.kb-purse'), pricesEl: $('.kb-prices'), catNameEl: $('.kb-catname'),
+      yenEl: $('.kb-yen'), leaveEl: $('.kb-leave'), labelEl: $('.kb-label'), tryEl: $('.kb-trying'),
       handEl: $('.kb-hand'), armEl: $('.kb-arm'), gloveEl: $('.kb-glove'), fxEl: $('.kb-fx'),
     });
-    room.sayEl = $('.sl-say'); room.capEl = $('.sl-caption'); room.hintEl = $('.sl-hint'); room.toastEl = $('.sl-toast'); room.tryEl = $('.kb-trying');
-    // the fixed pieces (hand-pixelled): the sign swings and flips, the steamer's needle, the bell's bounce
+    room.sayEl = $('.sl-say'); room.capEl = $('.sl-caption'); room.hintEl = null; room.toastEl = $('.sl-toast'); room.tryEl = this.tryEl;
+    // the fixed pieces (hand-pixelled): the sign swings and flips, the bell's bounce
     this.sign = { sw: 0, om: 0, flip: 0, goal: 0, face: 'open' };
-    this.steam = { k: 0, goal: 0, drawn: -1 };
     this.bell = { t: 9, kind: 'ding' };
     // the wig turntable: drawn live (layout(), stepWig())
     this.disc = { G: null, ang: 0, drawn: null };
@@ -161,7 +155,7 @@ export class SalonUI {
       return { t, el: b, i, slot: this.pv.add({ el: b, ids: C.ids, arrange: C.arrange, tint: C.tint, spin: 0, ang: C.turn ?? 0.45, up: C.up ?? 0.25, z: 6, floor: 0.03 }), jig: 0, hopT: 9, duckT: 9, k: 0 };
     });
     loadPixelKit().then(() => { if (!this.disposed) this.purseEl.appendChild(this.purse = pkEl('purse', { scale: this.u || 2 })); });
-    this.line = { items: [], off: 0, goal: 0, vel: 0, acc: 0, total: 0 };
+    this.line = { items: [], page: 0, pages: 1, per: COLS, next: null, flipAt: 0, maxH: 46, bump: 0 };
     this.wig = { items: [], spin: 0, vel: 0, goal: null, pxPerPeg: 60 };
     this.bottles = [];
     this.fx = [];
@@ -169,9 +163,8 @@ export class SalonUI {
     // the fixed pieces and when they pop in once the UI comes on (s); css: placed by left / top, so the pop goes on their
     // own scale / translate (the rest fold popOf() into the transform they're placed with)
     this.fixed = [
-      [this.signEl, 0, true], [this.leaveEl, 0.05, true], [this.steamEl, 0.03, true], [this.countEl, 0.08, true],
-      [this.tapeEl, 0.05, true], [this.hookEl, 0.12, false], ...[...this.marksEl.children].map((b, i) => [b, 0.1 + i * 0.03, true]),
-      [this.ropeEl, 0.06, true], [this.discEl, 0.06, true], [this.trolArt, 0.1, true], [this.shelfArt, 0.08, true],
+      [this.signEl, 0, true], [this.leaveEl, 0.05, true],
+      [this.rackArt, 0.04, true], [this.pgUp, 0.2, true], [this.pgDown, 0.22, true], [this.pgnEl, 0.21, true], [this.discEl, 0.06, true], [this.trolArt, 0.1, true], [this.shelfArt, 0.08, true],
       ...this.cats.map((c, i) => [c.el, 0.12 + i * 0.024, true]), [this.bellEl, 0.3, true], [this.purseEl, 0.34, true], [this.yenEl, 0.38, true],
     ];
     for (const [e, d, css] of this.fixed) this.popIn(e, d, css);
@@ -194,22 +187,20 @@ export class SalonUI {
     r.setProperty('--ts', `${u >= 4 ? 32 : 16}px`); // the sign's words (CLOSED fits its plate)
     const put = (e, x, y, w, h) => { if (!e) return; Object.assign(e.style, { left: `${Math.round(x * u)}px`, top: `${Math.round(y * u)}px`, width: `${Math.round(w * u)}px`, height: `${Math.round(h * u)}px` }); };
     this.A = A; this.B = B;
-    // the corners: the sign, the steamer (its gauge over its face) and its count
-    put(this.signEl, M, 0, 46, 40);
-    put(this.leaveEl, M, 42, 46, 12);
-    put(this.steamEl, A - M - 50, M - 3, 50, 56);
-    put(this.gaugeEl, GAUGE.x - 6.5, GAUGE.y - 6.5, 13, 13);
-    put(this.countEl, A - M - 70, M + 54, 70, 22);
-    // the bell and the purse at the bottom right
+    // the OPEN sign (leave) in the top right corner
+    put(this.signEl, A - M - 46, 0, 46, 40);
+    put(this.leaveEl, A - M - 46, 42, 46, 12);
+    // the bell and the purse at the bottom right, your money over them and "Trying on" over that
     const bellW = 44, bellH = 36, purseW = 40;
     put(this.bellEl, A - M - bellW, B - M - bellH, bellW, bellH);
     put(this.purseEl, A - M - bellW - 4 - purseW, B - M - 38, purseW, 36);
     put(this.yenEl, A - M - 120, B - M - 38 - 14, 116, 12);
+    put(this.tryEl, A - M - 120, B - M - 38 - 28, 116, 12);
     if (this.purse && this.purseScale !== u) { this.purse.remove(); this.purseEl.appendChild(this.purse = pkEl('purse', { scale: u })); }
     this.purseScale = u;
     // the trolley tray along the bottom (it runs off the bottom edge on its posts): the eleven objects stand on it,
-    // between the tape and the till
-    const n = TABS.length, left = M + 38, right = A - M - bellW - 4 - purseW - 4;
+    // from the left edge to the till
+    const n = TABS.length, left = M, right = A - M - bellW - 4 - purseW - 4;
     const cw = clamp(Math.floor((right - left - 12) / n), 28, 46), ch = Math.round(cw * 1.06), sw = n * cw + 12;
     const sx = Math.round(left + (right - left - sw) / 2), sh = ch - 7 + 22, sy = B - sh;
     put(this.shelfEl, sx, sy, sw, sh);
@@ -218,31 +209,36 @@ export class SalonUI {
     this.cats.forEach((c, i) => put(c.el, 6 + i * cw, 0, cw - 2, ch));
     this.cw = cw; this.ch = ch;
     this.shelf = { x: sx, y: sy, w: sw, h: sh };
-    // the tape measure up the left
-    const tx = M, caseS = 34;
-    put(this.caseEl, 0, 0, caseS, caseS);
-    // the band across the top (the line), the dye trolley on the right
-    const disp = this.display || 'line', chips = this.bottles.length;
-    const bandX0 = M + 50, bandX1 = A - M - 74, bandY = 0, bandH = disp === 'line' ? 84 : 0;
-    put(this.lineEl, bandX0, bandY, bandX1 - bandX0, bandH);
-    this.band = { x: bandX0, y: bandY, w: bandX1 - bandX0, h: bandH };
-    const top = Math.max(bandH, 30);
-    const tapeTop = Math.max(top, 64) + 6, tapeBot = B - M - caseS + 6;
-    put(this.tapeEl, tx, tapeTop, caseS, tapeBot - tapeTop + caseS - 6);
-    this.caseEl.style.top = `${Math.round((tapeBot - tapeTop - 6) * u)}px`;
-    put(this.stripEl, 13, 0, 8, tapeBot - tapeTop);
-    this.tapeR = { x: tx, top: tapeTop, bot: tapeBot };
-    // the marks along the tape: Head near the top ... Feet near the case
-    const L = tapeBot - tapeTop;
-    MARKS.forEach(([z], i) => { const b = this.marksEl.querySelector(`[data-zoom="${z}"]`); put(b, tx + 22, tapeTop + L * (0.06 + 0.27 * i) - 6, 44, 12); });
-    // the trolley: three bottles a tray, between the steamer's count and the till
-    const bw = 26, tw = 3 * bw + 14, tierH = 46, tiers = Math.max(1, Math.ceil(chips / 3));
-    const ty1 = B - M - 58, th = Math.min(tiers * tierH + 16, ty1 - 86), ty0 = ty1 - th;
+    // the rack on the left, standing just over the tray: a clothes tab's pieces, two to a tray, as many trays as fit
+    const disp = this.display || 'line', chips = this.bottles.length, rack = disp === 'line', LN = this.line;
+    const rw = COLS * CELL + 14, pitch = LN.maxH + PRICE_H, rBot = sy - 3;
+    const tiers = clamp(Math.floor((rBot - M - 16) / pitch), 1, 6), rh = tiers * pitch + 16, rx = M, ry = rBot - rh;
+    put(this.lineEl, rx, ry, rack ? rw : 0, rack ? rh : 0);
+    put(this.rackArt, 0, 0, rw, rh);
+    if (this.rackKey !== `${rh}x${tiers}`) {
+      this.rackKey = `${rh}x${tiers}`;
+      const T = trolleyArt(rw, rh, tiers, CELL, COLS);
+      this.rackShelves = T.shelves;
+      this.rackArt.style.backgroundImage = `url(${T.url})`;
+    }
+    this.rackBox = { x: rx, y: ry, w: rw, h: rh };
+    LN.per = tiers * COLS;
+    for (const C of LN.items) C.pw = 0; // (the prices are measured again: centred on whole pixels)
+    LN.pages = Math.max(1, Math.ceil(LN.items.length / LN.per));
+    LN.page = clamp(LN.page, 0, LN.pages - 1);
+    if (LN.next != null) LN.next = clamp(LN.next, 0, LN.pages - 1);
+    // its page knobs and the page number, in the gap over the top tray
+    put(this.pgUp, 6, 6, 15, 9); put(this.pgDown, rw - 21, 6, 15, 9);
+    put(this.pgnEl, rx + 20, ry + 5, rw - 40, 11);
+    this.markPage();
+    // the dye trolley on the right, under the sign: three bottles a tray
+    const bw = 26, tw = 3 * bw + 14, tierH = 46, ttiers = Math.max(1, Math.ceil(chips / 3));
+    const ty1 = B - M - 72, th = Math.min(ttiers * tierH + 16, ty1 - 60), ty0 = ty1 - th;
     put(this.trolEl, A - M - tw, ty0, chips ? tw : 0, chips ? th : 0);
-    this.trol = { x: A - M - tw, y: ty0, w: tw, h: th, tiers, tierH: (th - 16) / tiers, bw };
-    if (chips && (this.trolKey !== `${tw}x${th}x${tiers}`)) {
-      this.trolKey = `${tw}x${th}x${tiers}`;
-      const T = trolleyArt(tw, th, tiers, bw);
+    this.trol = { x: A - M - tw, y: ty0, w: tw, h: th, tiers: ttiers, tierH: (th - 16) / ttiers, bw };
+    if (chips && (this.trolKey !== `${tw}x${th}x${ttiers}`)) {
+      this.trolKey = `${tw}x${th}x${ttiers}`;
+      const T = trolleyArt(tw, th, ttiers, bw);
       this.trolShelves = T.shelves;
       Object.assign(this.trolArt.style, { backgroundImage: `url(${T.url})`, backgroundSize: `${tw * u}px ${th * u}px` });
     }
@@ -259,21 +255,12 @@ export class SalonUI {
     const ddx = Math.round((gw - dw) / 2), ddy = gh - D.G.H + 6;
     put(this.discEl, ddx, ddy, dw, D.G.H);
     this.wigBox = { x: gx, y: gy, w: gw, h: gh, S: 88 * sc, dx: gx + ddx, dy: gy + ddy };
-    // the hint: just over the tray, centred
-    const hint = this.room.hintEl;
-    if (hint) { hint.style.left = `${Math.round((sx + sw / 2) * u)}px`; hint.style.top = `${Math.round((sy - 44) * u)}px`; }
-    // you: between the tape and the turntable (or the trolley, or the till), under the band, over the tray's names
-    const x0 = M + 52, x1 = wig ? gx - 2 : chips ? this.trol.x - 4 : A - M - 58;
-    const y0 = top + 4, y1 = sy - 30;
+    // you: between the rack (or the left edge) and the turntable (or the trolley, or the till), over the tray's names
+    const x0 = rack ? rx + rw + 4 : M + 8, x1 = wig ? gx - 2 : chips ? this.trol.x - 4 : A - M - 58;
+    const y0 = 34, y1 = sy - 30;
     this.rect = { x: x0 * u, y: y0 * u, w: Math.max(120, (x1 - x0) * u), h: Math.max(120, (y1 - y0) * u) };
-    this.tryKey = null; // ("Trying on" follows your head: placeTrying())
     const to = this.room.toastEl;
     if (to) { to.style.left = `${Math.round(this.rect.x + this.rect.w / 2)}px`; to.style.top = `${Math.round(this.rect.y + 16 * u)}px`; }
-    // the rope canvas at texel resolution
-    const rw = Math.max(1, this.band.w), rh = 24;
-    if (this.ropeEl.width !== rw || this.ropeEl.height !== rh) { this.ropeEl.width = rw; this.ropeEl.height = rh; }
-    Object.assign(this.ropeEl.style, { width: `${rw * u}px`, height: `${rh * u}px` });
-    this.ropeDirty = true;
     this.placeCatName();
     return this.rect;
   }
@@ -296,10 +283,6 @@ export class SalonUI {
       c.el.setAttribute('aria-label', `${t.name}${cc ? `, ${cc.own} of ${cc.total} collected` : ''}${nn ? `, ${nn} new` : ''}`);
       c.el.classList.toggle('new', nn > 0);
     }
-    const A = C.all;
-    this.countEl.querySelector('b').textContent = `${A.own}/${A.total}`;
-    this.steamEl.setAttribute('aria-label', `Collected ${A.own} of ${A.total}`);
-    this.steam.goal = A.total ? A.own / A.total : 0;
     this.catNameEl.textContent = TAB_BY_ID[r.tab]?.name || '';
     this.placeCatName();
   }
@@ -310,7 +293,7 @@ export class SalonUI {
     this.yenEl.textContent = v;
   }
 
-  /** The current tab's pieces: on the line, on the wig stand, and its colours on the trolley. */
+  /** The current tab's pieces: on the rack, on the wig stand, and its colours on the trolley. */
   renderPage(swap = false) {
     const r = this.room, tab = r.tab, own = r.owned, look = r.saved, g = r.game;
     const secs = r.secs = sections(tab, look, g, own);
@@ -322,15 +305,15 @@ export class SalonUI {
     }
     this.swapAt = 0;
     this.pv.setLook(look);
-    // (a redraw of the same page keeps the line where it was, the cards' swing, the bottles mid-glug)
+    // (a redraw of the same page keeps the rack on its page, the bottles mid-glug)
     const same = this.pageTab === tab, keep = new Map(), prevDisp = this.display, prevChips = this.bottles.length;
     this.pageTab = tab;
     if (same) {
-      for (const L of this.line.items) keep.set(L.it.uid, { th: L.th, om: L.om, tph: L.tph, tom: L.tom, shake: L.shake, ang: L.slot.ang });
+      for (const L of this.line.items) keep.set(L.it.uid, { shake: L.shake, ang: L.slot.ang });
       for (const b of this.bottles) keep.set(b.it.uid, { tipT: b.tipT, wob: b.wob, glug: b.glug });
       for (const H of this.wig.items) keep.set(H.it.uid, { turn: H.turn });
     }
-    const lineAt = same ? { off: this.line.off, goal: this.line.goal, vel: this.line.vel } : null, wigAt = same ? { spin: this.wig.spin, goal: this.wig.goal, vel: this.wig.vel } : null;
+    const lineAt = same ? { page: this.line.next ?? this.line.page } : null, wigAt = same ? { spin: this.wig.spin, goal: this.wig.goal, vel: this.wig.vel } : null;
     const ae = document.activeElement, focusUid = ae && this.room.root?.contains(ae) ? ae.dataset?.uid : null;
     this.pv.removeTag('page');
     const cardSecs = secs.filter((s) => s.kind === 'cards'), chipItems = secs.filter((s) => s.kind === 'chips').flatMap((s) => s.items);
@@ -341,45 +324,31 @@ export class SalonUI {
     this.wigEl.setAttribute('aria-label', T.name);
     this.trolEl.setAttribute('aria-label', `${T.name}: colours`);
     this.room.root.dataset.disp = disp;
-    // the line
-    this.cardsEl.innerHTML = ''; this.pricesEl.innerHTML = ''; this.secsEl.innerHTML = '';
-    this.line.items = []; this.line.secs = [];
+    // the rack: the cards in order (the base looks, the free ones, then the closet), a page of trays at a time
+    this.cardsEl.innerHTML = ''; this.pricesEl.innerHTML = '';
+    this.line.items = []; this.line.next = null;
     if (disp === 'line') {
-      let p = 6;
-      for (const s of cardSecs) {
-        const lab = el('b', 'kb-sec', esc(s.title.replace(/^Outfits: /, '')));
-        this.secsEl.appendChild(lab);
-        this.line.secs.push({ el: lab, p });
-        for (const it of s.items) {
-          const shape = it.kind === 'none' ? 'tag' : SHAPE_OF[tab] || 'tag', C = card(shape, 'owned');
-          const b = el('button', 'kb-card');
-          b.dataset.uid = it.uid; b.setAttribute('role', 'option');
-          b.style.setProperty('--w', C.w); b.style.setProperty('--h', C.h);
-          b.innerHTML = `<i class="kb-cardart"></i><i class="kb-peg"></i>${it.kind === 'cos' && r.isNew(it.value) ? '<i class="kb-new"></i>' : ''}`;
-          this.cardsEl.appendChild(b);
-          const L = { it, el: b, art: b.firstChild, shape, w: C.w, h: C.h, box: C.box, p: p + C.w / 2, th: 0, om: 0, shake: 0, z0: isPerson(it) ? 1.06 : 1.34 };
-          L.slot = this.pv.add({ item: it, rect: { x: 0, y: 0, w: 0, h: 0 }, clip: this.lineEl, z: 10, spin: 0.5, tag: 'page' });
-          const st = status(g, it, own);
-          if (it.kind === 'cos' && (st === 'shop' || st === 'free')) {
-            // its tin tag (red enamel, the price beside it; jade for a free one, FREE)
-            const free = st === 'free';
-            L.tag = el('i', free ? 'kb-tag free' : 'kb-tag');
-            this.cardsEl.appendChild(L.tag);
-            L.price = el('b', free ? 'kb-price free' : 'kb-price', free ? 'FREE' : esc(yen(it.c.price)));
-            this.pricesEl.appendChild(L.price);
-            L.tph = 0; L.tom = 0;
-          }
-          this.line.items.push(L);
-          p += C.w + 8;
+      let i = 0, maxH = 0;
+      for (const s of cardSecs) for (const it of s.items) {
+        const shape = it.kind === 'none' ? 'tag' : SHAPE_OF[tab] || 'tag', C = card(shape, 'owned');
+        const b = el('button', 'kb-card');
+        b.dataset.uid = it.uid; b.setAttribute('role', 'option');
+        b.style.setProperty('--w', C.w); b.style.setProperty('--h', C.h);
+        b.innerHTML = `<i class="kb-cardart"></i>${it.kind === 'cos' && r.isNew(it.value) ? '<i class="kb-new"></i>' : ''}`;
+        this.cardsEl.appendChild(b);
+        const L = { it, el: b, art: b.firstChild, shape, w: C.w, h: C.h, box: C.box, i: i++, shake: 0, z0: isPerson(it) ? 1.06 : 1.34 };
+        L.slot = this.pv.add({ item: it, rect: { x: 0, y: 0, w: 0, h: 0 }, clip: this.lineEl, z: 10, spin: 0.5, tag: 'page' });
+        const st = status(g, it, own);
+        if (it.kind === 'cos' && (st === 'shop' || st === 'free')) {
+          // its price on the tray's front under it (FREE in jade)
+          const free = st === 'free';
+          L.price = el('b', free ? 'kb-price free' : 'kb-price', free ? 'FREE' : esc(yen(it.c.price)));
+          this.pricesEl.appendChild(L.price);
         }
-        p += 10;
+        maxH = Math.max(maxH, C.h);
+        this.line.items.push(L);
       }
-      this.line.total = p;
-      this.line.off = this.line.goal = 0; this.line.vel = 0;
-      // start where the piece you're wearing hangs
-      const worn = this.line.items.find((L) => (look[L.it.key] ?? null) === L.it.value && L.it.kind !== 'none');
-      if (lineAt) Object.assign(this.line, lineAt);
-      else if (worn) this.line.off = this.line.goal = this.lineClamp(worn.p - this.band.w / 2);
+      this.line.maxH = maxH || 46;
     }
     // the wig stand
     this.headsEl.innerHTML = '';
@@ -406,7 +375,7 @@ export class SalonUI {
       const tint = it.col == null ? 0xd8cfc0 : it.col;
       return { it, el: b, tint, wob: 0, tipT: 9, slot: this.pv.add({ ids: ['tokoya_dye'], tint: { liquid: tint }, el: b, z: 12, spin: 0, ang: 0.5, up: 0.15, floor: 0.02, tag: 'page' }) };
     });
-    for (const L of this.line.items) { const k = keep.get(L.it.uid); if (k) { Object.assign(L, { th: k.th, om: k.om, shake: k.shake }); if (L.tag) { L.tph = k.tph || 0; L.tom = k.tom || 0; } L.slot.ang = k.ang; } }
+    for (const L of this.line.items) { const k = keep.get(L.it.uid); if (k) { L.shake = k.shake; L.slot.ang = k.ang; } }
     for (const b of this.bottles) { const k = keep.get(b.it.uid); if (k) Object.assign(b, k); }
     for (const H of this.wig.items) { const k = keep.get(H.it.uid); if (k) H.turn = k.turn; }
     // the Stand's hand keeps hold of what it took
@@ -415,38 +384,41 @@ export class SalonUI {
     if (focusUid && !document.activeElement?.isConnected) this.elOf(focusUid)?.focus({ preventScroll: true });
     if (this.hoverEl && !this.hoverEl.isConnected) this.hoverEl = this.room.root.querySelector(`[data-uid="${CSS.escape(this.hoverEl.dataset.uid || '')}"]`);
     this.layout();
+    // the rack opens on the page the piece you're wearing is on
+    if (disp === 'line') {
+      const LN = this.line, worn = LN.items.find((L) => (look[L.it.key] ?? null) === L.it.value && L.it.kind !== 'none');
+      LN.page = clamp(lineAt ? lineAt.page : worn ? Math.floor(worn.i / LN.per) : 0, 0, LN.pages - 1);
+      this.markPage();
+    }
     this.room.stage?.layout(this.rect);
     this.mark();
     if (!same) this.popInPage(prevDisp, prevChips);
   }
 
-  /** The page showing pops out (the new tab's page is built once it's gone): the cards left to right in a quick ripple,
-   *  the busts, the bottles; the turntable, the line or the dye trolley too when the new tab has none. */
+  /** The page showing pops out (the new tab's page is built once it's gone): the cards in a quick ripple, the busts,
+   *  the bottles; the turntable, the rack or the dye trolley too when the new tab has none. */
   popOutPage(tab, secs) {
     const disp = displayOf(tab, secs), chips = secs.some((x) => x.kind === 'chips');
     let i = 0;
     for (const C of this.line.items) if (C.el.style.visibility !== 'hidden') this.popOut(C.el, Math.min(0.08, i++ * 0.01));
-    for (const S of this.line.secs) this.popOut(S.el);
     for (const H of this.wig.items) this.popOut(H.el, 0.01);
     this.bottles.forEach((b, j) => this.popOut(b.el, Math.min(0.06, j * 0.008), true));
     if (this.display === 'wig' && disp !== 'wig') this.popOut(this.discEl, 0.04, true);
-    if (this.display === 'line' && disp !== 'line') this.popOut(this.ropeEl, 0.05, true);
+    if (this.display === 'line' && disp !== 'line') for (const e of [this.rackArt, this.pgUp, this.pgDown, this.pgnEl]) this.popOut(e, 0.05, true);
     if (this.bottles.length && !chips) this.popOut(this.trolArt, 0.05, true);
     this.hoverEl = null;
   }
-  /** A new page pops in: the cards in view left to right, the busts from the front, the bottles tray by tray; the
-   *  turntable, the line or the dye trolley first when they've just come. (Held until arrive() before the UI is on.) */
+  /** A new page pops in: the rack's cards in reading order, the busts from the front, the bottles tray by tray; the
+   *  turntable, the rack or the dye trolley first when they've just come. (Held until arrive() before the UI is on.) */
   popInPage(prevDisp, prevChips) {
     const L = this.line, d0 = 0.02;
-    const inView = L.items.filter((C) => { const x = C.p - L.off; return x > -C.w && x < this.band.w + C.w; }).sort((a, b) => a.p - b.p);
-    inView.forEach((C, i) => this.popIn(C.el, d0 + 0.05 + Math.min(0.26, i * 0.028)));
-    for (const S of L.secs) this.popIn(S.el, d0 + 0.06);
+    this.pageItems(L.page).forEach((C, i) => this.popIn(C.el, d0 + 0.05 + Math.min(0.26, i * 0.035)));
     const W = this.wig, span = Math.max(W.items.length, PEGS);
     [...W.items].sort((a, b) => Math.abs(wrapTo(W.items.indexOf(a) - W.spin, span)) - Math.abs(wrapTo(W.items.indexOf(b) - W.spin, span)))
       .forEach((H, i) => this.popIn(H.el, d0 + 0.08 + Math.min(0.24, i * 0.045)));
     this.bottles.forEach((b, i) => this.popIn(b.el, d0 + 0.08 + Math.min(0.25, i * 0.022), true));
     if (this.display === 'wig' && prevDisp !== 'wig') this.popIn(this.discEl, d0, true);
-    if (this.display === 'line' && prevDisp !== 'line') this.popIn(this.ropeEl, d0, true);
+    if (this.display === 'line' && prevDisp !== 'line') { this.popIn(this.rackArt, d0, true); this.popIn(this.pgUp, d0 + 0.12, true); this.popIn(this.pgDown, d0 + 0.14, true); this.popIn(this.pgnEl, d0 + 0.13, true); }
     if (this.bottles.length && !prevChips) this.popIn(this.trolArt, d0, true);
   }
 
@@ -501,75 +473,76 @@ export class SalonUI {
     this.pop(this.catNameEl);
   }
 
-  // ------------------------------------------------------------------------------------------ the line
-  lineClamp(v) { return clamp(v, 0, Math.max(0, this.line.total - this.band.w + 4)); }
-  /** The rope's height (texels from the band's top) at x across it: a sag, and the yank's wobble. */
-  ropeY(x) {
-    const t = clamp(x / Math.max(1, this.band.w), 0, 1), L = this.line;
-    return 9 + 7 * (1 - (2 * t - 1) ** 2) + clamp(L.vel * 0.006, -5, 5) * Math.sin(Math.PI * t) * Math.cos(this.t * 9);
+  // ------------------------------------------------------------------------------------------ the rack
+  /** The cards on page p, in reading order (left to right, top tray down). */
+  pageItems(p) { const L = this.line; return L.items.slice(p * L.per, (p + 1) * L.per); }
+  /** The page number and the knobs (dimmed at the ends; gone when it all fits on one page). */
+  markPage() {
+    const L = this.line, p = L.next ?? L.page, one = L.pages <= 1;
+    this.pgnEl.textContent = one ? '' : `${p + 1}/${L.pages}`;
+    this.pgUp.classList.toggle('off', one || p <= 0); this.pgDown.classList.toggle('off', one || p >= L.pages - 1);
+    this.pgUp.hidden = this.pgDown.hidden = one;
+  }
+  /** Flip to page p: the cards showing pop out, then the new page's pop in (stepLine()). At an end the rack shakes. */
+  goPage(p) {
+    const L = this.line, cur = L.next ?? L.page;
+    p = clamp(p, 0, L.pages - 1);
+    if (p === cur) { if (L.pages > 1) L.bump = 1; return false; }
+    if (L.next == null) { this.pageItems(L.page).forEach((C, i) => this.popOut(C.el, Math.min(0.06, i * 0.01))); L.flipAt = this.t + POP_OUT + 0.02; }
+    L.next = p;
+    this.markPage();
+    this.hopEl(p > cur ? this.pgDown : this.pgUp, true);
+    this.room.sfx?.('uiHover', 0.3);
+    return true;
   }
   stepLine(dt) {
-    const L = this.line, u = this.u, items = L.items;
-    if (!items.length) return;
-    // the yank: the line follows its goal on a spring (it overshoots a little), the cards feel its acceleration
-    const k = 60, c = 11;
-    const v0 = L.vel;
-    L.vel += ((L.goal - L.off) * k - L.vel * c) * dt;
-    L.off += L.vel * dt;
-    L.acc = (L.vel - v0) / Math.max(1e-3, dt);
-    if (Math.abs(L.vel) > 0.5 || this.ropeDirty) this.drawRope();
-    const bx = this.band.x, by = this.band.y;
+    const L = this.line, u = this.u, items = L.items, R = this.rackBox, S = this.rackShelves;
+    if (!items.length || !R || !S) return;
+    // a flip: once the old page has popped out, the new one pops in (a ripple, top tray first)
+    if (L.next != null && this.t >= L.flipAt) {
+      L.page = L.next; L.next = null;
+      this.pageItems(L.page).forEach((C, i) => this.popIn(C.el, 0.02 + Math.min(0.2, i * 0.03)));
+      if (L.focusAfter) { const e = L.focusAfter; L.focusAfter = null; setTimeout(() => e.isConnected && e.focus({ preventScroll: true }), 0); }
+    }
+    // (at an end the whole rack shakes a moment)
+    L.bump = Math.max(0, L.bump - dt * 3);
+    const shakeX = L.bump ? Math.round(Math.sin(this.t * 50) * L.bump * 2) : 0;
+    this.lineEl.style.translate = shakeX ? `${shakeX * u}px 0` : '';
     for (const C of items) {
-      C.om += (-C.th * 46 - C.om * 3.2 - L.acc * 0.0022 + C.shake * Math.sin(this.t * 40) * 30) * dt;
-      C.th = clamp(C.th + C.om * dt, -0.9, 0.9);
       C.shake = Math.max(0, C.shake - dt * 2.5);
-      // (popping in or out, or hopping: its scale about the peg and its lift)
-      const [psx, psy, lift] = this.popOf(C.el), x = C.p - L.off, vis = x > -C.w && x < this.band.w + C.w && psx > 0.02;
+      const pg = Math.floor(C.i / L.per), [psx, psy, lift] = this.popOf(C.el);
+      // (a page on its way out stays up until it has popped out)
+      const vis = (pg === L.page) && psx > 0.02;
       C.el.style.visibility = vis ? '' : 'hidden';
       C.slot.hide = !vis || C.grabbed;
-      if (C.tag) C.tag.style.visibility = vis ? '' : 'hidden';
       if (C.price) C.price.style.visibility = vis ? '' : 'hidden';
       if (!vis) continue;
-      const py = this.ropeY(x) - 2 - lift;
-      C.el.style.transform = `translate(${Math.round((x - C.w / 2) * u)}px, ${Math.round(py * u)}px) rotate(${C.th.toFixed(3)}rad)${psx === 1 && psy === 1 ? '' : ` scale(${psx.toFixed(3)}, ${psy.toFixed(3)})`}`;
-      // the piece in the card's box, turned (and scaled) with the card
-      const [fx, fy, fw, fh] = C.box, lx = (fx + fw / 2 - 0.5) * C.w * psx, ly = (fy + fh / 2) * C.h * psy;
-      const cs = Math.cos(C.th), sn = Math.sin(C.th);
-      const cx = (bx + x + lx * cs - ly * sn) * u, cy = (by + py + lx * sn + ly * cs) * u;
-      const w = fw * C.w * u * psx, h = fh * C.h * u * psy, R = C.slot.rect;
-      R.x = cx - w / 2; R.y = cy - h / 2; R.w = w; R.h = h;
-      C.slot.roll = C.th; C.slot.zoom = C.z0 * (C.el.classList.contains('trying') ? 1.08 : 1);
+      // where it stands: its tray (top down), its cell; scaled about its foot, lifted by a hop, shaken when locked
+      const k = C.i % L.per, row = Math.floor(k / COLS), col = k % COLS;
+      const ox = 7 + col * CELL + CELL / 2 + (C.shake ? Math.sin(this.t * 40) * C.shake * 2 : 0), oy = S[row] - lift;
+      const sc = psx === 1 && psy === 1 ? '' : ` scale(${psx.toFixed(3)}, ${psy.toFixed(3)})`;
+      C.el.style.transform = `translate(${Math.round((ox - C.w / 2) * u)}px, ${Math.round((oy - C.h) * u)}px)${sc}`;
+      // the piece in the card's box (scaled with the card)
+      const [fx, fy, fw, fh] = C.box, w = fw * C.w * u * psx, h = fh * C.h * u * psy;
+      const cx = (R.x + shakeX + ox + (fx + fw / 2 - 0.5) * C.w * psx) * u, cy = (R.y + oy - (1 - fy - fh / 2) * C.h * psy) * u;
+      const Q = C.slot.rect;
+      Q.x = cx - w / 2; Q.y = cy - h / 2; Q.w = w; Q.h = h;
+      C.slot.roll = 0; C.slot.zoom = C.z0 * (C.el.classList.contains('trying') ? 1.08 : 1);
       C.slot.spin = C.el === this.hoverEl ? 1.9 : 0.5;
-      C.rc = { x: R.x, y: R.y, w, h };
-      if (C.tag) {
-        // the tin tag on its cord off the card's bottom corner, swinging a beat behind the card; its price beside it
-        C.tom += (-(C.tph - C.th * 0.6) * 30 - C.tom * 2.4 - L.acc * 0.003) * dt;
-        C.tph = clamp(C.tph + C.tom * dt, -1.1, 1.1);
-        const ax = -C.w * 0.3 * psx, ay = (C.h - 6) * psy, px = x + ax * cs - ay * sn, py2 = py + ax * sn + ay * cs;
-        const a = C.th + C.tph, tcx = px - Math.sin(a) * 15 * psy, tcy = py2 + Math.cos(a) * 15 * psy;
-        C.tag.style.transform = `translate(${Math.round((px - 7.5) * u)}px, ${Math.round(py2 * u)}px) rotate(${a.toFixed(3)}rad)${psx === 1 && psy === 1 ? '' : ` scale(${psx.toFixed(3)}, ${psy.toFixed(3)})`}`;
-        C.price.style.transform = `translate(${Math.round((bx + tcx + 8) * u)}px, ${Math.round((by + tcy - 6) * u)}px)${psx === 1 && psy === 1 ? '' : ` scale(${psx.toFixed(3)}, ${psy.toFixed(3)})`}`;
+      C.rc = { x: Q.x, y: Q.y, w, h };
+      if (C.price) {
+        // its price on the tray's chrome front, centred under it (on whole pixels: its pixel font stays crisp)
+        const pw = C.pw || (C.pw = C.price.offsetWidth);
+        C.price.style.transform = `translate(${Math.round((R.x + shakeX + ox) * u - pw / 2)}px, ${Math.round((R.y + S[row] + 3) * u)}px)${sc}`;
       }
     }
-    for (const S of L.secs) {
-      const x = S.p - L.off, [ssx, ssy] = this.popOf(S.el);
-      S.el.style.visibility = x > -40 && x < this.band.w - 10 && ssx > 0.02 ? '' : 'hidden';
-      S.el.style.transform = `translate(${Math.round((this.band.x + Math.max(0, x)) * u)}px, ${Math.round((this.band.y + 1) * u)}px)${ssx === 1 && ssy === 1 ? '' : ` scale(${ssx.toFixed(3)}, ${ssy.toFixed(3)})`}`;
-    }
   }
-  drawRope() {
-    this.ropeDirty = false;
-    const g = this.ropeEl.getContext('2d'), w = this.ropeEl.width;
-    g.clearRect(0, 0, w, this.ropeEl.height);
-    const pts = [];
-    for (let x = 0; x <= w; x += 4) pts.push([x, this.ropeY(x)]);
-    rope(g, pts);
-  }
-  /** Bring a card into view (keyboard, the pad). */
+  /** Bring a card into view (keyboard, the pad): flip to its page. */
   revealCard(C) {
-    const x = C.p - this.line.goal;
-    if (x < 30) this.line.goal = this.lineClamp(C.p - 30);
-    else if (x > this.band.w - 30) this.line.goal = this.lineClamp(C.p - this.band.w + 30);
+    const L = this.line, p = Math.floor(C.i / L.per);
+    if (p !== (L.next ?? L.page)) this.goPage(p);
+    // (a card on a page still to come can't take the focus yet: it gets it once its page is up)
+    if (L.next != null && document.activeElement !== C.el) L.focusAfter = C.el;
   }
 
   // ------------------------------------------------------------------------------------------ the wig turntable
@@ -696,7 +669,8 @@ export class SalonUI {
   placeCatName() {
     const c = this.cats.find((x) => x.t.id === this.room.tab), u = this.u, S = this.shelf;
     if (!c || !S) return;
-    const w = this.catNameEl.offsetWidth, cx = Math.max((S.x + 6 + c.i * this.cw + this.cw / 2 - 1) * u, 74 * u + w / 2);
+    const R = this.display === 'line' && this.rackBox, w = this.catNameEl.offsetWidth;
+    const cx = Math.max((S.x + 6 + c.i * this.cw + this.cw / 2 - 1) * u, (R ? R.x + R.w + 4 : 8) * u + w / 2); // (clear of the rack)
     this.catNameEl.style.transform = `translate(${Math.round(cx - w / 2)}px, ${Math.round((S.y - 30) * u)}px)`;
   }
 
@@ -915,24 +889,9 @@ export class SalonUI {
       this.signK.textContent = face === 'closed' ? '準備中' : '営業中';
     }
     this.signEl.style.transform = `rotate(${(S.sw * 0.5 + Math.sin(this.t * 0.9) * 0.015).toFixed(3)}rad) scaleX(${Math.max(0.05, Math.abs(fx)).toFixed(3)})`;
-    // the steamer's needle eases to the count (redrawn when it moves a notch)
-    this.steam.k += (this.steam.goal - this.steam.k) * Math.min(1, dt * 3);
-    const nk = Math.round(this.steam.k * 80) / 80;
-    if (nk !== this.steam.drawn) { this.steam.drawn = nk; drawGauge(this.gaugeEl.getContext('2d'), nk); }
-    // the tape's hook slides to the mark of the shot you're in
-    const z = MARK_OF[r.stage?.focus] || 'full';
-    if (z !== this.zShown) { this.zShown = z; for (const b of this.marksEl.querySelectorAll('[data-zoom]')) b.classList.toggle('on', b.dataset.zoom === z); }
-    const mb = this.marksEl.querySelector(`[data-zoom="${z}"]`);
-    if (mb && u) {
-      const y = parseFloat(mb.style.top) + mb.offsetHeight / 2 - 4 * u;
-      this.hook = this.hook == null ? y : this.hook + (y - this.hook) * Math.min(1, dt * 14);
-      const [hsx, hsy] = this.popOf(this.hookEl);
-      this.hookEl.style.transform = `translate(${Math.round((this.tapeR.x + 11) * u)}px, ${Math.round(this.hook)}px) scale(${hsx.toFixed(3)}, ${hsy.toFixed(3)})`;
-    }
     this.stepFly(dt);
     this.stepFx(dt);
     this.placeLabel();
-    this.placeTrying();
     if (r.ready && !r.stage?.noRender) this.pv.frame(dt);
   }
 
@@ -940,6 +899,8 @@ export class SalonUI {
   placeLabel() {
     const e = this.hoverEl || (document.activeElement?.closest?.('.kb-card, .kb-head, .kb-bottle, .kb-cat') || null);
     const it = e?.dataset.uid ? this.room.items?.get(e.dataset.uid) : null, c = e?.dataset.tab ? TAB_BY_ID[e.dataset.tab] : null;
+    const card = !!it && e.classList.contains('kb-card');
+    if (card !== !!this.catHid) { this.catHid = card; this.catNameEl.classList.toggle('hid', card); }
     if (!it && !c) { if (this.labelOn) { this.labelOn = false; this.labelEl.classList.remove('on'); } return; }
     const r = this.room, key = (it?.uid || c?.id) + '|' + r.sel + '|' + r.confirm + '|' + (it ? r.saved[it.key] : '');
     if (key !== this.labelKey) {
@@ -960,35 +921,19 @@ export class SalonUI {
     if (e.classList.contains('kb-cat')) y = q.top - h - 22 * u;
     else if (e.classList.contains('kb-bottle')) { x = q.left - w - 4 * u; y = q.top + q.height / 2 - h / 2; }
     else if (e.classList.contains('kb-head')) y = q.top + q.height * 0.1 - h;
-    else y = Math.max(q.bottom + 2 * u, (this.band.y + this.band.h) * u - 2 * u);
+    else { x = this.rect.x + this.rect.w / 2 - w / 2; y = (this.shelf.y - 12) * u - h; } // (a card: low in the middle, over your legs, where the category's name was)
     x = clamp(x, 4 * u, innerWidth - w - 4 * u); y = clamp(y, 4 * u, innerHeight - h - 4 * u);
     this.labelEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
-  /** "Trying on" floats centred over your head, wherever the framing puts it (on whole pixels, so its pixel font stays
-   *  crisp; under the line and clear of the floating name when your head is up against them). */
-  placeTrying() {
-    const e = this.room.tryEl, st = this.room.stage, R = this.rect, u = this.u;
-    if (!e || !R || !st?.me || !e.classList.contains('on')) return;
-    const h = st.headScreen(), w = e.offsetWidth, hh = e.offsetHeight;
-    let x = Math.round(h.x - w / 2), y = Math.round(h.y - hh);
-    const top = this.labelOn ? Math.max(R.y, this.labelEl.getBoundingClientRect().bottom) : R.y;
-    x = clamp(x, Math.round(R.x), Math.round(R.x + R.w - w));
-    y = clamp(y, Math.round(top + 2 * u), Math.round(R.y + R.h - hh));
-    const key = x * 10000 + y;
-    if (key === this.tryKey) return;
-    this.tryKey = key;
-    e.style.left = `${x}px`; e.style.top = `${y}px`;
-  }
-
   /** Rects Haiko's floating lines keep clear of (CSS px). */
   keepOut() {
-    const u = this.u, out = [];
+    const out = [];
     const add = (e) => { if (!e) return; const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0) out.push(q); };
-    add(this.room.hintEl?.classList.contains('done') ? null : this.room.hintEl);
     if (this.labelOn) add(this.labelEl);
-    if (this.band.h) out.push({ left: this.band.x * u, top: 0, right: (this.band.x + this.band.w) * u, bottom: (this.band.y + this.band.h) * u, width: this.band.w * u, height: this.band.h * u });
+    if (this.display === 'line') add(this.lineEl);
     if (this.display === 'wig' && this.wigBox) add(this.wigEl);
+    if (this.bottles.length) add(this.trolEl);
     add(this.catNameEl);
     return out;
   }
@@ -1000,12 +945,11 @@ export class SalonUI {
       if (this.dragged) { this.dragged = false; return; }
       const tab = e.target.closest('[data-tab]');
       if (tab) { r.setTab(tab.dataset.tab); return; }
-      const z = e.target.closest('[data-zoom]');
-      if (z) { r.stage?.zoomTo(z.dataset.zoom); r.sfx('uiClick', 0.4); r.hintDone(); return; }
       const a = e.target.closest('[data-act]');
       if (a) {
         if (a.dataset.act === 'close') this.leave();
         else if (a.dataset.act === 'bell') r.bell();
+        else if (a.dataset.act === 'pgup' || a.dataset.act === 'pgdn') this.goPage((this.line.next ?? this.line.page) + (a.dataset.act === 'pgdn' ? 1 : -1));
         return;
       }
       const it = e.target.closest('[data-uid]');
@@ -1013,23 +957,21 @@ export class SalonUI {
     });
     host.addEventListener('pointerover', (e) => {
       if (e.pointerType === 'touch') return;
-      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell');
+      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell, .kb-pg');
       if (t === this.hoverEl) return;
       this.hoverEl = t;
       if (!t) { r.preview(null); return; }
       // (everything you point at hops; a piece is tried on you at once)
       if (t.classList.contains('kb-cat')) { const c = this.cats.find((x) => x.el === t); if (c) { c.jig = 1; r.sfx('uiHover', 0.25); } this.hopEl(t, true); r.preview(null); return; }
       if (t.classList.contains('kb-sign')) { this.sign.om += 2.4; this.leaveEl.classList.add('on'); return; }
-      if (t.classList.contains('kb-bell')) { this.hopEl(t, true); return; }
+      if (t.classList.contains('kb-bell') || t.classList.contains('kb-pg')) { this.hopEl(t, true); r.preview(null); return; }
       const b = this.bottles.find((x) => x.el === t);
       if (b) { b.wob = 1; this.hopEl(t, true); }
-      const L = this.line.items.find((x) => x.el === t);
-      if (L) L.om += 2.2;
       if (!b) this.hopEl(t);
       r.preview(r.items?.get(t.dataset.uid));
     });
     host.addEventListener('pointerout', (e) => {
-      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell');
+      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell, .kb-pg');
       if (!t || t.contains(e.relatedTarget)) return;
       if (t === this.hoverEl) { this.hoverEl = null; if (!t.classList.contains('kb-cat')) r.preview(null); }
       if (t.classList.contains('kb-sign')) this.leaveEl.classList.remove('on');
@@ -1041,25 +983,24 @@ export class SalonUI {
       if (!t) { if (!this.hoverEl) r.preview(null); return; }
       r.preview(r.items?.get(t.dataset.uid));
     });
-    // the line: scroll or drag yanks it along; the wig stand: scroll or drag spins it
+    // the rack: scroll or drag up and down flips its pages (a notch a flip); the wig stand: scroll or drag spins it
     const wheel = (e) => {
       e.preventDefault();
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (this.display === 'line') this.line.goal = this.lineClamp(this.line.goal + d * 0.35);
+      if (this.display === 'line') { if (Math.abs(d) > 1 && this.t - (this.wheelT ?? -9) > 0.3) { this.wheelT = this.t; this.goPage((this.line.next ?? this.line.page) + Math.sign(d)); } }
       else { this.wig.goal = null; this.wig.vel = clamp(this.wig.vel + d * 0.016, -14, 14); }
-      r.hintDone();
     };
     this.lineEl.addEventListener('wheel', wheel, { passive: false });
     this.wigEl.addEventListener('wheel', wheel, { passive: false });
     let drag = null;
-    const down = (e) => { drag = { x: e.clientX, x0: e.clientX, id: e.pointerId, moved: 0, goal0: this.line.goal, t: e.timeStamp }; this.dragged = false; };
+    const down = (e) => { drag = { x: e.clientX, x0: e.clientX, y0: e.clientY, id: e.pointerId, moved: 0, t: e.timeStamp }; this.dragged = false; };
     const move = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x;
-      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x0));
+      const dx = e.clientX - drag.x, rack = this.display === 'line';
+      drag.moved = Math.max(drag.moved, rack ? Math.abs(e.clientY - drag.y0) : Math.abs(e.clientX - drag.x0));
       if (drag.moved > 6) {
         if (!this.dragged) { this.dragged = true; e.currentTarget.setPointerCapture?.(e.pointerId); }
-        if (this.display === 'line') this.line.goal = this.lineClamp(drag.goal0 - (e.clientX - drag.x0) / this.u);
+        if (rack) { const dy = e.clientY - drag.y0; if (Math.abs(dy) > 24 * this.u) { drag.y0 = e.clientY; this.goPage((this.line.next ?? this.line.page) - Math.sign(dy)); } }
         else {
           const W = this.wig, ds = -dx / W.pxPerPeg, t = Math.max(4, e.timeStamp - drag.t) / 1000;
           W.drag = true; W.goal = null; W.spin += ds; W.vel = clamp(W.vel * 0.4 + (ds / t) * 0.6, -14, 14);
@@ -1083,7 +1024,7 @@ export class SalonUI {
     setTimeout(() => this.room.close(), 380);
   }
 
-  /** Every focusable piece, by group: the pieces (line or stand), the colours, the categories. */
+  /** Every focusable piece, by group: the pieces (rack or stand), the colours, the categories. */
   groups() {
     const g = [];
     if (this.display === 'line') g.push(this.line.items.map((c) => c.el));
@@ -1115,7 +1056,7 @@ export class SalonUI {
     if (!e) return false;
     if (e.dataset.tab) { this.room.setTab(e.dataset.tab); return true; }
     if (e.dataset.uid) { this.room.choose(this.room.items?.get(e.dataset.uid)); return true; }
-    if (e.dataset.zoom || e.dataset.act) { e.click(); return true; }
+    if (e.dataset.act) { e.click(); return true; }
     return false;
   }
   /** Bring a piece into view by uid (debug, tests). */

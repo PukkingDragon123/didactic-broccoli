@@ -211,14 +211,14 @@ export function tray(w, h, cells = []) {
 }
 
 // ------------------------------------------------------------------------------------------ the dye trolley
-/** The chrome trolley the dye bottles stand on: w x h texels, tiers enamel trays (three bottles a tray, cw apart from
- *  x 7); returns { url, shelves: [y] } (where a bottle's foot stands on each). */
-export function trolley(w, h, tiers, cw = 20) {
+/** The chrome trolley the dye bottles (or the rack's pieces) stand on: w x h texels, tiers enamel trays (n things a
+ *  tray, cw apart from x 7); returns { url, shelves: [y] } (where a thing's foot stands on each). */
+export function trolley(w, h, tiers, cw = 20, n = 3) {
   const c = cv(w, h), g = c.getContext('2d'), R = (cc, x, y, ww = 1, hh = 1) => { g.fillStyle = col(cc); g.fillRect(x, y, ww, hh); };
   const top = 6, bot = h - 10, step = (bot - top) / tiers, shelves = [];
   for (const x of [3, w - 9]) { R('k', x, 2, 6, bot); R('c4', x + 1, 3, 1, bot - 2); R('c5', x + 2, 3, 1, bot - 2); R('c3', x + 3, 3, 1, bot - 2); R('c1', x + 4, 3, 1, bot - 2); }
   R('k', 2, 0, w - 4, 5); R('c5', 3, 1, w - 6, 1); R('c4', 3, 2, w - 6, 1); R('c2', 3, 3, w - 6, 1); // the push bar
-  const cells = [0, 1, 2].map((i) => [7 + i * cw + cw / 2, cw * 0.32]);
+  const cells = Array.from({ length: n }, (_, i) => [7 + i * cw + cw / 2, cw * 0.32]);
   for (let i = 1; i <= tiers; i++) {
     const y = Math.round(top + step * i) - 14;
     shelves.push(y + 7);
@@ -603,13 +603,18 @@ function star() {
   return sprite(['....k....', '...kBk...', 'kkkkBkkkk', 'kBBBbbbbk', '.kBbbbbk.', '..kbbbk..', '.kbbkbbk.', '.kbk.kbk.', '.kk...kk.'], { k: 'k', B: 'b4', b: 'b3' });
 }
 
+/** The rack's page knobs (15 x 9): a brass arrow with its ink keyline, lit from the top left. */
+function knob(up) {
+  return sprite(up ? ['.......k.......', '......kBk......', '.....kBbbk.....', '....kBbbbbk....', '...kBbbbbb1k...', '..kBbbbbbbb1k..', '.kBbbbbbbbbb1k.', 'kBbbbbbbbbbbb1k', 'kkkkkkkkkkkkkkk']
+    : ['kkkkkkkkkkkkkkk', 'kBBBBBBBBBBBBbk', '.kBbbbbbbbbb1k.', '..kBbbbbbbb1k..', '...kBbbbbb1k...', '....kBbbb1k....', '.....kbb1k.....', '......kbk......', '.......k.......'], { k: 'k', B: 'b4', b: 'b3', 1: 'b1' });
+}
 /** A brass ring (14 x 5) under the worn dye bottle. */
 function ring() {
   return sprite(['...kkkkkkkk...', '.kkBBBBBBBBkk.', 'kBbk......kbBk', '.kkbbbbbbbbkk.', '...kkkkkkkk...'], { k: 'k', B: 'b4', b: 'b2' });
 }
 
 // ------------------------------------------------------------------------------------------ install
-export const SIZE = { ring: [14, 5], peg: [8, 16], tape: [8, 64], hook: [12, 8], glove: [23, 15], sleeve: [10, 14], puff: [32, 32], lock: [9, 11], star: [9, 9], tag: [16, 26], sign: [46, 40], steamer: [50, 56], bell: [44, 36], tapecase: [34, 34], glint: [11, 11] };
+export const SIZE = { knob: [15, 9], ring: [14, 5], peg: [8, 16], tape: [8, 64], hook: [12, 8], glove: [23, 15], sleeve: [10, 14], puff: [32, 32], lock: [9, 11], star: [9, 9], tag: [16, 26], sign: [46, 40], steamer: [50, 56], bell: [44, 36], tapecase: [34, 34], glint: [11, 11] };
 let ART = null;
 export function installPixUI(root) {
   ART ||= {
@@ -617,6 +622,7 @@ export function installPixUI(root) {
     '--kb-fist': sprite(GLOVE_FIST, GLOVE_MAP), '--kb-sleeve': sleeve(), '--kb-puff': puff(), '--kb-lock': lock(), '--kb-star': star(), '--kb-ring': ring(),
     '--kb-tag': tinTag('red'), '--kb-tag-free': tinTag('jade'), '--kb-sign-open': signPlate('navy'), '--kb-sign-closed': signPlate('red'),
     '--kb-steamer': steamer(), '--kb-bell': bell(), '--kb-tapecase': tapeCase(), '--kb-glint': glint(),
+    '--kb-up': knob(true), '--kb-down': knob(false),
   };
   for (const [k, v] of Object.entries(ART)) root.style.setProperty(k, `url(${v})`);
 }
