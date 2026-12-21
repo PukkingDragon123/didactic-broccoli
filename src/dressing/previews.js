@@ -15,8 +15,7 @@
 //   pv.remove(s);  pv.frame(dt);  pv.dispose()
 //   pv.project(s, [[x, y, z], ...]) -> [{ x, y, d }]: where points on a model slot's model land on screen (CSS px) as it's
 //   posed now, d their distance from its camera; null until loaded
-// (The salon's furniture round them, the sign, the steamer, the bell, the tags, the tape and the wig turntable, is 2D:
-// src/dressing/pixui.js.)
+// (The salon's panels round them, the rack, the dock, the turntable, the bell, are plain CSS: src/dressing/salon.css.)
 import * as THREE from 'three';
 import { cosmeticPreview } from '../people/cosmetics.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';

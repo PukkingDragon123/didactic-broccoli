@@ -1,34 +1,34 @@
 /* Kaburagi, the barbershop (src/dressing/DressingRoom.js, src/dressing/salonui.js): the shop fills the screen in 3D and
-   its own things float loose over it, you big in the middle. Three layers: the hand-pixelled 2D props (.kb-back,
-   src/dressing/pixui.js: the OPEN sign, the rack and the cards standing on it, its page knobs, the wig turntable, the
-   trolley tray, the dye trolley, the bell), the live 3D icons over them
-   (.sl-icons: one canvas, src/dressing/previews.js: the pieces, the wig busts, the category props), and the floating
-   type and fx on top (.kb-front). The pieces pop in and out and hop when you point at them (salonui.js stepPops(): it
-   writes their scale / translate or folds it into their transform, so nothing here animates them but the catname,
-   the purse and the yen). Every size is a whole number of screen pixels per texel (--u: 2 at 720p, 3 at 1080p), nearest-neighbour.
-   Type: Alagard on its 16 px grid (--ta small, --tb big), PixelSans for the small print (--tp; --tpp the prices: whole
-   multiples of its 11 px grid), DotGothic16 for kana;
-   every word floats straight over the room with a hard ink outline and a hard drop shadow: no boxes behind text, no
-   glows, no gradients, no soft shadows, no paper, no pink, no purple. Keyboard focus: a dashed brass line. */
+   its own things float over it, you big in the middle. Clean and modern: flat rounded panels, smooth line icons (inline
+   SVG), soft restrained shadows, a calm palette from the salon's slate, cream, jade, brass and brick; no pixel art in the
+   UI (the effects, the Stand's hand and its puffs, stay pixel sprites: src/dressing/pixui.js). Three layers: the panels
+   and cards (.kb-back), the live 3D icons over them (.sl-icons: one canvas, src/dressing/previews.js: the pieces, the
+   busts, the category props), and the type and fx on top (.kb-front). The pieces pop in and out and hop when you point
+   at them (salonui.js stepPops(): it writes their scale / translate or folds it into their transform). Every size is a
+   whole number of screen pixels per unit (--u: 2 at 720p, 3 at 1080p). Type: Alagard on its 16 px grid (--ta small,
+   --tb big, --tc the prices), crisp; DotGothic16 for kana. No glows, no white rims or outlines, no pink, no purple.
+   Keyboard focus: a brass ring. */
 .sl {
-  --u: 2px; --ta: 16px; --tb: 32px; --tp: 22px; --tpp: 22px;
-  --ink: #141620; --cream: #f4ecd4; --cream2: #e0d2ae; --dim: #9aa8b2; --gold: #f6dc84; --gold2: #d4aa40; --jade: #8ed2bc; --red: #ec7a58; --navy: #18284a;
-  --o1: 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink), 0 -1px 0 var(--ink), 1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink);
+  --u: 2px; --ta: 16px; --tb: 32px; --tc: 16px;
+  --ink: #141620; --cream: #f1ead9; --cream2: #d9cfb8; --gold: #e8c46a; --jade: #8ed2bc; --red: #ec7a58;
+  --panel: rgba(28, 37, 43, .86); --panel2: rgba(28, 37, 43, .72); --card: #e9e2d2; --card2: #d7cfbd; --cink: #1d272c;
+  --jadeb: #3f8f7e; --brass: #c49634; --brick: #b45840; --steel: #8b979c;
+  --r: calc(var(--u) * 4); --sh: 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(10, 14, 18, .32);
   --o2: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink);
   --drop: calc(var(--u) + 2px) calc(var(--u) + 2px) 0 var(--ink);
   --spring: cubic-bezier(.3, 1.7, .45, 1);
   position: fixed; inset: 0; z-index: 44; overflow: clip;
   font-family: 'Alagard', 'DotGothic16'; font-size: var(--ta); line-height: 1.125; color: var(--cream);
   background: #141c24; user-select: none; -webkit-user-select: none;
-  opacity: 0; transition: opacity .5s steps(6);
+  opacity: 0; transition: opacity .5s ease;
   -webkit-font-smoothing: none; font-smooth: never;
 }
 .sl.on { opacity: 1; }
-.sl.closing { opacity: 0; transition: opacity .5s steps(6); }
+.sl.closing { opacity: 0; transition: opacity .5s ease; }
 .sl *, .sl *::before, .sl *::after { box-sizing: border-box; }
 :where(.sl) button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; text-align: inherit; }
 .sl button:focus { outline: none; }
-.sl button:focus-visible { outline: var(--u) dashed var(--gold2); outline-offset: var(--u); }
+.sl button:focus-visible { outline: var(--u) solid var(--brass); outline-offset: var(--u); }
 .sl-canvas { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; }
 .sl-canvas:active { cursor: grabbing; }
 .sl-fxhost { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
@@ -40,86 +40,106 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .sl-icons { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
 .kb-front { z-index: 3; }
 .kb-back i, .kb-front i { font-style: normal; }
-.kb-back [class], .kb-fx > * { image-rendering: pixelated; }
+.kb-fx > *, .kb-hand > * { image-rendering: pixelated; }
+.kb-ic { display: block; width: 100%; height: 100%; }
 
 /* the things arrive once she's turned you round: they pop in (salonui.js arrive()), so only the loose type fades */
 .kb-back, .sl-icons, .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand) { opacity: 0; }
-.kb-front > :is(.kb-catname, .kb-label, .kb-trying) { transition: opacity .3s steps(4); }
+.kb-front > :is(.kb-catname, .kb-label, .kb-trying) { transition: opacity .25s ease; }
 .sl.ui-on .kb-back, .sl.ui-on .sl-icons, .sl.ui-on .kb-front > :not(.sl-say):not(.sl-caption):not(.sl-toast):not(.kb-fx):not(.kb-hand) { opacity: 1; }
 
-/* floating type */
-.kb-front b, .kb-front span { font-weight: 400; white-space: nowrap; }
-.kb-catname, .kb-pgn, .kb-leave, .kb-yen, .kb-label b, .kb-trying, .sl-toast b { font-family: 'Alagard', 'DotGothic16'; color: var(--cream); text-shadow: var(--o2), var(--drop); line-height: 1; }
-.kb-price, .kb-label span, .sl-toast span { font-family: 'PixelSans', 'DotGothic16'; font-size: var(--tp); line-height: 1; text-shadow: var(--o1), 1px 2px 0 var(--ink); }
+/* type: Alagard, crisp, on the panels and pills (no outlines there) */
+.kb-front b, .kb-front span, .kb-back b { font-weight: 400; white-space: nowrap; line-height: 1; }
+.sl-toast b, .sl-toast span { font-family: 'Alagard', 'DotGothic16'; color: var(--cream); text-shadow: var(--o2), var(--drop); line-height: 1; }
+/* a pill: the floating names, your money, "Trying on" */
+.kb-pill, .kb-catname, .kb-label, .kb-yen, .kb-trying span { background: var(--panel); border-radius: 999px; box-shadow: var(--sh); }
 
-/* ------------------------------------------------------------------ the OPEN sign: leave */
-.kb-sign { position: absolute; pointer-events: auto; transform-origin: 50% 0; display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--u) * 18); gap: var(--u); }
-.kb-sign-art { position: absolute; inset: 0; background: var(--kb-sign-open) 0 0 / 100% 100% no-repeat; }
-.kb-sign.closed .kb-sign-art { background-image: var(--kb-sign-closed); }
-.kb-sign-t, .kb-sign-k { position: relative; font-weight: 400; line-height: 1; white-space: nowrap; color: var(--cream); text-shadow: var(--o1), 1px 2px 0 var(--ink); }
-.kb-sign-t { font-family: 'Alagard', 'DotGothic16'; font-size: var(--ts, 16px); letter-spacing: 1px; }
-.kb-sign-k { font-family: 'DotGothic16'; font-size: var(--ts, 16px); color: var(--gold); }
-.kb-leave { position: absolute; font-size: var(--ta); text-align: center; color: var(--cream2); }
+/* ------------------------------------------------------------------ Leave */
+.kb-sign { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3);
+  background: var(--panel); border-radius: 999px; box-shadow: var(--sh); color: var(--cream); font-size: var(--ta); transform-origin: 50% 50%; }
+.kb-sign .kb-ic { width: calc(var(--u) * 9); height: calc(var(--u) * 9); flex: none; color: var(--jade); }
+.kb-sign:hover { background: rgba(46, 60, 68, .92); }
+.kb-sign.pop { animation: kb-pop .35s var(--spring); }
 
-/* ------------------------------------------------------------------ the rack: the cards stand on its trays, a page at a time */
+/* ------------------------------------------------------------------ the rack: rounded cards, a page at a time */
 .sl:not([data-disp="line"]) :is(.kb-line, .kb-pgn), .sl:not([data-disp="wig"]) .kb-wig { display: none; }
 .kb-line { position: absolute; pointer-events: auto; touch-action: none; }
-.kb-rack-art { position: absolute; background: 0 0 / 100% 100% no-repeat; transform-origin: 50% 100%; }
+.kb-rack-art { position: absolute; background: var(--panel); border-radius: var(--r); box-shadow: var(--sh); transform-origin: 50% 100%; }
 .kb-cards { position: absolute; inset: 0; }
-.kb-card { position: absolute; left: 0; top: 0; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); transform-origin: 50% 100%; will-change: transform; }
-.kb-cardart { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
-.kb-new { position: absolute; right: 0; top: calc(var(--u) * 3); width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: var(--kb-star) 0 0 / 100% 100%; animation: kb-wink 1.4s steps(2) infinite; }
+.kb-card { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; color: var(--cink);
+  background: var(--card); border: var(--u) solid transparent; border-radius: calc(var(--u) * 3); box-shadow: 0 var(--u) calc(var(--u) * 2) rgba(10, 14, 18, .25); }
+.kb-card:hover { background: #f0eadc; }
+.kb-card[data-state="worn"] { border-color: var(--brass); }
+.kb-card.trying { border-color: var(--jadeb); }
+.kb-card[data-state="locked"] { background: var(--card2); }
+.kb-price { position: absolute; left: calc(var(--u) * 3); right: calc(var(--u) * 3); bottom: calc(var(--u) * 3); height: calc(var(--u) * 13);
+  display: flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--brick); color: var(--cream); font-size: var(--tc); }
+.kb-price.free { background: var(--jadeb); }
+.kb-badge { position: absolute; right: calc(var(--u) * -3); top: calc(var(--u) * -3); width: calc(var(--u) * 11); height: calc(var(--u) * 11); padding: calc(var(--u) * 2);
+  border-radius: 50%; color: var(--cream); display: none; box-shadow: 0 var(--u) calc(var(--u) * 2) rgba(10, 14, 18, .3); }
+.kb-badge .kb-ic { display: none; }
+.kb-card[data-state="worn"] .kb-badge { display: block; background: var(--brass); }
+.kb-card[data-state="worn"] .kb-badge .tick { display: block; }
+.kb-card[data-state="locked"] .kb-badge { display: block; background: var(--steel); }
+.kb-card[data-state="locked"] .kb-badge .lock { display: block; }
+.kb-new { position: absolute; left: calc(var(--u) * 3); top: calc(var(--u) * 3); width: calc(var(--u) * 5); height: calc(var(--u) * 5); border-radius: 50%; background: var(--jadeb); animation: kb-wink 1.4s ease-in-out infinite; }
 .kb-new.gone { display: none; }
-.kb-card.locked::after { content: ''; position: absolute; right: calc(var(--u) * 2); bottom: calc(var(--u) * 4); width: calc(var(--u) * 9); height: calc(var(--u) * 11); background: var(--kb-lock) 0 0 / 100% 100%; image-rendering: pixelated; }
-.kb-pg { position: absolute; pointer-events: auto; background: var(--kb-up) 0 0 / 100% 100% no-repeat; transform-origin: 50% 50%; }
-.kb-pg.down { background-image: var(--kb-down); }
-.kb-pg.off { opacity: .35; cursor: default; }
-.kb-pgn { position: absolute; font-size: var(--ta); text-align: center; color: var(--cream2); }
-.kb-prices { position: absolute; inset: 0; }
-.kb-price { position: absolute; left: 0; top: 0; color: var(--gold); font-size: var(--tpp); transform-origin: 50% 0; white-space: nowrap;
-  text-shadow: var(--u) 0 0 var(--ink), calc(var(--u) * -1) 0 0 var(--ink), 0 var(--u) 0 var(--ink), 0 calc(var(--u) * -1) 0 var(--ink),
-    var(--u) var(--u) 0 var(--ink), calc(var(--u) * -1) var(--u) 0 var(--ink), var(--u) calc(var(--u) * -1) 0 var(--ink), calc(var(--u) * -1) calc(var(--u) * -1) 0 var(--ink),
-    calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); }
-.kb-price.free { color: var(--jade); }
+.kb-pg { position: absolute; pointer-events: auto; color: var(--cream); border-radius: calc(var(--u) * 3); transform-origin: 50% 50%; }
+.kb-pg:hover { background: rgba(63, 143, 126, .45); }
+.kb-pg.off { opacity: .3; cursor: default; }
+.kb-pg.off:hover { background: none; }
+.kb-pgn { position: absolute; font-size: var(--ta); display: flex; align-items: center; justify-content: center; color: var(--cream2); }
 
-/* ------------------------------------------------------------------ the wig turntable (the disc is drawn live in 2D, the busts are 3D) */
+/* ------------------------------------------------------------------ the turntable (flat shapes; the busts are 3D) */
 .kb-wig { position: absolute; pointer-events: auto; touch-action: none; cursor: grab; }
 .kb-wig:active { cursor: grabbing; }
 .kb-heads { position: absolute; inset: 0; }
 .kb-disc { position: absolute; transform-origin: 50% 100%; }
+.kb-disc > i { position: absolute; border-radius: 50%; }
+.kb-tt-shadow { background: rgba(10, 14, 18, .28); filter: blur(calc(var(--u) * 2)); }
+.kb-tt-foot { background: #7e888d; box-shadow: inset 0 calc(var(--u) * -3) 0 #5f686c; }
+.kb-tt-stem { border-radius: calc(var(--u) * 2) !important; background: #a3adb1; box-shadow: inset calc(var(--u) * -2) 0 0 #7e888d; }
+.kb-tt-side { background: #4a3324; }
+.kb-tt-top { background: #7a5538; box-shadow: inset 0 0 0 calc(var(--u) * 2) #8e6545, inset 0 0 0 calc(var(--u) * 6) #7a5538, inset 0 0 0 calc(var(--u) * 7) #8e6545; }
 .kb-head { position: absolute; left: 0; top: 0; transform-origin: 50% 95%; }
 
-/* ------------------------------------------------------------------ the dye trolley */
+/* ------------------------------------------------------------------ the colour shelf */
 .kb-trolley { position: absolute; pointer-events: auto; }
-.kb-trolley-art { position: absolute; background-repeat: no-repeat; transform-origin: 50% 100%; }
+.kb-trolley-art { position: absolute; background: var(--panel2); border-radius: var(--r); box-shadow: var(--sh); transform-origin: 50% 100%; }
+.kb-ledge { position: absolute; left: calc(var(--u) * 4); right: calc(var(--u) * 4); height: calc(var(--u) * 3); border-radius: 999px; background: #8b979c; }
 .kb-bottles { position: absolute; inset: 0; }
 .kb-bottle { position: absolute; transform-origin: 50% 100%; }
-.kb-ring { position: absolute; left: 50%; bottom: calc(var(--u) * -3); width: calc(var(--u) * 14); height: calc(var(--u) * 5); margin-left: calc(var(--u) * -7); background: var(--kb-ring) 0 0 / 100% 100%; display: none; }
+.kb-ring { position: absolute; left: 50%; bottom: calc(var(--u) * -4); width: calc(var(--u) * 16); height: calc(var(--u) * 3); margin-left: calc(var(--u) * -8); border-radius: 999px; background: var(--brass); display: none; }
 .kb-bottle.worn .kb-ring { display: block; }
 
-/* ------------------------------------------------------------------ the trolley tray */
+/* ------------------------------------------------------------------ the category dock */
 .kb-shelf { position: absolute; }
-.kb-shelf-art { position: absolute; background: 0 0 / 100% 100% no-repeat; transform-origin: 50% 100%; }
-.kb-cat { position: absolute; pointer-events: auto; transform-origin: 50% 100%; }
-.kb-cat.new::after { content: ''; position: absolute; right: 0; top: 0; width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: var(--kb-star) 0 0 / 100% 100%; image-rendering: pixelated; animation: kb-wink 1.4s steps(2) infinite; }
-.kb-catname { position: absolute; left: 0; top: 0; font-size: var(--tb); color: var(--gold); }
+.kb-shelf-art { position: absolute; background: var(--panel); border-radius: var(--r); box-shadow: var(--sh); transform-origin: 50% 100%; }
+.kb-cat { position: absolute; pointer-events: auto; transform-origin: 50% 100%; border-radius: calc(var(--u) * 4); }
+.kb-cat::before { content: ''; position: absolute; left: calc(var(--u) * 1); right: calc(var(--u) * 1); top: 30%; bottom: calc(var(--u) * 1); border-radius: calc(var(--u) * 3); background: transparent; transition: background .2s ease; }
+.kb-cat:hover::before { background: rgba(63, 143, 126, .3); }
+.kb-cat.on::before { background: rgba(63, 143, 126, .7); }
+.kb-cat.new::after { content: ''; position: absolute; right: calc(var(--u) * 2); top: 30%; width: calc(var(--u) * 5); height: calc(var(--u) * 5); border-radius: 50%; background: var(--jade); animation: kb-wink 1.4s ease-in-out infinite; }
+.kb-catname { position: absolute; left: 0; top: 0; font-size: var(--tb); color: var(--gold); padding: calc(var(--u) * 3) calc(var(--u) * 8); }
 .kb-catname.pop { animation: kb-pop .5s var(--spring); }
 .kb-catname.hid { visibility: hidden; } /* (a card's name takes its place while you point at it) */
 
-/* ------------------------------------------------------------------ the bell and the purse */
-.kb-bell { position: absolute; pointer-events: auto; transform-origin: 50% 100%; background: var(--kb-bell) 0 0 / 100% 100% no-repeat; }
-.kb-purse { position: absolute; display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 100%; }
-.kb-purse.pop { animation: kb-pop .35s var(--spring); }
-.kb-yen { position: absolute; font-size: var(--ta); color: var(--gold); text-align: right; }
+/* ------------------------------------------------------------------ the bell, your money */
+.kb-bell { position: absolute; pointer-events: auto; transform-origin: 50% 100%; border-radius: 50%; background: var(--brass); color: var(--cink); padding: calc(var(--u) * 8); box-shadow: var(--sh); }
+.kb-bell:hover { background: #d3a645; }
+.kb-bell.armed { background: var(--brick); color: var(--cream); }
+.kb-yen { position: absolute; display: flex; align-items: center; gap: calc(var(--u) * 3); padding: 0 calc(var(--u) * 6) 0 calc(var(--u) * 3); font-size: var(--ta); color: var(--cream); transform-origin: 100% 50%; }
+.kb-yen .kb-ic { width: calc(var(--u) * 11); height: calc(var(--u) * 11); color: var(--gold); flex: none; }
 .kb-yen.pop { animation: kb-pop .4s var(--spring); }
 
 /* ------------------------------------------------------------------ the floating name, the try-on mark */
-.kb-label { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); visibility: hidden; }
+.kb-label { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4) calc(var(--u) * 8); border-radius: calc(var(--u) * 6); visibility: hidden; }
 .kb-label.on { visibility: visible; }
-.kb-label b { font-size: var(--ta); }
-.kb-label span { color: var(--gold); }
-.kb-trying { position: absolute; font-size: var(--ta); color: var(--jade); text-align: right; visibility: hidden; white-space: nowrap; } /* (over your money: salonui.js layout()) */
-.kb-trying.on { visibility: visible; animation: kb-wink 1.2s steps(2) infinite; }
+.kb-label b { font-size: var(--ta); color: var(--cream); }
+.kb-label span { font-family: 'Alagard', 'DotGothic16'; font-size: var(--ta); color: var(--gold); }
+.kb-trying { position: absolute; display: flex; justify-content: flex-end; visibility: hidden; } /* (over your money: salonui.js layout()) */
+.kb-trying span { display: flex; align-items: center; height: 100%; padding: 0 calc(var(--u) * 6); font-size: var(--ta); color: var(--cream); background: var(--jadeb); }
+.kb-trying.on { visibility: visible; animation: kb-wink 1.2s ease-in-out infinite; }
 
 /* ------------------------------------------------------------------ the Stand's hand */
 .kb-hand { position: absolute; inset: 0; display: none; }
@@ -132,7 +152,6 @@ body.dressing-on #crosshair, body.dressing-on #hint { visibility: hidden; }
 .kb-fx { position: absolute; inset: 0; }
 .kb-puff { position: absolute; left: 0; top: 0; width: calc(var(--u) * 32 * var(--s, 1)); height: calc(var(--u) * 32 * var(--s, 1)); background: var(--kb-puff) calc(var(--u) * -32 * var(--s, 1) * var(--f, 0)) 0 / calc(var(--u) * 192 * var(--s, 1)) 100% no-repeat; }
 .kb-drop { position: absolute; left: 0; top: 0; width: calc(var(--u) * 5); height: calc(var(--u) * 7); background: 0 0 / 100% 100% no-repeat; }
-.kb-coin { position: absolute !important; left: 0; top: 0; }
 .kb-glint { position: absolute; left: 0; top: 0; width: calc(var(--u) * 11); height: calc(var(--u) * 11); background: var(--kb-glint) calc(var(--u) * -11 * var(--f, 0)) 0 / calc(var(--u) * 44) 100% no-repeat; }
 
 /* ------------------------------------------------------------------ Haiko's lines, her name card, the toast */

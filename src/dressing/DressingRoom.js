@@ -5,12 +5,11 @@
 // or touches up your face while the chair has you lying back. Each lands with a light dramatic beat
 // (src/dressing/moment.js): poses, a few small menacing pixel kana, a camera snap. For clothes you stand up in front of
 // the chair; she spins it to show you off.
-// The UI is the shop's own things, loose over the room with you big in the middle (src/dressing/salonui.js): the salon
-// objects on the glass shelf are the categories, the pieces hang on a clothesline (hair and faces turn on a wig stand),
-// the colours are dye bottles on the trolley, the Stand's hand snatches what you pick and flings it on you, the brass
-// bell buys (slap it once for the price, again to pay), the OPEN sign takes you out, the tape measure picks the camera
-// and the towel steamer's gauge counts your collection. Those pieces are hand-pixelled 2D (src/dressing/pixui.js) and
-// bounce in and out; the items on them are real 3D models turning live (src/dressing/previews.js); every word floats.
+// The UI is clean and modern, loose over the room with you big in the middle (src/dressing/salonui.js): the salon
+// objects in the dock are the categories, the pieces are cards on one rack (hair and faces turn on a turntable), the
+// colours are dye bottles on a shelf, the Stand's hand snatches what you pick and flings it on you, the bell buys
+// (press it once for the price, again to pay), Leave takes you out. Those pieces are flat rounded panels that bounce
+// in and out; the items on them are real 3D models turning live (src/dressing/previews.js).
 // Point at a piece (or focus it with the keys / pad) and it is on you at once, with a pixel shimmer, and off again when
 // you move away; click and Haiko's Stand puts it on you for keeps (saved: state.avatar, the 'avatar' event). Free
 // pieces are yours for the click; the rest the bell buys.
