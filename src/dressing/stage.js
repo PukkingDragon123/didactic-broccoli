@@ -15,6 +15,7 @@
 //   st.zoomTo(name), st.shot(name | { pos, look, fov, roll }, { cut }), st.release(), st.sit(), st.standUp(), st.spinChair(turns)
 //   st.lieBack(on) (the chair reclines / sits up: only while you're in it), st.reclineK (0..1, where it is now)
 //   st.me (your Human), st.stylist (src/dressing/stylist.js), st.stand (the Stand), st.headScreen(human) -> { x, y }, st.dispose()
+//   st.preRender = (dt) => ...   called each frame once the camera has moved, just before the scene is drawn
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
@@ -506,6 +507,7 @@ export class Stage {
     // the duotone eases toward its goal (a flash in, a slower fade out)
     this.biz = lerp(this.biz, this.bizGoal, 1 - Math.exp(-dt * (this.bizGoal > this.biz ? 30 : 5)));
     this.updateCamera(dt);
+    this.preRender?.(dt); // (what floats in front of the camera: the salon UI's carousel, src/dressing/carousel.js)
     if (this.reflectors?.length && !this.mirrorLive) this.stepBake(dt);
     if (!this.noRender) this.render();
   }

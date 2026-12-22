@@ -1,8 +1,9 @@
-// The salon's live 3D icons: every icon in the dressing room is a real model turning on the spot, drawn each frame by one
+// The salon's live 3D icons: icons in the dressing room are real models turning on the spot, drawn each frame by one
 // small renderer on a transparent canvas over the whole room (under the floating text): the category objects on the
-// trolley tray (scissors, a dye bottle, a hand mirror, a tonic bottle, a bathroom scale, a hat on its stand, specs on a
-// nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a bag), the dye bottles (their dye tinted to the
-// colour), the wig busts, and the pieces themselves in their die-cut cards (hats, glasses and masks are their own models,
+// pipe along the bottom (scissors, a dye bottle, a hand mirror, a tonic bottle, a bathroom scale, a hat on its stand,
+// specs on a nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a bag), and for the categories not yet
+// on the carousel (src/dressing/carousel.js floats those pieces in the salon's own scene) the dye bottles (their dye
+// tinted to the colour), the wig busts, and the pieces in their cards (hats, glasses and masks are their own models,
 // src/cosmetics/wear.js through cosmeticPreview; clothes, shoes, bags and the base look are you wearing it, framed on
 // the part that changes). Pieces you don't own yet turn as an ink silhouette (people: in dim light).
 // A slot is drawn in its element's box (or a box the UI moves itself), clipped to a box if it has one, in z order;

@@ -1,33 +1,37 @@
-// Kaburagi's UI: clean, modern pieces loose over the 3D room, you big in the middle (src/dressing/DressingRoom.js
-// drives it). Flat rounded panels and smooth icons (src/dressing/salon.css), Alagard type; every icon in them is one of
-// our real 3D models turning live (src/dressing/previews.js). Every piece pops in when it arrives (staggered, a springy
-// overshoot, stretched as it grows and squashed as it settles) and pops out when it goes; pointing at one makes it hop.
-//   the dock along the bottom          the categories as salon objects (3D): scissors (hair), a dye bottle (colour), a
-//                                      hand mirror (face), tonic (skin), the bathroom scale (build), a hat on its stand,
-//                                      specs on a nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a
-//                                      bag. Point: it jiggles. Click: it hops (squash and stretch), the others duck, its
-//                                      name pops up over it.
-//   the rack on the left               clothes, hats, glasses, shoes, bags and builds: rounded cards two to a row, each
-//                                      with its price (or FREE) on it; a page at a time (the arrows, scroll or drag flip
-//                                      it: the cards pop out and in).
-//   the turntable                      hair and faces: busts (3D) on a lazy Susan, low on the right, seen from a little
-//                                      above, five at a time; spin it (drag, fling, scroll, arrows): it carries on, then
-//                                      springs back to a bust square in front.
-//   the colour shelf on the right      the colours: dye bottles (3D) that wobble when you point and tip and glug when
-//                                      picked.
-//   the Stand's hand                   picking a piece: Stroke of Midnight's gloved hand shoots in, snatches it off the rack
-//                                      and flings it on you in a pixel puff (src/dressing/pixui.js: the effects stay
-//                                      pixel sprites). Just pointing at one tries it on you at once (a light glint, no
-//                                      hand); moving off puts back what you wear.
-//   the bell button and your money     buying: press the bell (it bounces and dings: once to hear the price, again to
-//                                      pay; your money pops); "Trying on" over your money while you wear a piece you
-//                                      haven't paid for.
-//   Leave (top right)                  out. (Scroll or pinch over the room zooms the camera.)
-// Haiko says the descriptions and prices out loud (floating speech). The piece under the pointer or the keyboard focus
-// gets its name in a small pill. Everything is laid out on a grid of --u screen pixels per unit (2 at 720p, 3 at 1080p).
+// Kaburagi's UI: a few heavy, hand-made machine parts over the 3D room, you big in the middle (src/dressing/DressingRoom.js
+// drives it). Every part is detailed industrial pixel art (src/dressing/ironworks.js: riveted steel, brass, teal and
+// ember enamel, real depth, wear, an ink keyline and a hard shadow), shown at a whole number of screen pixels per texel;
+// type in Alagard. Every part pops in when it arrives (staggered, a springy overshoot, stretched as it grows and squashed
+// as it settles) and pops out when it goes; pointing at one makes it hop.
+//   the carousel (hats so far)         the category's pieces as real 3D models floating in the salon itself, in an arc in
+//                                      front of you, under your face (src/dressing/carousel.js): the chosen one big in
+//                                      the middle, slowly turning over a turning gear-and-rune ring, the others smaller
+//                                      round the sides. The big cast arrows either side step it (pressed, they sink in
+//                                      and their lamps light); drag or fling it, scroll, or use the arrow keys. The piece
+//                                      that comes round to the front is tried on you at once; click it to keep it, the
+//                                      bell buys it. Magic, all pixel sprites: sparks off the pieces as they swing, a
+//                                      burst as one locks in front, sparks flying from it onto you as it goes on, and a
+//                                      shock ring with a spray of coins when you buy.
+//   the nameplate                      under the chosen piece: its name on a riveted enamel plate, a tag hung under it on
+//                                      two chains (its price in brass, FREE in teal, WORN in steel, LOCKED in ember, how
+//                                      to get it written under that).
+//   the pipe along the bottom          the categories as salon objects (3D) on saddles along a steel pipe (scissors,
+//                                      a dye bottle, a hand mirror, tonic, the bathroom scale, a hat on its stand, specs,
+//                                      a shirt, trousers, a shoe, a bag); a brass clamp slides along to the active one,
+//                                      the valve's handwheel spins as it goes. Point: it jiggles. Click: it hops.
+//   the till (bottom right)            the brass counter bell on its steel base (its lamp lit when the next slap pays) and
+//                                      a money gauge: the needle reads your yen, a mark on the dial the chosen piece's
+//                                      price (teal: you can pay it); your money on a counter plate over them.
+//   Leave (top right)                  a small enamel plate.
+//   the rack, the turntable, the dye shelf   the other categories, as before (to be rebuilt on the carousel).
+// Haiko says the descriptions and prices out loud (floating speech). Everything is laid out on a grid of --u screen
+// pixels per unit (2 at 720p, 3 at 1080p).
 //   const ui = new SalonUI(room, hostEl);  ui.layout() -> the rect you're framed in;  ui.render();  ui.frame(dt)
-//   ui.arrive() (the pieces pop in)  ui.depart() (they pop out)  ui.shimmer() (the try-on glint on you)
+//   ui.arrive() (the pieces pop in)  ui.depart() (they pop out)  ui.shimmer() (the try-on magic on you)
 import { drop, installPixUI, PUFF_FRAMES, GLINT_FRAMES } from './pixui.js';
+import { arrowArt, plateArt, tagArt, railArt, clampArt, wheelArt, WHEEL_FRAMES, bellArt, gaugeArt, drawNeedle, lockArt, GAUGE, SPARK, burstSheet, shockSheet } from './ironworks.js';
+import { Carousel } from './carousel.js';
+import { loadPixelKit, pkEl } from '../ui/pixelkit.js';
 import { Previews, isPerson } from './previews.js';
 import { TABS, TAB_BY_ID, sections, itemsOf, status, howTo, counts } from './catalog.js';
 import { COSMETIC_BY_ID } from '../people/cosmetics.js';
@@ -69,9 +73,6 @@ function ttGeom(W) {
 /** Smooth line icons (24 x 24), drawn in the text colour. */
 const ICON = {
   up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>',
-  leave: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
-  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0M12 5V3.5"/>',
-  coin: '<circle cx="12" cy="12" r="8"/><path d="M9 8l3 4 3-4M12 12v5M9.5 13.5h5"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 };
@@ -81,8 +82,14 @@ const icon = (k, cls = '') => `<svg class="kb-ic ${cls}" viewBox="0 0 24 24" ari
 const BUST = { top: 'tee', topCol: 'charcoal' }; // (dark: a white collar would ring each neck where the bust is cut)
 const PEGS = 8, STEP = (Math.PI * 2) / PEGS;
 const wrapTo = (d, n) => ((((d % n) + n * 1.5) % n) - n / 2);
-/** How a tab's pieces are shown: on the rack ('line'), on the wig turntable (hair, faces), or only as colours. */
-const displayOf = (tab, secs) => (!secs.some((x) => x.kind === 'cards') ? 'none' : tab === 'hair' || tab === 'face' ? 'wig' : 'line');
+/** How a tab's pieces are shown: floating on the carousel, on the rack ('line'), on the wig turntable (hair, faces), or
+ *  only as colours. */
+const CAROUSEL = new Set(['hats']);
+const displayOf = (tab, secs) => (!secs.some((x) => x.kind === 'cards') ? 'none' : CAROUSEL.has(tab) ? 'carousel' : tab === 'hair' || tab === 'face' ? 'wig' : 'line');
+// the frame's parts (texels): the arrows, the till (gauge, bell), the counter plate, the rail's height, the nameplate's
+const ARW = 56, ARH = 62, BELLW = 46, BELLH = 44, MONH = 20, RAILH = 44, PLATEH = 30, TAGH = 24;
+/** Yen on the gauge: a log scale, 1 to 100,000 round the dial. */
+const gaugeV = (y) => clamp(Math.log10(Math.max(1, y)) / 5, 0, 1);
 
 // ------------------------------------------------------------------------------------------ pop and hop
 const POP_IN = 0.34, POP_OUT = 0.17, HOP = 0.26, ONE = [1, 1, 0];
@@ -125,16 +132,19 @@ export class SalonUI {
     host.appendChild(front);
     const inWorld = room.from === 'mirror' || room.from === 'walkin';
     back.innerHTML = `
-      <button class="kb-sign" data-act="close" aria-label="${inWorld ? 'Get up and go' : 'Leave the barbershop'}">${icon('leave')}<b>${room.from === 'mirror' ? 'Step away' : 'Leave'}</b></button>
+      <button class="kb-sign" data-act="close" aria-label="${inWorld ? 'Get up and go' : 'Leave the barbershop'}"><i class="kb-art"></i><b>${room.from === 'mirror' ? 'Step away' : 'Leave'}</b></button>
       <div class="kb-line" role="listbox"><i class="kb-rack-art" aria-hidden="true"></i><div class="kb-cards"></div><button class="kb-pg up" data-act="pgup" aria-label="Previous page">${icon('up')}</button><button class="kb-pg down" data-act="pgdn" aria-label="Next page">${icon('down')}</button></div>
       <div class="kb-wig" role="listbox" aria-orientation="horizontal"><div class="kb-disc" aria-hidden="true"><i class="kb-tt-shadow"></i><i class="kb-tt-foot"></i><i class="kb-tt-stem"></i><i class="kb-tt-side"></i><i class="kb-tt-top"></i></div><div class="kb-heads"></div></div>
       <div class="kb-trolley" role="listbox"><i class="kb-trolley-art" aria-hidden="true"></i><div class="kb-bottles"></div></div>
-      <nav class="kb-shelf" role="tablist" aria-label="Categories"><i class="kb-shelf-art" aria-hidden="true"></i></nav>
-      <button class="kb-bell" data-act="bell" aria-label="Ring the bell">${icon('bell')}</button>`;
+      <div class="kb-car" role="listbox" tabindex="0" aria-orientation="horizontal"></div>
+      <div class="kb-plate" aria-hidden="true"><i class="kb-art"></i><b class="kb-plate-name"></b><div class="kb-tag"><i class="kb-art"></i><b></b></div><span class="kb-plate-how"></span></div>
+      <button class="kb-arrow l" data-act="prev" aria-label="Previous piece"><i class="kb-art"></i></button>
+      <button class="kb-arrow r" data-act="next" aria-label="Next piece"><i class="kb-art"></i></button>
+      <nav class="kb-shelf" role="tablist" aria-label="Categories"><i class="kb-shelf-art" aria-hidden="true"></i><i class="kb-clamp" aria-hidden="true"></i><i class="kb-wheel" aria-hidden="true"></i></nav>
+      <div class="kb-till"><div class="kb-money"><i class="kb-art"></i><b class="kb-yen-t" aria-live="polite"></b></div><i class="kb-gauge" aria-hidden="true"></i><canvas class="kb-needle" aria-hidden="true"></canvas><button class="kb-bell" data-act="bell" aria-label="Ring the bell"></button></div>`;
     front.innerHTML = `
       <b class="kb-pgn" aria-hidden="true"></b>
       <b class="kb-catname" aria-hidden="true"></b>
-      <b class="kb-yen">${icon('coin')}<span aria-live="polite"></span></b>
       <div class="kb-label" aria-hidden="true"><b></b><span></span></div>
       <div class="kb-trying" aria-hidden="true"><span>Trying on</span></div>
       <div class="sl-say" aria-live="polite"><b class="sl-say-who">${esc(STYLIST.short)}</b><span class="sl-say-t"></span></div>
@@ -147,9 +157,11 @@ export class SalonUI {
       signEl: $('.kb-sign'), discEl: $('.kb-disc'), lineEl: $('.kb-line'), rackArt: $('.kb-rack-art'), cardsEl: $('.kb-cards'),
       pgUp: $('.kb-pg.up'), pgDown: $('.kb-pg.down'), pgnEl: $('.kb-pgn'),
       wigEl: $('.kb-wig'), headsEl: $('.kb-heads'), trolEl: $('.kb-trolley'), trolArt: $('.kb-trolley-art'), bottlesEl: $('.kb-bottles'),
-      shelfEl: $('.kb-shelf'), shelfArt: $('.kb-shelf-art'),
-      bellEl: $('.kb-bell'), catNameEl: $('.kb-catname'),
-      yenEl: $('.kb-yen'), yenT: $('.kb-yen span'), labelEl: $('.kb-label'), tryEl: $('.kb-trying'),
+      shelfEl: $('.kb-shelf'), shelfArt: $('.kb-shelf-art'), clampEl: $('.kb-clamp'), wheelEl: $('.kb-wheel'),
+      bellEl: $('.kb-bell'), catNameEl: $('.kb-catname'), tillEl: $('.kb-till'), gaugeEl: $('.kb-gauge'), needleEl: $('.kb-needle'),
+      yenEl: $('.kb-money'), yenT: $('.kb-yen-t'), labelEl: $('.kb-label'), tryEl: $('.kb-trying'),
+      carEl: $('.kb-car'), plateEl: $('.kb-plate'), plateName: $('.kb-plate-name'), tagEl: $('.kb-tag'), howEl: $('.kb-plate-how'),
+      arrowL: $('.kb-arrow.l'), arrowR: $('.kb-arrow.r'),
       handEl: $('.kb-hand'), armEl: $('.kb-arm'), gloveEl: $('.kb-glove'), fxEl: $('.kb-fx'),
     });
     room.sayEl = $('.sl-say'); room.capEl = $('.sl-caption'); room.hintEl = null; room.toastEl = $('.sl-toast'); room.tryEl = this.tryEl;
@@ -172,12 +184,29 @@ export class SalonUI {
     this.bottles = [];
     this.fx = [];
     this.fly = null;
+    // the carousel: the pieces floating in the room (placed once the camera has moved, just before the room is drawn)
+    this.car = new Carousel(room.stage, { popAt });
+    room.stage.preRender = () => this.car.place(this.display === 'carousel' ? this.carGeo : null);
+    this.arrows = { l: { el: this.arrowL, down: 0, d: -1 }, r: { el: this.arrowR, down: 0, d: 1 } };
+    this.clamp = { x: null, v: 0, squash: 0 };
+    this.wheel = { f: 0, turn: 0 };
+    this.gauge = { v: null, vel: 0, goal: 0, mark: null, ok: true, drawn: '' };
+    this.moteT = 0;
+    this.sparkT = 0; this.carHover = -1;
+    loadPixelKit(); // (the coins for the bought hit)
+    for (const k of ['l', 'r']) this.arrows[k].el.querySelector('.kb-art').style.backgroundImage = `url(${arrowArt(k).url})`;
+    this.gaugeEl.style.backgroundImage = `url(${gaugeArt().url})`;
+    this.clampEl.style.backgroundImage = `url(${clampArt().url})`;
+    this.wheelEl.style.backgroundImage = `url(${wheelArt().url})`;
+    this.bellEl.style.backgroundImage = `url(${bellArt(false).url})`;
     // the fixed pieces and when they pop in once the UI comes on (s); css: placed by left / top, so the pop goes on their
     // own scale / translate (the rest fold popOf() into the transform they're placed with)
     this.fixed = [
       [this.signEl, 0, true],
-      [this.rackArt, 0.04, true], [this.pgUp, 0.2, true], [this.pgDown, 0.22, true], [this.pgnEl, 0.21, true], [this.discEl, 0.06, true], [this.trolArt, 0.1, true], [this.shelfArt, 0.08, true],
-      ...this.cats.map((c, i) => [c.el, 0.12 + i * 0.024, true]), [this.bellEl, 0.3, true], [this.yenEl, 0.36, true],
+      [this.rackArt, 0.04, true], [this.pgUp, 0.2, true], [this.pgDown, 0.22, true], [this.pgnEl, 0.21, true], [this.discEl, 0.06, true], [this.trolArt, 0.1, true],
+      [this.arrowL, 0.14, true], [this.arrowR, 0.16, true], [this.plateEl, 0.2, true],
+      [this.shelfArt, 0.04, true], [this.wheelEl, 0.1, true], [this.clampEl, 0.3, true],
+      ...this.cats.map((c, i) => [c.el, 0.12 + i * 0.024, true]), [this.gaugeEl, 0.26, true], [this.needleEl, 0.3, true], [this.bellEl, 0.3, true], [this.yenEl, 0.36, true],
     ];
     for (const [e, d, css] of this.fixed) this.popIn(e, d, css);
     this.bind();
@@ -197,26 +226,37 @@ export class SalonUI {
     const put = (e, x, y, w, h) => { if (!e) return; Object.assign(e.style, { left: `${Math.round(x * u)}px`, top: `${Math.round(y * u)}px`, width: `${Math.round(w * u)}px`, height: `${Math.round(h * u)}px` }); };
     this.A = A; this.B = B;
     // Leave in the top right corner
-    put(this.signEl, A - M - 62, M, 62, 18);
-    // the bell at the bottom right, your money over it and "Trying on" over that
-    const bellW = 38;
-    put(this.bellEl, A - M - bellW, B - M - bellW, bellW, bellW);
-    // (these two are as wide as their words, their right edges lined up with the bell's)
+    const LW = 58, LH = 20;
+    put(this.signEl, A - M - LW, M, LW, LH);
+    this.art(this.signEl, plateArt(LW, LH, 'ember', 3), LW, LH);
+    // the till at the bottom right: the counter plate with your money over the gauge and the bell
+    const tillW = GAUGE + 2 + BELLW, tillH = MONH + 2 + GAUGE, tx = A - M - tillW, ty = B - M - tillH + 3;
+    put(this.tillEl, tx, ty, tillW, tillH);
+    put(this.yenEl, 0, 0, tillW, MONH);
+    this.art(this.yenEl, plateArt(tillW, MONH, 'ink', 2), tillW, MONH);
+    put(this.gaugeEl, 0, MONH + 2, GAUGE, GAUGE); put(this.needleEl, 0, MONH + 2, GAUGE, GAUGE);
+    put(this.bellEl, GAUGE + 2, tillH - BELLH, BELLW, BELLH);
+    this.till = { x: tx, y: ty, w: tillW, h: tillH };
+    // "Trying on" over the till
     const rput = (e, y, h) => Object.assign(e.style, { left: 'auto', right: `${Math.round(W - (A - M) * u)}px`, top: `${Math.round(y * u)}px`, width: '', height: `${Math.round(h * u)}px` });
-    rput(this.yenEl, B - M - bellW - 21, 16);
-    rput(this.tryEl, B - M - bellW - 38, 14);
-    // the dock along the bottom: the eleven objects stand in it, from the left edge to the bell
-    const n = TABS.length, left = M, right = A - M - bellW - 6;
-    const cw = clamp(Math.floor((right - left - 12) / n), 28, 46), ch = Math.round(cw * 1.06), sw = n * cw + 12;
-    const sx = Math.round(left + (right - left - sw) / 2), sh = ch + 8, sy = B - M - sh + 2;
+    rput(this.tryEl, ty - 14, 12);
+    // the pipe along the bottom, from the left edge to the till: the eleven objects stand on its saddles
+    const n = TABS.length, x0 = 14, left = M, right = tx - 4;
+    const cw = clamp(Math.floor((right - left - x0 - 12) / n), 26, 44), ch = Math.round(cw * 1.06), sw = x0 + n * cw + 12;
+    const sh = ch - 18 + RAILH, sx = left, sy = B - M + 4 - sh;
     put(this.shelfEl, sx, sy, sw, sh);
-    put(this.shelfArt, 0, Math.round(ch * 0.3), sw, sh - Math.round(ch * 0.3));
-    this.cats.forEach((c, i) => put(c.el, 6 + i * cw, 2, cw - 2, ch));
+    put(this.shelfArt, 0, ch - 18, sw, RAILH);
+    this.art(this.shelfArt, railArt(sw, n, cw, x0));
+    this.cats.forEach((c, i) => put(c.el, x0 + i * cw + 1, 0, cw - 2, ch));
+    put(this.wheelEl, -3, ch - 18 + 16, 24, 24);
     this.cw = cw; this.ch = ch;
-    this.shelf = { x: sx, y: sy, w: sw, h: sh };
+    this.shelf = { x: sx, y: sy, w: sw, h: sh, x0, top: ch - 18 };
+    if (this.clamp.x == null) this.placeClamp(true);
+    // (the old names for the dock's top: the rack and the turntable stand on it)
+    const dockTop = sy + Math.round(ch * 0.25);
     // the rack on the left, just over the dock: a clothes tab's pieces, two to a row, as many rows as fit
     const disp = this.display || 'line', chips = this.bottles.length, rack = disp === 'line', LN = this.line;
-    const rw = PAD * 2 + COLS * CW + (COLS - 1) * GAP, rBot = sy - 4;
+    const rw = PAD * 2 + COLS * CW + (COLS - 1) * GAP, rBot = dockTop - 4;
     const rows = clamp(Math.floor((rBot - M - HEAD - PAD + GAP) / (CH + GAP)), 1, 6), rh = HEAD + rows * (CH + GAP) - GAP + PAD, rx = M, ry = rBot - rh;
     put(this.lineEl, rx, ry, rack ? rw : 0, rack ? rh : 0);
     put(this.rackArt, 0, 0, rw, rh);
@@ -232,7 +272,7 @@ export class SalonUI {
     this.markPage();
     // the colour shelf on the right, under Leave: three bottles a shelf
     const bw = 26, tw = 3 * bw + 14, tierH = 46, ttiers = Math.max(1, Math.ceil(chips / 3));
-    const ty1 = B - M - 64, th = Math.min(ttiers * tierH + 16, ty1 - 34), ty0 = ty1 - th;
+    const ty1 = ty - 18, th = Math.min(ttiers * tierH + 16, ty1 - 34), ty0 = ty1 - th;
     put(this.trolEl, A - M - tw, ty0, chips ? tw : 0, chips ? th : 0);
     this.trol = { x: A - M - tw, y: ty0, w: tw, h: th, tiers: ttiers, tierH: (th - 16) / ttiers, bw };
     const step = (th - 16) / ttiers;
@@ -244,8 +284,8 @@ export class SalonUI {
     put(this.trolArt, 0, 0, chips ? tw : 0, chips ? th : 0); // (no colours: no shelf)
     this.layoutBottles();
     // the turntable: low on the right (left of the colours when there are colours too), the busts round it
-    const sc = clamp(Math.min((sy - 96) / 190, (A - 240) / 400), 0.6, 1);
-    const gw = Math.round(196 * sc), gh = Math.round(164 * sc), gx = (chips ? this.trol.x - 4 : A - M - 2) - gw, gy = sy - 14 - gh;
+    const sc = clamp(Math.min((dockTop - 96) / 190, (A - 240) / 400), 0.6, 1);
+    const gw = Math.round(196 * sc), gh = Math.round(164 * sc), gx = (chips ? this.trol.x - 4 : A - M - 2) - gw, gy = dockTop - 14 - gh;
     const wig = disp === 'wig';
     put(this.wigEl, gx, gy, wig ? gw : 0, wig ? gh : 0);
     const dw = Math.round(92 * sc) * 2, D = this.disc;
@@ -258,14 +298,40 @@ export class SalonUI {
     put(sd, G.cx - G.rx, G.cy - G.ry + G.T, G.rx * 2, G.ry * 2);
     put(tp, G.cx - G.rx, G.cy - G.ry, G.rx * 2, G.ry * 2);
     this.wigBox = { x: gx, y: gy, w: gw, h: gh, S: 88 * sc, dx: gx + ddx, dy: gy + ddy };
-    // you: between the rack (or the left edge) and the turntable (or the trolley, or the till), over the tray's names
-    const x0 = rack ? rx + rw + 4 : M + 8, x1 = wig ? gx - 2 : chips ? this.trol.x - 4 : A - M - 58;
-    const y0 = 34, y1 = sy - 30;
-    this.rect = { x: x0 * u, y: y0 * u, w: Math.max(120, (x1 - x0) * u), h: Math.max(120, (y1 - y0) * u) };
+    // the carousel: the arc of pieces over the nameplate, the arrows either side, you framed above it (your face clear
+    // of the pieces)
+    const car = disp === 'carousel', S = Math.round(clamp(B * 0.31, 64, 130)), PW = clamp(Math.round(S * 1.8), 124, 168);
+    const plY = sy - 6 - (PLATEH + TAGH - 4), cy = plY - 6 - Math.round(S * 0.5), cx = Math.round(A / 2);
+    const X = Math.round(Math.min(A * 0.3, (A / 2 - ARW - M - S * 0.2 - 4) / 0.95));
+    put(this.plateEl, cx - PW / 2, plY, car ? PW : 0, car ? PLATEH + TAGH : 0);
+    this.art(this.plateEl, plateArt(PW, PLATEH, 'teal', 1), PW, PLATEH);
+    put(this.plateName, 0, 0, PW, PLATEH);
+    this.plateW = PW;
+    // (the arrows just outside the furthest pieces)
+    const aIn = Math.round(X * 0.95 + S * 0.2 + 4), lx = Math.max(M, cx - aIn - ARW), rxA = Math.min(A - M - ARW, cx + aIn), ay = Math.round(cy - ARH / 2);
+    put(this.arrowL, lx, ay, car ? ARW : 0, car ? ARH : 0);
+    put(this.arrowR, rxA, ay, car ? ARW : 0, car ? ARH : 0);
+    put(this.carEl, lx + ARW, cy - S * 0.8, car ? rxA - lx - ARW : 0, car ? S * 1.5 : 0);
+    this.carGeo = car ? { cx: cx * u, cy: cy * u, S: S * u, X: X * u, rise: S * 0.42 * u } : null;
+    this.carBox = { cx, cy, S, X, plY, PW };
+    // (the parts sized per frame redraw at the new scale)
+    this.wheel.drawn = false; this.arrows.l.drawn = this.arrows.r.drawn = false;
+    // you: between the rack (or the left edge) and the turntable (or the trolley, or the till), over the tray's names;
+    // over the carousel, the whole width, down to the middle of the piece in front
+    const x0r = rack ? rx + rw + 4 : M + 8, x1r = wig ? gx - 2 : chips ? this.trol.x - 4 : A - M - 58;
+    const y0 = car ? 4 : 34, y1 = car ? cy : dockTop - 30;
+    this.rect = car ? { x: M * u, y: y0 * u, w: (A - 2 * M) * u, h: Math.max(120, (y1 - y0) * u) } : { x: x0r * u, y: y0 * u, w: Math.max(120, (x1r - x0r) * u), h: Math.max(120, (y1 - y0) * u) };
     const to = this.room.toastEl;
     if (to) { to.style.left = `${Math.round(this.rect.x + this.rect.w / 2)}px`; to.style.top = `${Math.round(this.rect.y + 16 * u)}px`; }
     this.placeCatName();
     return this.rect;
+  }
+
+  /** Give a part its pixel art (on its .kb-art child, or itself), sized w x h texels (the art's own size if not given). */
+  art(e, a, w = a.w, h = a.h) {
+    const t = e.querySelector(':scope > .kb-art') || e, u = this.u;
+    if (t.dataset.art !== a.url.slice(-48)) { t.dataset.art = a.url.slice(-48); t.style.backgroundImage = `url(${a.url})`; }
+    Object.assign(t.style, { width: `${a.w * u}px`, height: `${a.h * u}px` });
   }
 
   // ------------------------------------------------------------------------------------------ render
@@ -291,9 +357,18 @@ export class SalonUI {
   }
 
   renderWallet() {
-    const v = yen(this.room.game.state.money);
+    const m = this.room.game.state.money, v = yen(m);
     if (this.yenT.textContent && this.yenT.textContent !== v) this.pop(this.yenEl);
     this.yenT.textContent = v;
+    this.gauge.goal = gaugeV(m);
+    this.markGauge();
+  }
+  /** The gauge's price mark: the chosen piece's price, if it's for sale (teal: you can pay it). */
+  markGauge() {
+    const r = this.room, it = r.sel ? r.items?.get(r.sel) : null, G = this.gauge;
+    const shop = it?.c && status(r.game, it, r.owned) === 'shop';
+    G.mark = shop ? gaugeV(it.c.price) : null;
+    G.ok = shop ? r.game.state.money >= it.c.price : true;
   }
 
   /** The current tab's pieces: on the rack, on the wig stand, and its colours on the trolley. */
@@ -344,6 +419,14 @@ export class SalonUI {
         this.line.items.push(L);
       }
     }
+    // the carousel: every piece, the free ones first, the one you're wearing in front
+    if (disp === 'carousel') {
+      const all = cardSecs.flatMap((x) => x.items);
+      const worn = Math.max(0, all.findIndex((it) => (look[it.key] ?? null) === it.value));
+      if (same && this.car.n === all.length) { this.car.items.forEach((I, i) => { I.it = all[i]; }); this.car.refresh(); }
+      else { this.car.set(all, worn, (it) => status(g, it, own)); this.carIdx = -1; this.lockIdx = worn; this.triedIdx = -1; }
+      this.carEl.setAttribute('aria-label', T.name);
+    } else if (this.car.n) this.car.clear();
     // the wig stand
     this.headsEl.innerHTML = '';
     this.wig.items = [];
@@ -398,6 +481,7 @@ export class SalonUI {
     for (const H of this.wig.items) this.popOut(H.el, 0.01);
     this.bottles.forEach((b, j) => this.popOut(b.el, Math.min(0.06, j * 0.008), true));
     if (this.display === 'wig' && disp !== 'wig') this.popOut(this.discEl, 0.04, true);
+    if (this.display === 'carousel') { this.car.appear = { dir: -1, t: 0, held: false }; if (disp !== 'carousel') for (const e of [this.arrowL, this.arrowR, this.plateEl]) this.popOut(e, 0.03, true); }
     if (this.display === 'line' && disp !== 'line') for (const e of [this.rackArt, this.pgUp, this.pgDown, this.pgnEl]) this.popOut(e, 0.05, true);
     if (this.bottles.length && !chips) this.popOut(this.trolArt, 0.05, true);
     this.hoverEl = null;
@@ -412,6 +496,10 @@ export class SalonUI {
       .forEach((H, i) => this.popIn(H.el, d0 + 0.08 + Math.min(0.24, i * 0.045)));
     this.bottles.forEach((b, i) => this.popIn(b.el, d0 + 0.08 + Math.min(0.25, i * 0.022), true));
     if (this.display === 'wig' && prevDisp !== 'wig') this.popIn(this.discEl, d0, true);
+    if (this.display === 'carousel') {
+      this.car.appear = { dir: 1, t: -0.06, held: !this.arrived };
+      if (prevDisp !== 'carousel') { this.popIn(this.arrowL, d0 + 0.12, true); this.popIn(this.arrowR, d0 + 0.14, true); this.popIn(this.plateEl, d0 + 0.18, true); }
+    }
     if (this.display === 'line' && prevDisp !== 'line') { this.popIn(this.rackArt, d0, true); this.popIn(this.pgUp, d0 + 0.12, true); this.popIn(this.pgDown, d0 + 0.14, true); this.popIn(this.pgnEl, d0 + 0.13, true); }
     if (this.bottles.length && !prevChips) this.popIn(this.trolArt, d0, true);
   }
@@ -442,6 +530,37 @@ export class SalonUI {
       b.el.setAttribute('aria-selected', String(worn));
       b.el.setAttribute('aria-label', lab(it, worn, trying, 'owned'));
     }
+    if (this.display === 'carousel') {
+      this.car.refresh();
+      const I = this.car.items[this.car.index];
+      if (I) { const it = I.it, worn = (look[it.key] ?? null) === it.value, st = status(g, it, own); this.carEl.setAttribute('aria-label', `${TAB_BY_ID[r.tab].name}: ${lab(it, worn, !worn && (shown[it.key] ?? null) === it.value, st)}`); }
+      this.renderPlate();
+    }
+  }
+
+  /** The nameplate under the piece in front: its name, and the tag hung under it (its price, FREE, WORN, LOCKED), how
+   *  to get it under that. A new piece: the plate hops. */
+  renderPlate() {
+    const r = this.room, I = this.car.items[this.car.index];
+    if (!I) return;
+    const it = I.it, g = r.game, worn = (r.saved[it.key] ?? null) === it.value, st = status(g, it, r.owned);
+    const kind = worn ? 'worn' : it.kind !== 'cos' || st === 'owned' ? 'owned' : st === 'shop' ? 'price' : st;
+    const text = kind === 'worn' ? 'Worn' : kind === 'owned' ? 'Yours' : kind === 'price' ? yen(it.c.price) : kind === 'free' ? 'Free' : 'Locked';
+    const how = kind === 'locked' ? shortHow(g, it.c) : kind === 'price' && g.state.money < it.c.price ? 'Not enough yen' : '';
+    const key = `${it.uid}|${kind}|${text}|${how}|${this.u}`;
+    if (key === this.plateKey) return;
+    const newPiece = this.plateUid !== it.uid;
+    this.plateKey = key; this.plateUid = it.uid;
+    this.plateName.textContent = it.name;
+    const tb = this.tagEl.querySelector('b');
+    tb.textContent = text;
+    // (the tag as wide as its word, in texels: Alagard's small size is 16 px on screen)
+    const u = this.u || 2, ta = 16 * Math.max(1, u - 1), tw = clamp(Math.ceil((text.length * ta * 0.62) / u) + (kind === 'locked' || kind === 'worn' ? 30 : 18), 44, 96);
+    this.art(this.tagEl, tagArt(tw, kind === 'owned' ? 'worn' : kind));
+    this.plateEl.style.setProperty('--tagw', `${(tw + 4) * u}px`);
+    this.tagEl.dataset.kind = kind;
+    this.howEl.textContent = how;
+    if (newPiece) this.hopEl(this.plateEl, true); else this.pop(this.tagEl);
   }
 
   /** The piece in hand changed: the bell's label (what a slap would do) and the floating name. */
@@ -450,7 +569,8 @@ export class SalonUI {
     let lab = 'Ring the bell';
     if (it?.c && status(g, it, r.owned) === 'shop') lab = r.confirm ? `Ring again to pay ${yen(it.c.price)} for ${it.name}` : `Ring the bell: buy ${it.name}, ${yen(it.c.price)}`;
     this.bellEl.setAttribute('aria-label', lab);
-    this.bellEl.classList.toggle('armed', !!r.confirm);
+    if (this.bellArmed !== !!r.confirm) { this.bellArmed = !!r.confirm; this.bellEl.style.backgroundImage = `url(${bellArt(this.bellArmed).url})`; }
+    this.markGauge();
     this.mark();
   }
 
@@ -589,6 +709,163 @@ export class SalonUI {
     W.goal = Math.round(from + wrapTo(i - from, Math.max(n, PEGS)));
   }
 
+  // ------------------------------------------------------------------------------------------ the carousel
+  /** Turn it a piece (the arrows, the keys, the wheel); the arrow on that side is pressed in. */
+  stepCar(d, side = d < 0 ? 'l' : 'r') {
+    if (this.display !== 'carousel' || !this.car.n) return;
+    const before = this.car.goal;
+    this.car.step(d);
+    const A = this.arrows[side];
+    if (A) { A.down = 0.16; this.hopEl(A.el, true); }
+    if (this.car.goal === before) { this.car.shake = 0.6; this.room.sfx('uiClick', 0.2); return; } // (a row's end)
+    this.room.sfx('uiClick', 0.35);
+  }
+  stepCarousel(dt) {
+    const C = this.car, r = this.room, u = this.u;
+    if (this.display !== 'carousel' || !C.n) { if (this.locks) for (const L of this.locks) L.style.display = 'none'; return; }
+    C.update(dt);
+    const i = C.index, I = C.items[i];
+    // a new piece in front: its plate; once it's square in front (or nearly, and slow) it's tried on you
+    if (i !== this.carIdx) { this.carIdx = i; this.renderPlate(); this.mark(); }
+    const off = Math.abs(C.spin - Math.round(C.spin));
+    if (this.arrived && r.introDone && off < 0.3 && Math.abs(C.vel) < 5 && i !== this.triedIdx) { this.triedIdx = i; r.preview(I.it); }
+    // it locks in: a burst, a bump
+    if (!C.settled && off > 0.15) this.lockIdx = -1;
+    if (C.settled && this.lockIdx !== i) { this.lockIdx = i; if (this.arrived && r.introDone) this.lockIn(i); }
+    // sparks off the trailing side of the pieces as they swing round
+    const sp = Math.abs(C.vel);
+    if (sp > 0.7 && this.arrived) {
+      this.sparkT += dt * Math.min(36, sp * 8);
+      while (this.sparkT > 1) {
+        this.sparkT -= 1;
+        const vis = C.items.filter((x) => x.scr && x.model);
+        const S2 = vis[Math.floor(Math.random() * vis.length)]?.scr;
+        if (!S2) break;
+        const side = Math.sign(C.vel), sheet = [SPARK.ember, SPARK.brass, SPARK.teal][Math.floor(Math.random() * 3)];
+        this.sprite(sheet, S2.x + side * S2.r * (0.5 + Math.random() * 0.4), S2.y + (Math.random() - 0.5) * S2.r * 1.2, { life: 0.3 + Math.random() * 0.2, vx: side * (30 + Math.random() * 60) * u, vy: -(10 + Math.random() * 40) * u, g: 160 * u, s: Math.random() < 0.6 ? 2 : 1 });
+      }
+    }
+    // the ring under the one in front gives off a slow drift of rune sparks
+    const geo = this.carGeo;
+    if (geo && this.arrived && (this.moteT += dt) > 0.22) {
+      this.moteT = 0;
+      const a = Math.random() * Math.PI * 2, rx = geo.S * 0.62, x = geo.cx + Math.cos(a) * rx, y = geo.cy + geo.S * 0.36 + Math.sin(a) * rx * 0.36;
+      this.sprite(Math.random() < 0.6 ? SPARK.teal : SPARK.brass, x, y, { life: 0.9 + Math.random() * 0.5, vx: (Math.random() - 0.5) * 8 * u, vy: -(18 + Math.random() * 20) * u, frames: [3, 2, 1, 2, 3, 3] });
+    }
+    // a padlock hung on each piece you can't get yet
+    const locks = this.locks || (this.locks = []);
+    let nl = 0;
+    for (const P of C.items) {
+      if (!P.locked || !P.scr?.built) continue;
+      let L = locks[nl];
+      if (!L) { L = locks[nl] = el('i', 'kb-lock'); L.style.backgroundImage = `url(${lockArt().url})`; this.back.appendChild(L); }
+      nl++;
+      const k = P.scr.k > 0.75 ? 2 : 1, s2 = P.scr;
+      Object.assign(L.style, { width: `${13 * u * k}px`, height: `${16 * u * k}px`, display: '' });
+      L.style.transform = `translate(${Math.round(s2.x + s2.r * 0.5)}px, ${Math.round(s2.y - s2.r * 0.75 + Math.sin(C.t * 3 + P.phase) * u)}px) rotate(${(Math.sin(C.t * 2.2 + P.phase) * 0.12).toFixed(3)}rad)`;
+    }
+    for (let j = nl; j < locks.length; j++) locks[j].style.display = 'none';
+    // pointing at a piece round the side lifts it
+    for (const P of C.items) P.hov += ((P.i === this.carHover && P.i !== i ? 1 : 0) - P.hov) * Math.min(1, dt * 10);
+  }
+  /** A piece locks into the front: a burst on it, it bumps, the ring kicks. */
+  lockIn(i) {
+    const P = this.car.items[i], s = P?.scr;
+    if (!s) return;
+    P.bump = 1; this.car.ringKick = 1;
+    this.sprite(burstSheet(), s.x, s.y, { life: 0.45, s: 2 });
+    this.room.sfx('drHover', 0.35);
+  }
+  /** The try-on magic: sparks fly from the piece in front to the part of you it goes on, each trailing a thread. */
+  threads(i, count = 6, big = false) {
+    const stg = this.room.stage, P = stg?.bodyPoints?.(), s = this.car.items[i]?.scr, u = this.u;
+    if (!P || !s) return;
+    const to = stg.toScreen(P[PART[this.room.tab]] || P.chest);
+    if (to.behind) return;
+    for (let k = 0; k < count; k++) {
+      const a = (k / count) * Math.PI * 2, x0 = s.x + Math.cos(a) * s.r * 0.5, y0 = s.y + Math.sin(a) * s.r * 0.35;
+      const side = k % 2 ? 1 : -1, cx = (x0 + to.x) / 2 + side * (40 + k * 6) * u, cy = Math.min(y0, to.y) - (30 + k * 5) * u;
+      const sheet = k % 3 === 0 ? SPARK.brass : k % 3 === 1 ? SPARK.teal : SPARK.ember;
+      const path = (q) => { const e = 1 - (1 - q) ** 2; return { x: (1 - e) ** 2 * x0 + 2 * (1 - e) * e * cx + e * e * to.x, y: (1 - e) ** 2 * y0 + 2 * (1 - e) * e * cy + e * e * to.y }; };
+      this.sprite(sheet, x0, y0, { life: big ? 0.55 : 0.45, delay: k * 0.035, path, trail: sheet, s: big || k % 2 ? 2 : 1, frames: [0, 0, 1, 1, 2, 3] });
+    }
+  }
+  /** Bought: coins fly from the till into the piece, then a shock ring and a burst on it, and it jumps. */
+  boughtFx() {
+    const i = this.car.index, P = this.car.items[i], s = P?.scr, u = this.u, T = this.till;
+    if (!s || !T) return;
+    const g0 = { x: (T.x + GAUGE / 2) * u, y: (T.y + MONH + GAUGE / 2) * u };
+    for (let k = 0; k < 9; k++) {
+      const coin = pkEl(k % 3 ? 'coin100' : 'coin500', { scale: u, play: true }), x0 = g0.x + (Math.random() - 0.5) * 20 * u, y0 = g0.y;
+      const cx = (x0 + s.x) / 2 + (Math.random() - 0.5) * 80 * u, cy = Math.min(y0, s.y) - (50 + Math.random() * 60) * u;
+      coin.style.position = 'absolute'; coin.style.left = '0'; coin.style.top = '0'; coin.style.visibility = 'hidden';
+      this.fxEl.appendChild(coin);
+      const path = (q) => ({ x: (1 - q) ** 2 * x0 + 2 * (1 - q) * q * cx + q * q * s.x, y: (1 - q) ** 2 * y0 + 2 * (1 - q) * q * cy + q * q * s.y });
+      this.fx.push({ e: coin, x: x0, y: y0, vx: 0, vy: 0, t: -k * 0.03, life: 0.38, kind: 'coin', path, half: 11 * u });
+    }
+    this.later(0.4, () => {
+      const s2 = this.car.items[i]?.scr || s;
+      this.sprite(shockSheet(), s2.x, s2.y, { life: 0.5, s: 1 });
+      this.sprite(burstSheet(), s2.x, s2.y, { life: 0.45, s: 2, delay: 0.05 });
+      for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = (90 + Math.random() * 120) * u; this.sprite([SPARK.brass, SPARK.ember][k % 2], s2.x, s2.y, { life: 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60 * u, g: 260 * u, s: k % 3 ? 1 : 2, delay: 0.04 }); }
+      if (P) P.bump = 1;
+      this.car.ringKick = 1.5;
+    });
+  }
+  /** Run fn in s seconds on the salon's own clock. */
+  later(s, fn) { (this.timers ||= []).push([this.t + s, fn]); }
+  /** A pixel sprite from a frame strip ({ url, fw, fh, n }) at a screen point (its centre): it plays through its frames
+   *  over its life, flying (vx, vy, gravity g) or along a path (path(q) -> { x, y }, q 0..1), dropping a trail of small
+   *  sparks if trail is a strip. s: a whole-number scale on top of --u. frames: which frame at each step of its life. */
+  sprite(sheet, x, y, { life = 0.4, vx = 0, vy = 0, g = 0, s = 1, delay = 0, path = null, trail = null, frames = null } = {}) {
+    if (this.fx.length > 220) return;
+    const e = el('i', 'kb-sp'), k = this.u * s, w = sheet.fw * k, h = sheet.fh * k;
+    Object.assign(e.style, { width: `${w}px`, height: `${h}px`, backgroundImage: `url(${sheet.url})`, backgroundSize: `${sheet.fw * sheet.n * k}px ${h}px`, visibility: 'hidden' });
+    this.fxEl.appendChild(e);
+    this.fx.push({ e, x: x - w / 2, y: y - h / 2, vx, vy, g, t: -delay, life, kind: 'sheet', n: sheet.n, fw: w, half: w / 2, halfH: h / 2, path, trail, frames, trailT: 0 });
+  }
+
+  // ------------------------------------------------------------------------------------------ the frame's moving parts
+  /** The arrows: pressed in while held or just after a step (their art swaps), else up. */
+  stepArrows(dt) {
+    for (const k of ['l', 'r']) {
+      const A = this.arrows[k];
+      A.down = Math.max(0, A.down - dt);
+      const pressed = A.held || A.down > 0;
+      if (pressed !== A.pressed || !A.drawn) { A.pressed = pressed; A.drawn = true; this.art(A.el, arrowArt(k, pressed)); }
+    }
+  }
+  clampGoal() { const i = Math.max(0, TABS.findIndex((t) => t.id === this.room.tab)), S = this.shelf; return S ? S.x0 + i * this.cw + Math.floor(this.cw / 2) - 11 : 0; }
+  placeClamp(instant = false) { if (instant || this.clamp.x == null) { this.clamp.x = this.clampGoal(); this.clamp.v = 0; } }
+  /** The clamp slides along the pipe to the active category (a spring: it overshoots and settles), the valve wheel
+   *  spinning as it goes, a little jolt when it lands. */
+  stepClamp(dt) {
+    const C = this.clamp, S = this.shelf, u = this.u;
+    if (!S) return;
+    const goal = this.clampGoal(), was = Math.abs(C.v);
+    C.v += ((goal - C.x) * 90 - C.v * 13) * dt;
+    C.x += C.v * dt;
+    if (Math.abs(goal - C.x) < 0.3 && Math.abs(C.v) < 2) { if (was > 8) C.squash = 1; C.x = goal; C.v = 0; }
+    C.squash = Math.max(0, C.squash - dt * 4);
+    const jolt = Math.round(Math.sin(C.squash * Math.PI) * 1.5);
+    this.clampEl.style.transform = `translate(${Math.round(C.x) * u}px, ${(S.top + jolt) * u}px)`;
+    const W = this.wheel;
+    W.turn += Math.abs(C.v) * dt * 0.35;
+    const f = Math.floor(W.turn) % WHEEL_FRAMES;
+    if (f !== W.f || !W.drawn) { W.f = f; W.drawn = true; this.wheelEl.style.backgroundPositionX = `${-f * 24 * u}px`; this.wheelEl.style.backgroundSize = `${24 * WHEEL_FRAMES * u}px ${24 * u}px`; }
+  }
+  /** The gauge's needle swings to your money (a spring, with the faint tremble of a live gauge); redrawn when it moves
+   *  a hair. */
+  stepGauge(dt) {
+    const G = this.gauge;
+    if (G.v == null) { G.v = G.goal; G.vel = 0; }
+    G.vel += ((G.goal - G.v) * 70 - G.vel * 8) * dt;
+    G.v += G.vel * dt;
+    const shown = G.v + Math.sin(this.t * 31) * 0.0016 + Math.sin(this.t * 7.3) * 0.0012;
+    const key = `${Math.round(shown * 700)}|${G.mark == null ? '-' : G.mark.toFixed(3)}|${G.ok}`;
+    if (key !== G.drawn) { G.drawn = key; drawNeedle(this.needleEl, shown, G.mark, G.ok); }
+  }
+
   // ------------------------------------------------------------------------------------------ the dye trolley
   layoutBottles() {
     const u = this.u, T = this.trol;
@@ -655,15 +932,16 @@ export class SalonUI {
     const c = this.cats.find((x) => x.t.id === this.room.tab), u = this.u, S = this.shelf;
     if (!c || !S) return;
     const R = this.display === 'line' && this.rackBox, w = this.catNameEl.offsetWidth;
+    if (this.display === 'carousel') { this.catNameEl.style.transform = `translate(${(S.x + 2) * u}px, ${Math.round((S.y - 4) * u - this.catNameEl.offsetHeight)}px)`; return; }
     const cx = Math.max((S.x + 6 + c.i * this.cw + this.cw / 2 - 1) * u, (R ? R.x + R.w + 4 : 8) * u + w / 2); // (clear of the rack)
-    this.catNameEl.style.transform = `translate(${Math.round(cx - w / 2)}px, ${Math.round((S.y - 30) * u)}px)`;
+    this.catNameEl.style.transform = `translate(${Math.round(cx - w / 2)}px, ${Math.round((S.y - 4) * u - this.catNameEl.offsetHeight)}px)`;
   }
 
   // ------------------------------------------------------------------------------------------ the bell, the till
   /** Press the bell: 'ding' (it bounces), 'pay' (it bounces, your money pops) or 'thunk' (short: it shakes). */
   ring(kind = 'ding') {
     this.bell.t = 0; this.bell.kind = kind;
-    if (kind === 'pay') setTimeout(() => this.pop(this.yenEl), 180);
+    if (kind === 'pay') { setTimeout(() => this.pop(this.yenEl), 180); if (this.display === 'carousel') this.boughtFx(); }
   }
   /** The bell's slap: squashed flat, a bounce up and a wobble ('thunk': a shake). */
   stepBell(dt) {
@@ -681,6 +959,15 @@ export class SalonUI {
   // ------------------------------------------------------------------------------------------ the Stand's hand
   /** A piece was picked: the Stand's hand snatches it and flings it on you; colours tip their bottle; locked: a shake. */
   picked(it, st) {
+    if (this.display === 'carousel') {
+      const i = this.car.items.findIndex((I) => I.it === it);
+      if (i < 0) return;
+      if (i !== this.car.index) this.car.goTo(i);
+      if (st === 'locked') { this.car.shake = 1; return; }
+      this.car.items[i].bump = 1;
+      this.threads(i, 10, true);
+      return;
+    }
     const L = this.line.items.find((c) => c.it === it), H = this.wig.items.find((h) => h.it === it), b = this.bottles.find((x) => x.it === it);
     if (b) { b.tipT = 0; b.glug = 0; return; }
     if (st === 'locked') { if (L) L.shake = 1; if (H) { this.wig.vel += 3; } return; }
@@ -749,6 +1036,19 @@ export class SalonUI {
       f.t += dt;
       if (f.t < 0) { f.e.style.visibility = 'hidden'; continue; }
       f.e.style.visibility = '';
+      if (f.kind === 'sheet' || f.kind === 'coin') {
+        const q = Math.min(1, f.t / f.life);
+        if (f.path) { const p = f.path(q); f.x = p.x - f.half; f.y = p.y - (f.halfH ?? f.half); }
+        else { f.vy += (f.g || 0) * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
+        f.e.style.transform = `translate(${Math.round(f.x)}px, ${Math.round(f.y)}px)`;
+        if (f.kind === 'sheet') {
+          const fr = f.frames ? f.frames[Math.min(f.frames.length - 1, Math.floor(q * f.frames.length))] : Math.min(f.n - 1, Math.floor(q * f.n));
+          if (fr !== f.fr) { f.fr = fr; f.e.style.backgroundPositionX = `${-fr * f.fw}px`; }
+          // (a thread: small sparks left behind along the way)
+          if (f.trail && (f.trailT += dt) > 0.035 && q < 0.95) { f.trailT = 0; this.sprite(f.trail, f.x + f.half, f.y + f.halfH, { life: 0.22, frames: [2, 3] }); }
+        }
+        continue;
+      }
       {
         const soft = f.kind === 'puff' || f.kind === 'glint', N = f.kind === 'puff' ? PUFF_FRAMES : f.kind === 'glint' ? GLINT_FRAMES : 0;
         f.vy += (f.g || 0) * dt; f.vx *= Math.exp(-dt * (soft ? 5 : 0.5)); f.vy *= soft ? Math.exp(-dt * 5) : 1;
@@ -764,6 +1064,7 @@ export class SalonUI {
   /** The try-on glint: a few small pixel glints on the part of you that just changed (pointing at a piece: no hand, no
    *  puff), kept light. */
   shimmer() {
+    if (this.display === 'carousel') { if (this.t - (this.glintT ?? -9) > 0.2) { this.glintT = this.t; this.threads(this.car.index, 6); } return; }
     const stg = this.room.stage, P = stg?.bodyPoints?.(), u = this.u;
     if (!P || this.t - (this.glintT ?? -9) < 0.12) return;
     this.glintT = this.t;
@@ -827,6 +1128,7 @@ export class SalonUI {
     if (this.arrived) return;
     this.arrived = true;
     for (const P of this.pops.values()) if (P.held) { P.held = false; P.t = -P.delay; }
+    if (this.car.appear.held) this.car.appear = { dir: 1, t: -0.1, held: false };
   }
   /** The salon closes: every piece pops out in a quick ripple. */
   depart() {
@@ -836,6 +1138,7 @@ export class SalonUI {
     for (const H of this.wig.items) this.popOut(H.el, d());
     for (const b of this.bottles) this.popOut(b.el, d(), true);
     for (const [e, , css] of this.fixed) this.popOut(e, d(), css);
+    if (this.display === 'carousel') this.car.appear = { dir: -1, t: 0, held: false };
   }
 
   // ------------------------------------------------------------------------------------------ per frame
@@ -844,11 +1147,16 @@ export class SalonUI {
     const u = this.u, r = this.room;
     if (this.swapAt && this.t >= this.swapAt) this.renderPage(true); // (the old page has popped out: the new one)
     this.stepPops(dt);
+    if (this.timers?.length) { const due = this.timers.filter(([t]) => t <= this.t); this.timers = this.timers.filter(([t]) => t > this.t); for (const [, fn] of due) fn(); }
     if (this.display === 'line') this.stepLine(dt);
     if (this.display === 'wig') this.stepWig(dt);
     this.stepBottles(dt);
     this.stepCats(dt);
     this.stepBell(dt);
+    this.stepCarousel(dt);
+    this.stepArrows(dt);
+    this.stepClamp(dt);
+    this.stepGauge(dt);
     this.stepFly(dt);
     this.stepFx(dt);
     this.placeLabel();
@@ -857,6 +1165,7 @@ export class SalonUI {
 
   // ------------------------------------------------------------------------------------------ the floating name
   placeLabel() {
+    if (this.display === 'carousel' && this.carHover >= 0 && this.carHover !== this.car.index && this.hoverEl === this.carEl) { this.placeCarLabel(); return; }
     const e = this.hoverEl || (document.activeElement?.closest?.('.kb-card, .kb-head, .kb-bottle, .kb-cat') || null);
     const it = e?.dataset.uid ? this.room.items?.get(e.dataset.uid) : null, c = e?.dataset.tab ? TAB_BY_ID[e.dataset.tab] : null;
     const card = !!it && e.classList.contains('kb-card');
@@ -878,11 +1187,28 @@ export class SalonUI {
     if (!this.labelOn) { this.labelOn = true; this.labelEl.classList.add('on'); }
     const q = e.getBoundingClientRect(), w = this.labelEl.offsetWidth, h = this.labelEl.offsetHeight, u = this.u;
     let x = q.left + q.width / 2 - w / 2, y;
-    if (e.classList.contains('kb-cat')) y = q.top - h - 22 * u;
+    if (e.classList.contains('kb-cat')) y = q.top - h - 4 * u;
     else if (e.classList.contains('kb-bottle')) { x = q.left - w - 4 * u; y = q.top + q.height / 2 - h / 2; }
     else if (e.classList.contains('kb-head')) y = q.top + q.height * 0.1 - h;
     else { x = this.rect.x + this.rect.w / 2 - w / 2; y = (this.shelf.y - 12) * u - h; } // (a card: low in the middle, over your legs, where the category's name was)
     x = clamp(x, 4 * u, innerWidth - w - 4 * u); y = clamp(y, 4 * u, innerHeight - h - 4 * u);
+    this.labelEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  /** The name of the piece you point at round the side of the carousel, floating over it. */
+  placeCarLabel() {
+    const r = this.room, P = this.car.items[this.carHover], s = P?.scr, u = this.u;
+    if (!s) { if (this.labelOn) { this.labelOn = false; this.labelEl.classList.remove('on'); } return; }
+    const it = P.it, key = `car|${it.uid}|${r.saved[it.key]}`;
+    if (key !== this.labelKey) {
+      this.labelKey = key;
+      const st = status(r.game, it, r.owned), worn = (r.saved[it.key] ?? null) === it.value;
+      this.labelEl.querySelector('b').textContent = it.name;
+      this.labelEl.querySelector('span').textContent = worn ? 'Wearing' : st === 'shop' ? yen(it.c.price) : st === 'free' ? 'Free' : st === 'locked' ? 'Locked' : 'Yours';
+    }
+    if (!this.labelOn) { this.labelOn = true; this.labelEl.classList.add('on'); }
+    const w = this.labelEl.offsetWidth, h = this.labelEl.offsetHeight;
+    const x = clamp(s.x - w / 2, 4 * u, innerWidth - w - 4 * u), y = clamp(s.y - s.r - h - 4 * u, 4 * u, innerHeight - h - 4 * u);
     this.labelEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
@@ -893,6 +1219,7 @@ export class SalonUI {
     if (this.labelOn) add(this.labelEl);
     if (this.display === 'line') add(this.lineEl);
     if (this.display === 'wig' && this.wigBox) add(this.wigEl);
+    if (this.display === 'carousel') { add(this.carEl); add(this.plateEl); add(this.arrowL); add(this.arrowR); }
     if (this.bottles.length) add(this.trolEl);
     add(this.catNameEl);
     return out;
@@ -909,7 +1236,15 @@ export class SalonUI {
       if (a) {
         if (a.dataset.act === 'close') this.leave();
         else if (a.dataset.act === 'bell') r.bell();
+        else if (a.dataset.act === 'prev' || a.dataset.act === 'next') this.stepCar(a.dataset.act === 'next' ? 1 : -1);
         else if (a.dataset.act === 'pgup' || a.dataset.act === 'pgdn') this.goPage((this.line.next ?? this.line.page) + (a.dataset.act === 'pgdn' ? 1 : -1));
+        return;
+      }
+      if (e.target === this.carEl) {
+        // the carousel: the one in front is kept; one round the side comes round to the front
+        const i = this.car.pick(e.clientX, e.clientY);
+        if (i >= 0 && i === this.car.index) r.choose(this.car.items[i].it);
+        else if (i >= 0) { this.car.goTo(i); r.sfx('uiClick', 0.35); }
         return;
       }
       const it = e.target.closest('[data-uid]');
@@ -917,9 +1252,14 @@ export class SalonUI {
     });
     host.addEventListener('pointerover', (e) => {
       if (e.pointerType === 'touch') return;
-      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell, .kb-pg');
+      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell, .kb-pg, .kb-arrow, .kb-car');
       if (t === this.hoverEl) return;
       this.hoverEl = t;
+      // (the carousel keeps the piece in front on you whatever else you point at)
+      const car = this.display === 'carousel';
+      if (t === this.carEl) return;
+      if (t?.classList.contains('kb-arrow')) { this.hopEl(t, true); r.sfx('uiHover', 0.2); return; }
+      if (car) { if (t?.classList.contains('kb-cat')) { const c = this.cats.find((x) => x.el === t); if (c) { c.jig = 1; r.sfx('uiHover', 0.25); } } if (t) this.hopEl(t, true); return; }
       if (!t) { r.preview(null); return; }
       // (everything you point at hops; a piece is tried on you at once)
       if (t.classList.contains('kb-cat')) { const c = this.cats.find((x) => x.el === t); if (c) { c.jig = 1; r.sfx('uiHover', 0.25); } this.hopEl(t, true); r.preview(null); return; }
@@ -931,14 +1271,15 @@ export class SalonUI {
       r.preview(r.items?.get(t.dataset.uid));
     });
     host.addEventListener('pointerout', (e) => {
-      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell, .kb-pg');
+      const t = e.target.closest('.kb-card, .kb-head, .kb-bottle, .kb-cat, .kb-sign, .kb-bell, .kb-pg, .kb-arrow, .kb-car');
       if (!t || t.contains(e.relatedTarget)) return;
-      if (t === this.hoverEl) { this.hoverEl = null; if (!t.classList.contains('kb-cat')) r.preview(null); }
+      if (t === this.carEl) this.carHover = -1;
+      if (t === this.hoverEl) { this.hoverEl = null; if (!t.classList.contains('kb-cat') && this.display !== 'carousel') r.preview(null); }
     });
     // keyboard focus counts as pointing (the pad too: moveFocus())
     host.addEventListener('focusin', (e) => {
       const t = e.target.closest('[data-uid]');
-      if (!e.target.matches?.(':focus-visible')) return;
+      if (!e.target.matches?.(':focus-visible') || this.display === 'carousel') return;
       if (!t) { if (!this.hoverEl) r.preview(null); return; }
       r.preview(r.items?.get(t.dataset.uid));
     });
@@ -972,6 +1313,45 @@ export class SalonUI {
       drag = null; this.wig.drag = false; setTimeout(() => { this.dragged = false; }, 0);
     };
     for (const t of [this.lineEl, this.wigEl]) { t.addEventListener('pointerdown', down); t.addEventListener('pointermove', move); t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up); }
+    this.bindCarousel();
+  }
+
+  /** The carousel's own input: drag it round (it carries on when flung, then springs to a piece), scroll to step it,
+   *  point at a piece round the side to lift it; the arrows look pressed while held. */
+  bindCarousel() {
+    const C = this.car, E = this.carEl;
+    let drag = null;
+    E.addEventListener('pointerdown', (e) => { drag = { x0: e.clientX, x: e.clientX, id: e.pointerId, moved: 0, t: e.timeStamp }; this.dragged = false; });
+    E.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) {
+        const i = C.pick(e.clientX, e.clientY);
+        if (i !== this.carHover) { this.carHover = i; if (i >= 0 && i !== C.index) this.room.sfx('uiHover', 0.2); }
+        E.style.cursor = i >= 0 ? 'pointer' : 'grab';
+        return;
+      }
+      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x0));
+      if (drag.moved > 6) {
+        if (!this.dragged) { this.dragged = true; E.setPointerCapture?.(e.pointerId); }
+        const per = Math.max(20, (this.carGeo?.X || 200) * 0.58), dt = Math.max(4, e.timeStamp - drag.t) / 1000;
+        C.drag(-(e.clientX - drag.x) / per, dt);
+      }
+      drag.x = e.clientX; drag.t = e.timeStamp;
+    });
+    const up = (e) => {
+      if (drag && this.dragged) C.release(e.timeStamp - drag.t > 90);
+      drag = null; setTimeout(() => { this.dragged = false; }, 0);
+    };
+    E.addEventListener('pointerup', up); E.addEventListener('pointercancel', up);
+    E.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(d) > 1 && this.t - (this.wheelT ?? -9) > 0.14) { this.wheelT = this.t; this.stepCar(Math.sign(d)); }
+    }, { passive: false });
+    for (const k of ['l', 'r']) {
+      const A = this.arrows[k];
+      A.el.addEventListener('pointerdown', () => { A.held = true; });
+      for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) A.el.addEventListener(ev, () => { A.held = false; });
+    }
   }
 
   /** Leave: it pops, and you go. */
@@ -986,6 +1366,7 @@ export class SalonUI {
   /** Every focusable piece, by group: the pieces (rack or stand), the colours, the categories. */
   groups() {
     const g = [];
+    if (this.display === 'carousel') g.push([this.carEl]);
     if (this.display === 'line') g.push(this.line.items.map((c) => c.el));
     if (this.display === 'wig') g.push(this.wig.items.map((h) => h.el));
     if (this.bottles.length) g.push(this.bottles.map((b) => b.el));
@@ -995,6 +1376,8 @@ export class SalonUI {
   /** Keyboard / pad focus: left and right along a group, up and down between groups. */
   moveFocus([dx, dy]) {
     const G = this.groups(), cur = document.activeElement;
+    // the carousel: left and right turn it (unless you're along the categories)
+    if (this.display === 'carousel' && dx && !this.cats.some((c) => c.el === cur)) { this.stepCar(dx); if (cur !== this.carEl) this.carEl.focus({ preventScroll: true }); return; }
     let gi = G.findIndex((g) => g.includes(cur)), i = gi >= 0 ? G[gi].indexOf(cur) : -1;
     if (gi < 0) { gi = 0; i = -1; }
     if (dy) { gi = clamp(gi + dy, 0, G.length - 1); const g = G[gi]; const on = g.findIndex((e) => e.classList.contains('worn') || e.classList.contains('on')); i = on >= 0 ? on : 0; }
@@ -1007,19 +1390,21 @@ export class SalonUI {
     const b = this.bottles.find((x) => x.el === e); if (b) { b.wob = 0.8; this.hopEl(e, true); }
     const c = this.cats.find((x) => x.el === e); if (c) { c.jig = 1; this.hopEl(e, true); }
     // (the pad's focus tries a piece on like pointing does; a category puts back what you wear)
-    if (!this.hoverEl) this.room.preview(e.dataset.uid ? this.room.items?.get(e.dataset.uid) : null);
+    if (!this.hoverEl && this.display !== 'carousel') this.room.preview(e.dataset.uid ? this.room.items?.get(e.dataset.uid) : null);
     this.room.sfx('uiHover', 0.25);
   }
   /** Enter / A on the focused thing. */
   activate(e) {
     if (!e) return false;
     if (e.dataset.tab) { this.room.setTab(e.dataset.tab); return true; }
+    if (e === this.carEl) { const I = this.car.items[this.car.index]; if (I) this.room.choose(I.it); return true; }
     if (e.dataset.uid) { this.room.choose(this.room.items?.get(e.dataset.uid)); return true; }
     if (e.dataset.act) { e.click(); return true; }
     return false;
   }
   /** Bring a piece into view by uid (debug, tests). */
   reveal(uid) {
+    if (this.display === 'carousel') { const i = this.car.items.findIndex((I) => I.it.uid === uid); if (i >= 0) { this.car.goTo(i); return this.carEl; } }
     const L = this.line.items.find((c) => c.it.uid === uid); if (L) { this.revealCard(L); return L.el; }
     const H = this.wig.items.find((h) => h.it.uid === uid); if (H) { this.revealHead(H); return H.el; }
     return this.bottles.find((b) => b.it.uid === uid)?.el || null;
@@ -1030,6 +1415,8 @@ export class SalonUI {
     this.disposed = true;
     for (const f of this.fx) f.e.remove();
     this.fx = [];
+    if (this.room.stage) this.room.stage.preRender = null;
+    this.car.dispose();
     this.pv.dispose();
   }
 }

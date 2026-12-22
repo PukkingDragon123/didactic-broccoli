@@ -5,14 +5,18 @@
 // or touches up your face while the chair has you lying back. Each lands with a light dramatic beat
 // (src/dressing/moment.js): poses, a few small menacing pixel kana, a camera snap. For clothes you stand up in front of
 // the chair; she spins it to show you off.
-// The UI is clean and modern, loose over the room with you big in the middle (src/dressing/salonui.js): the salon
-// objects in the dock are the categories, the pieces are cards on one rack (hair and faces turn on a turntable), the
-// colours are dye bottles on a shelf, the Stand's hand snatches what you pick and flings it on you, the bell buys
-// (press it once for the price, again to pay), Leave takes you out. Those pieces are flat rounded panels that bounce
-// in and out; the items on them are real 3D models turning live (src/dressing/previews.js).
-// Point at a piece (or focus it with the keys / pad) and it is on you at once, with a pixel shimmer, and off again when
-// you move away; click and Haiko's Stand puts it on you for keeps (saved: state.avatar, the 'avatar' event). Free
-// pieces are yours for the click; the rest the bell buys.
+// The UI is a few heavy machine parts in detailed industrial pixel art (src/dressing/salonui.js, painted by
+// src/dressing/ironworks.js), loose over the room with you big in the middle: the salon objects on a pipe along the
+// bottom are the categories (a brass clamp on the active one), the bell and a money gauge are the till, Leave is a small
+// enamel plate. A category's pieces float as real 3D models in the room itself, in a carousel under your face
+// (src/dressing/carousel.js), the chosen one big in front over a turning rune ring, its name on a riveted nameplate; big
+// cast arrows (or a drag, the wheel, the keys) turn it, with pixel-sprite magic as they swing, lock in, go on you and
+// are bought. (So far the hats; the other categories still use the older rack, turntable and dye shelf, whose items
+// are 3D models turning live in src/dressing/previews.js.)
+// The piece that comes round to the front of the carousel (or that you point at, or focus with the keys / pad, on the
+// older racks) is on you at once, and off again when you move on; click and Haiko's Stand puts it on you for keeps
+// (saved: state.avatar, the 'avatar' event). Free pieces are yours for the click; the rest the bell buys (press it once
+// for the price, again to pay).
 // Everything (the stage and its GL context, the previews and theirs, the kana overlay, the page) is made on open and
 // freed on close.
 //   const room = new DressingRoom(game);  room.open({ from: 'menu' | 'mirror' | 'walkin' }) -> Promise (resolves on close)
