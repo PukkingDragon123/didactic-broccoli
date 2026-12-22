@@ -170,10 +170,12 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   puffs. **The old panel UI is deleted** (side panel, tab rows, card grid, detail box, and every reskin of it, incl.
   the purple / gilt, lacquer, tile and walnut mockups): the new UI is a different, hand-crafted, beautiful pixel-art
   design built around big spinning 3D renders of the real items and the character; never pink or purple.
-  Salon UI (owner, latest): simpler, showing the items clearly in ONE clean place; no row of hanging items along the
-  top (the clothesline is gone). **NO pixel art in the salon UI (owner, latest; overrides the pixel-UI rule for the
-  salon only):** clean, simple, modern UI (flat rounded panels, smooth icons and shapes), text still in Alagard; items
-  stay spinning 3D renders; panels still bounce and pop in. Hovering an item tries it on you at once (see it
+  Salon UI (owner, latest; replaces the pixel rack AND the flat modern restyle, both rejected as "shit"): **detailed,
+  polished INDUSTRIAL pixel art** (riveted steel, brass pipes, valves, gauges, enamel plates, real depth and wear) with
+  the category's items as **real 3D models floating in the salon itself**, in a carousel round you: the chosen one big in
+  front, its neighbours smaller at the sides. **Big swipe arrows** left and right (drag / swipe, wheel and keys too) and
+  **pixel-sprite magic effects** when choosing, swiping, trying on and buying. No grids or racks of little cards, no row
+  along the top, no flat modern panels, no pink or purple. Few pieces on screen, text in Alagard. Hovering an item tries it on you at once (see it
   before you apply it); click keeps it, the bell buys it. Every category has free items as well as paid ones.
 - People talk in 8-bit voices (src/people/voice.js).
 - **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
