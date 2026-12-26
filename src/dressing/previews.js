@@ -1,48 +1,34 @@
-// The salon's live 3D icons: icons in the dressing room are real models turning on the spot, drawn each frame by one
-// small renderer on a transparent canvas over the whole room (under the floating text): the category objects on the
-// pipe along the bottom (scissors, a dye bottle, a hand mirror, a tonic bottle, a bathroom scale, a hat on its stand,
-// specs on a nose stand, a shirt on its hanger, trousers on a clip hanger, a shoe, a bag), and for the categories not yet
-// on the carousel (src/dressing/carousel.js floats those pieces in the salon's own scene) the dye bottles (their dye
-// tinted to the colour), the wig busts, and the pieces in their cards (hats, glasses and masks are their own models,
-// src/cosmetics/wear.js through cosmeticPreview; clothes, shoes, bags and the base look are you wearing it, framed on
-// the part that changes). Pieces you don't own yet turn as an ink silhouette (people: in dim light).
-// A slot is drawn in its element's box (or a box the UI moves itself), clipped to a box if it has one, in z order;
-// models load lazily, people are built at most one a frame and dropped when not drawn for a while; dispose() frees
-// everything, the GL context included.
+// The customize screen's 3D pictures (src/dressing/closet.js): the item in every card and the object on every category tag
+// are renders of the real models, drawn by one small renderer on a transparent canvas over the panel. Hats, glasses and
+// masks are their own models (src/cosmetics/wear.js through cosmeticPreview); clothes, shoes
+// and bags are the garment alone, hair, faces and skin a head, dyes a bottle, builds a small figure on the scale
+// (src/dressing/pieces.js). Pieces you can't get yet show as an ink silhouette (a painted-on mask: you, in dim light).
+// Every picture is inked: a black outline round the item, thinner ink lines where one part passes in front of another,
+// and a hard shadow on the board behind it (drawn at twice the size off screen, then inked and laid on the canvas).
+// A slot is drawn in its element's box, clipped to a box if it has one, in z order; models load lazily, people are built
+// at most one a frame and dropped when not drawn for a while; dispose() frees everything, the GL context included.
 //   const pv = new Previews(game, hostEl);  pv.setLook(look);
 //   const s = pv.add({ el | rect, clip, z, item, locked } | { ids: [lowpix world ids], arrange(parts), tint: { liquid: hex } })
-//   s.ang / spin / turn / up / roll / tip / sx / sy / dx / dy / zoom / hide / needle / pad / floor (stand it on the box's
-//   bottom edge) / over (a look over yours: the wig busts wear a plain white top) / crop (your framing by name: 'bust')
-//   pv.remove(s);  pv.frame(dt);  pv.dispose()
-//   pv.project(s, [[x, y, z], ...]) -> [{ x, y, d }]: where points on a model slot's model land on screen (CSS px) as it's
-//   posed now, d their distance from its camera; null until loaded
-// (The salon's panels round them, the rack, the dock, the turntable, the bell, are plain CSS: src/dressing/salon.css.)
+//   s.ang / spin / turn / up / zoom / hide / pad / floor (stand it on the box's bottom edge: that fraction above it)
+//   pv.remove(s);  pv.removeTag(tag);  pv.frame(dt);  pv.missing (slots in view still waiting for their model);  pv.dispose()
 import * as THREE from 'three';
 import { cosmeticPreview } from '../people/cosmetics.js';
 import { createAvatarHuman, normalizeAvatar } from '../people/avatar.js';
 import { hasPrint, printOf, loadPrint } from '../cosmetics/prints.js';
+import { pieceFor, pieceKind, releasePiece, stepPieces, clearPieces } from './pieces.js';
 import { assetReady, assetNow, preloadAssets } from '../kit/assets.js';
 import { lpAsset } from '../kit/lowpixWorld.js';
 
 const BASE = ['body', 'shape', 'wt', 'ht', 'skin', 'hair', 'hairCol', 'top', 'topCol', 'bottom', 'botCol', 'eyes', 'brows', 'cheeks', 'eyeCol'];
-const KEEP = 36; // people kept built
+const FACE = new Set(['eyes', 'eyeCol', 'brows', 'cheeks']);
+const KEEP = 24; // garments, heads and people kept built
 const FOV = 26;
-// how a piece worn by you is framed: [y0, y1] as fractions of your height, half width, a turn to start from
-const CROP = {
-  head: { y: [0.79, 1.08], w: 0.17 },
-  bust: { y: [0.848, 1.085], w: 0.15 }, // (a wig head: the head and the neck, standing on its socket)
-  face: { y: [0.82, 1.0], w: 0.13 },
-  torso: { y: [0.45, 0.92], w: 0.27 },
-  legs: { y: [0.0, 0.6], w: 0.25 },
-  feet: { y: [-0.01, 0.13], w: 0.19, up: 0.55 },
-  back: { y: [0.36, 0.96], w: 0.3, turn: Math.PI - 0.4 },
-  full: { y: [-0.01, 1.04], w: 0.32 },
-};
-const CROP_OF = { hair: 'head', hairCol: 'head', eyes: 'face', brows: 'face', cheeks: 'face', eyeCol: 'face', top: 'torso', topCol: 'torso', bottom: 'legs', botCol: 'legs', body: 'full', shape: 'full', skin: 'full', hat: 'head', face: 'head', outfit: 'full', bag: 'back', shoes: 'feet' };
+// a painted-on hat or mask is shown on you: [y0, y1] as fractions of your height, half width
+const CROP = { y: [0.8, 1.06], w: 0.14 };
 /** A hat / glasses piece painted onto you (no model of its own): shown on you. */
 const painted = (c) => typeof c.spec === 'function' && !c.preview && !c.wear;
 /** Is this piece's picture you (slow to build) rather than a model on its own? */
-export const isPerson = (it) => !(it.kind === 'cos' && (it.c.slot === 'hat' || it.c.slot === 'face') && !painted(it.c)) && !(it.kind === 'none' && it.key !== 'shoes');
+export const isPerson = (it) => it.kind === 'cos' && (it.c.slot === 'hat' || it.c.slot === 'face') && painted(it.c);
 /** What stands in a card for "none": an empty hat stand, an empty nose stand, an empty hanger. */
 const NONE_MODEL = { hat: ['tokoya_hatstand'], face: ['tokoya_nosestand'], bag: ['hanger_wood'], outfit: ['hanger_wood'] };
 
@@ -50,7 +36,7 @@ export class Previews {
   constructor(game, host) {
     this.game = game;
     const cv = this.canvas = document.createElement('canvas');
-    cv.className = 'sl-icons';
+    cv.className = 'cz-icons';
     cv.setAttribute('aria-hidden', 'true');
     host.appendChild(cv);
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, stencil: false, premultipliedAlpha: true });
@@ -60,27 +46,85 @@ export class Previews {
     r.setClearColor(0x000000, 0);
     r.autoClear = false;
     this.scene = new THREE.Scene();
-    this.scene.add(new THREE.HemisphereLight(0xeef2f4, 0xa8a088, 1.7));
-    const key = new THREE.DirectionalLight(0xfff0dc, 2.2); key.position.set(-1.5, 2.2, 2.5);
+    this.scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x8a6a4a, 1.0));
+    const key = new THREE.DirectionalLight(0xfff0dc, 2.8); key.position.set(-2.2, 2.4, 2.0);
     const fill = new THREE.DirectionalLight(0xd8e4f0, 0.6); fill.position.set(2, 0.6, 1);
-    this.scene.add(key, fill);
+    const rim = new THREE.DirectionalLight(0xbfe4ff, 2.4); rim.position.set(2.2, 1.6, -2.2); // (a cool edge from behind)
+    this.scene.add(key, fill, rim);
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 30);
     this.ink = new THREE.MeshBasicMaterial({ color: 0x24303c });
     this.lights = this.scene.children.filter((o) => o.isLight).map((l) => [l, l.intensity]);
-    // people write alpha 0.5 (a mark for the stage's ink pass, src/people/Human.js): on this see-through canvas that
-    // would let the room show through them, so after a person is drawn its box's alpha is doubled (0.5 -> 1; colour,
-    // empty and solid pixels untouched)
-    this.fixScene = new THREE.Scene();
-    this.fixScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({
-      color: 0x000000, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
-      blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.DstAlphaFactor, blendDstAlpha: THREE.OneFactor,
-    })));
-    this.fixCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.inkPass();
     this.entries = new Map(); // item key -> { obj, pivot, c, dist, human, used }
     this.slots = [];
     this.t = 0;
+    this.line = 2; // the outline's width (CSS px; closet.js sets it to a texel)
     this.look = normalizeAvatar({});
     this.low = /low/.test(game.renderer?.qualityName || game.renderer?.quality || '');
+  }
+
+  /** The off-screen picture and the pass that inks it. */
+  inkPass() {
+    const depth = new THREE.DepthTexture(4, 4);
+    depth.type = THREE.UnsignedIntType;
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: depth, generateMipmaps: false });
+    const U = this.inkU = { map: { value: this.rt.texture }, dep: { value: depth }, size: { value: new THREE.Vector2() }, full: { value: new THREE.Vector2() }, line: { value: 2 }, near: { value: 0.01 }, far: { value: 30 }, step0: { value: 0.05 } };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: U, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      // size: the picture (texels, twice the screen's), full: the target it sits in; line: the outline's width (texels)
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform sampler2D map; uniform sampler2D dep; uniform vec2 size, full; uniform float line, near, far, step0;
+        vec4 px(vec2 p) { return any(lessThan(p, vec2(0.0))) || any(greaterThanEqual(p, size)) ? vec4(0.0) : texture2D(map, (floor(p) + 0.5) / full); }
+        float solid(vec2 p) { return step(0.1, px(p).a); }
+        float dist(vec2 p) { float d = texture2D(dep, (floor(clamp(p, vec2(0.0), size - 1.0)) + 0.5) / full).x; return near * far / (far - d * (far - near)); }
+        float ring(vec2 p, float r) {
+          float m = 0.0;
+          for (int i = 0; i < 16; i++) { float a = float(i) * 0.3926991; vec2 d = vec2(cos(a), sin(a)); m = max(m, max(solid(p + d * r), solid(p + d * r * 0.5))); }
+          return m;
+        }
+        void main() {
+          vec2 p = floor(vUv * size * 0.5) * 2.0;
+          vec3 c = vec3(0.0); float n = 0.0;
+          for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec4 t = px(p + vec2(i, j)); if (t.a > 0.1) { c += t.rgb; n += 1.0; } }
+          float a = 1.0;
+          if (n > 0.0) {
+            // a part behind another: ink along its edge
+            float d = dist(p), e = 0.0, w = line * 0.5;
+            for (int i = 0; i < 8; i++) { float k = float(i) * 0.7853982; vec2 q = p + vec2(cos(k), sin(k)) * w; if (solid(q) > 0.5) e = max(e, d - dist(q)); }
+            c = c / n * (n / 4.0);
+            if (e > step0) c *= 0.12;
+          } else if (ring(p, line) < 0.5) {
+            a = ring(p + vec2(-1.6, 1.6) * line, line) * 0.36; // the hard shadow
+          }
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          gl_FragColor = vec4(gl_FragColor.rgb * a, a);
+        }`,
+    });
+    this.inkScene = new THREE.Scene();
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    quad.frustumCulled = false;
+    this.inkScene.add(quad);
+    this.inkCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  }
+  /** Draw the scene off screen for a w x h box (CSS px), then ink it onto the canvas there. */
+  inked(cam, x, y, w, h, sx0, sy0, sx1, sy1, dist, line) {
+    const r = this.renderer, rt = this.rt, W = Math.max(2, Math.round(w * this.pr) * 2), H = Math.max(2, Math.round(h * this.pr) * 2);
+    if (rt.width < W || rt.height < H) rt.setSize(Math.max(rt.width, W), Math.max(rt.height, H));
+    rt.viewport.set(0, 0, W, H); rt.scissor.set(0, 0, W, H); rt.scissorTest = true;
+    r.setRenderTarget(rt);
+    r.clear(true, true, false);
+    r.render(this.scene, cam);
+    r.setRenderTarget(null);
+    r.setViewport(x, this.h - y - h, w, h);
+    r.setScissor(sx0, this.h - sy1, sx1 - sx0, sy1 - sy0);
+    const U = this.inkU;
+    U.size.value.set(W, H); U.full.value.set(rt.width, rt.height); U.line.value = line * this.pr * 2; U.near.value = cam.near; U.far.value = cam.far; U.step0.value = dist * 0.028;
+    r.render(this.inkScene, this.inkCam);
   }
 
   setLook(look) { this.look = normalizeAvatar(look); }
@@ -102,9 +146,8 @@ export class Previews {
   /** Drop every slot made with this tag (a page of pieces). */
   removeTag(tag) { for (const s of this.slots.filter((x) => x.tag === tag)) this.remove(s); }
 
-  keyOf(item, over = null, crop = null) {
-    if (crop) return `${this.keyOf(item, over)}|${crop}`;
-    const L = over ? { ...this.look, ...over } : this.look;
+  keyOf(item) {
+    const L = this.look;
     if (item.kind === 'cos') {
       const c = item.c;
       if ((c.slot === 'hat' || c.slot === 'face') && !painted(c)) return item.uid;
@@ -115,18 +158,17 @@ export class Previews {
   }
 
   /** Build a piece's model (null: not possible yet, try again later). */
-  build(item, over = null, crop = null) {
-    const L = over ? normalizeAvatar({ ...this.look, ...over }) : this.look;
+  build(item) {
+    const L = this.look;
     if (item.kind === 'cos') {
       const c = item.c;
       if (hasPrint(c.id) && !printOf(c.id)) { loadPrint(c.id); return null; }
       if (c.wear && !c.wear.every(assetReady)) { if (!this.loading?.has(c.id)) { (this.loading ||= new Set()).add(c.id); preloadAssets(c.wear).finally(() => this.loading.delete(c.id)); } return null; }
       if ((c.slot === 'hat' || c.slot === 'face') && !painted(c)) return this.modelEntry(c);
-      return this.humanEntry({ ...L, [c.slot]: c.id }, CROP_OF[c.slot], c);
+      if (painted(c) && (c.slot === 'hat' || c.slot === 'face')) return this.humanEntry({ ...L, [c.slot]: c.id });
     }
-    if (item.kind === 'base') return this.humanEntry({ ...L, [item.key]: item.value, hat: null, face: null, bag: null, outfit: null }, crop || CROP_OF[item.key], null, item.key);
+    if (pieceKind(item)) return this.pieceEntry(item);
     if (item.kind === 'none') {
-      if (item.key === 'shoes') return this.humanEntry({ ...L, shoes: null }, 'feet');
       const ids = NONE_MODEL[item.key] || ['hanger_wood'];
       const own = this.compose(ids);
       return own ? this.framed(own.root, { up: 0.25, turn: 0.5 }) : null;
@@ -142,11 +184,24 @@ export class Previews {
     return this.framed(root, { up: 0.28, turn: 0.5 });
   }
 
+  /** The garment (or the head, the bottle, the figure) by itself: null until it's painted. */
+  pieceEntry(item) {
+    const o = pieceFor(item, this.look, this.slots.findIndex((s) => s.item === item));
+    if (!o) return null;
+    const e = this.framed(o, { up: { shoes: 0.5, bag: 0.2, top: 0.42, outfit: 0.3, bottom: 0.3, dye: 0.2 }[pieceKind(item)] ?? 0.1, turn: { bag: Math.PI - 0.5, shoes: 0.6 }[pieceKind(item)] ?? 0.3 });
+    if (!e) { releasePiece(o); return null; }
+    // (eyes, brows, cheeks: close on the face, nearly square on)
+    if (FACE.has(item.key)) { e.dist *= 0.6; e.c.y = -e.hy * 0.1; e.turn = 0.16; e.up = 0.02; }
+    if (pieceKind(item) === 'outfit') e.dist *= 0.88;
+    e.piece = o;
+    return e;
+  }
+
   /** Centre an object on a pivot and work out how far back the camera sits to fit it. */
   framed(root, { up = 0.25, turn = 0.4, pad = 1.06 } = {}) {
     root.updateMatrixWorld(true);
     const box = new THREE.Box3();
-    root.traverse((o) => { if (o.isMesh && o.visible && o.geometry) { o.geometry.computeBoundingBox?.(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+    root.traverse((o) => { if (o.isMesh && o.visible && o.geometry && o.geometry.index?.count !== 0) { o.geometry.computeBoundingBox?.(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
     if (box.isEmpty()) return null;
     const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
     const pivot = new THREE.Group();
@@ -156,15 +211,13 @@ export class Previews {
     return { obj: pivot, pivot, c: new THREE.Vector3(), dist: this.distFor(size.y / 2, rxz) * pad, up, turn, hy: size.y / 2, rxz };
   }
 
-  /** You, wearing it, framed on the part that changes. */
-  humanEntry(look, crop = 'full', c = null, key = null) {
+  /** You, wearing it: your head. */
+  humanEntry(look) {
     const h = createAvatarHuman(normalizeAvatar(look), { lazy: false });
-    if (key === 'eyes' || key === 'brows' || key === 'cheeks') h.setExpression('smile');
     for (let i = 0; i < 3; i++) h.update(1 / 30, {});
     h.root.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
-    const F = CROP[c?.photoTee ? 'torso' : crop] || CROP.full, H = h.height || 1.65;
-    const y0 = F.y[0] * H, y1 = F.y[1] * H;
-    return { obj: h.root, pivot: h.root, human: h, c: new THREE.Vector3(0, (y0 + y1) / 2, 0), dist: this.distFor((y1 - y0) / 2, F.w), up: F.up ?? 0.2, turn: (F.turn ?? 0) + 0.4 };
+    const H = h.height || 1.65, y0 = CROP.y[0] * H, y1 = CROP.y[1] * H;
+    return { obj: h.root, pivot: h.root, human: h, c: new THREE.Vector3(0, (y0 + y1) / 2, 0), dist: this.distFor((y1 - y0) / 2, CROP.w), up: 0.2, turn: 0.4 };
   }
 
   /** Our own models put together (a hat on its stand): null until they've all loaded. */
@@ -182,7 +235,7 @@ export class Previews {
     return (Math.max(halfH, rxz) * 1.06) / t + rxz * 0.55;
   }
 
-  /** A model slot's own entry: built once its models load (tinted, the needle found and centred on its pivot). */
+  /** A model slot's own entry: built once its models load (tinted). */
   ownEntry(s) {
     const own = this.compose(s.ids, s.arrange);
     if (!own) return null;
@@ -190,12 +243,6 @@ export class Previews {
       if (!o.isMesh) return;
       const n = o.name.split(':').pop();
       if (s.tint && s.tint[n] != null) { o.material = o.material.clone(); o.material.color.setHex(s.tint[n]); own.mats.push(o.material); }
-      if (n === 'needle') {
-        const g = o.geometry.clone(); g.computeBoundingBox();
-        const c = g.boundingBox.getCenter(new THREE.Vector3());
-        g.translate(-c.x, -c.y, -c.z); o.geometry = g; o.position.add(c); own.geos = [...(own.geos || []), g];
-        s.needleMesh = o;
-      }
     });
     const e = this.framed(own.root, { up: s.up ?? 0.22, turn: s.turn ?? 0.4, pad: s.pad ?? 1.06 });
     if (!e) return null;
@@ -223,6 +270,7 @@ export class Previews {
     if (!this.sorted) { this.slots.sort((a, b) => a.z - b.z); this.sorted = true; }
     const t0 = performance.now();
     let built = 0;
+    this.missing = 0;
     // (a slot drawn late in the order mustn't starve: one skipped for time last frame gets built this frame whatever)
     let owed = this.owed;
     this.owed = false;
@@ -250,40 +298,44 @@ export class Previews {
       let e;
       if (s.ids) {
         e = s.entry || (s.entry = this.ownEntry(s));
-        if (!e) continue;
+        if (!e) { this.missing++; continue; }
       } else if (s.item) {
-        const key = this.keyOf(s.item, s.over, s.crop);
+        const key = this.keyOf(s.item);
         e = this.entries.get(key);
         if (e?.failed && now >= e.retry && e.tries < 3) { this.entries.delete(key); e = null; }
         if (!e) {
           const person = isPerson(s.item);
-          const late = !owed && performance.now() - t0 > (person ? 6 : 12);
-          if ((person && built >= 1) || late) { this.owed = true; continue; }
-          const tries = (this.tries ||= new Map()).get(key) || 0;
-          let made = null;
-          try { made = tries >= 1 && s.item.kind === 'cos' ? this.humanEntry({ ...this.look, ...s.over, [s.item.c.slot]: s.item.c.id }, CROP_OF[s.item.c.slot], s.item.c) : this.build(s.item, s.over, s.crop); }
-          catch (err) { console.warn('dressing preview', s.item.uid, err); made = { obj: null, failed: true, retry: now + 1.5, tries: tries + 1 }; this.tries.set(key, tries + 1); }
-          owed = false;
-          if (!made) continue;
-          if (person) built++;
-          e = made;
-          this.entries.set(key, e);
-        }
+          if ((person && built >= 1) || (!owed && performance.now() - t0 > (person ? 6 : 12))) {
+            // (not its turn yet: the picture it had, you in your last look, stays up until then)
+            this.owed = true; this.missing++;
+            e = this.entries.get(s.last);
+            if (!e) continue;
+          } else {
+            const tries = (this.tries ||= new Map()).get(key) || 0;
+            let made = null;
+            try { made = this.build(s.item); }
+            catch (err) { console.warn('dressing preview', s.item.uid, err); made = { obj: null, failed: true, retry: now + 1.5, tries: tries + 1 }; this.tries.set(key, tries + 1); }
+            owed = false;
+            if (!made) {
+              // (still being painted: what the card showed before stays up)
+              this.missing++;
+              made = this.entries.get(s.last);
+              if (!made) continue;
+            } else { this.entries.set(key, made); s.last = key; }
+            if (person) built++;
+            e = made;
+          }
+        } else s.last = key;
         e.used = now;
         if (!e.obj) continue;
       } else continue;
       // turn it, pose it
-      s.ang = (s.ang ?? (s.turn ?? e.turn ?? 0.4) + (s.item ? (hash(s.item.uid) - 0.5) * 1.2 : 0)) + dt * s.spin;
-      if (s.needleMesh && s.needle != null) s.needleMesh.rotation.z = (0.5 - Math.max(0, Math.min(1, s.needle))) * Math.PI * 1.5;
+      s.ang = (s.ang ?? (s.turn ?? e.turn ?? 0.4) + (s.item && !e.piece ? (hash(s.item.uid) - 0.5) * 1.2 : 0)) + dt * s.spin;
       const cam = this.aim(s, e, w, h);
       this.scene.add(e.obj);
       this.scene.overrideMaterial = s.locked && !e.human ? this.ink : null;
-      this.dim(!!(s.locked && e.human));
-      r.setViewport(x, this.h - y - h, w, h);
-      r.setScissor(sx0, this.h - sy1, sx1 - sx0, sy1 - sy0);
-      r.clearDepth();
-      r.render(this.scene, cam);
-      if (e.human) r.render(this.fixScene, this.fixCam);
+      this.dim(!!(s.locked && e.human), s.light ?? 1);
+      this.inked(cam, x, y, w, h, sx0, sy0, sx1, sy1, e.dist, this.line * (s.ids ? 0.75 : 1));
       this.scene.remove(e.obj);
     }
     r.setScissorTest(false);
@@ -314,58 +366,45 @@ export class Previews {
     return cam;
   }
 
-  /** Where points on a model slot's model (its own coordinates) land on screen, posed as it is now (see the header). */
-  project(s, pts) {
-    const b = s.rect;
-    if (!s.ids || !b || !(b.w > 2 && b.h > 2)) return null;
-    const e = s.entry || (s.entry = this.ownEntry(s));
-    if (!e || !s.own) return null;
-    const k = s.zoom, w = b.w * k, h = b.h * k, cx = b.x + b.w / 2 + s.dx, cy = b.y + b.h / 2 + s.dy;
-    const cam = this.aim(s, e, w, h);
-    cam.updateMatrixWorld();
-    e.pivot.updateMatrixWorld(true);
-    const v = this.pv3 || (this.pv3 = new THREE.Vector3());
-    return pts.map(([px, py, pz]) => {
-      s.own.root.localToWorld(v.set(px, py, pz));
-      const d = v.distanceTo(cam.position);
-      v.project(cam);
-      return { x: cx + (v.x * w) / 2, y: cy - (v.y * h) / 2, d };
-    });
-  }
-
-  dim(on) {
-    if (on === this.dimmed) return;
-    this.dimmed = on;
-    for (const [l, i] of this.lights) l.intensity = on ? i * 0.5 : i;
+  /** Dim the lights for a locked person (on), or set them k times as bright (a slot's own light, s.light). */
+  dim(on, k = 1) {
+    const key = on ? 'dim' : k;
+    if (key === this.dimmed) return;
+    this.dimmed = key;
+    for (const [l, i] of this.lights) l.intensity = on ? i * 0.5 : i * k;
     this.renderer.toneMappingExposure = on ? 0.34 : 1.12; // (people's own shading ignores most of the lights)
   }
 
   /** Drop the people not drawn for a while once too many are built. */
   evict(now) {
     let humans = 0;
-    for (const e of this.entries.values()) if (e.human) humans++;
+    for (const e of this.entries.values()) if (e.human || e.piece) humans++;
     if (humans <= KEEP) return;
-    const old = [...this.entries].filter(([, e]) => e.human && now - e.used > 0.5).sort((a, b) => a[1].used - b[1].used);
+    const old = [...this.entries].filter(([, e]) => (e.human || e.piece) && now - e.used > 0.5).sort((a, b) => a[1].used - b[1].used);
     for (const [k, e] of old) {
       if (humans-- <= KEEP) break;
-      e.human.dispose();
+      e.human?.dispose(); if (e.piece) releasePiece(e.piece);
       this.entries.delete(k);
     }
   }
 
   /** Forget the people built against an older look (after a change): they're rebuilt as they're drawn. */
   clear() {
-    for (const e of this.entries.values()) e.human?.dispose();
+    for (const e of this.entries.values()) { e.human?.dispose(); if (e.piece) releasePiece(e.piece); }
     this.entries.clear();
   }
 
+  /** Every screen frame: paint a little more of the pieces the cards are waiting for (a slow frame gets more done). */
+  work(dt) { if (this.missing) stepPieces(Math.max(5, Math.min(120, dt * 300))); }
+
   dispose() {
     this.clear();
+    clearPieces();
     for (const s of this.slots) if (s.own) disposeOwn(s.own);
     this.slots = [];
     this.ink.dispose();
-    const fix = this.fixScene.children[0];
-    fix.geometry.dispose(); fix.material.dispose();
+    const q = this.inkScene.children[0];
+    q.geometry.dispose(); q.material.dispose(); this.rt.depthTexture.dispose(); this.rt.dispose();
     this.scene.clear();
     const r = this.renderer;
     r.dispose();

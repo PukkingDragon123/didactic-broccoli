@@ -1,0 +1,107 @@
+/* The customize screen (src/dressing/closet.js). Sizes come from layout(): --u one texel, --t body text, --t2 titles.
+   Every plate is a painted picture (src/dressing/woodwork.js) at a whole number of pixels per texel. */
+.cz { position: fixed; inset: 0; z-index: 44; overflow: hidden; font-family: 'Alagard', 'DotGothic16'; font-size: var(--t, 16px); line-height: 1.125; color: #f2ead2; user-select: none; -webkit-user-select: none; -webkit-font-smoothing: none; font-smooth: never; }
+.cz *, .cz *::before { box-sizing: border-box; }
+:where(.cz button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+:where(.cz h1, .cz h2, .cz h3, .cz p) { margin: 0; font-weight: normal; }
+:where(.cz b, .cz i, .cz em) { font-weight: normal; font-style: normal; }
+.cz [hidden] { display: none !important; }
+.cz-stage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.cz-stage:active { cursor: grabbing; }
+.cz-panel, .cz-tab, .cz-tab em, .cz-btn, .cz-title, .cz-foot, .cz-money, .cz-money i, .cz-card, .cz-tag, .cz-got i, .cz h3, .cz-thumb, .cz-back i { background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.cz-out { --k0: var(--k, 1px); text-shadow: var(--k0) 0 #0c0e12, calc(-1 * var(--k0)) 0 #0c0e12, 0 var(--k0) #0c0e12, 0 calc(-1 * var(--k0)) #0c0e12, var(--k0) var(--k0) #0c0e12, calc(-1 * var(--k0)) var(--k0) #0c0e12, var(--k0) calc(-1 * var(--k0)) #0c0e12, calc(-1 * var(--k0)) calc(-1 * var(--k0)) #0c0e12, 0 calc(2 * var(--k0)) #0c0e12; }
+
+/* top left */
+.cz-top { position: absolute; left: max(calc(4 * var(--u)), env(safe-area-inset-left)); top: calc(4 * var(--u)); display: flex; align-items: center; gap: calc(3 * var(--u)); }
+.cz-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: calc(3 * var(--u)); height: calc(24 * var(--u)); padding: 0 calc(10 * var(--u)) calc(4 * var(--u)); background-image: var(--up); background-size: 100% 100%; white-space: nowrap; min-height: calc(var(--t) * 1.5 + 9 * var(--u)); }
+.cz-btn:hover { color: #ffe8a0; }
+.cz-btn:active, .cz-btn.on { background-image: var(--dn); padding-top: calc(2 * var(--u)); padding-bottom: calc(2 * var(--u)); }
+.cz-btn.on { color: #fffdf6; }
+.cz-title { font-size: var(--t2); line-height: 1; padding: calc(6 * var(--u)) calc(13 * var(--u)) calc(9 * var(--u)) calc(12 * var(--u)); color: #fdf8ea; text-shadow: 0 var(--u) #0c0e12; background-size: 100% 100%; white-space: nowrap; }
+
+/* under you */
+.cz-view { position: absolute; bottom: calc(5 * var(--u)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: calc(3 * var(--u)); pointer-events: none; }
+.cz-views { display: flex; gap: calc(2 * var(--u)); pointer-events: auto; }
+.cz-views .cz-btn { min-width: calc(var(--t) * 3.6); }
+.cz-view p { white-space: nowrap; }
+
+/* the panel */
+.cz-panel { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); background-size: 100% 100%; }
+.cz-head { position: absolute; left: calc(var(--f) + 6 * var(--u)); right: calc(var(--f) + 8 * var(--u)); top: calc(var(--f) + 2 * var(--u)); height: var(--head); color: #fdf8ea; }
+.cz-head h2, .cz-got, .cz-all { --k0: var(--k, 1px); text-shadow: var(--k0) 0 #0c0e12, calc(-1 * var(--k0)) 0 #0c0e12, 0 var(--k0) #0c0e12, 0 calc(-1 * var(--k0)) #0c0e12, 0 calc(2 * var(--k0)) #0c0e12; }
+.cz-head h2 { position: absolute; left: 0; top: calc(3 * var(--u)); font-size: var(--t2); line-height: 1; white-space: nowrap; }
+.cz-money { position: absolute; right: 0; top: calc(1 * var(--u)); display: flex; align-items: center; gap: calc(2 * var(--u)); padding: calc(5 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)); color: #f6db86; background-size: 100% 100%; }
+.cz-money i { width: calc(22 * var(--k)); height: calc(22 * var(--k)); margin: calc(-4 * var(--k)) 0; background-size: 100% 100%; }
+.cz-got { position: absolute; left: 0; bottom: calc(3 * var(--u)); display: flex; align-items: center; gap: calc(var(--t) * 0.5); white-space: nowrap; }
+.cz-got i { display: block; flex: none; background-size: 100% 100%; }
+.cz-back i { background-size: 100% 100%; }
+.cz-all { position: absolute; right: 0; bottom: calc(3 * var(--u)); color: #fdf8ea; white-space: nowrap; line-height: calc(11 * var(--u)); }
+
+.cz-scroll { position: absolute; left: calc(var(--f) + 4 * var(--u)); right: calc(var(--f) + 3 * var(--u)); top: calc(var(--f) + var(--head) + 7 * var(--u)); bottom: calc(var(--hint) + var(--keys) + var(--f) + 5 * var(--u)); padding-right: calc(8 * var(--u)); overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; }
+.cz-scroll::-webkit-scrollbar { display: none; }
+.cz-thumb { position: absolute; right: calc(var(--f) + 5 * var(--u)); top: calc(var(--f) + var(--head) + 9 * var(--u)); background-size: 100% 100%; cursor: grab; touch-action: none; }
+.cz h3 { height: calc(var(--t) * 1.5); line-height: calc(var(--t) * 1.5); font-size: var(--t); color: #dba25b; background-size: auto calc(5 * var(--u)); background-position: right center; white-space: nowrap; }
+.cz-grid + h3 { margin-top: calc(2 * var(--u)); }
+.cz-grid { display: grid; grid-template-columns: repeat(3, var(--cw)); gap: var(--gap); }
+.cz-card { position: relative; display: block; width: var(--cw); background-size: 100% 100%; text-align: center; color: #e3d7ba; }
+.cz-card:active { transform: translateY(var(--u)); }
+.cz-band { display: block; position: absolute; left: calc(5 * var(--u)); right: calc(6 * var(--u)); top: calc(5 * var(--u)); height: var(--band); line-height: var(--band); color: #0c0e12; overflow: hidden; white-space: nowrap; }
+.cz-band[data-r=common] { color: #eef3f2; }
+.cz-card.plain .cz-band { display: none; }
+.cz-pic { position: absolute; left: calc(6 * var(--u)); right: calc(7 * var(--u)); top: calc(7 * var(--u) + var(--band)); height: calc(var(--pic) - 2 * var(--u)); }
+.cz-card.plain .cz-pic { top: calc(6 * var(--u)); }
+.cz-card b { position: absolute; left: calc(5 * var(--u)); right: calc(6 * var(--u)); bottom: calc(var(--tag) + 8 * var(--u)); display: block; overflow-wrap: break-word; }
+.cz-card.hot b { color: #fff2c0; }
+.cz-card.locked b { color: #a58662; }
+.cz-tag { position: absolute; left: calc(5 * var(--u)); right: calc(6 * var(--u)); bottom: calc(7 * var(--u)); height: var(--tag); line-height: calc(var(--tag) - 3 * var(--u)); background-size: 100% 100%; color: #281805; white-space: nowrap; }
+.cz-tag.free, .cz-tag.worn { color: #fdf8ea; }
+.cz-tag.own { color: #dba25b; }
+.cz-tag.locked { color: #dba25b; }
+.cz-tag.buy { color: #270904; }
+
+.cz-foot { position: absolute; left: calc(var(--f) + 1 * var(--u)); right: calc(var(--f) + 3 * var(--u)); bottom: calc(var(--f) + var(--keys) + 1 * var(--u)); height: var(--hint); padding: 0 calc(10 * var(--u)) calc(2 * var(--u)); display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--u)); background-size: 100% 100%; }
+.cz-foottext { min-width: 0; flex: 1; text-align: center; color: #f2ead2; text-wrap: balance; }
+.cz-foottext b { display: block; color: #ffc258; }
+.cz-foottext span { display: block; }
+.cz-foottext .warn { color: #fb942f; }
+.cz-foot.buying .cz-foottext { text-align: left; }
+.cz-foot .cz-buy { display: none; color: #281805; min-width: calc(var(--t) * 4.5); }
+.cz-foot .cz-buy:hover { color: #0c0e12; }
+.cz-foot.buying .cz-buy { display: inline-flex; }
+.cz-keys { position: absolute; left: var(--f); right: calc(var(--f) + 3 * var(--u)); bottom: var(--f); height: var(--keys); line-height: var(--keys); text-align: center; color: #fff2c0; text-shadow: 0 var(--k) #1c0e07, var(--k) 0 #1c0e07, calc(-1 * var(--k)) 0 #1c0e07, 0 calc(-1 * var(--k)) #1c0e07; white-space: pre; overflow: hidden; }
+
+/* the categories */
+.cz-tabs { position: absolute; left: calc(var(--px) - var(--tabw) + 3 * var(--u)); top: var(--taby); width: calc(var(--tabw) + 2 * var(--u)); z-index: 0; }
+.cz-panel { z-index: 1; }
+.cz-tab { position: relative; display: block; width: var(--tabw); height: var(--tabh); background-size: 100% 100%; margin-left: calc(2 * var(--u)); }
+.cz-tab.on { margin-left: 0; }
+.cz-tabs:has(.on) { z-index: 2; pointer-events: none; }
+.cz-tab { pointer-events: auto; }
+.cz-tabpic { position: absolute; left: calc(6 * var(--u)); right: calc(4 * var(--u)); top: calc(4 * var(--u)); bottom: calc(5 * var(--u)); }
+.cz-tabname { position: absolute; right: calc(100% + 3 * var(--u)); top: 50%; transform: translateY(-50%); white-space: nowrap; opacity: 0; pointer-events: none; }
+.cz-tab:hover .cz-tabname, .cz-tab:focus-visible .cz-tabname { opacity: 1; }
+.cz-tab em { display: none; }
+.cz-tab.new em { display: block; position: absolute; left: calc(2 * var(--u)); top: calc(2 * var(--u)); width: calc(5 * var(--u)); height: calc(5 * var(--u)); background: #fb942f; box-shadow: inset calc(-1 * var(--u)) calc(-1 * var(--u)) #86280d, inset var(--u) var(--u) #ffe8a0, 0 0 0 var(--u) #0c0e12; }
+
+/* knocks and drops: stepped, a texel at a time */
+.cz-card.drop { animation: cz-drop .3s steps(6) calc(var(--i) * 35ms) backwards; }
+.cz-card:hover, .cz-card.hot { z-index: 1; }
+.jolt { animation: cz-jolt .32s steps(8); }
+@keyframes cz-drop { 0% { translate: 0 calc(-14 * var(--u)); opacity: 0; } 55% { translate: 0 calc(2 * var(--u)); opacity: 1; } 78% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
+@keyframes cz-jolt { 0% { translate: 0 calc(2 * var(--u)); } 30% { translate: 0 calc(-3 * var(--u)); rotate: -1.5deg; } 60% { translate: 0 var(--u); rotate: 1deg; } 100% { translate: 0 0; rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .cz-card.drop, .jolt { animation: none; } }
+.cz-chips { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
+
+/* the pictures, over the panel; clicks go through */
+.cz-icons { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+/* in and out: the panel swings in, a wooden shutter comes down over the change of place */
+.cz-panel, .cz-tabs, .cz-top, .cz-view, .cz-icons { visibility: hidden; }
+.cz.on .cz-panel, .cz.on .cz-tabs, .cz.on .cz-top, .cz.on .cz-view, .cz.on .cz-icons { visibility: visible; }
+.cz-shutter { position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 14 * var(--u)); z-index: 9; background-color: #371b0d; background-repeat: repeat-x; image-rendering: pixelated; transform: translateY(-101%); transition: transform .3s steps(12); }
+.cz-shutter.down { transform: none; }
+.cz.cut .cz-shutter { transition: none; }
+
+/* (opened from the title: its signs wait, whatever their own swing-in animation says) */
+body.dressing-on .tm { visibility: hidden; }
+body.dressing-on #crosshair, body.dressing-on #hint { opacity: 0 !important; }

@@ -211,7 +211,7 @@ export class TitleMenu {
     if (g.dressing?.open) {
       // turn to you and close in (the dressing room fades up over this)
       await this.shot.move([{ pos: V(p.x + 1.15, 1.25, p.z + 2.0), look: V(p.x, 1.05, p.z), fov: 34, at: 1 }], 0.75);
-      // (it draws on a canvas of its own and stops the game's frame while it covers the screen)
+      // (you, out on the street in front of the shop; the street goes on running here)
       this.dressingOpen = true;
       try { await g.dressing.open({ from: 'menu' }); } catch (e) { console.error('dressing room', e); }
       this.dressingOpen = false;
@@ -268,13 +268,16 @@ export class TitleMenu {
     g.effects.update(dt, g.time);
     g.lighting.update(dt, g.time);
     g.tweens.update(dt);
-    this.stage.update();
+    // (while the customize screen is up you're out on the lane, and the camera is its own: src/dressing/street.js)
+    const out = this.dressingOpen && !!g.dressing?.room?.ready;
+    if (!out) this.stage.update();
+    this.cast.me.root.visible = !out;
     // the pointer is locked for the game already: don't let the mouse wind the view up while the way in plays
     if (this.leaving && g.input?.mouse) { g.input.mouse.dx = 0; g.input.mouse.dy = 0; }
     if (this.waits?.length) this.waits = this.waits.filter((w) => ((w.t -= dt * k) > 0 ? true : (w.r(), false)));
     this.machine.update(dt * k);
     this.cast.update(dt * k, g.camera);
-    this.shot.update(dt);
+    if (!out) this.shot.update(dt);
     this.life.update(dt, g.camera);
     // passers-by would walk right through the machine close-up: they step out of the shot while it plays
     const peds = g.pedestrians?.list;

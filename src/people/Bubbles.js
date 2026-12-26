@@ -16,8 +16,9 @@ import * as THREE from 'three';
 import './bubbles.css';
 
 const MAX_DIST = 18; // metres: farther speakers are not shown
-// the HUD's own text: speech never sits on the goal card, the side quests or a subtitle (it slides aside or down)
-const HUD_KEEP = ['#guide.on .g-card', '#sidequests.on', '#cutscene .sub'];
+// the HUD's own text: speech never sits on the goal card, the side quests or a subtitle, nor on
+// the customize screen's panel (it slides aside or down)
+const HUD_KEEP = ['#guide.on .g-card', '#sidequests.on', '#cutscene .sub', '.cz.on .cz-panel', '.cz.on .cz-tabs', '.cz.on .cz-top', '.cz.on .cz-view'];
 const EDGE_DIST = 7; // speakers this close but off screen talk from the screen edge
 const _v = new THREE.Vector3(), _c = new THREE.Vector3(), _cs = new THREE.Vector3();
 const STEPS_IN = 3, STEPS_OUT = 4; // stepped fades

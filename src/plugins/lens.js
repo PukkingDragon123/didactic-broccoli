@@ -39,7 +39,10 @@ export function install(game) {
     // the title screen: the menu's gacha machine sharp, the lane behind it soft (while the camera goes to you or into
     // the scene, whatever the shot looks at)
     const m = g.titleMenu;
-    if (m && !c?.active && dbgSet.focus === undefined) {
+    // (the customize screen: you, beside the panel)
+    const you = g.dressing?.room?.ready ? g.dressing.room.stage?.me : null;
+    if (you && dbgSet.focus === undefined) o.focus = g.camera.position.distanceTo(_v.copy(you.root.position).setY(1.1));
+    else if (m && !c?.active && dbgSet.focus === undefined) {
       const cam = g.camera.position, look = m.shot?.cur?.look;
       if (!m.busy && m.machine?.root) o.focus = cam.distanceTo(_v.copy(m.machine.root.position).setY(0.85));
       else if (look) o.focus = cam.distanceTo(look);

@@ -102,7 +102,7 @@ export function hairSegments(spec, P, J) {
   if (sty) {
     // the shell's columns are the head's own (src/people/head.js): it lies parallel to the facets, so it sits on the head
     // instead of standing off it like a helmet
-    const N = head.N, M = sty.mode === 'fall' ? 8 : 6;
+    const N = head.N, M = covered && hat !== 'scarf' ? 12 : sty.mode === 'fall' ? 8 : 6; // (tucked under a hat: more rings, so the flat shell's chords don't dip into the curve of the skull)
     const th0 = sty.th * hu;
     shellTh = th0;
     // per column: thickness jitter (locks in the silhouette), the hem
@@ -139,7 +139,7 @@ export function hairSegments(spec, P, J) {
       th = Math.max(th, 0.012 * hu);
       // a little more volume over the crown
       th *= 1 + 0.25 * smooth((y - P.hairY) / (P.crown - P.hairY)) * (1 - 0.5 * fr);
-      if (covered && y > yBand + 0.005 * hu) return head.at(a, y, 0.004 * hu); // tucked under the hat
+      if (covered && y > yBand + 0.005 * hu) return head.at(a, y, 0.009 * hu); // tucked under the hat (clear of the skull's facets)
       if (sty.mode === 'follow' || y >= yFall || (covered && hat !== 'scarf')) {
         const p = head.at(a, yc, th);
         if (y < P.chin + 0.12 * hu) p[1] = y;

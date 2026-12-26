@@ -5,7 +5,7 @@
 // stations along the back wall (forward-wash basins in a white-tiled counter, chrome-framed mirrors under their light
 // boxes), the operating chair and an old barber's chair, hood dryers, the towel steamer, the trolley, the waiting bench
 // with its magazine rack, the pendulum clock. Everything small on the counters is a physics prop (src/game/PropPhysics.js).
-// Sit in the operating chair (click it) and Haiko does you over: the dressing room opens in this same shop
+// Sit in the operating chair (click it) and the customize screen opens, out on the lane (src/dressing/)
 // (game.dressing.open({ from: 'walkin' })) and you're back on your feet beside the chair when you're done.
 // Layout and models: src/world/tokoyaSet.js (shared with the dressing room's set). Portal culling and the room light:
 // src/plugins/portalCull.js, src/plugins/roomLight.js ('tokoya').
@@ -113,12 +113,12 @@ export function buildTokoya(t) {
     }
   }
 
-  // ---- sit in the operating chair: the dressing room, in this shop
+  // ---- sit in the operating chair: the customize screen
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.0, 0.9), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.set(0, 0.6, TK.chairZ); hit.name = 'tokoya-chair'; G.add(hit);
   g.interaction?.add(hit, {
     reach: 2.2,
-    hint: () => (g.dressing ? { key: 'LMB', text: 'Sit in the chair', sub: 'Haiko does you over: hair, face, clothes' } : null),
+    hint: () => (g.dressing ? { key: 'LMB', text: 'Sit in the chair', sub: 'Hair, face, clothes' } : null),
     use: () => { if (!g.uiOpen && g.dressing) g.dressing.open({ from: 'walkin' }); return false; },
   });
   // ---- Haiko herself, waiting by her chair (the dressing room's 'greet' mark): hands folded, an eye on the door; she

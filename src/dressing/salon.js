@@ -5,7 +5,7 @@
 // steamer in the back corner, two hood dryers down the right wall, the waiting bench, the magazine rack and the pendulum
 // clock down the left, the fluorescent tubes overhead, the frosted sliding door and the display window onto the lane.
 // You sit in the first station's chair: a 1960s hydraulic operating chair with its lamp and instrument tray (rigged:
-// src/dressing/opchair.js); the mirrors reflect the shop live (src/dressing/stage.js), except on the cheapest presets.
+// src/dressing/opchair.js); the mirrors reflect the shop live, except on the cheapest presets.
 // The light follows the time of day through the front window (game.lighting); after dark the tubes and the mirror lights
 // carry the room.
 //   const set = await buildSalon(game, { cheap });  scene.add(set.group)

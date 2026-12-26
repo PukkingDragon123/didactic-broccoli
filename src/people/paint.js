@@ -231,6 +231,7 @@ export function makePainters(spec, P) {
 
   // ---------------------------------------------------------------- skin
   function skinPx(c, o, k = 1) {
+    cutAs = 'skin';
     let kk = k * bodyK(c);
     // skin is never one flat tone: warm / cool clusters and a fine grain (2-4 px), not single-pixel noise
     const m = vnoise(c.i * 0.2, c.j * 0.2, 21) - 0.5, m2 = vnoise(c.i * 0.55, c.j * 0.55, 22) - 0.5;
@@ -338,6 +339,7 @@ export function makePainters(spec, P) {
 
   // ---------------------------------------------------------------- tops
   function topPx(c, o) {
+    cutAs = 'top';
     const k = T.kind, ax = Math.abs(c.x), fr = front(c), bk = back(c);
     const arm = c.part === 'uarm' || c.part === 'farm';
     let fab = k === 'knit' || k === 'cardigan' ? 'knit' : k === 'suit' || k === 'blazer' || k === 'gakuran' ? 'wool' : k === 'workjacket' || k === 'jacket' ? 'nylon' : 'cotton';
@@ -598,6 +600,7 @@ export function makePainters(spec, P) {
 
   // ---------------------------------------------------------------- bottoms
   function bottomPx(c, o) {
+    cutAs = 'bottom';
     const k = Bt.kind, ax = Math.abs(c.x), fr = front(c), bk = back(c);
     const leg = c.part === 'thigh' || c.part === 'calf' || c.part === 'shin';
     let col = Bt.col;
@@ -662,6 +665,7 @@ export function makePainters(spec, P) {
 
   // ---------------------------------------------------------------- legs below the hem
   function legwearPx(c, o) {
+    cutAs = 'legs';
     const lw = spec.legs;
     if (bootTop && c.y < bootTop && (c.part === 'shin')) { shoeUpper(c, o); return; }
     if (sockTop && c.y < sockTop && lw !== 'tights') {
@@ -812,7 +816,16 @@ export function makePainters(spec, P) {
   }
 
   // ---------------------------------------------------------------- body dispatcher
+  // (spec.cut: { skin, top, bottom, legs: true }: those texels come out clear (alpha 0), for a garment shown on its own,
+  // src/dressing/pieces.js; whatever painted a texel last says what it is)
+  let cutAs = null;
   function bodyPx(c, o) {
+    if (!spec.cut) return bodyPx0(c, o);
+    cutAs = null;
+    bodyPx0(c, o);
+    if (cutAs && spec.cut[cutAs]) o[3] = 0;
+  }
+  function bodyPx0(c, o) {
     const p = c.part, y = c.y;
     // the hem lips (anatomy.js: a garment's edge sits proud of what is under it): the underside belongs to the
     // garment above it, in its own shadow

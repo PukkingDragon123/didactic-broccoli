@@ -175,9 +175,9 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
 - **Customize screen (owner, latest; overrides every earlier salon / carousel UI rule and the panel, tab and card-grid
   bans for this one screen):** the very first closet version (commit 06b6dbed) brought back: one simple textured panel
   on the right, icon tabs down its left edge, item cards three to a row with name and price, "N / M collected", a hint
-  strip, Face / Full / Feet, Back and your money. Same layout and simplicity, restyled from paper to the current
-  industrial pixel art (riveted steel, teal enamel, brass; Alagard; no pink or purple), items as 3D renders of the
-  real models. Hover tries it on, click wears or buys it, free items in every category.
+  strip, Face / Full / Feet, Back and your money. Same layout and simplicity, in WOODEN pixel art (owner, latest:
+  "wooden, cool colours and effects"; plank panel, painted boards, a colour per category; Alagard; no pink or purple).
+  Items are 3D renders of the real models with a **black outline**; clothes show **just the garment, never the player**. Hover tries it on, click wears or buys it, free items in every category.
   **You stand out on the real street in a T-pose the whole time** (arms straight out); the street looks and runs as
   normal, but people walk by, see you, scream and hurry off. No floating carousel, no stylist or Stand in this screen.
 - People talk in 8-bit voices (src/people/voice.js).

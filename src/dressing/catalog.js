@@ -20,7 +20,7 @@ export const TABS = [
   { id: 'body', name: 'Build', group: 'style', focus: 'full', stand: true, move: 'present' },
   { id: 'hats', name: 'Hats', group: 'wear', focus: 'head', slot: 'hat', move: 'place' },
   { id: 'glasses', name: 'Glasses & masks', short: 'Glasses', group: 'wear', focus: 'head', slot: 'face', move: 'place' },
-  { id: 'tops', name: 'Tops & outfits', short: 'Tops', group: 'wear', focus: 'full', stand: true, slot: 'outfit', move: 'present' },
+  { id: 'tops', name: 'Tops & outfits', short: 'Tops', group: 'wear', focus: 'upper', stand: true, slot: 'outfit', move: 'present' },
   { id: 'bottoms', name: 'Bottoms', group: 'wear', focus: 'legs', stand: true, move: 'present' },
   { id: 'shoes', name: 'Shoes', group: 'wear', focus: 'feet', stand: true, slot: 'shoes', move: 'present' },
   { id: 'bags', name: 'Bags', group: 'wear', focus: 'back', stand: true, slot: 'bag', pose: Math.PI - 0.35, move: 'present' },
