@@ -170,13 +170,16 @@ First-person gacha-shop sim (Three.js + Vite). Shōwa-era Japanese back lane, vo
   puffs. **The old panel UI is deleted** (side panel, tab rows, card grid, detail box, and every reskin of it, incl.
   the purple / gilt, lacquer, tile and walnut mockups): the new UI is a different, hand-crafted, beautiful pixel-art
   design built around big spinning 3D renders of the real items and the character; never pink or purple.
-  Salon UI (owner, latest; replaces the pixel rack AND the flat modern restyle, both rejected as "shit"): **detailed,
-  polished INDUSTRIAL pixel art** (riveted steel, brass pipes, valves, gauges, enamel plates, real depth and wear) with
-  the category's items as **real 3D models floating in the salon itself**, in a carousel round you: the chosen one big in
-  front, its neighbours smaller at the sides. **Big swipe arrows** left and right (drag / swipe, wheel and keys too) and
-  **pixel-sprite magic effects** when choosing, swiping, trying on and buying. No grids or racks of little cards, no row
-  along the top, no flat modern panels, no pink or purple. Few pieces on screen, text in Alagard. Hovering an item tries it on you at once (see it
-  before you apply it); click keeps it, the bell buys it. Every category has free items as well as paid ones.
+  The salon stays on the map as a shop (owner, latest: kept, "but better textured and detailed"): sitting in its chair
+  opens the customize screen below. No customizing happens inside it any more.
+- **Customize screen (owner, latest; overrides every earlier salon / carousel UI rule and the panel, tab and card-grid
+  bans for this one screen):** the very first closet version (commit 06b6dbed) brought back: one simple textured panel
+  on the right, icon tabs down its left edge, item cards three to a row with name and price, "N / M collected", a hint
+  strip, Face / Full / Feet, Back and your money. Same layout and simplicity, restyled from paper to the current
+  industrial pixel art (riveted steel, teal enamel, brass; Alagard; no pink or purple), items as 3D renders of the
+  real models. Hover tries it on, click wears or buys it, free items in every category.
+  **You stand out on the real street in a T-pose the whole time** (arms straight out); the street looks and runs as
+  normal, but people walk by, see you, scream and hurry off. No floating carousel, no stylist or Stand in this screen.
 - People talk in 8-bit voices (src/people/voice.js).
 - **Fishing (owner, latest):** Pepsi (a homage to Pesci from JoJo Part 5, pineapple-like head, a fishing-rod Stand in
   the spirit of Beach Boy; people style, rig unchanged) teaches you to fish at the river by the shrine and sells the
